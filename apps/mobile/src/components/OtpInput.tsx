@@ -1,0 +1,43 @@
+import { useRef } from 'react';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { colors, fonts, radii } from '@/theme/tokens';
+import { T } from './T';
+
+export function OtpInput({ value, onChange, label, length = 6 }: { value: string; onChange: (v: string) => void; label: string; length?: number }) {
+  const ref = useRef<TextInput>(null);
+  const digits = Array.from({ length }, (_, i) => value[i] ?? '');
+  return (
+    <Pressable onPress={() => ref.current?.focus()} accessibilityLabel={label}>
+      <TextInput
+        ref={ref}
+        value={value}
+        onChangeText={(t) => onChange(t.replace(/\D/g, '').slice(0, length))}
+        keyboardType="number-pad"
+        textContentType="oneTimeCode"
+        autoComplete="sms-otp"
+        maxLength={length}
+        autoFocus
+        style={styles.hidden}
+        accessibilityLabel={label}
+      />
+      <View style={styles.row}>
+        {digits.map((d, i) => {
+          const focused = i === Math.min(value.length, length - 1) && value.length < length;
+          return (
+            <View key={i} style={[styles.box, focused && { borderColor: colors.accent, borderWidth: 2 }]}>
+              {d ? <T style={styles.digit}>{d}</T> : focused ? <View style={styles.caret} /> : null}
+            </View>
+          );
+        })}
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  hidden: { position: 'absolute', opacity: 0, width: 1, height: 1 },
+  row: { flexDirection: 'row', gap: 8 },
+  box: { flex: 1, height: 60, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  digit: { fontFamily: fonts.display, fontSize: 32, color: colors.text },
+  caret: { width: 2, height: 28, backgroundColor: colors.accent },
+});

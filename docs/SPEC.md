@@ -1,0 +1,241 @@
+# Sahada — Product Spec (v1)
+
+Source of truth for business logic. If code and this file disagree, this file wins
+until it is updated deliberately.
+
+---
+
+## 1. Product in one paragraph
+
+A player opens the app, sees matches forming nearby, and reserves a seat by paying a
+15 ₺ service fee. The 200-ish ₺ pitch fee is paid in cash at the pitch. Any user can
+create a match for free at any pitch. When enough players have joined (the
+threshold), the organizer calls the pitch and books it (or, at partner pitches,
+the match confirms automatically). On match day players check in with a rotating
+QR code or GPS. After the match everyone rates teammates, marks no-shows, and can
+repeat the match next week with the same group (a "crew").
+
+Launch city: Malatya. Language: Turkish. Currency: TRY.
+
+---
+
+## 2. Roles
+
+| Role | Who | Can do |
+|---|---|---|
+| Player | any signed-in user | browse, reserve/cancel seats, check in, rate, report, join crews |
+| Organizer | the user who created a match | everything a player can + manage that match (booking, cash tracker, remove player, cancel) |
+| Partner pitch | pitch flagged `is_partner` | matches there confirm automatically at threshold (no phone booking). Owner web panel is out of scope for v1 |
+| Admin | us | reviews reports and risk queue via Supabase Studio + SQL views |
+
+---
+
+## 3. Accounts and onboarding
+
+Screens: Splash → Welcome → PhoneEntry → OtpVerify → ProfileSetup → Permissions → Explore.
+
+- Phone number is the only login (sign-up and sign-in are the same flow). Turkish mobile numbers only in v1 (+90 5XX…).
+- One account per phone number. Phone number is never shown to other users.
+- OTP: 6 digits, resend after 60 s, voice-call fallback link. After 3 wrong codes → 10 min lockout (server-side).
+- Required at sign-up: KVKK Aydınlatma Metni acknowledgement + Terms acceptance (store `kvkk_accepted_at`, terms version).
+- Optional: commercial message consent (ETK / İYS). Store `marketing_consent` + timestamp. Default false.
+- ProfileSetup: first name, last name (shown as "Mert K."), city, position (Kaleci/Defans/Orta saha/Forvet), level (Yeni başladım/Orta/İddialıyım), gender (Kadın/Erkek/Belirtmek istemiyorum — used only for women-only matches), photo (optional at sign-up, required for Verified).
+- Permissions screen asks for location and notifications, both skippable.
+- Account deletion is in Settings (App Store requirement). Deletion anonymises the profile, keeps payment rows for accounting.
+
+---
+
+## 4. Pitches
+
+- Pitch record: name, city, district, address, lat/lng, phone, indoor/outdoor, pitch count, `is_partner`, status (pending/approved/rejected).
+- Users can add a missing pitch from PitchPicker. New pitches are `pending`; the creator can use their own pending pitch immediately, others see it only after approval.
+- Seed data: we enter Malatya pitches manually (name, phone, location). Do not scrape Google Maps data into the DB (terms of service).
+
+---
+
+## 5. Matches
+
+### 5.1 Fields
+- format: 5v5 (10), 6v6 (12), 7v7 (14), 8v8 (16) → default capacity = 2 × side.
+- `min_players` (threshold): default capacity − 2, organizer adjustable between 6 and capacity.
+- `pitch_price_kurus`: organizer enters the hourly pitch price. `seat_price_kurus = ceil(pitch_price / capacity)`, rounded up to the next 5 ₺ for easy cash.
+- `service_fee_kurus`: from `app_config.service_fee_kurus` (1500) at creation time; stored on the match so later price changes do not affect it.
+- `join_deadline`: default starts_at − 3 h. Options: 1 h, 3 h, 6 h, 24 h before.
+- `women_only`: only profiles with gender = female can reserve.
+- `level`: optional hint, not enforced.
+- `share_code`: 6-char code for links `sahada.app/m/{code}` (deep link `sahada://m/{code}`).
+
+### 5.2 Who can create
+| Trust level | Open matches as organizer at once |
+|---|---|
+| new | 1 |
+| verified | 3 |
+| trusted_organizer | 10 + recurring |
+Users on risk hold cannot create matches. Creation is free. The organizer's own seat is free of the service fee and counts toward the threshold.
+
+### 5.3 Lifecycle (state machine)
+
+States: `open → booking → confirmed → played` plus `cancelled`, `disputed`.
+
+| From | Event | To | Side effects |
+|---|---|---|---|
+| open | reserved count ≥ min_players, pitch **is partner** | confirmed | notify all "Maç onaylandı" |
+| open | reserved count ≥ min_players, pitch **not partner** | booking | `booking_deadline = least(now()+120 min, starts_at − 60 min)`; notify organizer "Rezervasyon zamanı" |
+| booking | organizer `confirm_booking(name)` | confirmed | store `booked_under_name`; notify all |
+| booking | now > booking_deadline | cancelled | refund all service fees; organizer strike (+30 risk) |
+| open | now > join_deadline and reserved < min_players | cancelled | refund all; notify "Maç dolmadı, 15 ₺ iade edildi" |
+| open/booking/confirmed | organizer cancels | cancelled | refund all; if it was confirmed → organizer strike |
+| confirmed | now > ends_at and checked_in ≥ ceil(min_players/2) | played | un-checked-in reserved → `no_show`; open ratings for 48 h |
+| confirmed | now > ends_at and checked_in < ceil(min_players/2) | disputed | admin review; no automatic strikes; no refunds until reviewed |
+
+- Seats stay reservable in `booking` and `confirmed` until capacity or join_deadline.
+- A cancelled match can never reopen. "Yeni saat öner" = organizer creates a new match; app pre-fills it and invites current players first.
+- The lifecycle job `run_lifecycle()` runs every 5 minutes (pg_cron) and also after every reservation/cancellation for the affected match.
+
+### 5.4 Organizer booking window (non-partner pitches)
+Screen: BookingWindow. Shows countdown, "call pitch" button (tel:), three steps, "booked under which name" input, confirm button, and "Saha dolu mu? Yeni saat öner". Pitch fee reminder: "Saha payı sahada nakit ödenir · N × seat_price".
+
+---
+
+## 6. Seats and payments (v1: service fee only)
+
+### 6.1 What is paid where
+- In app: service fee (15 ₺) per seat. Guarantees the seat.
+- At pitch: seat price in cash, to the organizer (non-partner) or pitch desk (partner). The app only **tracks** it (organizer's cash tracker); it never processes it.
+- "Pay everything in app" is shown disabled ("partner sahalarda yakında"). Not in v1.
+- One account = one seat. No guest seats in v1.
+
+### 6.2 Reserve flow
+1. `reserve_seat(match_id)` RPC validates: match is open/booking/confirmed; now < join_deadline; seats left (count held + reserved + checked_in < capacity); user not already in; not blocked by/blocking organizer; women_only rule; user not on hold/banned; payment velocity limits (see §9).
+   Creates `participants(status=held, hold_expires_at=now()+10 min)` and `payments(status=initiated, amount=service_fee)`. A held seat counts as taken.
+2. App calls Edge Function `payments-init {payment_id}` → iyzico Checkout Form initialize (price "15.00", currency TRY, conversationId = payment_id, basket item "Hizmet bedeli – {pitch} {date}", callbackUrl = payments-callback). Returns the hosted payment page URL.
+3. App opens that URL in a WebView (3D Secure happens inside it; screen Payment3DS is our wrapper).
+4. iyzico posts a token to `payments-callback`. The function retrieves the result from iyzico by token, verifies status SUCCESS, paid price = expected amount, conversationId = our payment id, and that the payment is still `initiated`. Then in one transaction: payment → succeeded, participant → reserved, run lifecycle for the match. Redirect the WebView to `sahada://payment/success?payment={id}` (or `/failed`).
+5. Failure: payment → failed, participant stays `held` until hold expiry so the user can retry (PaymentFailed screen shows "Yerin 10 dakika boyunca senin için tutuluyor").
+6. Hold expiry: lifecycle job sets expired holds to `expired` and frees the seat. If a success callback arrives for an expired hold and the seat is still free → accept; if the match is full → refund immediately.
+
+Always verify iyzico request/response fields against the current official docs (https://docs.iyzico.com) — do not rely on memory.
+
+### 6.3 Cancellation and refunds
+| Situation | Service fee | Reliability |
+|---|---|---|
+| Player cancels ≥ 24 h before start | refunded | no effect |
+| Player cancels < 24 h before start | kept | counts as late cancel |
+| Match cancelled (didn't fill, booking timeout, organizer cancel) | refunded to everyone | no effect for players |
+| Organizer removes a player | refunded | no effect |
+| Player no-show | kept | counts as no-show |
+
+Refunds: set payment `refund_requested`; the `payments-refund-worker` Edge Function (cron every 2 min) calls iyzico cancel/refund and sets `refunded` / `refund_failed` (retry 5×, then alert). Refunds never block the UI.
+
+### 6.4 Legal items on checkout (confirm wording with a lawyer)
+- Checkbox: "Ön Bilgilendirme Formu ve Mesafeli Hizmet Sözleşmesi'ni okudum." (link to both).
+- Invoice (e-arşiv) for each service fee → integrate an e-invoice provider before live payments (decide with accountant).
+- Refund/cancel policy text as on the Checkout mockup.
+
+---
+
+## 7. Match day and after
+
+### 7.1 Check-in
+- Opens 30 min before start, closes 30 min after start.
+- Method A (primary): organizer's phone shows a QR code that rotates every 60 s (`get_checkin_code`). Code = first 8 hex chars of HMAC-SHA256(secret, match_id || minute_bucket). Server accepts current and previous bucket.
+- Method B: GPS — accepted if within 300 m of pitch lat/lng. Store distance.
+- Both methods also require being a reserved participant. Organizer is auto-checked-in when they open the QR screen within the window.
+
+### 7.2 Cash tracker (organizer)
+On OrganizerManage each player row has "Nakit al / Nakit alındı". Header: "6/14 nakit alındı · 1.200 ₺ / 2.800 ₺". Purely informational, helps the organizer.
+
+### 7.3 Ratings
+- Open for 48 h after `played`. Only checked-in participants can rate other checked-in participants.
+- Per teammate: 1–5 stars (fair play). Optional skill sub-ratings (pas, şut, kondisyon, takım oyunu) — v1 shows overall only in the rating screen, profile shows averages when ≥ 3 ratings.
+- "Geldi / Gelmedi" toggle: raters can flag a no-show; ≥ 2 flags on someone who is also not checked in confirms `no_show`.
+
+### 7.4 Repeat and crews
+- After a played match: "Haftaya aynı saat?" → creates a new match same pitch/time +7 days with the same settings; everyone from the old match gets a 24 h priority window (notification + seats visible only to them for 24 h).
+- "Bu grubu ekip olarak kaydet" → crew with all checked-in players (they get a notification and can leave).
+- Crews screen lists crews, next match, "Bu ekiple maç kur".
+
+### 7.5 Reliability shown on profile
+`reliability = checked_in / (checked_in + no_show + late_cancel)` over the last 20 reserved seats. Show "Yeni" until 3 data points. Also: matches played, fair-play average.
+
+---
+
+## 8. Trust levels
+
+| Level | How to get it | Unlocks |
+|---|---|---|
+| new | verified phone | join matches, organize 1 open match |
+| verified | photo + ≥ 2 checked-in matches + no open reports | organize 3 open matches; "Doğrulanmış oyuncu" badge |
+| trusted_organizer | ≥ 5 hosted played matches, organizer cancel rate < 10 %, no strikes in 60 days | 10 open matches, recurring matches, "Güvenilir organizatör" badge |
+
+Recomputed by `run_lifecycle()` daily and after each played match. Downgrade automatically when conditions stop holding.
+
+---
+
+## 9. Fraud and abuse (rule-based v1)
+
+Principle: the design removes most fraud (no user ever receives other users' money through the app). Detection handles the rest.
+
+### 9.1 Event log
+Log to `events` (server-side, from RPCs/functions): signup, otp_fail, create_match, reserve, payment_init, payment_success, payment_fail, cancel, late_cancel, no_show, checkin_ok, checkin_reject, booking_timeout, organizer_cancel, rating, report, device_seen.
+
+### 9.2 Risk score rules (points, rolling windows)
+| Rule | Points |
+|---|---|
+| Booking timeout as organizer (never booked after threshold) | +30 each (90 days) |
+| Organizer cancelled a confirmed match | +20 each (90 days) |
+| ≥ 3 reports from distinct users (30 days) | +40 |
+| Report reason `fake_match_fraud` or `asked_money_iban` confirmed by admin | +60 |
+| ≥ 5 payment failures in 1 h (card testing) | +50 and payments blocked 24 h |
+| ≥ 3 distinct cards in 24 h (by iyzico card token/bin+last4) | +30 |
+| Device shared with a banned account | +100 |
+| ≥ 3 check-in GPS rejections (30 days) | +20 |
+| Account age < 24 h and creates a match | +10 |
+| No-show rate > 30 % with ≥ 5 seats | +20 |
+
+- score ≥ 60 → `is_on_hold`: cannot create or reserve; appears in `admin_review_queue`.
+- score ≥ 100 → `is_banned` pending review; future matches cancelled + refunded.
+- Rating rings: if two users rate each other 5★ ≥ 3 times and < 2 other raters, their mutual ratings are excluded from averages.
+
+### 9.3 Limits
+- Max 3 held seats per user at once. Max 5 payment attempts per hour.
+- OTP: 5 SMS per phone per day; 10 per IP per hour.
+- Reports: 10 per user per day.
+
+### 9.4 Reports and blocks
+ReportUser sheet reasons: Maça gelmedi · Sahte maç veya dolandırıcılık · Para ya da IBAN istedi · Kaba veya tehditkâr davranış · Diğer. Optional text, optional block. Blocking hides each other's matches and prevents joining each other's matches.
+
+---
+
+## 10. Notifications (push + in-app list)
+
+| Trigger | To | Text (tr) |
+|---|---|---|
+| threshold reached, partner | all | "Maç onaylandı · {pitch} {day} {time}" |
+| threshold reached, non-partner | organizer | "Rezervasyon zamanı · Sahayı aramak için {mm} dk'n var" |
+| booking confirmed | all | "Maç onaylandı" |
+| 1 seat left | followers of the pitch/crew members | "{pitch}'da 1 yer kaldı" |
+| match cancelled | all | "Maç iptal edildi · 15 ₺ iade edilecek" |
+| 1 h before | participants | "Maçına 1 saat kaldı · 200 ₺ nakit getirmeyi unutma" |
+| check-in open | participants | "Check-in açıldı" |
+| played | participants | "Maç nasıldı? Takımını puanla" |
+| refund done | user | "15 ₺ iade edildi" |
+| added to crew | user | "{name} seni ekibe ekledi" |
+
+---
+
+## 11. Screens (see `design/screens/*.png` and `design/html/*.html`)
+
+Auth: Splash, Welcome, PhoneEntry, OtpVerify, ProfileSetup, Permissions
+Explore: Main (list), MapView, Filters (sheet), MatchDetail
+Payment: Checkout, PaymentCard (iyzico hosted form in reality), Payment3DS, PaymentSuccess, PaymentFailed, CancelSeat (sheet)
+Social: MyMatches, Notifications, Crews, CheckIn, RateMatch
+Organizer: CreateMatch, PitchPicker, MatchPublished, BookingWindow, OrganizerManage
+Account: Profile, Settings, PaymentHistory, ReportUser (sheet)
+
+Note: in production the card form is iyzico's hosted page inside the WebView. The PaymentCard mockup shows what it roughly looks like; do not build our own card form.
+
+---
+
+## 12. Out of scope for v1
+Pitch owner web panel and owner-published slots · paying the pitch fee in app · in-app chat (use a WhatsApp group link field on the match) · guest seats · lunch/coffee groups · other cities · English UI.

@@ -1,0 +1,82 @@
+import type { MatchFormat } from './format';
+
+// Shapes mirror the database (supabase/migrations/0001_init.sql), camelCased.
+export type MatchStatus = 'open' | 'booking' | 'confirmed' | 'played' | 'disputed' | 'cancelled';
+export type ParticipantStatus = 'held' | 'reserved' | 'checked_in' | 'no_show' | 'cancelled_refund' | 'cancelled_late' | 'removed' | 'expired';
+
+export interface Person {
+  id: string;
+  firstName: string;
+  lastName: string;
+  verified?: boolean;
+}
+
+export interface Pitch {
+  id: string;
+  name: string;
+  district: string;
+  indoor: boolean;
+  isPartner: boolean;
+  pitchCount: number;
+  distanceKm: number;
+  phone: string;
+  lat: number;
+  lng: number;
+}
+
+export interface Participant {
+  person: Person;
+  status: ParticipantStatus;
+  isOrganizer?: boolean;
+  cashCollected?: boolean;
+}
+
+export interface Match {
+  id: string;
+  shareCode: string;
+  pitch: Pitch;
+  organizer: Person & { hostedCount: number; attendancePct: number; trusted: boolean };
+  startsAt: Date;
+  endsAt: Date;
+  format: MatchFormat;
+  capacity: number;
+  minPlayers: number;
+  pitchPriceKurus: number;
+  seatPriceKurus: number;
+  serviceFeeKurus: number;
+  joinDeadline: Date;
+  bookingDeadline?: Date;
+  womenOnly: boolean;
+  keeperWanted?: boolean;
+  status: MatchStatus;
+  participants: Participant[];
+}
+
+export interface Crew {
+  id: string;
+  name: string;
+  meta: string;
+  members: Person[];
+  nextMatchId?: string;
+  nextLabel?: string;
+  recurring: boolean;
+}
+
+export interface NotificationItem {
+  id: string;
+  kind: 'confirmed' | 'spot' | 'booking' | 'refund' | 'rating' | 'crew';
+  title: string;
+  body: string;
+  time: string;
+  unread: boolean;
+  section: 'today' | 'week';
+  href?: string;
+}
+
+export interface PaymentRow {
+  id: string;
+  title: string;
+  sub: string;
+  amountKurus: number;
+  status: 'paid' | 'refunded';
+}
