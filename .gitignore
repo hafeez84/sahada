@@ -1,0 +1,7 @@
+.screenshots/
+node_modules/
+.env
+.env.local
+supabase/functions/.env
+.expo/
+dist/

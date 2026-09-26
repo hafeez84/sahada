@@ -1,0 +1,23 @@
+import {
+  Banknote, Bell, Calendar, Camera, Check, ChevronLeft, ChevronRight, Clock, Compass, Copy, CreditCard, EllipsisVertical,
+  FileText, Flag, Info, Lock, LogOut, Map, MapPin, Minus, Phone, Plus, QrCode, Repeat, RotateCcw, Search, Share,
+  ShieldCheck, SlidersHorizontal, Star, Trash2, User, Users, X,
+} from 'lucide-react-native';
+import { colors } from '@/theme/tokens';
+
+const ICONS = {
+  banknote: Banknote, bell: Bell, calendar: Calendar, camera: Camera, check: Check, back: ChevronLeft, chevron: ChevronRight,
+  clock: Clock, compass: Compass, copy: Copy, card: CreditCard, more: EllipsisVertical, doc: FileText, flag: Flag, info: Info,
+  lock: Lock, logout: LogOut, map: Map, pin: MapPin, minus: Minus, phone: Phone, plus: Plus, qr: QrCode, repeat: Repeat,
+  refund: RotateCcw, search: Search, share: Share, shield: ShieldCheck, filter: SlidersHorizontal, star: Star, trash: Trash2,
+  user: User, users: Users, x: X,
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+export function Icon({ name, size = 20, color = colors.text, strokeWidth = 2, filled = false }: {
+  name: IconName; size?: number; color?: string; strokeWidth?: number; filled?: boolean;
+}) {
+  const C = ICONS[name];
+  return <C size={size} color={color} strokeWidth={filled ? 0 : strokeWidth} fill={filled ? color : 'none'} />;
+}

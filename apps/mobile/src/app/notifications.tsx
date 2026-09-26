@@ -1,0 +1,47 @@
+import { Pressable, View } from 'react-native';
+import { useRouter, type Href } from 'expo-router';
+import { Header, Icon, Screen, T, type IconName } from '@/components';
+import { colors, radii, space } from '@/theme/tokens';
+import { tr } from '@/i18n/tr';
+import { notifications } from '@/lib/mock';
+import type { NotificationItem } from '@/lib/types';
+
+const KIND: Record<NotificationItem['kind'], { icon: IconName; color: string }> = {
+  confirmed: { icon: 'check', color: colors.success },
+  spot: { icon: 'users', color: colors.accent },
+  booking: { icon: 'phone', color: colors.accent },
+  refund: { icon: 'refund', color: colors.success },
+  rating: { icon: 'star', color: colors.accent },
+  crew: { icon: 'users', color: colors.text },
+};
+
+export default function Notifications() {
+  const router = useRouter();
+  const row = (n: NotificationItem) => {
+    const k = KIND[n.kind];
+    return (
+      <Pressable key={n.id} accessibilityRole="button" onPress={() => n.href && router.push(n.href as Href)}
+        style={{ flexDirection: 'row', gap: space.md, padding: space.md, paddingLeft: 18, borderRadius: radii.lg, backgroundColor: n.unread ? colors.surface : 'transparent' }}>
+        {n.unread ? <View style={{ position: 'absolute', left: 6, top: 24, width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent }} /> : null}
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={k.icon} size={19} color={k.color} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <T v="bodyBold">{n.title}</T>
+          <T v="small">{n.body}</T>
+        </View>
+        <T v="small" style={{ fontSize: 12 }}>{n.time}</T>
+      </Pressable>
+    );
+  };
+  return (
+    <Screen style={{ gap: 6 }}>
+      <Header onBack={() => router.back()} backLabel={tr.common.back} right={<T v="smallBold" color={colors.accent} accessibilityRole="button" style={{ paddingRight: space.sm }}>{tr.notifications.markAll}</T>} />
+      <T v="h1" style={{ marginVertical: space.sm }}>{tr.notifications.title}</T>
+      <T v="label">{tr.notifications.today}</T>
+      {notifications.filter((n) => n.section === 'today').map(row)}
+      <T v="label" style={{ marginTop: space.sm }}>{tr.notifications.thisWeek}</T>
+      {notifications.filter((n) => n.section === 'week').map(row)}
+    </Screen>
+  );
+}

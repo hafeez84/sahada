@@ -1,0 +1,105 @@
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Avatar, Button, Card, Header, Icon, IconButton, InfoRow, ProgressBar, Screen, StatusChip, StickyBottomBar, T } from '@/components';
+import { colors, space } from '@/theme/tokens';
+import { tr } from '@/i18n/tr';
+import { FORMAT_LABEL, formatDayLabel, formatDuration, formatKm, formatTime, formatTRY, initials, publicName } from '@/lib/format';
+import { confirmedCount, findMatch, me } from '@/lib/mock';
+
+export default function MatchDetail() {
+  const router = useRouter();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const m = findMatch(id);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
+
+  const count = confirmedCount(m);
+  const need = Math.max(0, m.minPlayers - count);
+  const iAmIn = m.participants.some((p) => p.person.id === me.id);
+  const shown = m.participants.slice(0, 7);
+  const extra = count - shown.length;
+  const empties = m.capacity - count;
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <Screen bottomSpace={110}>
+        <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.match.detailTitle} right={<IconButton icon="share" label={tr.common.share} />} />
+        <View style={{ gap: 6 }}>
+          <T v="h1" style={{ fontSize: 40, lineHeight: 42 }}>{formatDayLabel(m.startsAt)} · {formatTime(m.startsAt)}–{formatTime(m.endsAt)}</T>
+          <T v="titleLg" style={{ fontSize: 20 }}>{m.pitch.name}</T>
+          <InfoRow icon="pin"><T v="small" style={{ fontSize: 14 }}>{m.pitch.district} · {formatKm(m.pitch.distanceKm)}</T></InfoRow>
+          <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.xs, flexWrap: 'wrap' }}>
+            <StatusChip tone="light" icon={null} label={FORMAT_LABEL[m.format]} />
+            <StatusChip tone="light" icon={null} label={m.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor} />
+            {m.pitch.isPartner ? <StatusChip label={tr.match.autoBooking} /> : null}
+          </View>
+        </View>
+        <Card>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+            <T v="bigNumber">{count}<T v="priceLg" color={colors.textMuted}>/{m.capacity}</T></T>
+            <View style={{ alignItems: 'flex-end' }}>
+              <T v="small">{tr.match.toConfirm}</T>
+              <T v="title" style={{ fontSize: 18 }}>{tr.match.morePeople(need)}</T>
+            </View>
+          </View>
+          <ProgressBar value={count / m.capacity} height={8} markerAt={m.minPlayers / m.capacity} />
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <T v="small">{tr.match.confirmsAt(m.minPlayers)}</T>
+            <T v="small">{tr.match.seatsLeft(empties)}</T>
+          </View>
+          <InfoRow icon="clock" color={colors.text}><T v="bodySemi" style={{ fontSize: 14 }}>{tr.match.deadline(formatTime(m.joinDeadline), formatDuration(m.joinDeadline.getTime() - now))}</T></InfoRow>
+          <InfoRow icon="info"><T v="small">{tr.match.refundNote(formatTRY(m.serviceFeeKurus))}</T></InfoRow>
+        </Card>
+        <View style={{ gap: 10 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <T v="title">{tr.match.players}</T>
+            <T v="small">{count}/{m.capacity}</T>
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 }}>
+            {shown.map((p, i) => (
+              <View key={p.person.id} style={{ width: '16.66%', alignItems: 'center', gap: 4 }}>
+                <Avatar text={initials(p.person.firstName, p.person.lastName)} size={44} tone={p.isOrganizer ? 'accent' : i} />
+                <T v="small" style={{ fontSize: 11 }}>{p.person.firstName}</T>
+              </View>
+            ))}
+            {extra > 0 ? (
+              <View style={{ width: '16.66%', alignItems: 'center', gap: 4 }}>
+                <Avatar text={`+${extra}`} size={44} tone={1} />
+                <T v="small" style={{ fontSize: 11 }}>{tr.common.others}</T>
+              </View>
+            ) : null}
+            {Array.from({ length: Math.min(empties, 4) }, (_, i) => (
+              <View key={`e${i}`} style={{ width: '16.66%', alignItems: 'center', gap: 4 }}>
+                <Avatar empty emptyAccent={i === 0} size={44} />
+                <T v="small" style={{ fontSize: 11 }}>{tr.common.empty}</T>
+              </View>
+            ))}
+          </View>
+        </View>
+        <Card style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
+          <Avatar text={initials(m.organizer.firstName, m.organizer.lastName)} size={40} tone="accent" />
+          <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <T v="bodyBold">{publicName(m.organizer.firstName, m.organizer.lastName)}</T>
+              {m.organizer.trusted ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <Icon name="shield" size={14} color={colors.success} />
+                  <T v="smallBold" color={colors.success} style={{ fontSize: 12 }}>{tr.match.trustedOrganizer}</T>
+                </View>
+              ) : null}
+            </View>
+            <T v="small">{tr.match.organizerStats(m.organizer.hostedCount, m.organizer.attendancePct)}</T>
+          </View>
+        </Card>
+      </Screen>
+      <StickyBottomBar row>
+        <View style={{ flex: 1, justifyContent: 'center' }}>
+          <T v="priceLg">{tr.match.payNow(formatTRY(m.serviceFeeKurus))}</T>
+          <T v="small" style={{ fontSize: 12 }}>{tr.match.cashAtPitch(formatTRY(m.seatPriceKurus))}</T>
+        </View>
+        <Button label={iAmIn ? tr.match.alreadyIn : tr.match.reserve} disabled={iAmIn} onPress={() => router.push(`/match/${m.id}/checkout`)} style={{ paddingHorizontal: 28 }} />
+      </StickyBottomBar>
+    </View>
+  );
+}

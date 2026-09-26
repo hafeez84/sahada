@@ -1,0 +1,76 @@
+// Money is integer kuruş everywhere. Format only at the UI edge.
+export function formatTRY(kurus: number): string {
+  const negative = kurus < 0;
+  const abs = Math.abs(Math.round(kurus));
+  const lira = Math.floor(abs / 100);
+  const rest = abs % 100;
+  const grouped = String(lira).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const text = rest === 0 ? grouped : `${grouped},${String(rest).padStart(2, '0')}`;
+  return `${negative ? '−' : ''}${text} ₺`;
+}
+
+// Turkey is UTC+3 all year (no DST since 2016). Shift to Istanbul wall-clock and read UTC fields.
+const ISTANBUL_OFFSET_MS = 3 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const WEEKDAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+
+const ist = (d: Date) => new Date(d.getTime() + ISTANBUL_OFFSET_MS);
+const istDayNumber = (d: Date) => Math.floor(ist(d).getTime() / DAY_MS);
+
+export function formatTime(d: Date): string {
+  const x = ist(d);
+  return `${String(x.getUTCHours()).padStart(2, '0')}:${String(x.getUTCMinutes()).padStart(2, '0')}`;
+}
+
+/** "1 Ekim" */
+export function formatDate(d: Date): string {
+  const x = ist(d);
+  return `${x.getUTCDate()} ${MONTHS[x.getUTCMonth()]}`;
+}
+
+/** "Bugün", "Yarın", weekday within 6 days ("Perşembe"), else "1 Ekim". */
+export function formatDayLabel(d: Date, now: Date = new Date()): string {
+  const diff = istDayNumber(d) - istDayNumber(now);
+  if (diff === 0) return 'Bugün';
+  if (diff === 1) return 'Yarın';
+  if (diff > 1 && diff < 7) return WEEKDAYS[ist(d).getUTCDay()];
+  return formatDate(d);
+}
+
+/** "Bugün 20:00" */
+export const formatDayTime = (d: Date, now: Date = new Date()) => `${formatDayLabel(d, now)} ${formatTime(d)}`;
+
+/** "Perşembe, 1 Ekim" */
+export const formatLongDate = (d: Date) => `${WEEKDAYS[ist(d).getUTCDay()]}, ${formatDate(d)}`;
+
+/** "1:47:12" */
+export function formatCountdown(ms: number): string {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return `${h}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** "4 sa 12 dk" / "45 dk" */
+export function formatDuration(ms: number): string {
+  const totalMin = Math.max(0, Math.floor(ms / 60000));
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return h === 0 ? `${m} dk` : `${h} sa ${m} dk`;
+}
+
+/** "1,2 km" */
+export const formatKm = (km: number) => `${km.toFixed(1).replace('.', ',')} km`;
+
+export const FORMAT_LABEL = { '5v5': "5'e 5", '6v6': "6'ya 6", '7v7': "7'ye 7", '8v8': "8'e 8" } as const;
+export type MatchFormat = keyof typeof FORMAT_LABEL;
+export const FORMAT_CAPACITY: Record<MatchFormat, number> = { '5v5': 10, '6v6': 12, '7v7': 14, '8v8': 16 };
+
+/** ceil(pitch / capacity) rounded UP to the next 5 ₺ — same rule as create_match() in SQL. */
+export const seatPriceKurus = (pitchPriceKurus: number, capacity: number) =>
+  Math.ceil(Math.ceil(pitchPriceKurus / capacity) / 500) * 500;
+
+/** "Mert K." */
+export const publicName = (first: string, last: string) => `${first} ${last.charAt(0).toLocaleUpperCase('tr-TR')}.`;
+export const initials = (first: string, last: string) => `${first.charAt(0)}${last.charAt(0)}`.toLocaleUpperCase('tr-TR');

@@ -1,0 +1,68 @@
+import { StyleSheet, View } from 'react-native';
+import { colors, radii, space } from '@/theme/tokens';
+import { tr } from '@/i18n/tr';
+import { FORMAT_LABEL, formatDayTime, formatKm, formatTime, formatTRY, initials } from '@/lib/format';
+import { confirmedCount } from '@/lib/mock';
+import type { Match } from '@/lib/types';
+import { Card } from './Card';
+import { AvatarStack } from './Avatar';
+import { Icon } from './Icon';
+import { ProgressBar } from './ProgressBar';
+import { StatusChip } from './Chip';
+import { T } from './T';
+
+export function MatchCard({ match, onPress, compact }: { match: Match; onPress?: () => void; compact?: boolean }) {
+  const count = confirmedCount(match);
+  const need = Math.max(0, match.minPlayers - count);
+  const shortName = match.pitch.name.replace(' Halı Saha', '');
+  const title = match.womenOnly ? `${shortName} · ${tr.explore.womenOnly}` : `${shortName} · ${FORMAT_LABEL[match.format]}`;
+  const meta = [tr.explore.closes(formatTime(match.joinDeadline)), formatKm(match.pitch.distanceKm), match.pitch.isPartner ? tr.explore.partner : match.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor].join(' · ');
+
+  return (
+    <Card onPress={onPress} accessibilityLabel={`${formatDayTime(match.startsAt)}, ${title}`} style={{ gap: space.md }}>
+      <View style={styles.top}>
+        <View style={{ flex: 1, gap: 3 }}>
+          <T v="cardTime">{formatDayTime(match.startsAt)}</T>
+          <T v="title" style={{ fontSize: 16 }}>{title}</T>
+          {!compact ? (
+            <View style={styles.meta}>
+              <Icon name="clock" size={13} color={colors.textMuted} />
+              <T v="small" numberOfLines={1} style={{ flex: 1 }}>{meta}</T>
+            </View>
+          ) : null}
+        </View>
+        <View style={{ alignItems: 'flex-end', gap: 2 }}>
+          <T v="price">{formatTRY(match.seatPriceKurus)}</T>
+          <T v="small" style={{ fontSize: 12 }}>+{formatTRY(match.serviceFeeKurus)} {tr.common.serviceFee}</T>
+        </View>
+      </View>
+      <View style={{ gap: 6 }}>
+        <View style={styles.between}>
+          <T v="smallBold" color={need > 0 ? colors.accent : colors.success}>{need > 0 ? tr.explore.toConfirm(need) : tr.explore.confirmed}</T>
+          <T v="small">{count}/{match.capacity}</T>
+        </View>
+        <ProgressBar value={count / match.capacity} color={need > 0 ? colors.accent : colors.success} />
+      </View>
+      <View style={styles.between}>
+        {match.keeperWanted ? (
+          <StatusChip label={tr.explore.keeperWanted} tone="accent" icon={null} />
+        ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <AvatarStack items={match.participants.slice(0, 3).map((p) => initials(p.person.firstName, p.person.lastName))} />
+            {count > 3 ? <T v="small">{tr.explore.morePlayers(count - 3)}</T> : null}
+          </View>
+        )}
+        <View style={styles.join}>
+          <T v="bodyBold" color={colors.onAccent} style={{ fontSize: 14 }}>{tr.common.join}</T>
+        </View>
+      </View>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  top: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  join: { height: 36, paddingHorizontal: 18, borderRadius: radii.sm, backgroundColor: colors.accent, justifyContent: 'center' },
+});
