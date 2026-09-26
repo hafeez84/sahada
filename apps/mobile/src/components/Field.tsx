@@ -2,10 +2,11 @@ import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { colors, fonts, radii, sizes, space } from '@/theme/tokens';
 import { T } from './T';
 
-export function Field({ label, note, focused, style, ...input }: TextInputProps & { label: string; note?: string; focused?: boolean }) {
+/** `sectionLabel` switches the label to the uppercase section style the designs use inside forms of sections. */
+export function Field({ label, note, focused, sectionLabel, style, ...input }: TextInputProps & { label: string; note?: string; focused?: boolean; sectionLabel?: boolean }) {
   return (
     <View style={{ gap: 6 }}>
-      <T v="label">{label}</T>
+      {sectionLabel ? <T v="label">{label}</T> : <T v="small" style={{ fontFamily: fonts.bodySemi }}>{label}</T>}
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors.textMuted}

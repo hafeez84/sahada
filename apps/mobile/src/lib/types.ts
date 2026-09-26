@@ -14,6 +14,7 @@ export interface Person {
 export interface Pitch {
   id: string;
   name: string;
+  city: string;
   district: string;
   indoor: boolean;
   isPartner: boolean;

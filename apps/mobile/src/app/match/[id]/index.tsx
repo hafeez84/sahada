@@ -28,7 +28,7 @@ export default function MatchDetail() {
         <View style={{ gap: 6 }}>
           <T v="h1" style={{ fontSize: 40, lineHeight: 42 }}>{formatDayLabel(m.startsAt)} · {formatTime(m.startsAt)}–{formatTime(m.endsAt)}</T>
           <T v="titleLg" style={{ fontSize: 20 }}>{m.pitch.name}</T>
-          <InfoRow icon="pin"><T v="small" style={{ fontSize: 14 }}>{m.pitch.district} · {formatKm(m.pitch.distanceKm)}</T></InfoRow>
+          <InfoRow icon="pin"><T v="small" style={{ fontSize: 14 }}>{m.pitch.district}, {m.pitch.city} · {formatKm(m.pitch.distanceKm)}</T></InfoRow>
           <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.xs, flexWrap: 'wrap' }}>
             <StatusChip tone="light" icon={null} label={FORMAT_LABEL[m.format]} />
             <StatusChip tone="light" icon={null} label={m.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor} />

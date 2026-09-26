@@ -49,7 +49,7 @@ export default function OrganizerManage() {
       </Card>
       <View>
         {players.map((p, i) => {
-          const name = `${publicName(p.person.firstName, p.person.lastName)}${p.person.id === me.id || p.isOrganizer ? ` ${tr.manage.you}` : ''}`;
+          const name = `${publicName(p.person.firstName, p.person.lastName)}${p.person.id === me.id ? ` ${tr.manage.you}` : ''}`;
           const took = !!cash[p.person.id];
           return (
             <View key={p.person.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: colors.divider }}>

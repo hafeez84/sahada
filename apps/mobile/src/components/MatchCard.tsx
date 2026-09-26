@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_LABEL, formatDayTime, formatKm, formatTime, formatTRY, initials } from '@/lib/format';
+import { FORMAT_LABEL, formatDayTime, formatDeadline, formatKm, formatTRY, initials } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import type { Match } from '@/lib/types';
 import { Card } from './Card';
@@ -16,7 +16,7 @@ export function MatchCard({ match, onPress, compact }: { match: Match; onPress?:
   const need = Math.max(0, match.minPlayers - count);
   const shortName = match.pitch.name.replace(' Halı Saha', '');
   const title = match.womenOnly ? `${shortName} · ${tr.explore.womenOnly}` : `${shortName} · ${FORMAT_LABEL[match.format]}`;
-  const meta = [tr.explore.closes(formatTime(match.joinDeadline)), formatKm(match.pitch.distanceKm), match.pitch.isPartner ? tr.explore.partner : match.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor].join(' · ');
+  const meta = [tr.explore.closes(formatDeadline(match.joinDeadline)), formatKm(match.pitch.distanceKm), match.pitch.isPartner ? tr.explore.partner : match.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor].join(' · ');
 
   return (
     <Card onPress={onPress} accessibilityLabel={`${formatDayTime(match.startsAt)}, ${title}`} style={{ gap: space.md }}>

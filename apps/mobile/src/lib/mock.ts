@@ -35,10 +35,10 @@ export const people: Record<string, Person> = {
 export const me: Person = people.mert;
 
 export const pitches: Pitch[] = [
-  { id: 'p-kayisi', name: 'Kayısı Arena Halı Saha', district: 'Battalgazi', indoor: true, isPartner: true, pitchCount: 3, distanceKm: 1.2, phone: '+904220000001', lat: 38.3552, lng: 38.3095 },
-  { id: 'p-kuzey', name: 'Kuzey Park Halı Saha', district: 'Yeşilyurt', indoor: false, isPartner: false, pitchCount: 2, distanceKm: 2.1, phone: '+904220000002', lat: 38.3621, lng: 38.3012 },
-  { id: 'p-vadi', name: 'Yeşil Vadi Halı Saha', district: 'Battalgazi', indoor: true, isPartner: false, pitchCount: 1, distanceKm: 3.8, phone: '+904220000003', lat: 38.3401, lng: 38.3301 },
-  { id: 'p-firat', name: 'Fırat Arena', district: 'Yeşilyurt', indoor: false, isPartner: false, pitchCount: 2, distanceKm: 5.0, phone: '+904220000004', lat: 38.3702, lng: 38.2851 },
+  { id: 'p-kayisi', name: 'Kayısı Arena Halı Saha', city: 'Malatya', district: 'Battalgazi', indoor: true, isPartner: true, pitchCount: 3, distanceKm: 1.2, phone: '+904220000001', lat: 38.3552, lng: 38.3095 },
+  { id: 'p-kuzey', name: 'Kuzey Park Halı Saha', city: 'Malatya', district: 'Yeşilyurt', indoor: false, isPartner: false, pitchCount: 2, distanceKm: 2.1, phone: '+904220000002', lat: 38.3621, lng: 38.3012 },
+  { id: 'p-vadi', name: 'Yeşil Vadi Halı Saha', city: 'Malatya', district: 'Battalgazi', indoor: true, isPartner: false, pitchCount: 1, distanceKm: 3.8, phone: '+904220000003', lat: 38.3401, lng: 38.3301 },
+  { id: 'p-firat', name: 'Fırat Arena', city: 'Malatya', district: 'Yeşilyurt', indoor: false, isPartner: false, pitchCount: 2, distanceKm: 5.0, phone: '+904220000004', lat: 38.3702, lng: 38.2851 },
 ];
 
 const roster = (list: Person[], organizerId: string, statuses: Partial<Record<string, Participant['status']>> = {}, cash: string[] = []): Participant[] =>

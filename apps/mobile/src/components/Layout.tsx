@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, sizes, space } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
@@ -10,12 +11,13 @@ export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomS
   children: React.ReactNode; scroll?: boolean; pad?: number; bottomSpace?: number; background?: React.ReactNode; style?: StyleProp<ViewStyle>;
 }) {
   const insets = useSafeAreaInsets();
-  const inner = [{ paddingTop: insets.top + space.sm, paddingHorizontal: pad, paddingBottom: bottomSpace + insets.bottom + space.xl, gap: space.lg }, style];
+  // flexGrow lets a <Spacer /> push trailing content to the bottom, as the designs' `flex-grow: 1` does.
+  const inner = [{ flexGrow: 1, paddingTop: insets.top + space.sm, paddingHorizontal: pad, paddingBottom: bottomSpace + insets.bottom + space.xl, gap: space.lg }, style];
   return (
     <View style={styles.root}>
       {background ? <View style={StyleSheet.absoluteFill}>{background}</View> : null}
       {scroll ? (
-        <ScrollView contentContainerStyle={inner} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView>
+        <ScrollView contentContainerStyle={inner} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>{children}</ScrollView>
       ) : (
         <View style={[{ flex: 1 }, inner]}>{children}</View>
       )}
@@ -25,31 +27,60 @@ export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomS
 
 /** Top bar: round back/close button, optional title and right slot. */
 export function Header({ onBack, backIcon = 'back', title, right, backLabel, bigTitle }: {
-  onBack?: () => void; backIcon?: IconName; title?: string; right?: React.ReactNode; backLabel: string; bigTitle?: boolean;
+  onBack?: () => void; backIcon?: IconName; title?: React.ReactNode; right?: React.ReactNode; backLabel: string; bigTitle?: boolean;
 }) {
+  const centred = right ? ({ textAlign: 'center' } as const) : null;
   return (
     <View style={styles.header}>
       {onBack ? <IconButton icon={backIcon} label={backLabel} onPress={onBack} /> : null}
-      {bigTitle ? <T v="h1Sm" style={{ flex: 1, fontSize: 28 }}>{title ?? ''}</T> : <T v="bodySemi" style={{ flex: 1, fontSize: 16 }}>{title ?? ''}</T>}
+      {/* With an action on both sides the designs centre the title; otherwise it sits next to the back button. */}
+      {typeof title !== 'string' && title ? (
+        <View style={{ flex: 1 }}>{title}</View>
+      ) : bigTitle ? (
+        <T v="h1Sm" style={[{ flex: 1, fontSize: 28 }, centred]}>{title ?? ''}</T>
+      ) : (
+        <T v="bodySemi" numberOfLines={1} style={[{ flex: 1, fontSize: 16 }, centred]}>{title ?? ''}</T>
+      )}
       {right}
     </View>
   );
 }
 
+/** Keyboard height, so the sticky action bar can sit above the keyboard instead of under it. */
+function useKeyboardHeight() {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const ios = Platform.OS === 'ios';
+    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (e) => setHeight(e.endCoordinates.height));
+    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setHeight(0));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+  return height;
+}
+
 /** Sticky bottom bar for the primary action. */
 export function StickyBottomBar({ children, background = colors.tabBar, row }: { children: React.ReactNode; background?: string; row?: boolean }) {
   const insets = useSafeAreaInsets();
+  const keyboard = useKeyboardHeight();
+  // The home-indicator inset is already inside the keyboard frame, so drop it while the keyboard is up.
+  // The designs allow ~28pt under the action; the home-indicator inset already covers that.
+  const paddingBottom = keyboard > 0 ? space.md : Math.max(insets.bottom, space.xxl);
   return (
-    <View style={[styles.bottom, { backgroundColor: background, paddingBottom: Math.max(insets.bottom, space.md) + space.md, flexDirection: row ? 'row' : 'column' }]}>
+    <View style={[styles.bottom, { bottom: keyboard, backgroundColor: background, paddingBottom, flexDirection: row ? 'row' : 'column' }]}>
       {children}
     </View>
   );
 }
 
+/** Eats the leftover vertical space, pushing what follows to the bottom of the screen. */
+export function Spacer() {
+  return <View style={{ flexGrow: 1 }} />;
+}
+
 export function InfoRow({ icon, children, right, color = colors.textMuted }: { icon: IconName; children: React.ReactNode; right?: React.ReactNode; color?: string }) {
   return (
     <View style={styles.info}>
-      <Icon name={icon} size={17} color={color} />
+      <View style={{ marginTop: 2 }}><Icon name={icon} size={17} color={color} /></View>
       <View style={{ flex: 1 }}>{children}</View>
       {right}
     </View>
@@ -78,6 +109,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginHorizontal: -8, marginBottom: -space.xs },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.xl, paddingTop: space.md, gap: 10, borderTopWidth: 1, borderTopColor: colors.divider },
-  info: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  // flex-start like the designs, so the icon stays on the first line when the text wraps.
+  info: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   notice: { flexDirection: 'row', gap: space.sm, padding: 14, borderRadius: 12, alignItems: 'flex-start' },
 });

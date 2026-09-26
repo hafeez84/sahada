@@ -41,8 +41,17 @@ export function formatDayLabel(d: Date, now: Date = new Date()): string {
 /** "Bugün 20:00" */
 export const formatDayTime = (d: Date, now: Date = new Date()) => `${formatDayLabel(d, now)} ${formatTime(d)}`;
 
+/** Join deadline: "17:00" when it falls today, "yarın 18:00" / "salı 18:00" otherwise. */
+export const formatDeadline = (d: Date, now: Date = new Date()) => {
+  const label = formatDayLabel(d, now);
+  return label === 'Bugün' ? formatTime(d) : `${lowerTR(label)} ${formatTime(d)}`;
+};
+
 /** "Perşembe, 1 Ekim" */
 export const formatLongDate = (d: Date) => `${WEEKDAYS[ist(d).getUTCDay()]}, ${formatDate(d)}`;
+
+/** "Perşembe 1 Ekim, 21:00" — no comma after the weekday, unlike formatLongDate. */
+export const formatLongDateTime = (d: Date) => `${WEEKDAYS[ist(d).getUTCDay()]} ${formatDate(d)}, ${formatTime(d)}`;
 
 /** "1:47:12" */
 export function formatCountdown(ms: number): string {
@@ -71,6 +80,11 @@ export const FORMAT_CAPACITY: Record<MatchFormat, number> = { '5v5': 10, '6v6': 
 export const seatPriceKurus = (pitchPriceKurus: number, capacity: number) =>
   Math.ceil(Math.ceil(pitchPriceKurus / capacity) / 500) * 500;
 
+// Turkish casing. The only letters the default (en) mapping gets wrong are the dotted/dotless i,
+// and Hermes ignores the locale argument of toLocaleUpperCase, so map those two by hand.
+export const upperTR = (s: string) => s.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase();
+export const lowerTR = (s: string) => s.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
+
 /** "Mert K." */
-export const publicName = (first: string, last: string) => `${first} ${last.charAt(0).toLocaleUpperCase('tr-TR')}.`;
-export const initials = (first: string, last: string) => `${first.charAt(0)}${last.charAt(0)}`.toLocaleUpperCase('tr-TR');
+export const publicName = (first: string, last: string) => `${first} ${upperTR(last.charAt(0))}.`;
+export const initials = (first: string, last: string) => upperTR(`${first.charAt(0)}${last.charAt(0)}`);

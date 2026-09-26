@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Checkbox, Header, Icon, InfoRow, NoticeBox, Screen, StatusChip, StickyBottomBar, T } from '@/components';
-import { colors, space } from '@/theme/tokens';
+import { Button, Card, Checkbox, Header, Icon, InfoRow, NoticeBox, Screen, StickyBottomBar, T } from '@/components';
+import { colors, radii, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatTime, formatTRY } from '@/lib/format';
 import { confirmedCount, findMatch } from '@/lib/mock';
@@ -33,13 +33,14 @@ export default function Checkout() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen bottomSpace={110} style={{ gap: 14 }}>
-        <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.checkout.title} bigTitle />
+        <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.checkout.title} />
         <Card style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14 }}>
           <View style={{ gap: 2 }}>
             <T v="bodyBold" style={{ fontSize: 16 }}>{m.pitch.name.replace(' Halı Saha', '')} · {FORMAT_LABEL[m.format]}</T>
             <T v="small">{formatDayTime(m.startsAt)}–{formatTime(m.endsAt)} · {m.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor}</T>
           </View>
-          <StatusChip tone="light" icon={null} label={`${confirmedCount(m)}/${m.capacity}`} />
+          {/* Filled seat-count pill (design uses surface2 with no border here, unlike StatusChip). */}
+          <View style={styles.seats}><T v="smallBold">{confirmedCount(m)}/{m.capacity}</T></View>
         </Card>
         <T v="title" style={{ fontSize: 18 }}>{tr.checkout.howPaid}</T>
         <Card style={{ gap: 6 }}>
@@ -68,3 +69,7 @@ export default function Checkout() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  seats: { height: sizes.statusChip, paddingHorizontal: 10, borderRadius: radii.pill, backgroundColor: colors.surface2, justifyContent: 'center' },
+});

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button, Chip, ChipRow, Field, Header, Icon, Screen, Segmented, Stack, StepIndicator, StickyBottomBar, T } from '@/components';
-import { colors, sizes } from '@/theme/tokens';
+import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 
 export default function ProfileSetup() {
@@ -14,7 +14,7 @@ export default function ProfileSetup() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Screen pad={sizes.authPad} bottomSpace={110} style={{ gap: 14 }}>
+      <Screen pad={sizes.authPad} bottomSpace={110} style={{ gap: space.md }}>
         <Header onBack={() => router.back()} backLabel={tr.common.back} right={<StepIndicator step={2} />} />
         <T v="h1">{tr.auth.profileTitle}</T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
@@ -23,7 +23,7 @@ export default function ProfileSetup() {
           </Pressable>
           <T v="small" style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>{tr.auth.photoNote}</T>
         </View>
-        <Field label={tr.auth.fullName} value={name} onChangeText={setName} placeholder={tr.auth.fullNamePlaceholder} autoComplete="name" textContentType="name" note={tr.auth.fullNameNote} />
+        <Field sectionLabel label={tr.auth.fullName} value={name} onChangeText={setName} placeholder={tr.auth.fullNamePlaceholder} autoComplete="name" textContentType="name" note={tr.auth.fullNameNote} />
         <Stack gap={6}>
           <T v="label">{tr.auth.city}</T>
           <Pressable accessibilityRole="button" accessibilityLabel={`${tr.auth.city}: Malatya`} style={styles.select}>

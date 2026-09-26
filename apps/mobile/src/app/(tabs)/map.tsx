@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Icon, MatchCard, SearchInput, Segmented, T } from '@/components';
+import { Icon, ProgressBar, SearchInput, Segmented, T } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { FORMAT_LABEL, formatDayTime, formatKm, formatTRY } from '@/lib/format';
 import { confirmedCount, matches } from '@/lib/mock';
+import type { Match } from '@/lib/types';
 
 const MALATYA = { latitude: 38.3552, longitude: 38.3095, latitudeDelta: 0.06, longitudeDelta: 0.06 };
 
@@ -37,17 +39,49 @@ export default function MapScreen() {
         })}
       </MapView>
       <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
-        <SearchInput label={tr.explore.mapSearch} placeholder={tr.explore.mapSearch} left={<Icon name="search" size={18} color={colors.textMuted} />} />
+        {/* SearchInput takes flex:1, so it needs a row parent to stretch sideways instead of down. */}
+        <View style={{ flexDirection: 'row' }}>
+          <SearchInput label={tr.explore.mapSearch} placeholder={tr.explore.mapSearch} left={<Icon name="search" size={18} color={colors.textMuted} />} />
+        </View>
         <View style={{ width: 190 }}>
           <Segmented compact items={[tr.explore.list, tr.explore.map]} value={1} onChange={(i) => i === 0 && router.back()} />
         </View>
       </View>
-      {sel ? (
-        <View style={styles.card}>
-          <MatchCard compact match={sel} onPress={() => router.push(`/match/${sel.id}`)} />
-        </View>
-      ) : null}
+      {sel ? <SelectedPitchCard match={sel} onPress={() => router.push(`/match/${sel.id}`)} /> : null}
     </View>
+  );
+}
+
+/** The card that floats over the map for the selected pin — denser than the list's MatchCard. */
+function SelectedPitchCard({ match, onPress }: { match: Match; onPress: () => void }) {
+  const count = confirmedCount(match);
+  const need = Math.max(0, match.minPlayers - count);
+  const shortName = match.pitch.name.replace(' Halı Saha', '');
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${formatDayTime(match.startsAt)}, ${shortName}`}
+      onPress={onPress}
+      style={styles.card}
+    >
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: space.md }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <T v="cardTime">{formatDayTime(match.startsAt)}</T>
+          <T v="bodySemi" numberOfLines={1}>{shortName} · {FORMAT_LABEL[match.format]} · {formatKm(match.pitch.distanceKm)}</T>
+        </View>
+        <T v="price">{formatTRY(match.seatPriceKurus)}</T>
+      </View>
+      <ProgressBar value={count / match.capacity} color={need > 0 ? colors.accent : colors.success} />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.md }}>
+        <T v="smallBold" color={need > 0 ? colors.accent : colors.success} numberOfLines={1} style={{ flex: 1 }}>
+          {need > 0 ? tr.explore.toConfirm(need) : tr.explore.confirmed} · {count}/{match.capacity}
+        </T>
+        <View style={styles.join}>
+          <T v="bodyBold" color={colors.onAccent} style={{ fontSize: 14 }}>{tr.common.join}</T>
+        </View>
+      </View>
+    </Pressable>
   );
 }
 
@@ -55,5 +89,6 @@ const styles = StyleSheet.create({
   top: { paddingHorizontal: space.lg, gap: 10 },
   pin: { height: 30, paddingHorizontal: 10, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong, justifyContent: 'center' },
   pinOn: { height: 36, paddingHorizontal: 12, backgroundColor: colors.accent, borderWidth: 3, borderColor: colors.text },
-  card: { position: 'absolute', left: space.lg, right: space.lg, bottom: space.lg },
+  card: { position: 'absolute', left: space.lg, right: space.lg, bottom: space.lg, paddingVertical: 14, paddingHorizontal: space.lg, borderRadius: radii.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: 10 },
+  join: { height: 34, paddingHorizontal: space.lg, borderRadius: radii.sm, backgroundColor: colors.accent, justifyContent: 'center' },
 });

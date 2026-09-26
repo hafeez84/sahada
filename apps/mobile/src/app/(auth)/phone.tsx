@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Checkbox, Header, Icon, Screen, Stack, StickyBottomBar, T } from '@/components';
+import { Button, Checkbox, Header, Icon, Screen, Spacer, Stack, StickyBottomBar, T } from '@/components';
 import { colors, fonts, radii, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 
@@ -45,7 +45,7 @@ export default function PhoneEntry() {
           <Icon name="shield" size={16} color={colors.success} />
           <T v="small" color={colors.success} style={{ flex: 1 }}>{tr.auth.oneAccount}</T>
         </View>
-        <View style={{ height: space.xxl }} />
+        <Spacer />
         <Checkbox checked={kvkk} onChange={setKvkk} accessibilityLabel={`${tr.auth.kvkkA} ${tr.auth.termsA}`}>
           <T v="body" style={{ fontSize: 14, lineHeight: 20 }}>
             <T v="bodyBold" style={styles.link}>{tr.auth.kvkkA}</T>{tr.auth.kvkkB}

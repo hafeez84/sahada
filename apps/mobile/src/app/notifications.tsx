@@ -6,12 +6,12 @@ import { tr } from '@/i18n/tr';
 import { notifications } from '@/lib/mock';
 import type { NotificationItem } from '@/lib/types';
 
-const KIND: Record<NotificationItem['kind'], { icon: IconName; color: string }> = {
+const KIND: Record<NotificationItem['kind'], { icon: IconName; color: string; filled?: boolean }> = {
   confirmed: { icon: 'check', color: colors.success },
   spot: { icon: 'users', color: colors.accent },
   booking: { icon: 'phone', color: colors.accent },
   refund: { icon: 'refund', color: colors.success },
-  rating: { icon: 'star', color: colors.accent },
+  rating: { icon: 'star', color: colors.accent, filled: true },
   crew: { icon: 'users', color: colors.text },
 };
 
@@ -24,7 +24,7 @@ export default function Notifications() {
         style={{ flexDirection: 'row', gap: space.md, padding: space.md, paddingLeft: 18, borderRadius: radii.lg, backgroundColor: n.unread ? colors.surface : 'transparent' }}>
         {n.unread ? <View style={{ position: 'absolute', left: 6, top: 24, width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent }} /> : null}
         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={k.icon} size={19} color={k.color} />
+          <Icon name={k.icon} size={19} color={k.color} filled={k.filled} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <T v="bodyBold">{n.title}</T>
