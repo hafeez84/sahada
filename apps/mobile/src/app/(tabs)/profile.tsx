@@ -21,7 +21,7 @@ export default function Profile() {
     <Screen bottomSpace={space.lg} style={{ gap: 18 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.md }}>
         <T v="h1">{tr.profile.title}</T>
-        <IconButton icon="filter" label={tr.common.settings} onPress={() => router.push('/settings')} />
+        <IconButton icon="settings" label={tr.common.settings} onPress={() => router.push('/settings')} />
       </View>
       <Card style={{ borderRadius: radii.xl, padding: 18, gap: space.lg }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>

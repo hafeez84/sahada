@@ -13,8 +13,8 @@ const V: Record<Variant, { bg: string; fg: string; border?: string }> = {
   ghost: { bg: 'transparent', fg: colors.textMuted },
 };
 
-export function Button({ label, onPress, variant = 'primary', icon, disabled, loading, small, style, accessibilityLabel }: {
-  label: string; onPress?: () => void; variant?: Variant; icon?: IconName; disabled?: boolean; loading?: boolean;
+export function Button({ label, onPress, variant = 'primary', icon, iconRight, disabled, loading, small, style, accessibilityLabel }: {
+  label: string; onPress?: () => void; variant?: Variant; icon?: IconName; iconRight?: IconName; disabled?: boolean; loading?: boolean;
   small?: boolean; style?: StyleProp<ViewStyle>; accessibilityLabel?: string;
 }) {
   const v = V[variant];
@@ -38,6 +38,7 @@ export function Button({ label, onPress, variant = 'primary', icon, disabled, lo
         <View style={styles.row}>
           {icon ? <Icon name={icon} size={18} color={v.fg} /> : null}
           <T v="button" color={v.fg} style={small ? { fontSize: 15 } : undefined}>{label}</T>
+          {iconRight ? <Icon name={iconRight} size={18} color={v.fg} /> : null}
         </View>
       )}
     </Pressable>

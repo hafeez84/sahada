@@ -1,4 +1,4 @@
-import { formatTRY, formatTime, formatDayLabel, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials } from './format';
+import { formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR } from './format';
 
 describe('formatTRY', () => {
   it('formats whole lira without decimals', () => {
@@ -41,6 +41,15 @@ describe('misc', () => {
   it('seat price rounds up to 5 ₺', () => {
     expect(seatPriceKurus(280000, 14)).toBe(20000);
     expect(seatPriceKurus(280000, 12)).toBe(23500);
+  });
+  it('uppercases the Turkish way', () => {
+    expect(upperTR('Yakındaki maçlar')).toBe('YAKINDAKİ MAÇLAR');
+    expect(upperTR('Yerini ayır')).toBe('YERİNİ AYIR');
+  });
+  it('qualifies a join deadline that is not today', () => {
+    const now = new Date('2026-09-26T09:00:00Z');
+    expect(formatDeadline(new Date('2026-09-26T14:00:00Z'), now)).toBe('17:00');
+    expect(formatDeadline(new Date('2026-09-27T15:00:00Z'), now)).toBe('yarın 18:00');
   });
   it('public name and initials (Turkish casing)', () => {
     expect(publicName('Mert', 'kaya')).toBe('Mert K.');

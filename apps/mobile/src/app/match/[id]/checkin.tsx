@@ -14,7 +14,7 @@ export default function CheckIn() {
   // Phase 6: expo-camera barcode scanning → check_in(match_id, code); GPS → check_in(match_id, null, lat, lng)
   return (
     <Screen>
-      <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.checkin.title} />
+      <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.checkin.title} bigTitle />
       <View style={{ gap: 6 }}>
         <StatusChip label={tr.checkin.confirmed} />
         <T v="titleLg" style={{ fontSize: 20 }}>{m.pitch.name.replace(' Halı Saha', '')} · {formatDayTime(m.startsAt)}</T>
@@ -42,7 +42,7 @@ export default function CheckIn() {
         </View>
         <ProgressBar value={arrived / m.capacity} color={colors.success} />
       </View>
-      <Button variant="secondary" label={tr.checkin.rate} onPress={() => router.push(`/match/${m.id}/rate`)} />
+      <Button variant="secondary" iconRight="chevron" label={tr.checkin.rate} onPress={() => router.push(`/match/${m.id}/rate`)} />
     </Screen>
   );
 }

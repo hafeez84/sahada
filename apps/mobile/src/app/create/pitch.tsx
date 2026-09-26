@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { Button, Card, Chip, ChipRow, Header, Icon, Screen, SearchInput, StatusChip, StickyBottomBar, T } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { formatKm } from '@/lib/format';
+import { formatKm, lowerTR } from '@/lib/format';
 import { pitches } from '@/lib/mock';
 
 export default function PitchPicker() {
@@ -26,7 +26,7 @@ export default function PitchPicker() {
             </View>
             <View style={{ flex: 1, gap: 4 }}>
               <T v="bodyBold">{p.name}</T>
-              <T v="small">{formatKm(p.distanceKm)} · {p.indoor ? tr.explore.indoor : tr.explore.outdoor} · {p.pitchCount} {tr.create.pitch.toLocaleLowerCase('tr-TR')}</T>
+              <T v="small">{formatKm(p.distanceKm)} · {p.indoor ? tr.explore.indoorShort : tr.explore.outdoorShort} · {p.pitchCount} {lowerTR(tr.create.pitch)}</T>
               {p.isPartner ? <StatusChip label={tr.match.autoBooking} /> : (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <Icon name="phone" size={13} color={colors.textMuted} />

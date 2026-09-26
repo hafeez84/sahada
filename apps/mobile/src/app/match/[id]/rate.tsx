@@ -18,7 +18,7 @@ export default function RateMatch() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen bottomSpace={110} style={{ gap: 14 }}>
-        <Header onBack={() => router.back()} backIcon="x" backLabel={tr.common.close} title={`${m.pitch.name.replace(' Halı Saha', '')} · ${formatDayTime(m.startsAt)}`} />
+        <Header onBack={() => router.back()} backIcon="x" backLabel={tr.common.close} title={<T v="small" style={{ fontSize: 14 }}>{m.pitch.name.replace(' Halı Saha', '')} · {formatDayTime(m.startsAt)}</T>} />
         <T v="h1" style={{ fontSize: 34 }}>{tr.rate.title}</T>
         <T v="muted" style={{ fontSize: 14 }}>{tr.rate.intro}</T>
         {mates.map((p, idx) => {
