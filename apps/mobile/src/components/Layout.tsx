@@ -11,8 +11,12 @@ export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomS
   children: React.ReactNode; scroll?: boolean; pad?: number; bottomSpace?: number; background?: React.ReactNode; style?: StyleProp<ViewStyle>;
 }) {
   const insets = useSafeAreaInsets();
+  const keyboard = useKeyboardHeight();
+  // iOS gets this from automaticallyAdjustKeyboardInsets; on Android the room has to be made by hand
+  // so the ScrollView can scroll a focused field out from under the keyboard.
+  const keyboardSpace = Platform.OS === 'android' && keyboard > 0 ? keyboard + insets.bottom : 0;
   // flexGrow lets a <Spacer /> push trailing content to the bottom, as the designs' `flex-grow: 1` does.
-  const inner = [{ flexGrow: 1, paddingTop: insets.top + space.sm, paddingHorizontal: pad, paddingBottom: bottomSpace + insets.bottom + space.xl, gap: space.lg }, style];
+  const inner = [{ flexGrow: 1, paddingTop: insets.top + space.sm, paddingHorizontal: pad, paddingBottom: bottomSpace + insets.bottom + space.xl + keyboardSpace, gap: space.lg }, style];
   return (
     <View style={styles.root}>
       {background ? <View style={StyleSheet.absoluteFill}>{background}</View> : null}
@@ -46,7 +50,7 @@ export function Header({ onBack, backIcon = 'back', title, right, backLabel, big
   );
 }
 
-/** Keyboard height, so the sticky action bar can sit above the keyboard instead of under it. */
+/** Keyboard height, so the sticky action bar sits above the keyboard instead of under it. */
 function useKeyboardHeight() {
   const [height, setHeight] = useState(0);
   useEffect(() => {
@@ -62,11 +66,13 @@ function useKeyboardHeight() {
 export function StickyBottomBar({ children, background = colors.tabBar, row }: { children: React.ReactNode; background?: string; row?: boolean }) {
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
-  // The home-indicator inset is already inside the keyboard frame, so drop it while the keyboard is up.
-  // The designs allow ~28pt under the action; the home-indicator inset already covers that.
+  // Android reports the keyboard height without the navigation-bar inset, but the root view is
+  // edge-to-edge, so that inset has to be added back. iOS already includes the home indicator.
+  const lift = keyboard > 0 ? keyboard + (Platform.OS === 'android' ? insets.bottom : 0) : 0;
+  // The designs allow ~28pt under the action; the bottom inset already covers that.
   const paddingBottom = keyboard > 0 ? space.md : Math.max(insets.bottom, space.xxl);
   return (
-    <View style={[styles.bottom, { bottom: keyboard, backgroundColor: background, paddingBottom, flexDirection: row ? 'row' : 'column' }]}>
+    <View style={[styles.bottom, { bottom: lift, backgroundColor: background, paddingBottom, flexDirection: row ? 'row' : 'column' }]}>
       {children}
     </View>
   );
