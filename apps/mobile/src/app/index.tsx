@@ -4,19 +4,26 @@ import { useRouter } from 'expo-router';
 import { LogoMark, PitchLinesBackground, T } from '@/components';
 import { colors, fonts, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { useAuthState } from '@/lib/auth';
 
-// Phase 2: route to (auth) or (tabs) based on the Supabase session.
 export default function Splash() {
   const router = useRouter();
+  const auth = useAuthState();
+
+  // Hold the splash until the session is known, then send the user where they belong.
+  // The minimum dwell stops the logo flashing past on a warm start.
   useEffect(() => {
-    const t = setTimeout(() => router.replace('/welcome'), 1400);
+    if (auth.status === 'loading') return;
+    const target =
+      auth.status === 'ready' ? '/explore' : auth.status === 'needsProfile' ? '/profile-setup' : '/welcome';
+    const t = setTimeout(() => router.replace(target), 600);
     return () => clearTimeout(t);
-  }, [router]);
+  }, [auth.status, router]);
 
   return (
     <View style={styles.root}>
       <PitchLinesBackground />
-      <Pressable accessibilityRole="button" accessibilityLabel={tr.common.continue} onPress={() => router.replace('/welcome')} style={styles.center}>
+      <Pressable accessibilityRole="button" accessibilityLabel={tr.common.continue} onPress={() => auth.status === 'signedOut' && router.replace('/welcome')} style={styles.center}>
         <LogoMark size={104} />
         <T style={styles.word}>{tr.brand.name}</T>
         <T v="muted" style={{ fontSize: 17 }}>{tr.brand.tagline}</T>

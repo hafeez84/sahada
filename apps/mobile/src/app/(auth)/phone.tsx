@@ -4,14 +4,37 @@ import { useRouter } from 'expo-router';
 import { Button, Checkbox, Header, Icon, Screen, Spacer, Stack, StickyBottomBar, T } from '@/components';
 import { colors, fonts, radii, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { supabase, toE164 } from '@/lib/supabase';
 
 export default function PhoneEntry() {
   const router = useRouter();
   const [phone, setPhone] = useState('');
   const [kvkk, setKvkk] = useState(false);
   const [marketing, setMarketing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const digits = phone.replace(/\D/g, '');
   const valid = /^5\d{9}$/.test(digits) && kvkk;
+
+  const sendCode = async () => {
+    setBusy(true);
+    setError(null);
+    const e164 = toE164(digits);
+    // Server decides whether this number is allowed another SMS (SPEC §3, §9.3).
+    const gate = await supabase.rpc('otp_can_send', { p_phone: e164 });
+    if (gate.error) {
+      setBusy(false);
+      setError(gate.error.message.includes('otp_locked_out') ? tr.auth.otpLockedOut : tr.auth.otpDailyCap);
+      return;
+    }
+    const { error: sendError } = await supabase.auth.signInWithOtp({ phone: e164 });
+    setBusy(false);
+    if (sendError) {
+      setError(tr.auth.otpSendFailed);
+      return;
+    }
+    router.push({ pathname: '/otp', params: { phone: digits, marketing: marketing ? '1' : '0' } });
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -45,6 +68,7 @@ export default function PhoneEntry() {
           <Icon name="shield" size={16} color={colors.success} />
           <T v="small" color={colors.success} style={{ flex: 1 }}>{tr.auth.oneAccount}</T>
         </View>
+        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
         <Spacer />
         <Checkbox checked={kvkk} onChange={setKvkk} accessibilityLabel={`${tr.auth.kvkkA} ${tr.auth.termsA}`}>
           <T v="body" style={{ fontSize: 14, lineHeight: 20 }}>
@@ -57,7 +81,7 @@ export default function PhoneEntry() {
         </Checkbox>
       </Screen>
       <StickyBottomBar>
-        <Button label={tr.auth.sendCode} disabled={!valid} onPress={() => router.push({ pathname: '/otp', params: { phone: digits } })} />
+        <Button label={tr.auth.sendCode} disabled={!valid} loading={busy} onPress={sendCode} />
       </StickyBottomBar>
     </View>
   );

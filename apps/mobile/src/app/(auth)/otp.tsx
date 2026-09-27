@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Header, InfoRow, OtpInput, Screen, StickyBottomBar, T } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { supabase, toE164 } from '@/lib/supabase';
 
 function mask(digits?: string) {
   const d = digits && digits.length === 10 ? digits : '5320000047';
@@ -12,7 +13,7 @@ function mask(digits?: string) {
 
 export default function OtpVerify() {
   const router = useRouter();
-  const { phone } = useLocalSearchParams<{ phone?: string }>();
+  const { phone, marketing } = useLocalSearchParams<{ phone?: string; marketing?: string }>();
   const [code, setCode] = useState('');
   const [left, setLeft] = useState(42);
 
@@ -21,8 +22,34 @@ export default function OtpVerify() {
     return () => clearInterval(t);
   }, []);
 
-  // Phase 2: supabase.auth.verifyOtp({ phone, token: code, type: 'sms' })
-  const verify = () => router.push('/profile-setup');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const verify = async () => {
+    if (!phone) return;
+    setBusy(true);
+    setError(null);
+    const e164 = toE164(phone);
+    const { data, error: verifyError } = await supabase.auth.verifyOtp({ phone: e164, token: code, type: 'sms' });
+
+    if (verifyError) {
+      // Three wrong codes lock the number for 10 minutes; the server owns the counter.
+      const { data: seconds } = await supabase.rpc('otp_record_failure', { p_phone: e164 });
+      setBusy(false);
+      setCode('');
+      setError(seconds && seconds > 0 ? tr.auth.otpLockedOut : tr.auth.otpWrong);
+      return;
+    }
+
+    await supabase.rpc('otp_clear', { p_phone: e164 });
+
+    // Sign-up creates the auth user here, so a missing profile means onboarding is unfinished.
+    const { data: profile } = await supabase
+      .from('profiles').select('id').eq('id', data.session!.user.id).is('deleted_at', null).maybeSingle();
+    setBusy(false);
+    if (profile) router.replace('/explore');
+    else router.replace({ pathname: '/profile-setup', params: { marketing: marketing ?? '0' } });
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -42,12 +69,13 @@ export default function OtpVerify() {
           )}
         </InfoRow>
         <T v="bodySemi" style={{ fontSize: 14, textDecorationLine: 'underline' }} accessibilityRole="link">{tr.auth.voiceCall}</T>
+        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
         <View style={{ marginTop: space.sm }}>
           <InfoRow icon="info"><T v="small">{tr.auth.lockoutNote}</T></InfoRow>
         </View>
       </Screen>
       <StickyBottomBar>
-        <Button label={tr.auth.verify} disabled={code.length < 6} onPress={verify} />
+        <Button label={tr.auth.verify} disabled={code.length < 6} loading={busy} onPress={verify} />
       </StickyBottomBar>
     </View>
   );
