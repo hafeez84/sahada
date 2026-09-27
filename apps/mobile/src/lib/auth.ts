@@ -1,0 +1,50 @@
+import { useEffect, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { supabase } from './supabase';
+
+export type AuthState =
+  | { status: 'loading' }
+  | { status: 'signedOut' }
+  /** Signed in but ProfileSetup was never completed — onboarding must finish. */
+  | { status: 'needsProfile'; session: Session }
+  | { status: 'ready'; session: Session };
+
+/**
+ * Where the user belongs right now. A session alone is not enough: sign-up creates the auth
+ * user at OTP time, so the profile row is what distinguishes a new user from a returning one.
+ */
+export function useAuthState(): AuthState {
+  const [state, setState] = useState<AuthState>({ status: 'loading' });
+
+  useEffect(() => {
+    let active = true;
+
+    const resolve = async (session: Session | null) => {
+      if (!session) {
+        if (active) setState({ status: 'signedOut' });
+        return;
+      }
+      const { data } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('id', session.user.id)
+        .is('deleted_at', null)
+        .maybeSingle();
+      if (active) setState({ status: data ? 'ready' : 'needsProfile', session });
+    };
+
+    supabase.auth.getSession().then(({ data }) => resolve(data.session));
+    // onAuthStateChange emits INITIAL_SESSION synchronously while subscribing, so the callback
+    // can run before this component has finished mounting; defer it out of that window.
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      queueMicrotask(() => resolve(session));
+    });
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  return state;
+}

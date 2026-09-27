@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Header, Icon, Screen, Switch, T, type IconName } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { supabase } from '@/lib/supabase';
 
-function Row({ icon, label, value, valueColor, href, danger, last }: { icon: IconName; label: string; value?: string; valueColor?: string; href?: Href; danger?: boolean; last?: boolean }) {
+function Row({ icon, label, value, valueColor, href, onPress, danger, last }: { icon: IconName; label: string; value?: string; valueColor?: string; href?: Href; onPress?: () => void; danger?: boolean; last?: boolean }) {
   const router = useRouter();
   return (
-    <Pressable accessibilityRole="button" onPress={() => href && router.push(href)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 50, paddingHorizontal: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.divider }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => (onPress ? onPress() : href && router.push(href))} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 50, paddingHorizontal: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.divider }}>
       <Icon name={icon} size={19} color={colors.textMuted} />
       <T v="bodySemi" color={danger ? colors.accent : colors.text} style={{ flex: 1 }}>{label}</T>
       {value ? <T v="small" color={valueColor ?? colors.textMuted} style={{ fontSize: 14 }}>{value}</T> : null}
@@ -28,6 +29,28 @@ function Group({ title, children }: { title?: string; children: React.ReactNode 
 
 export default function Settings() {
   const router = useRouter();
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    router.replace('/welcome');
+  };
+
+  // App Store requires in-app deletion (SPEC §3). The RPC anonymises rather than erases,
+  // because payment rows have to survive for accounting.
+  const confirmDelete = () =>
+    Alert.alert(tr.settings.deleteTitle, tr.settings.deleteBody, [
+      { text: tr.common.cancel, style: 'cancel' },
+      {
+        text: tr.settings.deleteConfirm,
+        style: 'destructive',
+        onPress: async () => {
+          const { error } = await supabase.rpc('delete_account');
+          if (error) { Alert.alert(tr.settings.deleteFailed); return; }
+          await supabase.auth.signOut();
+          router.replace('/welcome');
+        },
+      },
+    ]);
   const [rem, setRem] = useState(true);
   const [near, setNear] = useState(true);
   return (
@@ -55,8 +78,8 @@ export default function Settings() {
         <Row icon="flag" label={tr.settings.blocked} last />
       </Group>
       <Group>
-        <Row icon="logout" label={tr.settings.logout} href="/welcome" />
-        <Row icon="trash" label={tr.settings.delete} danger last />
+        <Row icon="logout" label={tr.settings.logout} onPress={signOut} />
+        <Row icon="trash" label={tr.settings.delete} onPress={confirmDelete} danger last />
       </Group>
       <T v="small" style={{ textAlign: 'center' }}>{tr.settings.version}</T>
     </Screen>

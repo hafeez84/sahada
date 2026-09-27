@@ -603,7 +603,8 @@ end $$;
 
 -- ---------------------------------------------------------------- check-in
 create or replace function public.checkin_code_for(p_match uuid, p_bucket bigint)
-returns text language sql stable security definer set search_path = public, private as $$
+-- `extensions` is on the path because Supabase installs pgcrypto (hmac) there, not in public.
+returns text language sql stable security definer set search_path = public, private, extensions as $$
   select substr(encode(hmac(p_match::text || ':' || p_bucket::text,
                             (select value from private.secrets where key = 'checkin_hmac'), 'sha256'), 'hex'), 1, 8)
 $$;
