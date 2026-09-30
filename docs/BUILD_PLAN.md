@@ -154,21 +154,25 @@ Acceptance
 
 ## Phase 6 — Match day, ratings, crews (week 4, first half)
 
+Part A done (`phase-6a` commit): items 1 (GPS path), 2, 4, 5, 6 below. "Remove player (refund)" no
+longer applies (payments deferred, see Phase 4 note). Crew-from-match doesn't pre-fill CreateMatch
+— no structured pitch/format link exists on a crew to prefill *from*.
+
 ```text
 Read docs/SPEC.md §7 and screens (design/screens/*.png) CheckIn, OrganizerManage, RateMatch, Crews, Profile.
-1. get_checkin_code(match_id) (organizer only, HMAC rotating every 60 s — sketch in 0001_init.sql) and check_in(match_id, code, lat, lng) accepting code OR GPS within 300 m, only inside the check-in window.
-2. OrganizerManage: QR (react-native-qrcode-svg) refreshing every 60 s, cash tracker via set_cash_collected, player rows with status, remove player (refund), report.
-3. CheckIn screen: expo-camera barcode scanning + "Konumla gir".
-4. RateMatch: submit_ratings(match_id, ratings jsonb) with Geldi/Gelmedi flags; only checked-in raters and ratees; 48 h window.
-5. Reliability + fair-play averages recomputed after played matches (SPEC §7.5, rating-ring exclusion from §9.2). Profile screen live.
-6. "Haftaya aynı saat?" → repeat_match(match_id) with 24 h priority window; crews: create_crew_from_match, crew list, "Bu ekiple maç kur" pre-fills CreateMatch.
-Tests for check_in (bad code, old code, far GPS, outside window), ratings rules, repeat priority window.
+1. get_checkin_code(match_id) (organizer only, HMAC rotating every 60 s — sketch in 0001_init.sql) and check_in(match_id, code, lat, lng) accepting code OR GPS within 300 m, only inside the check-in window. DONE (both RPCs already existed in 0001_init.sql; this phase wired and tested them for the first time).
+2. OrganizerManage: QR (react-native-qrcode-svg) refreshing every 60 s, cash tracker via set_cash_collected, player rows with status, remove player (refund), report. DONE except "remove player" (payments deferred — see above).
+3. CheckIn screen: expo-camera barcode scanning + "Konumla gir". TODO — only the GPS half is wired. Needs expo-camera added (not currently a dependency) + app.json camera permission strings + a native rebuild — deferred alongside Phase 5's push notifications, same "needs a real device" category. The scan button is visibly disabled, not silently faked.
+4. RateMatch: submit_ratings(match_id, ratings jsonb) with Geldi/Gelmedi flags; only checked-in raters and ratees; 48 h window. DONE.
+5. Reliability + fair-play averages recomputed after played matches (SPEC §7.5, rating-ring exclusion from §9.2). Profile screen live. DONE — rating-ring exclusion from §9.2 is Phase 7 (risk scoring) scope, not done here.
+6. "Haftaya aynı saat?" → repeat_match(match_id) with 24 h priority window; crews: create_crew_from_match, crew list, "Bu ekiple maç kur" pre-fills CreateMatch. DONE except the CreateMatch pre-fill (see note above).
+Tests for check_in (bad code, old code, far GPS, outside window), ratings rules, repeat priority window. DONE — supabase/tests/checkin_ratings_test.sql, 17 assertions.
 Plan first.
 ```
 
 Acceptance
-- [ ] Two phones at the same location: organizer shows QR, player scans, both see "Geldi".
-- [ ] After a played match, ratings appear on Profile after 3 raters.
+- [ ] Two phones at the same location: organizer shows QR, player scans, both see "Geldi". (blocked on TODO #3 above — the GPS path works today, camera scanning doesn't yet)
+- [x] After a played match, ratings appear on Profile after 3 raters.
 
 ---
 
