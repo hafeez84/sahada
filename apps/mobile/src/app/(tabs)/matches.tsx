@@ -5,56 +5,93 @@ import { Card, Icon, Screen, Segmented, StatusChip, T } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatTRY } from '@/lib/format';
-import { confirmedCount, findMatch, me, pastMatch } from '@/lib/mock';
+import { confirmedCount } from '@/lib/mock';
+import { useMyLocation } from '@/lib/location';
+import { useMyMatches } from '@/lib/queries';
+import { useAuthState } from '@/lib/auth';
+import type { Match } from '@/lib/types';
+
+const PAST_STATUS: Partial<Record<Match['status'], string>> = {
+  played: tr.myMatches.playedStatus, cancelled: tr.myMatches.cancelledStatus, disputed: tr.myMatches.disputedStatus,
+};
 
 export default function MyMatches() {
   const router = useRouter();
+  const loc = useMyLocation();
+  const auth = useAuthState();
   const [tab, setTab] = useState(0);
-  const joined = findMatch('m-1');
-  const confirmed = findMatch('m-4');
-  const mine = findMatch('m-5');
+  const upcoming = tab === 0;
+  const { data: myMatches = [] } = useMyMatches(loc, upcoming);
+  const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const short = (n: string) => n.replace(' Halı Saha', '');
+
+  const upcomingCard = (m: Match) => {
+    const amOrganizer = m.organizer.id === myId;
+    const count = confirmedCount(m);
+    if (m.status === 'booking' && amOrganizer) {
+      return (
+        <Card key={m.id} onPress={() => router.push(`/match/${m.id}/booking`)} style={{ gap: 8 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <T v="price" style={{ textTransform: 'uppercase' }}>{formatDayTime(m.startsAt)}</T>
+            <StatusChip tone="light" icon="users" label={tr.myMatches.youOrganize} />
+          </View>
+          <T v="bodySemi">{short(m.pitch.name)} · {FORMAT_LABEL[m.format]}</T>
+          <T v="small">{count}/{m.capacity}</T>
+        </Card>
+      );
+    }
+    if (m.status === 'confirmed') {
+      return (
+        <Card key={m.id} style={{ gap: 8 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <T v="price" style={{ textTransform: 'uppercase' }}>{formatDayTime(m.startsAt)}</T>
+            <StatusChip label={tr.myMatches.confirmed} />
+          </View>
+          <T v="bodySemi">{short(m.pitch.name)} · {FORMAT_LABEL[m.format]}</T>
+          <T v="small">{tr.myMatches.checkinOpens}</T>
+          <View style={{ flexDirection: 'row', gap: space.lg, marginTop: space.xs }}>
+            <T v="bodyBold" color={colors.accent} style={{ fontSize: 14 }} onPress={() => router.push(`/match/${m.id}/checkin`)} accessibilityRole="link">{tr.myMatches.matchDay}</T>
+            {!amOrganizer ? <T v="bodySemi" color={colors.textMuted} style={{ fontSize: 14 }} onPress={() => router.push(`/match/${m.id}/cancel`)} accessibilityRole="link">{tr.myMatches.leave}</T> : null}
+          </View>
+        </Card>
+      );
+    }
+    return (
+      <Card key={m.id} onPress={() => router.push(`/match/${m.id}`)} style={{ gap: 8 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <T v="price" style={{ textTransform: 'uppercase' }}>{formatDayTime(m.startsAt)}</T>
+          <StatusChip tone="accent" icon={null} label={tr.myMatches.collecting(count, m.capacity)} />
+        </View>
+        <T v="bodySemi">{short(m.pitch.name)} · {FORMAT_LABEL[m.format]}</T>
+        <T v="small">{tr.myMatches.cashOnly(formatTRY(m.seatPriceKurus))}</T>
+      </Card>
+    );
+  };
+
+  const pastCard = (m: Match) => (
+    <Card key={m.id} dashed style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <T v="bodySemi" color={colors.textMuted}>{short(m.pitch.name)} · {formatDayTime(m.startsAt)}</T>
+        <T v="small">{PAST_STATUS[m.status]}</T>
+      </View>
+      <Icon name={m.status === 'played' ? 'check' : 'refund'} size={20} color={colors.textMuted} />
+    </Card>
+  );
 
   return (
     <Screen bottomSpace={space.lg} style={{ gap: 12 }}>
       <T v="h1" style={{ marginTop: space.md }}>{tr.myMatches.title}</T>
       <Segmented items={[tr.myMatches.upcoming, tr.myMatches.past]} value={tab} onChange={setTab} />
-      <Card onPress={() => router.push(`/match/${joined.id}`)} style={{ gap: 8 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <T v="price" style={{ textTransform: 'uppercase' }}>{formatDayTime(joined.startsAt)}</T>
-          <StatusChip tone="accent" icon={null} label={tr.myMatches.collecting(confirmedCount(joined) + 0, joined.capacity)} />
-        </View>
-        <T v="bodySemi">{short(joined.pitch.name)} · {FORMAT_LABEL[joined.format]}</T>
-        <T v="small">{tr.myMatches.paid(formatTRY(joined.serviceFeeKurus), formatTRY(joined.seatPriceKurus))}</T>
-      </Card>
-      <Card style={{ gap: 8 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <T v="price" style={{ textTransform: 'uppercase' }}>{formatDayTime(confirmed.startsAt)}</T>
-          <StatusChip label={tr.myMatches.confirmed} />
-        </View>
-        <T v="bodySemi">{short(confirmed.pitch.name)} · {FORMAT_LABEL[confirmed.format]}</T>
-        <T v="small">{tr.myMatches.checkinOpens}</T>
-        <View style={{ flexDirection: 'row', gap: space.lg, marginTop: space.xs }}>
-          <T v="bodyBold" color={colors.accent} style={{ fontSize: 14 }} onPress={() => router.push(`/match/${confirmed.id}/checkin`)} accessibilityRole="link">{tr.myMatches.matchDay}</T>
-          <T v="bodySemi" color={colors.textMuted} style={{ fontSize: 14 }} onPress={() => router.push(`/match/${confirmed.id}/cancel`)} accessibilityRole="link">{tr.myMatches.leave}</T>
-        </View>
-      </Card>
-      <Card onPress={() => router.push(mine.organizer.id === me.id ? `/match/${mine.id}/booking` : `/match/${mine.id}`)} style={{ gap: 8 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <T v="price" style={{ textTransform: 'uppercase' }}>{formatDayTime(mine.startsAt)}</T>
-          <StatusChip tone="light" icon="users" label={tr.myMatches.youOrganize} />
-        </View>
-        <T v="bodySemi">{short(mine.pitch.name)} · {FORMAT_LABEL[mine.format]}</T>
-        <T v="small">{confirmedCount(mine)}/{mine.capacity}</T>
-      </Card>
-      <T v="label" style={{ marginTop: space.xs }}>{tr.myMatches.lastWeek}</T>
-      <Card dashed style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <T v="bodySemi" color={colors.textMuted}>{pastMatch.label}</T>
-          <T v="small">{tr.myMatches.cancelledRefunded(formatTRY(pastMatch.refundKurus))}</T>
-        </View>
-        <Icon name="refund" size={20} color={colors.textMuted} />
-      </Card>
+      {myMatches.length === 0 ? (
+        <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{upcoming ? tr.myMatches.emptyUpcoming : tr.myMatches.emptyPast}</T>
+      ) : upcoming ? (
+        myMatches.map(upcomingCard)
+      ) : (
+        <>
+          <T v="label" style={{ marginTop: space.xs }}>{tr.myMatches.lastWeek}</T>
+          {myMatches.map(pastCard)}
+        </>
+      )}
     </Screen>
   );
 }

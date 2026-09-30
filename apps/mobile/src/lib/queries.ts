@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { distanceKm, type LatLng } from './location';
-import type { Match, Pitch } from './types';
-import type { MatchFormat } from './format';
+import type { Match, NotificationItem, Pitch } from './types';
+import { formatDayLabel, formatDuration, type MatchFormat } from './format';
 
 /** RPC rows are already shaped like `Match`, camelCase — only the date strings need parsing. */
 function parseMatch(row: Record<string, unknown>): Match {
@@ -214,5 +214,107 @@ export function useCancelSeat() {
       queryClient.invalidateQueries({ queryKey: ['match', input.matchId] });
       queryClient.invalidateQueries({ queryKey: ['matches'] });
     },
+  });
+}
+
+/** Matches I organize or have a seat in — MyMatches' Yaklaşan/Geçmiş tabs. */
+export function useMyMatches(loc: LatLng, upcoming: boolean) {
+  return useQuery({
+    queryKey: ['my-matches', loc, upcoming],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('my_matches', { p_lat: loc.lat, p_lng: loc.lng, p_upcoming: upcoming });
+      if (error) throw error;
+      return (data as Record<string, unknown>[]).map(parseMatch);
+    },
+  });
+}
+
+export function useConfirmBooking() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { matchId: string; bookedName: string }) => {
+      const { error } = await supabase.rpc('confirm_booking', { p_match_id: input.matchId, p_booked_name: input.bookedName });
+      if (error) throw error;
+    },
+    onSuccess: (_data, input) => {
+      queryClient.invalidateQueries({ queryKey: ['match', input.matchId] });
+      queryClient.invalidateQueries({ queryKey: ['my-matches'] });
+    },
+  });
+}
+
+export function useOrganizerCancelMatch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { matchId: string; reason?: string }) => {
+      const { error } = await supabase.rpc('organizer_cancel_match', { p_match_id: input.matchId, p_reason: input.reason ?? null });
+      if (error) throw error;
+    },
+    onSuccess: (_data, input) => {
+      queryClient.invalidateQueries({ queryKey: ['match', input.matchId] });
+      queryClient.invalidateQueries({ queryKey: ['my-matches'] });
+    },
+  });
+}
+
+/** Server-pushed notification types (see notify_match() calls across the SQL functions). */
+const NOTIFICATION_KIND = {
+  match_confirmed: 'confirmed',
+  booking_window: 'booking',
+  match_cancelled: 'cancelled',
+  rate_prompt: 'rating',
+} as const;
+
+const NOTIFICATION_HREF: Record<keyof typeof NOTIFICATION_KIND, (matchId: string) => string> = {
+  match_confirmed: (id) => `/match/${id}`,
+  booking_window: (id) => `/match/${id}/booking`,
+  match_cancelled: (id) => `/match/${id}`,
+  rate_prompt: (id) => `/match/${id}/rate`,
+};
+
+function parseNotification(row: {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  data: { match_id?: string };
+  read_at: string | null;
+  created_at: string;
+}): NotificationItem {
+  const createdAt = new Date(row.created_at);
+  const kind = (NOTIFICATION_KIND as Record<string, NotificationItem['kind']>)[row.type] ?? 'confirmed';
+  const matchId = row.data?.match_id;
+  const hrefFor = NOTIFICATION_HREF[row.type as keyof typeof NOTIFICATION_KIND];
+  return {
+    id: row.id,
+    kind,
+    title: row.title,
+    body: row.body,
+    time: Date.now() - createdAt.getTime() < 24 * 3600_000 ? formatDuration(Date.now() - createdAt.getTime()) : formatDayLabel(createdAt),
+    unread: !row.read_at,
+    section: formatDayLabel(createdAt) === 'Bugün' ? 'today' : 'week',
+    href: matchId && hrefFor ? hrefFor(matchId) : undefined,
+  };
+}
+
+export function useNotifications() {
+  return useQuery({
+    queryKey: ['notifications'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('notifications').select('*').order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data as Parameters<typeof parseNotification>[0][]).map(parseNotification);
+    },
+  });
+}
+
+export function useMarkNotificationsRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
   });
 }

@@ -102,10 +102,12 @@ export const tr = {
   },
   myMatches: {
     title: 'Maçlarım', upcoming: 'Yaklaşan', past: 'Geçmiş', collecting: (a: number, b: number) => `Toplanıyor ${a}/${b}`,
-    confirmed: 'Onaylandı', youOrganize: 'Organizatör sensin', paid: (fee: string, cash: string) => `${fee} ödendi · Sahada ${cash} nakit`,
+    confirmed: 'Onaylandı', youOrganize: 'Organizatör sensin', cashOnly: (cash: string) => `Sahada ${cash} nakit`,
     checkinOpens: 'Check-in maçtan 30 dk önce açılır', matchDay: 'Maç günü ekranı', leave: 'Yerinden vazgeç', lastWeek: 'Geçen hafta',
-    cancelledRefunded: (fee: string) => `Dolmadığı için iptal edildi · ${fee} iade edildi`,
     toConfirmCount: (a: number, b: number, n: number) => `${a}/${b} · Onay için ${n} kişi daha`,
+    playedStatus: 'Oynandı', cancelledStatus: 'İptal edildi', disputedStatus: 'İnceleniyor',
+    emptyUpcoming: 'Yaklaşan maçın yok. Keşfet\'ten bir maça katıl ya da yeni bir maç kur.',
+    emptyPast: 'Henüz oynanmış maçın yok.',
   },
   notifications: {
     title: 'Bildirimler', markAll: 'Tümünü okundu say', today: 'Bugün', thisWeek: 'Bu hafta',
@@ -148,10 +150,14 @@ export const tr = {
   },
   booking: {
     organizer: 'Organizatör', full: (a: number, b: number) => `${a}/${b} DOLDU`, callNow: 'Şimdi sahayı ara ve rezervasyonu yap.',
-    timeLeft: 'Rezervasyon için kalan süre', timeoutNote: 'Süre dolarsa maç iptal edilir ve herkese iade yapılır.',
+    timeLeft: 'Rezervasyon için kalan süre', timeoutNote: 'Süre dolarsa maç iptal edilir.',
     call: (p: string) => `${p}'ı ara`, steps: (t: string) => [`Sahayı ara, ${t}'i sor`, 'Rezervasyonu kendi adına yaptır', 'Aşağıdan onayla, oyunculara haber gitsin'],
     nameLabel: 'Rezervasyon hangi isimle yapıldı?', namePlaceholder: 'Örn. Emre Aydın', done: 'Rezervasyonu yaptım',
     newTime: 'Saha dolu mu? Yeni saat öner', cashNote: (n: number, p: string) => `Saha payı sahada nakit ödenir · ${n} × ${p}`,
+    errors: {
+      not_organizer: 'Bu işlemi sadece organizatör yapabilir.', not_in_booking: 'Bu maç rezervasyon aşamasında değil.',
+      booking_deadline_passed: 'Rezervasyon süresi doldu.', generic: 'Onaylanamadı. Tekrar dene.',
+    },
   },
   manage: {
     title: 'Maçı yönet', code: 'Check-in kodu', codeBody: 'Oyuncular sahada bu kodu okutarak giriş yapar.', refreshIn: (s: string) => `${s} sonra yenilenir`,
