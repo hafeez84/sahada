@@ -4,11 +4,17 @@ import { useRouter } from 'expo-router';
 import { Chip, ChipRow, Icon, IconButton, MatchCard, Screen, SearchInput, T } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { confirmedCount, matches, myLocation } from '@/lib/mock';
+import { confirmedCount, myLocation } from '@/lib/mock';
+import { useMyLocation } from '@/lib/location';
+import { useMatches } from '@/lib/queries';
+import { useExploreFilters } from '@/lib/exploreFilters';
 
 export default function Explore() {
   const router = useRouter();
   const [chip, setChip] = useState(0);
+  const loc = useMyLocation();
+  const filters = useExploreFilters();
+  const { data: matches = [] } = useMatches(loc, filters);
   const open = matches.filter((m) => m.status === 'open');
   const almost = open.filter((m) => m.minPlayers - confirmedCount(m) <= 1);
   const rest = open.filter((m) => !almost.includes(m));
@@ -35,9 +41,10 @@ export default function Explore() {
         {tr.explore.chips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(i)} />)}
         <Chip label={tr.common.filter} icon="filter" onPress={() => router.push('/filters')} />
       </ChipRow>
+      {matches.length === 0 ? <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.explore.empty}</T> : null}
       {almost.length > 0 ? <T v="label" style={{ marginTop: space.xs }}>{tr.explore.almostFull}</T> : null}
       {almost.map((m) => <MatchCard key={m.id} match={m} onPress={() => router.push(`/match/${m.id}`)} />)}
-      <T v="label" style={{ marginTop: space.xs }}>{tr.explore.thisWeek}</T>
+      {rest.length > 0 ? <T v="label" style={{ marginTop: space.xs }}>{tr.explore.thisWeek}</T> : null}
       {rest.map((m) => <MatchCard key={m.id} match={m} onPress={() => router.push(`/match/${m.id}`)} />)}
     </Screen>
   );

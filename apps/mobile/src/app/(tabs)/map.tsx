@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,7 +7,9 @@ import { Icon, ProgressBar, SearchInput, Segmented, T } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatKm, formatTRY } from '@/lib/format';
-import { confirmedCount, matches } from '@/lib/mock';
+import { confirmedCount } from '@/lib/mock';
+import { useMyLocation } from '@/lib/location';
+import { useMatches } from '@/lib/queries';
 import type { Match } from '@/lib/types';
 
 const MALATYA = { latitude: 38.3552, longitude: 38.3095, latitudeDelta: 0.06, longitudeDelta: 0.06 };
@@ -15,8 +17,15 @@ const MALATYA = { latitude: 38.3552, longitude: 38.3095, latitudeDelta: 0.06, lo
 export default function MapScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const loc = useMyLocation();
+  const { data: matches = [] } = useMatches(loc);
   const open = matches.filter((m) => m.status === 'open' || m.status === 'confirmed');
-  const [selected, setSelected] = useState(open[0]?.id);
+  const [selected, setSelected] = useState<string | undefined>(open[0]?.id);
+  // matches load asynchronously, so the useState initializer above runs before any data exists —
+  // pick the first pin once it arrives, but only if nothing has been explicitly selected yet.
+  useEffect(() => {
+    if (!selected && open.length > 0) setSelected(open[0].id);
+  }, [open, selected]);
   const sel = open.find((m) => m.id === selected);
 
   return (

@@ -5,11 +5,15 @@ import { Button, Card, Chip, ChipRow, Header, Icon, Screen, SearchInput, StatusC
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatKm, lowerTR } from '@/lib/format';
-import { pitches } from '@/lib/mock';
+import { useMyLocation } from '@/lib/location';
+import { usePitches } from '@/lib/queries';
+import { setSelectedPitchId } from '@/lib/pitchSelection';
 
 export default function PitchPicker() {
   const router = useRouter();
   const [chip, setChip] = useState(0);
+  const loc = useMyLocation();
+  const { data: pitches = [] } = usePitches(loc);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen bottomSpace={110} style={{ gap: 12 }}>
@@ -20,7 +24,7 @@ export default function PitchPicker() {
         </View>
         <ChipRow wrap>{tr.create.pickChips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(i)} />)}</ChipRow>
         {pitches.map((p) => (
-          <Card key={p.id} onPress={() => router.back()} accessibilityLabel={p.name} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
+          <Card key={p.id} onPress={() => { setSelectedPitchId(p.id); router.back(); }} accessibilityLabel={p.name} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
             <View style={{ width: 44, height: 44, borderRadius: radii.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="pin" size={20} color={colors.accent} />
             </View>

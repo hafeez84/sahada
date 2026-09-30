@@ -3,11 +3,14 @@ import { useRouter } from 'expo-router';
 import { MatchCard, Screen, Segmented, T } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { matches } from '@/lib/mock';
+import { useMyLocation } from '@/lib/location';
+import { useMatches } from '@/lib/queries';
 
 /** Web fallback: react-native-maps is native-only. The real map runs on iOS/Android (map.tsx). */
 export default function MapWeb() {
   const router = useRouter();
+  const loc = useMyLocation();
+  const { data: matches = [] } = useMatches(loc);
   return (
     <Screen>
       <View style={{ width: 190 }}>
