@@ -66,7 +66,7 @@ export interface Crew {
 
 export interface NotificationItem {
   id: string;
-  kind: 'confirmed' | 'spot' | 'booking' | 'refund' | 'rating' | 'crew';
+  kind: 'confirmed' | 'spot' | 'booking' | 'refund' | 'rating' | 'crew' | 'cancelled';
   title: string;
   body: string;
   time: string;

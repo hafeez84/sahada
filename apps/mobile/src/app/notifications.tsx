@@ -3,7 +3,7 @@ import { useRouter, type Href } from 'expo-router';
 import { Header, Icon, Screen, T, type IconName } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { notifications } from '@/lib/mock';
+import { useMarkNotificationsRead, useNotifications } from '@/lib/queries';
 import type { NotificationItem } from '@/lib/types';
 
 const KIND: Record<NotificationItem['kind'], { icon: IconName; color: string; filled?: boolean }> = {
@@ -11,12 +11,15 @@ const KIND: Record<NotificationItem['kind'], { icon: IconName; color: string; fi
   spot: { icon: 'users', color: colors.accent },
   booking: { icon: 'phone', color: colors.accent },
   refund: { icon: 'refund', color: colors.success },
+  cancelled: { icon: 'x', color: colors.textMuted },
   rating: { icon: 'star', color: colors.accent, filled: true },
   crew: { icon: 'users', color: colors.text },
 };
 
 export default function Notifications() {
   const router = useRouter();
+  const { data: notifications = [] } = useNotifications();
+  const markAllRead = useMarkNotificationsRead();
   const row = (n: NotificationItem) => {
     const k = KIND[n.kind];
     return (
@@ -36,7 +39,7 @@ export default function Notifications() {
   };
   return (
     <Screen style={{ gap: 6 }}>
-      <Header onBack={() => router.back()} backLabel={tr.common.back} right={<T v="smallBold" color={colors.accent} accessibilityRole="button" style={{ paddingRight: space.sm }}>{tr.notifications.markAll}</T>} />
+      <Header onBack={() => router.back()} backLabel={tr.common.back} right={<T v="smallBold" color={colors.accent} accessibilityRole="button" onPress={() => markAllRead.mutate()} style={{ paddingRight: space.sm }}>{tr.notifications.markAll}</T>} />
       <T v="h1" style={{ marginVertical: space.sm }}>{tr.notifications.title}</T>
       <T v="label">{tr.notifications.today}</T>
       {notifications.filter((n) => n.section === 'today').map(row)}

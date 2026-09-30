@@ -5,20 +5,41 @@ import { Button, Card, Field, Header, Screen, T } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatCountdown, formatDayTime, formatTime, formatTRY } from '@/lib/format';
-import { confirmedCount, findMatch } from '@/lib/mock';
+import { confirmedCount } from '@/lib/mock';
+import { useMyLocation } from '@/lib/location';
+import { useConfirmBooking, useMatch } from '@/lib/queries';
 
 export default function BookingWindow() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const m = findMatch(id);
+  const loc = useMyLocation();
+  const { data: m } = useMatch(id, loc);
+  const confirmBooking = useConfirmBooking();
   const [name, setName] = useState('');
   const [now, setNow] = useState(Date.now());
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
-  const deadline = m.bookingDeadline ?? new Date(now + 107 * 60000);
+
+  if (!m) return null;
+
+  const deadline = m.bookingDeadline ?? new Date(now);
   const short = m.pitch.name.replace(' Halı Saha', '');
   const count = confirmedCount(m);
 
-  // Phase 5: confirm_booking(match_id, booked_name)
+  const confirm = () => {
+    setError(null);
+    confirmBooking.mutate(
+      { matchId: m.id, bookedName: name },
+      {
+        onSuccess: () => router.replace(`/match/${m.id}/manage`),
+        onError: (err: Error) => {
+          const key = err.message as keyof typeof tr.booking.errors;
+          setError(tr.booking.errors[key] ?? tr.booking.errors.generic);
+        },
+      },
+    );
+  };
+
   return (
     <Screen style={{ gap: 14 }}>
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.booking.organizer} />
@@ -44,7 +65,8 @@ export default function BookingWindow() {
         ))}
       </View>
       <Field label={tr.booking.nameLabel} value={name} onChangeText={setName} placeholder={tr.booking.namePlaceholder} />
-      <Button variant="light" label={tr.booking.done} onPress={() => router.replace(`/match/${m.id}/manage`)} />
+      {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+      <Button variant="light" label={tr.booking.done} loading={confirmBooking.isPending} disabled={!name.trim()} onPress={confirm} />
       <T v="bodySemi" style={{ fontSize: 14, textAlign: 'center', textDecorationLine: 'underline' }} accessibilityRole="button" onPress={() => router.push('/create')}>{tr.booking.newTime}</T>
       <T v="small" style={{ textAlign: 'center', fontSize: 12, marginBottom: space.lg }}>{tr.booking.cashNote(m.capacity, formatTRY(m.seatPriceKurus))}</T>
     </Screen>
