@@ -166,3 +166,53 @@ export function useCreateMatch() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['matches'] }),
   });
 }
+
+/** Free for now — see supabase/migrations/0006_free_reserve.sql. Reserves immediately, no payment. */
+export function useReserveSeat() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (matchId: string) => {
+      const { data, error } = await supabase.rpc('reserve_seat', { p_match_id: matchId });
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: (_data, matchId) => {
+      queryClient.invalidateQueries({ queryKey: ['match', matchId] });
+      queryClient.invalidateQueries({ queryKey: ['matches'] });
+    },
+  });
+}
+
+export interface CancelPreview {
+  refundable: boolean;
+  amountKurus: number;
+  hoursLeft: number;
+}
+
+export function usePreviewCancel(participantId: string | undefined) {
+  return useQuery({
+    queryKey: ['preview-cancel', participantId],
+    queryFn: async (): Promise<CancelPreview> => {
+      const { data, error } = await supabase.rpc('preview_cancel', { p_participant_id: participantId }).single();
+      if (error) throw error;
+      const row = data as { refundable: boolean; amount_kurus: number; hours_left: number };
+      return { refundable: row.refundable, amountKurus: row.amount_kurus, hoursLeft: row.hours_left };
+    },
+    enabled: !!participantId,
+  });
+}
+
+export function useCancelSeat() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { participantId: string; matchId: string }) => {
+      const { data, error } = await supabase.rpc('cancel_seat', { p_participant_id: input.participantId });
+      if (error) throw error;
+      return data as 'refund' | 'late_no_refund';
+    },
+    onSuccess: (_data, input) => {
+      queryClient.invalidateQueries({ queryKey: ['match', input.matchId] });
+      queryClient.invalidateQueries({ queryKey: ['matches'] });
+    },
+  });
+}

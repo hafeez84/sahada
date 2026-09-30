@@ -26,6 +26,7 @@ export interface Pitch {
 }
 
 export interface Participant {
+  id?: string; // participant row id — present on real (Supabase) data, absent on mock.ts fixtures
   person: Person;
   status: ParticipantStatus;
   isOrganizer?: boolean;

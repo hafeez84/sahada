@@ -59,7 +59,8 @@ export const tr = {
     players: 'Oyuncular', organizer: 'Organizatör', trustedOrganizer: 'Güvenilir organizatör',
     organizerStats: (n: number, pct: number) => `Organizatör · ${n} maç düzenledi · %${pct} katılım`,
     payNow: (fee: string) => `${fee} şimdi`, cashAtPitch: (p: string) => `+${p} sahada nakit`, reserve: 'Yerini ayır',
-    alreadyIn: 'Bu maçtasın',
+    alreadyIn: 'Bu maçtasın', freeNow: 'Şimdilik ücretsiz',
+    noFeeNote: 'Şimdilik hizmet bedeli alınmıyor. Sadece saha payını sahada nakit ödersin.',
   },
   checkout: {
     title: 'Yerini ayır', howPaid: 'Nasıl ödeniyor?', step1: 'Şimdi uygulamadan', step1Sub: 'Hizmet bedeli · yerini garantiler',
@@ -69,6 +70,14 @@ export const tr = {
     policy: 'Maçtan 24 saat öncesine kadar ücretsiz iptal. Sonrasında hizmet bedeli iade edilmez. Ödemeler lisanslı ödeme kuruluşu üzerinden 3D Secure ile alınır.',
     legalA: 'Ön Bilgilendirme Formu', legalB: ' ve ', legalC: 'Mesafeli Hizmet Sözleşmesi', legalD: "'ni okudum.",
     pay: (fee: string) => `${fee} öde, yerini ayır`,
+    freeNotice: 'Şimdilik ücretsiz. Sahada sadece saha payını nakit ödersin.', confirmFree: 'Yerimi ayır',
+    errors: {
+      match_full: 'Bu maçta yer kalmadı.', join_deadline_passed: 'Bu maç için son katılım süresi geçti.',
+      women_only: 'Bu maç sadece kadın oyunculara açık.', blocked: 'Bu maça katılamıyorsun.',
+      already_joined: 'Zaten bu maçtasın.', account_on_hold: 'Hesabın incelemede, şimdilik maça katılamazsın.',
+      profile_required: 'Devam etmeden önce profilini tamamlaman gerekiyor.', match_not_joinable: 'Bu maça artık katılamazsın.',
+      generic: 'Yerin ayrılamadı. Tekrar dene.',
+    },
   },
   payment: {
     secure: 'Güvenli ödeme', cardTitle: 'Kart bilgileri', amount: 'Ödenecek tutar', amountFor: (what: string) => `Hizmet bedeli · ${what}`,
@@ -86,8 +95,10 @@ export const tr = {
   cancel: {
     title: 'Yerinden vazgeçiyor musun?', refundOk: (days: number, fee: string) => `Maça ${days} gün var. ${fee} hizmet bedelin kartına iade edilecek.`,
     lateNote: 'Maça 24 saatten az kala yapılan iptallerde hizmet bedeli iade edilmez ve katılım puanın etkilenir.',
+    freeNote: 'Bu maç için ödeme yapmadın, iptalin için iade gerekmez.',
+    lateFreeNote: 'Maça 24 saatten az kaldı. İptal edebilirsin ama katılım puanın etkilenir.',
     why: 'Neden? (isteğe bağlı)', reasons: ['Planım değişti', 'Sakatlandım', 'Başka maça gidiyorum', 'Diğer'],
-    keep: 'Yerimi koru', confirm: 'Yerimi iptal et',
+    keep: 'Yerimi koru', confirm: 'Yerimi iptal et', failed: 'Yerinden vazgeçilemedi. Tekrar dene.',
   },
   myMatches: {
     title: 'Maçlarım', upcoming: 'Yaklaşan', past: 'Geçmiş', collecting: (a: number, b: number) => `Toplanıyor ${a}/${b}`,

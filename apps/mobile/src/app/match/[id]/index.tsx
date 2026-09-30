@@ -57,7 +57,7 @@ export default function MatchDetail() {
             <T v="small">{tr.match.seatsLeft(empties)}</T>
           </View>
           <InfoRow icon="clock" color={colors.text}><T v="bodySemi" style={{ fontSize: 14 }}>{tr.match.deadline(formatTime(m.joinDeadline), formatDuration(m.joinDeadline.getTime() - now))}</T></InfoRow>
-          <InfoRow icon="info"><T v="small">{tr.match.refundNote(formatTRY(m.serviceFeeKurus))}</T></InfoRow>
+          <InfoRow icon="info"><T v="small">{tr.match.noFeeNote}</T></InfoRow>
         </Card>
         <View style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -103,7 +103,7 @@ export default function MatchDetail() {
       </Screen>
       <StickyBottomBar row>
         <View style={{ flex: 1, justifyContent: 'center' }}>
-          <T v="priceLg">{tr.match.payNow(formatTRY(m.serviceFeeKurus))}</T>
+          <T v="priceLg">{tr.match.freeNow}</T>
           <T v="small" style={{ fontSize: 12 }}>{tr.match.cashAtPitch(formatTRY(m.seatPriceKurus))}</T>
         </View>
         <Button label={iAmIn ? tr.match.alreadyIn : tr.match.reserve} disabled={iAmIn} onPress={() => router.push(`/match/${m.id}/checkout`)} style={{ paddingHorizontal: 28 }} />
