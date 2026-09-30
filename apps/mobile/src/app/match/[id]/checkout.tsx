@@ -5,31 +5,32 @@ import { Button, Card, Checkbox, Header, Icon, InfoRow, NoticeBox, Screen, Stick
 import { colors, radii, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatTime, formatTRY } from '@/lib/format';
-import { confirmedCount, findMatch } from '@/lib/mock';
-
-function Step({ n, on, title, sub, amount }: { n: string; on?: boolean; title: string; sub: string; amount: string }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-      <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: on ? colors.accent : colors.border, alignItems: 'center', justifyContent: 'center' }}>
-        <T v="smallBold" color={on ? colors.onAccent : colors.text} style={{ fontSize: 14 }}>{n}</T>
-      </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <T v="bodyBold" style={{ fontSize: 16 }}>{title}</T>
-        <T v="small">{sub}</T>
-      </View>
-      <T v="price">{amount}</T>
-    </View>
-  );
-}
+import { confirmedCount } from '@/lib/mock';
+import { useMyLocation } from '@/lib/location';
+import { useMatch, useReserveSeat } from '@/lib/queries';
 
 export default function Checkout() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const m = findMatch(id);
+  const loc = useMyLocation();
+  const { data: m } = useMatch(id, loc);
+  const reserveSeat = useReserveSeat();
   const [legal, setLegal] = useState(false);
-  const fee = formatTRY(m.serviceFeeKurus);
+  const [error, setError] = useState<string | null>(null);
 
-  // Phase 4: call reserve_seat(match_id) → payments-init → open /payment/[paymentId] with the iyzico page URL.
+  if (!m) return null;
+
+  const confirm = () => {
+    setError(null);
+    reserveSeat.mutate(m.id, {
+      onSuccess: () => router.replace(`/match/${m.id}`),
+      onError: (err: Error) => {
+        const key = err.message as keyof typeof tr.checkout.errors;
+        setError(tr.checkout.errors[key] ?? tr.checkout.errors.generic);
+      },
+    });
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen bottomSpace={110} style={{ gap: 14 }}>
@@ -42,19 +43,14 @@ export default function Checkout() {
           {/* Filled seat-count pill (design uses surface2 with no border here, unlike StatusChip). */}
           <View style={styles.seats}><T v="smallBold">{confirmedCount(m)}/{m.capacity}</T></View>
         </Card>
-        <T v="title" style={{ fontSize: 18 }}>{tr.checkout.howPaid}</T>
-        <Card style={{ gap: 6 }}>
-          <Step n="1" on title={tr.checkout.step1} sub={tr.checkout.step1Sub} amount={fee} />
-          <View style={{ width: 2, height: 16, marginLeft: 14, backgroundColor: colors.border }} />
-          <Step n="2" title={tr.checkout.step2} sub={tr.checkout.step2Sub} amount={formatTRY(m.seatPriceKurus)} />
+        <NoticeBox icon="info">{tr.checkout.freeNotice}</NoticeBox>
+        <Card style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: space.md }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <Icon name="card" size={20} />
+            <T v="body">{tr.checkout.step2}</T>
+          </View>
+          <T v="price">{formatTRY(m.seatPriceKurus)}</T>
         </Card>
-        <NoticeBox icon="refund">{tr.checkout.refundBox(fee)}</NoticeBox>
-        <Card style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
-          <Icon name="card" size={20} />
-          <T v="body" style={{ flex: 1 }}>{tr.checkout.savedCard('2081')}</T>
-          <T v="bodyBold" color={colors.accent} style={{ fontSize: 14 }} accessibilityRole="button" onPress={() => router.push('/payment/pay-demo')}>{tr.common.change}</T>
-        </Card>
-        <NoticeBox icon="lock" tone="dashed">{tr.checkout.fullInAppSoon}</NoticeBox>
         <InfoRow icon="info"><T v="small">{tr.checkout.policy}</T></InfoRow>
         <Checkbox checked={legal} onChange={setLegal} accessibilityLabel={`${tr.checkout.legalA} ${tr.checkout.legalC}`}>
           <T v="body" style={{ fontSize: 14, lineHeight: 20 }}>
@@ -62,9 +58,10 @@ export default function Checkout() {
             <T v="bodyBold" style={{ fontSize: 14, textDecorationLine: 'underline' }}>{tr.checkout.legalC}</T>{tr.checkout.legalD}
           </T>
         </Checkbox>
+        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
       </Screen>
       <StickyBottomBar>
-        <Button label={tr.checkout.pay(fee)} disabled={!legal} onPress={() => router.push({ pathname: '/payment/[paymentId]', params: { paymentId: 'pay-demo', matchId: m.id } })} />
+        <Button label={tr.checkout.confirmFree} disabled={!legal} loading={reserveSeat.isPending} onPress={confirm} />
       </StickyBottomBar>
     </View>
   );
