@@ -115,16 +115,31 @@ export const tr = {
   crews: {
     title: 'Ekipler', newCrew: 'Yeni ekip', intro: 'Birlikte oynadığın kişileri ekip olarak kaydet, haftalık maçı tek dokunuşla kur.',
     next: (s: string) => `Sıradaki: ${s}`, createWith: 'Bu ekiple maç kur', suggest: (n: number) => `Son maçındaki ${n} kişiden ekip kurabilirsin.`, build: 'Kur',
+    empty: 'Henüz ekibin yok. Oynadığın bir maçtan sonra "Bu grubu ekip olarak kaydet" ile kurabilirsin.',
   },
   checkin: {
     title: 'Maç günü', confirmed: 'Onaylandı', arrived: 'Sahaya geldin mi?', camera: 'Kamera önizlemesi',
     scanHint: 'Organizatörün telefonundaki kodu okut. Kod birkaç dakikada bir değişir.', scan: 'Kodu okut', gps: 'Konumla gir',
     arrivedCount: 'Gelenler', rate: 'Maç bitti mi? Takımını puanla', cashLine: (p: string) => `Açık saha · Saha payı nakit: ${p}`,
+    checkedIn: 'Giriş yapıldı', locating: 'Konum alınıyor…',
+    errors: {
+      invalid_code: 'Kod geçersiz.', too_far: 'Sahaya çok uzaksın.', checkin_closed: 'Check-in şu an açık değil.',
+      not_confirmed: 'Bu maç henüz onaylanmadı.', no_reserved_seat: 'Bu maçta yerin görünmüyor.', generic: 'Giriş yapılamadı. Tekrar dene.',
+    },
   },
   rate: {
     title: 'Maç nasıldı?', intro: 'Takım arkadaşlarını puanla. Sadece sahaya gelenler puan verebilir.', came: 'Geldi', noShow: 'Gelmedi',
     cantRate: 'Gelmediği için puanlanamaz', repeatTitle: 'Haftaya aynı saat?', repeatNote: 'Bu maçtaki oyunculara 24 saat öncelik verilir, sonra herkese açılır.',
     repeat: 'Tekrar kur', saveCrew: 'Bu grubu ekip olarak kaydet', submit: 'Puanları gönder', starA11y: (name: string, n: number) => `${name} için ${n} yıldız`,
+    errors: {
+      not_played: 'Bu maç henüz oynanmadı.', rating_window_closed: 'Puanlama süresi doldu.', not_checked_in: 'Puanlamak için sahada check-in yapmış olman gerekir.',
+      generic: 'Puanlar gönderilemedi. Tekrar dene.',
+    },
+    repeatErrors: {
+      not_organizer: 'Sadece organizatör tekrar kurabilir.', not_repeatable: 'Bu maç tekrar kurulamaz.',
+      organizer_limit_reached: 'Açık maç sınırına ulaştın.', account_on_hold: 'Hesabın incelemede.', generic: 'Tekrar kurulamadı. Tekrar dene.',
+    },
+    crewErrors: { not_checked_in: 'Ekip kurmak için sahada check-in yapmış olman gerekir.', generic: 'Ekip kaydedilemedi. Tekrar dene.' },
   },
   create: {
     title: 'Maç oluştur', free: 'Ücretsiz', pitch: 'Saha', date: 'Tarih', time: 'Saat', format: 'Format', hourly: 'Saatlik saha ücreti',

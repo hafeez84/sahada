@@ -4,17 +4,18 @@ import { AvatarStack, Button, Card, Icon, Screen, T } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { initials } from '@/lib/format';
-import { crews } from '@/lib/mock';
+import { useMyCrews } from '@/lib/queries';
 
 export default function Crews() {
   const router = useRouter();
+  const { data: crews = [] } = useMyCrews();
   return (
     <Screen bottomSpace={space.lg} style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: space.md }}>
         <T v="h1">{tr.crews.title}</T>
-        <Button small label={tr.crews.newCrew} icon="plus" style={{ height: 38, paddingHorizontal: 14, borderRadius: radii.md }} />
       </View>
       <T v="muted" style={{ fontSize: 14, lineHeight: 20 }}>{tr.crews.intro}</T>
+      {crews.length === 0 ? <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.crews.empty}</T> : null}
       {crews.map((c) => (
         <Card key={c.id}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -36,11 +37,6 @@ export default function Crews() {
           )}
         </Card>
       ))}
-      <Card dashed style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Icon name="users" size={22} color={colors.textMuted} />
-        <T v="small" style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>{tr.crews.suggest(11)}</T>
-        <Button small variant="secondary" label={tr.crews.build} style={{ height: 36, paddingHorizontal: 12 }} />
-      </Card>
     </Screen>
   );
 }

@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -6,21 +5,25 @@ import { Avatar, Card, Header, Icon, ProgressBar, Screen, StatusChip, T } from '
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, formatTRY, initials, publicName } from '@/lib/format';
-import { findMatch, me } from '@/lib/mock';
+import { useMyLocation } from '@/lib/location';
+import { useCheckinCode, useMatch, useOrganizerCancelMatch, useSetCashCollected } from '@/lib/queries';
+import { useAuthState } from '@/lib/auth';
 
 export default function OrganizerManage() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const m = findMatch(id);
-  const [now, setNow] = useState(Date.now());
-  const [cash, setCash] = useState<Record<string, boolean>>(() => Object.fromEntries(m.participants.map((p) => [p.person.id, !!p.cashCollected])));
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const loc = useMyLocation();
+  const auth = useAuthState();
+  const { data: m } = useMatch(id, loc);
+  const { data: checkinCode } = useCheckinCode(id);
+  const setCashCollected = useSetCashCollected();
+  const organizerCancelMatch = useOrganizerCancelMatch();
 
-  // Phase 6: code comes from get_checkin_code(match_id) and rotates every 60 s.
-  const bucket = Math.floor(now / 60000);
-  const code = `sahada:${m.id}:${bucket.toString(16)}`;
-  const secsLeft = 60 - Math.floor((now / 1000) % 60);
-  const paid = Object.values(cash).filter(Boolean).length;
+  if (!m) return null;
+
+  const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
+  const secsLeft = checkinCode ? Math.max(0, Math.round((checkinCode.expiresAt.getTime() - Date.now()) / 1000)) : 60;
+  const paid = m.participants.filter((p) => p.cashCollected).length;
   const players = m.participants.slice(0, 4);
 
   return (
@@ -32,7 +35,7 @@ export default function OrganizerManage() {
       </View>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 }}>
         <View style={{ padding: 6, borderRadius: radii.md, backgroundColor: colors.qrLight }}>
-          <QRCode value={code} size={120} color={colors.qrDark} backgroundColor={colors.qrLight} />
+          <QRCode value={checkinCode?.code ?? m.id} size={120} color={colors.qrDark} backgroundColor={colors.qrLight} />
         </View>
         <View style={{ flex: 1, gap: 6 }}>
           <T v="bodyBold" style={{ fontSize: 16 }}>{tr.manage.code}</T>
@@ -49,15 +52,20 @@ export default function OrganizerManage() {
       </Card>
       <View>
         {players.map((p, i) => {
-          const name = `${publicName(p.person.firstName, p.person.lastName)}${p.person.id === me.id ? ` ${tr.manage.you}` : ''}`;
-          const took = !!cash[p.person.id];
+          const name = `${publicName(p.person.firstName, p.person.lastName)}${p.person.id === myId ? ` ${tr.manage.you}` : ''}`;
+          const took = !!p.cashCollected;
           return (
             <View key={p.person.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
               <Avatar text={initials(p.person.firstName, p.person.lastName)} size={34} tone={i} />
               <T v="bodySemi" style={{ flex: 1 }} numberOfLines={1}>{name}</T>
               {p.status === 'checked_in' ? <StatusChip label={tr.manage.arrived} /> : <T v="small">{tr.manage.waiting}</T>}
-              <Pressable accessibilityRole="button" accessibilityState={{ selected: took }} onPress={() => setCash((c) => ({ ...c, [p.person.id]: !took }))}
-                style={{ height: 32, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: took ? colors.success : colors.borderStrong, justifyContent: 'center' }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: took }}
+                disabled={!p.id}
+                onPress={() => p.id && setCashCollected.mutate({ participantId: p.id, matchId: m.id, value: !took })}
+                style={{ height: 32, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: took ? colors.success : colors.borderStrong, justifyContent: 'center' }}
+              >
                 <T v="smallBold" color={took ? colors.success : colors.text} style={{ fontSize: 12 }}>{took ? tr.manage.cashTaken : tr.manage.takeCash}</T>
               </Pressable>
               {!p.isOrganizer && p.status !== 'checked_in' ? (
@@ -69,7 +77,15 @@ export default function OrganizerManage() {
           );
         })}
       </View>
-      <T v="bodySemi" color={colors.textMuted} style={{ fontSize: 14, textAlign: 'center', textDecorationLine: 'underline', marginTop: space.xs }} accessibilityRole="button">{tr.manage.cancelMatch}</T>
+      <T
+        v="bodySemi"
+        color={colors.textMuted}
+        style={{ fontSize: 14, textAlign: 'center', textDecorationLine: 'underline', marginTop: space.xs }}
+        accessibilityRole="button"
+        onPress={() => organizerCancelMatch.mutate({ matchId: m.id }, { onSuccess: () => router.replace('/matches') })}
+      >
+        {tr.manage.cancelMatch}
+      </T>
     </Screen>
   );
 }

@@ -5,15 +5,60 @@ import { Avatar, Button, Card, Header, Icon, Screen, StickyBottomBar, T } from '
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, initials, publicName } from '@/lib/format';
-import { findMatch, me } from '@/lib/mock';
+import { useMyLocation } from '@/lib/location';
+import { useCreateCrewFromMatch, useMatch, useRepeatMatch, useSubmitRatings } from '@/lib/queries';
+import { useAuthState } from '@/lib/auth';
 
 export default function RateMatch() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const m = findMatch(id);
-  const mates = m.participants.filter((p) => p.person.id !== me.id).slice(0, 3);
-  const [stars, setStars] = useState<Record<string, number>>({ [mates[0]?.person.id ?? '']: 4, [mates[1]?.person.id ?? '']: 5 });
-  const [noShow, setNoShow] = useState<Record<string, boolean>>({ [mates[2]?.person.id ?? '']: true });
+  const loc = useMyLocation();
+  const auth = useAuthState();
+  const { data: m } = useMatch(id, loc);
+  const submitRatings = useSubmitRatings();
+  const repeatMatch = useRepeatMatch();
+  const createCrew = useCreateCrewFromMatch();
+  const [stars, setStars] = useState<Record<string, number>>({});
+  const [noShow, setNoShow] = useState<Record<string, boolean>>({});
+  const [error, setError] = useState<string | null>(null);
+
+  if (!m) return null;
+
+  const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
+  const mates = m.participants.filter((p) => p.person.id !== myId);
+
+  const submit = () => {
+    setError(null);
+    const ratings = mates
+      .filter((p) => p.id)
+      .map((p) => ({ rateeId: p.id!, fairPlay: noShow[p.person.id] ? undefined : stars[p.person.id], showedUp: p.status === 'checked_in' && !noShow[p.person.id] }));
+    submitRatings.mutate(
+      { matchId: m.id, ratings },
+      {
+        onSuccess: () => router.replace('/profile'),
+        onError: (err: Error) => setError(tr.rate.errors[err.message as keyof typeof tr.rate.errors] ?? tr.rate.errors.generic),
+      },
+    );
+  };
+
+  const repeat = () => {
+    setError(null);
+    repeatMatch.mutate(m.id, {
+      onSuccess: (newId) => router.push(`/create/published?id=${newId}`),
+      onError: (err: Error) => setError(tr.rate.repeatErrors[err.message as keyof typeof tr.rate.repeatErrors] ?? tr.rate.repeatErrors.generic),
+    });
+  };
+
+  const saveCrew = () => {
+    setError(null);
+    createCrew.mutate(
+      { matchId: m.id, name: `${m.pitch.name.replace(' Halı Saha', '')} Ekibi` },
+      {
+        onSuccess: () => router.push('/crews'),
+        onError: (err: Error) => setError(tr.rate.crewErrors[err.message as keyof typeof tr.rate.crewErrors] ?? tr.rate.crewErrors.generic),
+      },
+    );
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -24,7 +69,8 @@ export default function RateMatch() {
         {mates.map((p, idx) => {
           const pid = p.person.id;
           const name = publicName(p.person.firstName, p.person.lastName);
-          const absent = !!noShow[pid];
+          const wasAbsent = p.status !== 'checked_in';
+          const absent = wasAbsent || !!noShow[pid];
           return (
             <Card key={pid} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: space.md }}>
               <Avatar text={initials(p.person.firstName, p.person.lastName)} tone={idx} />
@@ -45,7 +91,8 @@ export default function RateMatch() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ selected: absent }}
-                onPress={() => setNoShow((s) => ({ ...s, [pid]: !absent }))}
+                disabled={wasAbsent}
+                onPress={() => setNoShow((s) => ({ ...s, [pid]: !s[pid] }))}
                 style={{ height: 32, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: absent ? colors.accent : colors.success, flexDirection: 'row', alignItems: 'center', gap: 4 }}
               >
                 {!absent ? <Icon name="check" size={13} color={colors.success} strokeWidth={2.5} /> : null}
@@ -65,12 +112,13 @@ export default function RateMatch() {
             </View>
           </View>
           <T v="small">{tr.rate.repeatNote}</T>
-          <Button small label={tr.rate.repeat} onPress={() => router.push('/create/published')} />
+          <Button small label={tr.rate.repeat} loading={repeatMatch.isPending} onPress={repeat} />
         </Card>
-        <Button variant="secondary" small icon="users" label={tr.rate.saveCrew} onPress={() => router.push('/crews')} />
+        <Button variant="secondary" small icon="users" label={tr.rate.saveCrew} loading={createCrew.isPending} onPress={saveCrew} />
+        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
       </Screen>
       <StickyBottomBar>
-        <Button variant="light" label={tr.rate.submit} onPress={() => router.replace('/profile')} />
+        <Button variant="light" label={tr.rate.submit} loading={submitRatings.isPending} onPress={submit} />
       </StickyBottomBar>
     </View>
   );

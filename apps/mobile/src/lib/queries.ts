@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { distanceKm, type LatLng } from './location';
-import type { Match, NotificationItem, Pitch } from './types';
+import type { Crew, Match, NotificationItem, Pitch } from './types';
 import { formatDayLabel, formatDuration, type MatchFormat } from './format';
 
 /** RPC rows are already shaped like `Match`, camelCase — only the date strings need parsing. */
@@ -316,5 +316,165 @@ export function useMarkNotificationsRead() {
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+  });
+}
+
+// ---------------------------------------------------------------- check-in
+
+/** The organizer's QR payload — rotates every 60s, matching checkin_code_for()'s bucket. */
+export function useCheckinCode(matchId: string | undefined) {
+  return useQuery({
+    queryKey: ['checkin-code', matchId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('get_checkin_code', { p_match_id: matchId }).single();
+      if (error) throw error;
+      const row = data as { code: string; expires_at: string };
+      return { code: row.code, expiresAt: new Date(row.expires_at) };
+    },
+    enabled: !!matchId,
+    refetchInterval: 60_000,
+  });
+}
+
+export function useCheckin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { matchId: string; code?: string; lat?: number; lng?: number }) => {
+      const { data, error } = await supabase.rpc('check_in', {
+        p_match_id: input.matchId, p_code: input.code ?? null, p_lat: input.lat ?? null, p_lng: input.lng ?? null,
+      });
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: (_data, input) => queryClient.invalidateQueries({ queryKey: ['match', input.matchId] }),
+  });
+}
+
+export function useSetCashCollected() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { participantId: string; matchId: string; value: boolean }) => {
+      const { error } = await supabase.rpc('set_cash_collected', { p_participant_id: input.participantId, p_value: input.value });
+      if (error) throw error;
+    },
+    onSuccess: (_data, input) => queryClient.invalidateQueries({ queryKey: ['match', input.matchId] }),
+  });
+}
+
+// ---------------------------------------------------------------- ratings, repeat, crews
+
+export interface RatingInput {
+  rateeId: string;
+  fairPlay?: number;
+  showedUp: boolean;
+}
+
+export function useSubmitRatings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { matchId: string; ratings: RatingInput[] }) => {
+      const payload = input.ratings.map((r) => ({ ratee_id: r.rateeId, fair_play: r.fairPlay ?? null, showed_up: r.showedUp }));
+      const { error } = await supabase.rpc('submit_ratings', { p_match_id: input.matchId, p_ratings: payload });
+      if (error) throw error;
+    },
+    onSuccess: (_data, input) => queryClient.invalidateQueries({ queryKey: ['match', input.matchId] }),
+  });
+}
+
+export function useRepeatMatch() {
+  return useMutation({
+    mutationFn: async (matchId: string) => {
+      const { data, error } = await supabase.rpc('repeat_match', { p_match_id: matchId });
+      if (error) throw error;
+      return data as string;
+    },
+  });
+}
+
+export function useCreateCrewFromMatch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { matchId: string; name: string }) => {
+      const { data, error } = await supabase.rpc('create_crew_from_match', { p_match_id: input.matchId, p_name: input.name });
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['my-crews'] }),
+  });
+}
+
+export function useLeaveCrew() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (crewId: string) => {
+      const { error } = await supabase.rpc('leave_crew', { p_crew_id: crewId });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['my-crews'] }),
+  });
+}
+
+export interface MyProfile {
+  firstName: string;
+  lastName: string;
+  city: string;
+  verified: boolean;
+  matchesPlayed: number;
+  reliabilityPct: number | null;
+  fairPlayAvg: number | null;
+  monthsSinceJoined: number;
+}
+
+/** The signed-in user's own profile row. RLS (profiles_self_read) already scopes this. */
+export function useMyProfile() {
+  return useQuery({
+    queryKey: ['my-profile'],
+    queryFn: async (): Promise<MyProfile> => {
+      const { data, error } = await supabase.from('profiles').select('*').single();
+      if (error) throw error;
+      const row = data as {
+        first_name: string; last_name: string; city: string; trust: string;
+        matches_played: number; reliability: number | null; fair_play_avg: number | null; created_at: string;
+      };
+      return {
+        firstName: row.first_name,
+        lastName: row.last_name,
+        city: row.city,
+        verified: row.trust !== 'new',
+        matchesPlayed: row.matches_played,
+        reliabilityPct: row.reliability == null ? null : Math.round(row.reliability * 100),
+        fairPlayAvg: row.fair_play_avg,
+        monthsSinceJoined: Math.max(0, Math.floor((Date.now() - new Date(row.created_at).getTime()) / (30 * 24 * 3600_000))),
+      };
+    },
+  });
+}
+
+interface CrewRow {
+  id: string;
+  name: string;
+  crew_members: { user_id: string; profiles: { id: string; first_name: string; last_name: string } | null }[];
+}
+
+/** Crews I'm a member of. RLS (is_crew_member) already scopes `crews`/`crew_members` reads. */
+export function useMyCrews() {
+  return useQuery({
+    queryKey: ['my-crews'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('crews').select('id, name, crew_members(user_id, profiles(id, first_name, last_name))');
+      if (error) throw error;
+      // Postgrest returns a single object for this many-to-one embed (crew_members.user_id ->
+      // profiles.id), but supabase-js's untyped inference can't know that and defaults to an
+      // array shape — cast through unknown since the declared CrewRow reflects the real runtime shape.
+      return (data as unknown as CrewRow[]).map(
+        (row): Crew => ({
+          id: row.id,
+          name: row.name,
+          meta: `${row.crew_members.length} kişi`,
+          members: row.crew_members.filter((m) => m.profiles).map((m) => ({ id: m.profiles!.id, firstName: m.profiles!.first_name, lastName: m.profiles!.last_name })),
+          recurring: false,
+        }),
+      );
+    },
   });
 }
