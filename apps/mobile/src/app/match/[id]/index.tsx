@@ -5,18 +5,26 @@ import { Avatar, Button, Card, Header, Icon, IconButton, InfoRow, ProgressBar, S
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayLabel, formatDuration, formatKm, formatTime, formatTRY, initials, publicName } from '@/lib/format';
-import { confirmedCount, findMatch, me } from '@/lib/mock';
+import { confirmedCount } from '@/lib/mock';
+import { useMyLocation } from '@/lib/location';
+import { useMatch } from '@/lib/queries';
+import { useAuthState } from '@/lib/auth';
 
 export default function MatchDetail() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const m = findMatch(id);
+  const loc = useMyLocation();
+  const auth = useAuthState();
+  const { data: m } = useMatch(id, loc);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
 
+  if (!m) return null;
+
+  const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const count = confirmedCount(m);
   const need = Math.max(0, m.minPlayers - count);
-  const iAmIn = m.participants.some((p) => p.person.id === me.id);
+  const iAmIn = m.participants.some((p) => p.person.id === myId);
   const shown = m.participants.slice(0, 7);
   const extra = count - shown.length;
   const empties = m.capacity - count;

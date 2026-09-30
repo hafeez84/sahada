@@ -1,17 +1,23 @@
 import { useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Card, Header, Icon, ProgressBar, Screen, Spacer, T, TurfBackground } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatLongDateTime, formatTime, formatTRY } from '@/lib/format';
-import { findMatch } from '@/lib/mock';
+import { confirmedCount } from '@/lib/mock';
+import { useMyLocation } from '@/lib/location';
+import { useMatch } from '@/lib/queries';
 
 export default function MatchPublished() {
   const router = useRouter();
-  const m = findMatch('m-4');
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const loc = useMyLocation();
+  const { data: m } = useMatch(id, loc);
   const [copied, setCopied] = useState(false);
+  if (!m) return null;
+  const count = confirmedCount(m);
   const link = `sahada.app/m/${m.shareCode}`;
   return (
     <Screen background={<TurfBackground />} style={{ gap: 16 }}>
@@ -20,8 +26,8 @@ export default function MatchPublished() {
       <Card style={{ gap: 10 }}>
         <T v="title">{m.pitch.name.replace(' Halı Saha', '')} · {formatLongDateTime(m.startsAt)}</T>
         <T v="small" style={{ fontSize: 14 }}>{tr.create.liveMeta(FORMAT_LABEL[m.format], formatTRY(m.seatPriceKurus), formatTime(m.joinDeadline))}</T>
-        <ProgressBar value={1 / m.capacity} />
-        <T v="bodyBold" color={colors.accent} style={{ fontSize: 14 }}>{tr.create.youJoined(1, m.capacity, m.minPlayers - 1)}</T>
+        <ProgressBar value={count / m.capacity} />
+        <T v="bodyBold" color={colors.accent} style={{ fontSize: 14 }}>{tr.create.youJoined(count, m.capacity, Math.max(0, m.minPlayers - count))}</T>
       </Card>
       <T v="muted">{tr.create.shareTip}</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, paddingLeft: 14, paddingRight: 8, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>

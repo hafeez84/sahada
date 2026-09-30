@@ -4,10 +4,28 @@ import { useRouter } from 'expo-router';
 import { Button, Chip, ChipRow, IconButton, Sheet, Stack, StickyBottomBar, Switch, T } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_LABEL } from '@/lib/format';
+import { FORMAT_LABEL, type MatchFormat } from '@/lib/format';
+import { setExploreFilters } from '@/lib/exploreFilters';
+import type { MatchFilters } from '@/lib/queries';
 
+const FORMAT_KEYS = Object.keys(FORMAT_LABEL) as MatchFormat[];
 const FORMATS = Object.values(FORMAT_LABEL);
 const DISTANCES = [2, 5, 10, 20];
+const LEVEL_KEYS = [undefined, 'beginner', 'intermediate', 'advanced'] as const;
+
+const IST = 3 * 60 * 60 * 1000;
+const DAY = 24 * 60 * 60 * 1000;
+/** [from, to) for the Istanbul calendar day `dayOffset` days from today. */
+function istDayRange(dayOffset: number): { from: Date; to: Date } {
+  const dayStart = Math.floor((Date.now() + IST) / DAY) * DAY;
+  return { from: new Date(dayStart + dayOffset * DAY - IST), to: new Date(dayStart + (dayOffset + 1) * DAY - IST) };
+}
+/** The coming Saturday–Sunday in Istanbul (today, if today already is one of those days). */
+function weekendRange(): { from: Date; to: Date } {
+  const dow = new Date(Date.now() + IST).getUTCDay();
+  const daysToSat = (6 - dow) % 7;
+  return { from: istDayRange(daysToSat).from, to: istDayRange(daysToSat + 1).to };
+}
 
 export default function Filters() {
   const router = useRouter();
@@ -19,6 +37,23 @@ export default function Filters() {
   const [near, setNear] = useState(true);
   const [partner, setPartner] = useState(false);
   const clear = () => { setWhen(0); setFormat(2); setDist(2); setLevel(0); setWomen(false); setNear(false); setPartner(false); };
+
+  const apply = () => {
+    // "Tarih seç" (index 3) has no date-picker UI yet, so it applies no date bound.
+    const range = when === 0 ? istDayRange(0) : when === 1 ? istDayRange(1) : when === 2 ? weekendRange() : undefined;
+    const filters: MatchFilters = {
+      from: range?.from,
+      to: range?.to,
+      format: FORMAT_KEYS[format],
+      maxDistanceKm: DISTANCES[dist],
+      level: LEVEL_KEYS[level],
+      womenOnly: women,
+      nearThreshold: near,
+      partnerOnly: partner,
+    };
+    setExploreFilters(filters);
+    router.back();
+  };
 
   return (
     <Sheet onClose={() => router.back()} label={tr.common.close} top={100} backdropText={tr.explore.title}>
@@ -43,7 +78,7 @@ export default function Filters() {
       </View>
       <StickyBottomBar background={colors.sheet} row>
         <Button variant="secondary" label={tr.filters.clear} onPress={clear} style={{ flex: 1 }} />
-        <Button label={tr.filters.show} onPress={() => router.back()} style={{ flex: 1 }} />
+        <Button label={tr.filters.show} onPress={apply} style={{ flex: 1 }} />
       </StickyBottomBar>
     </Sheet>
   );

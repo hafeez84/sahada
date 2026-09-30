@@ -125,6 +125,15 @@ export const tr = {
     youJoined: (a: number, b: number, n: number) => `${a}/${b} · Sen katıldın. Onay için ${n} kişi daha.`,
     shareTip: 'İlk oyuncular genelde paylaştığın gruplardan gelir. Maçın ayrıca yakındaki oyunculara da gösteriliyor.',
     copyA11y: 'Linki kopyala', shareGroups: 'Gruplarında paylaş', manage: 'Maçı yönet', copied: 'Kopyalandı',
+    errors: {
+      organizer_limit_reached: 'Açık maç sınırına ulaştın. Yeni bir maç kurmadan önce birini tamamla ya da iptal et.',
+      starts_too_soon: 'Maç, son katılım süresinden önce başlayamaz. Tarihi veya son katılım süresini değiştir.',
+      women_only_organizer: 'Sadece kadınlara açık maçı, kadın oyuncular kurabilir.',
+      pitch_not_available: 'Bu saha şu an kullanılamıyor. Başka bir saha seç.',
+      account_on_hold: 'Hesabın incelemede, şimdilik maç kuramazsın.',
+      profile_required: 'Devam etmeden önce profilini tamamlaman gerekiyor.',
+      generic: 'Maç oluşturulamadı. Tekrar dene.',
+    },
   },
   booking: {
     organizer: 'Organizatör', full: (a: number, b: number) => `${a}/${b} DOLDU`, callNow: 'Şimdi sahayı ara ve rezervasyonu yap.',

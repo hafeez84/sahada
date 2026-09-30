@@ -1,0 +1,136 @@
+-- create_match (0001_init.sql) and list_matches (0004_matches.sql) — BUILD_PLAN Phase 3.
+-- Run with: supabase test db
+begin;
+select plan(16);
+
+-- Seeded users/pitches from supabase/seed.sql.
+-- new_user = Tolga (trust=new), verified_user = Burak (trust=verified), female_user = Deniz,
+-- male_user = Onur, kayisi = Kayısı Arena (partner pitch).
+\set new_user '11111111-1111-4111-8111-000000000008'
+\set verified_user '11111111-1111-4111-8111-000000000003'
+\set female_user '11111111-1111-4111-8111-000000000009'
+\set male_user '11111111-1111-4111-8111-000000000004'
+\set kayisi '22222222-2222-4222-8222-000000000001'
+-- own coordinates: matches Kayısı Arena's exactly, so haversine_m() against it is 0.
+\set lat 38.3552
+\set lng 38.3095
+
+-- Fixtures below are created as the table owner (no RLS), then the tests run as `authenticated`.
+-- IDs use an '88888888' prefix, distinct from seed.sql's '66666666'/'77777777' rows.
+insert into public.matches (
+  id, organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players,
+  pitch_price_kurus, seat_price_kurus, service_fee_kurus, women_only, join_deadline, status
+) values (
+  '88888888-8888-4888-8888-000000000001', :'verified_user', :'kayisi',
+  now() + interval '10 days', now() + interval '10 days 1 hour', '7v7', 14, 12, 280000, 20000, 1500, false,
+  now() + interval '9 days 21 hours', 'open'
+);
+
+-- ---------------------------------------------------------------- create_match
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000008","role":"authenticated"}';
+
+-- create_match() is volatile and has side effects, so it must run exactly once: captured via
+-- \gset into a psql variable rather than called inside a WHERE clause (which Postgres may
+-- evaluate once per scanned row).
+select public.create_match(:'kayisi'::uuid, now() + interval '2 days', '7v7', 280000) as new_match_id \gset
+
+select is(
+  (select capacity from public.matches where id = :'new_match_id'::uuid),
+  14,
+  'create_match sets capacity from the format'
+);
+select is(
+  (select seat_price_kurus from public.matches where id = :'new_match_id'::uuid),
+  20000,
+  'seat price is ceil(pitch/capacity) rounded up to the next 5 TRY'
+);
+select is(
+  (select min_players from public.matches where id = :'new_match_id'::uuid),
+  12,
+  'default min_players is capacity - 2'
+);
+select is(
+  (select status from public.participants where match_id = :'new_match_id'::uuid and user_id = :'new_user'::uuid),
+  'reserved',
+  'the organizer gets their own reserved seat'
+);
+
+-- a 'new' trust user may only have 1 open match at a time
+select throws_ok(
+  $$select public.create_match('22222222-2222-4222-8222-000000000001'::uuid, now() + interval '3 days', '7v7', 280000)$$,
+  'organizer_limit_reached',
+  'a new-trust organizer cannot open a second match'
+);
+
+select throws_ok(
+  $$select public.create_match('22222222-2222-4222-8222-000000000001'::uuid, now() + interval '1 hour', '7v7', 280000)$$,
+  'starts_too_soon',
+  'a match cannot start before its own join deadline'
+);
+
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000004","role":"authenticated"}';
+select throws_ok(
+  $$select public.create_match('22222222-2222-4222-8222-000000000001'::uuid, now() + interval '2 days', '7v7', 280000, 60, null, 3, true)$$,
+  'women_only_organizer',
+  'only a female profile can organize a women-only match'
+);
+
+reset role;
+reset request.jwt.claims;
+
+-- ---------------------------------------------------------------- list_matches
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000004","role":"authenticated"}';
+
+select ok(
+  exists (select 1 from public.list_matches(:lat, :lng) m where (m ->> 'id') = '88888888-8888-4888-8888-000000000001'),
+  'list_matches returns a future open match near the given coordinates'
+);
+select is(
+  (select (m -> 'pitch' ->> 'distanceKm')::numeric from public.list_matches(:lat, :lng) m where (m ->> 'id') = '88888888-8888-4888-8888-000000000001'),
+  0.0,
+  'distance is computed from the caller''s own coordinates'
+);
+select ok(
+  not exists (select 1 from public.list_matches(:lat, :lng, null, null, null, null, null, false, false, false) m where (m ->> 'id') = '66666666-6666-4666-8666-000000000003'),
+  'a male caller never sees a women-only match'
+);
+select ok(
+  exists (select 1 from public.list_matches(:lat, :lng, null, null, '6v6'::match_format_t) m where (m ->> 'id') = '66666666-6666-4666-8666-000000000002'),
+  'the format filter keeps a matching match'
+);
+select ok(
+  not exists (select 1 from public.list_matches(:lat, :lng, null, null, '6v6'::match_format_t) m where (m ->> 'id') = '88888888-8888-4888-8888-000000000001'),
+  'the format filter excludes a non-matching match (7v7)'
+);
+-- Fırat Arena (match 2's pitch) is several km from the caller's coordinates (Kayısı Arena);
+-- a match at the caller's own coordinates (match 88888888, 0 km away) stays visible either way.
+select ok(
+  not exists (select 1 from public.list_matches(:lat, :lng, null, null, null, 0.5::numeric) m where (m ->> 'id') = '66666666-6666-4666-8666-000000000002'),
+  'a max-distance filter excludes a match past that radius'
+);
+select ok(
+  exists (select 1 from public.list_matches(:lat, :lng, null, null, null, 0.5::numeric) m where (m ->> 'id') = '88888888-8888-4888-8888-000000000001'),
+  'a max-distance filter keeps a match within that radius'
+);
+
+-- Onur (male_user) blocks Emre (organizer of match 1); list_matches must hide that organizer's match.
+insert into public.blocks (blocker_id, blocked_id) values (:'male_user', '11111111-1111-4111-8111-000000000001');
+select ok(
+  not exists (select 1 from public.list_matches(:lat, :lng) m where (m ->> 'id') = '66666666-6666-4666-8666-000000000001'),
+  'a blocked organizer''s match is excluded from list_matches'
+);
+
+reset role;
+reset request.jwt.claims;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000009","role":"authenticated"}';
+
+select ok(
+  exists (select 1 from public.list_matches(:lat, :lng) m where (m ->> 'id') = '66666666-6666-4666-8666-000000000003'),
+  'a female caller does see a women-only match'
+);
+
+select * from finish();
+rollback;

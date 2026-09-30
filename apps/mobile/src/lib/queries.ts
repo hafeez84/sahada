@@ -1,0 +1,168 @@
+import { useEffect } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from './supabase';
+import { distanceKm, type LatLng } from './location';
+import type { Match, Pitch } from './types';
+import type { MatchFormat } from './format';
+
+/** RPC rows are already shaped like `Match`, camelCase — only the date strings need parsing. */
+function parseMatch(row: Record<string, unknown>): Match {
+  return {
+    ...row,
+    startsAt: new Date(row.startsAt as string),
+    endsAt: new Date(row.endsAt as string),
+    joinDeadline: new Date(row.joinDeadline as string),
+    bookingDeadline: row.bookingDeadline ? new Date(row.bookingDeadline as string) : undefined,
+  } as Match;
+}
+
+export interface MatchFilters {
+  from?: Date;
+  to?: Date;
+  format?: MatchFormat;
+  maxDistanceKm?: number;
+  level?: 'beginner' | 'intermediate' | 'advanced';
+  womenOnly?: boolean;
+  nearThreshold?: boolean;
+  partnerOnly?: boolean;
+}
+
+export function useMatches(loc: LatLng, filters: MatchFilters = {}) {
+  return useQuery({
+    queryKey: ['matches', loc, filters],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('list_matches', {
+        p_lat: loc.lat,
+        p_lng: loc.lng,
+        p_from: filters.from?.toISOString() ?? null,
+        p_to: filters.to?.toISOString() ?? null,
+        p_format: filters.format ?? null,
+        p_max_distance_km: filters.maxDistanceKm ?? null,
+        p_level: filters.level ?? null,
+        p_women_only: filters.womenOnly ?? false,
+        p_near_threshold: filters.nearThreshold ?? false,
+        p_partner_only: filters.partnerOnly ?? false,
+      });
+      if (error) throw error;
+      return (data as Record<string, unknown>[]).map(parseMatch);
+    },
+  });
+}
+
+/** Live match detail: refetches whenever a participant row for this match changes (join/cancel/check-in). */
+export function useMatch(id: string | undefined, loc: LatLng) {
+  const queryClient = useQueryClient();
+  const queryKey = ['match', id, loc];
+
+  useEffect(() => {
+    if (!id) return;
+    const channel = supabase
+      .channel(`participants:${id}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'participants', filter: `match_id=eq.${id}` },
+        () => queryClient.invalidateQueries({ queryKey: ['match', id] }),
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [id, queryClient]);
+
+  return useQuery({
+    queryKey,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('get_match', { p_match_id: id, p_lat: loc.lat, p_lng: loc.lng });
+      if (error) throw error;
+      return parseMatch(data as Record<string, unknown>);
+    },
+    enabled: !!id,
+  });
+}
+
+/** Resolves a share code (sahada://m/{code}) to its match, for the /m/[code] deep link route. */
+export function useMatchByCode(code: string | undefined, loc: LatLng) {
+  return useQuery({
+    queryKey: ['match-by-code', code, loc],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('get_match_by_code', { p_code: code, p_lat: loc.lat, p_lng: loc.lng });
+      if (error) throw error;
+      return data ? parseMatch(data as Record<string, unknown>) : null;
+    },
+    enabled: !!code,
+  });
+}
+
+export function usePitches(loc: LatLng) {
+  return useQuery({
+    queryKey: ['pitches', loc],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('pitches').select('*');
+      if (error) throw error;
+      return (data as Record<string, any>[])
+        .map(
+          (p): Pitch => ({
+            id: p.id,
+            name: p.name,
+            city: p.city,
+            district: p.district ?? '',
+            indoor: p.indoor,
+            isPartner: p.is_partner,
+            pitchCount: p.pitch_count,
+            phone: p.phone ?? '',
+            lat: p.lat,
+            lng: p.lng,
+            distanceKm: distanceKm(loc, { lat: p.lat, lng: p.lng }),
+          }),
+        )
+        .sort((a, b) => a.distanceKm - b.distanceKm);
+    },
+  });
+}
+
+/** "Saha ekle": inserts a pending pitch. Allowed directly by the pitches_add RLS policy — no RPC. */
+export function useAddPitch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { name: string; district: string; indoor: boolean; lat: number; lng: number }) => {
+      const { data, error } = await supabase
+        .from('pitches')
+        .insert({ name: input.name, district: input.district, indoor: input.indoor, lat: input.lat, lng: input.lng })
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pitches'] }),
+  });
+}
+
+export interface CreateMatchInput {
+  pitchId: string;
+  startsAt: Date;
+  format: MatchFormat;
+  pitchPriceKurus: number;
+  minPlayers?: number;
+  deadlineHours?: 1 | 3 | 6 | 24;
+  womenOnly?: boolean;
+}
+
+export function useCreateMatch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: CreateMatchInput) => {
+      const { data, error } = await supabase.rpc('create_match', {
+        p_pitch_id: input.pitchId,
+        p_starts_at: input.startsAt.toISOString(),
+        p_format: input.format,
+        p_pitch_price_kurus: input.pitchPriceKurus,
+        p_min_players: input.minPlayers ?? null,
+        p_deadline_hours: input.deadlineHours ?? 3,
+        p_women_only: input.womenOnly ?? false,
+      });
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['matches'] }),
+  });
+}
