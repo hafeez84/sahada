@@ -5,3 +5,6 @@ node_modules/
 supabase/functions/.env
 .expo/
 dist/
+
+# local MCP server config: may contain real credentials (e.g. Twilio), not just ${VAR} refs
+.mcp.json
