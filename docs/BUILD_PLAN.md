@@ -98,6 +98,17 @@ Acceptance
 
 ## Phase 4 — Reservations + iyzico payments + refunds (week 3, first half)
 
+**Deferred.** iyzico needs a registered company (şahıs şirketi minimum) plus merchant approval
+before sandbox integration is even possible — that's on you, not code. Apple/Google in-app
+purchase was considered as a workaround and ruled out: both explicitly require external payment,
+not IAP, for real-world services like this (same bucket as gym memberships/event bookings) — using
+IAP would be a guideline violation, not a shortcut. `reserve_seat` was reworked (`0006_free_reserve.sql`)
+so seat reservations are free for now, with every real guard (capacity, deadline, women-only,
+blocks, trust) unchanged. `payments`, `cancel_seat`, `preview_cancel`, `mark_payment_succeeded`
+are untouched and still match this phase's sketch — resuming here is swapping `reserve_seat` back
+and building the Edge Functions below, not a rebuild. Resume once the şahıs şirketi + iyzico
+merchant account exist.
+
 ```text
 Read docs/SPEC.md §6 carefully and the screens (design/screens/*.png) Checkout, PaymentCard, Payment3DS, PaymentSuccess, PaymentFailed, CancelSeat. Read the current iyzico documentation (docs.iyzico.com) for Checkout Form initialize, retrieve (by token), cancel and refund before writing code — do not rely on memory.
 1. RPC reserve_seat(match_id) per SPEC §6.2 step 1 (already sketched in 0001_init.sql — complete and test it). Also preview_cancel(participant_id) and cancel_seat(participant_id) per §6.3.
@@ -119,21 +130,25 @@ Acceptance
 
 ## Phase 5 — Lifecycle engine + notifications (week 3, second half)
 
+Part A done (`phase-5a` commit): items 1, 2, 3, 5, 6 below. Payments are deferred app-wide (see
+Phase 4 note), so "refunded" in the original acceptance criteria no longer applies — matches just
+cancel for now.
+
 ```text
 Read docs/SPEC.md §5.3, §5.4, §10 and screens (design/screens/*.png) BookingWindow, Notifications, MyMatches.
-1. Complete run_lifecycle() and run_lifecycle_for_match(match_id) per the state machine table in SPEC §5.3 (sketch exists in 0001_init.sql). Schedule run_lifecycle every 5 minutes with pg_cron (migration 0002).
-2. confirm_booking(match_id, booked_name) and organizer_cancel_match(match_id, reason) RPCs.
-3. BookingWindow screen with countdown to booking_deadline, tel: link to pitch phone, confirm form.
-4. Push notifications: register Expo push tokens in devices table; notifications table + Edge Function notify that sends via Expo push API; enqueue notifications from the lifecycle functions for every trigger in SPEC §10. Notifications screen with read state. Deep links from pushes open the right screen.
-5. MyMatches with Yaklaşan/Geçmiş and status chips.
-6. pgTAP tests covering EVERY row of the state machine table, using a fake clock (pass now() as a parameter to the lifecycle functions for testability).
+1. Complete run_lifecycle() and run_lifecycle_for_match(match_id) per the state machine table in SPEC §5.3 (sketch exists in 0001_init.sql). Schedule run_lifecycle every 5 minutes with pg_cron (migration 0002). DONE.
+2. confirm_booking(match_id, booked_name) and organizer_cancel_match(match_id, reason) RPCs. DONE.
+3. BookingWindow screen with countdown to booking_deadline, tel: link to pitch phone, confirm form. DONE.
+4. Push notifications: register Expo push tokens in devices table; notifications table + Edge Function notify that sends via Expo push API; enqueue notifications from the lifecycle functions for every trigger in SPEC §10. Notifications screen with read state. Deep links from pushes open the right screen. TODO — the in-app Notifications screen reads real rows already (phase-5a), but nothing sends an actual push yet, and the two purely time-based triggers ("1 hour before", "1 seat left") aren't wired (they need a periodic scan, not a state transition — natural to build alongside real delivery so both are tested together). Needs a real device to verify, which ate a lot of this project's session time to get working at all — budget for that.
+5. MyMatches with Yaklaşan/Geçmiş and status chips. DONE.
+6. pgTAP tests covering EVERY row of the state machine table, using a fake clock (pass now() as a parameter to the lifecycle functions for testability). DONE — supabase/tests/lifecycle_test.sql, one assertion per row.
 Plan first.
 ```
 
 Acceptance
-- [ ] Every state machine transition has a passing test.
-- [ ] Real run: threshold reached on a non-partner pitch → organizer gets push → confirm → all get "Maç onaylandı".
-- [ ] Match that doesn't fill by deadline is cancelled and all fees are refunded in sandbox.
+- [x] Every state machine transition has a passing test.
+- [ ] Real run: threshold reached on a non-partner pitch → organizer gets push → confirm → all get "Maç onaylandı". (blocked on TODO #4 above)
+- [ ] ~~Match that doesn't fill by deadline is cancelled and all fees are refunded in sandbox.~~ No longer applicable — reservations are free for now (see Phase 4 note).
 
 ---
 
