@@ -35,9 +35,12 @@ const dark = {
   netLine: '#3A3A42',
   ball: '#F4F3F0',
   thumb: '#F4F3F0',
+  // Page backdrop: mown-pitch stripes + lines, faint green. Text keeps >= 4.5:1 over the stripes.
+  fieldStripe: 'rgba(46,140,80,0.12)',
+  fieldLine: 'rgba(46,140,80,0.20)',
 };
 
-// Light: same roles; the coral is deepened (#C93C17) so text/buttons keep ≥ 4.5:1 on white.
+// Light: same roles; the coral is deepened (#BC3814) so text/buttons keep ≥ 4.5:1 on white and on the green backdrop.
 const light: typeof dark = {
   bg: '#F7F6F3',
   surface: '#FFFFFF',
@@ -51,7 +54,7 @@ const light: typeof dark = {
   text: '#141416',
   textMuted: '#5C5B62',
   textFaint: '#E4E1DB',
-  accent: '#C93C17',
+  accent: '#BC3814',
   onAccent: '#FFFFFF',
   success: '#0B7A4C',
   successBg: '#E2F4EB',
@@ -72,6 +75,8 @@ const light: typeof dark = {
   netLine: '#CBC7BF',
   ball: '#141416',
   thumb: '#FFFFFF',
+  fieldStripe: 'rgba(46,140,80,0.08)',
+  fieldLine: 'rgba(46,140,80,0.18)',
 };
 
 export type Scheme = 'light' | 'dark';

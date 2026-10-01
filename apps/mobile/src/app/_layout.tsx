@@ -15,6 +15,7 @@ import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
 import { colors, setScheme } from '@/theme/tokens';
 import { useAuthState } from '@/lib/auth';
+import { supabase } from '@/lib/supabase';
 
 SplashScreen.preventAutoHideAsync();
 // Harmless RN dev notice from native-driver animations; its banner covers the sticky bottom buttons.
@@ -49,7 +50,10 @@ export default function RootLayout() {
     const inAuth = segments.length === 0 || segments[0] === '(auth)' || segments[0] === 'legal';
     // Signed-out only: "needsProfile" here goes stale once profile-setup inserts the row (no auth
     // event fires), so that case stays with the splash screen's routing.
-    if (auth.status === 'signedOut' && !inAuth) router.replace('/welcome');
+    // The root's auth state can lag a fresh sign-in by a tick; trust the stored session before redirecting.
+    if (auth.status === 'signedOut' && !inAuth) {
+      supabase.auth.getSession().then(({ data }) => { if (!data.session) router.replace('/welcome'); });
+    }
   }, [navReady, auth.status, segments, router]);
 
   if (!loaded && !error) return null;

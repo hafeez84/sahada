@@ -1,9 +1,11 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { colors, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { Icon, type IconName } from './Icon';
+import { Ball } from './GoalLoader';
 import { T } from './T';
 
 const TABS: { route: string; label: string; icon: IconName }[] = [
@@ -12,21 +14,49 @@ const TABS: { route: string; label: string; icon: IconName }[] = [
   { route: 'crews', label: tr.tabs.crews, icon: 'users' },
   { route: 'profile', label: tr.tabs.profile, icon: 'user' },
 ];
+const MARKER = 12;
 
 type Props = { state: { index: number; routes: { name: string; key: string }[] }; navigation: { navigate: (name: string) => void } };
 
-/** Custom tab bar: 4 tabs + centre "create match" button. Hidden routes (e.g. map) keep Keşfet active. */
+/**
+ * Custom tab bar: 4 tabs + a football in the centre ("create match"). A small ball hops to the
+ * active tab. Hidden routes (e.g. map) keep Keşfet active.
+ */
 export function TabBar({ state, navigation }: Props) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const current = state.routes[state.index]?.name;
   const activeRoute = current === 'map' ? 'explore' : current;
 
+  // Centre x of each tab, measured on layout; the marker ball travels between them.
+  const [centers, setCenters] = useState<Record<string, number>>({});
+  const x = useRef(new Animated.Value(-100)).current;
+  const hop = useRef(new Animated.Value(0)).current;
+  const placed = useRef(false);
+
+  useEffect(() => {
+    const target = centers[activeRoute ?? ''];
+    if (target == null) return;
+    if (!placed.current) { x.setValue(target - MARKER / 2); placed.current = true; return; }
+    AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (reduce) { x.setValue(target - MARKER / 2); return; }
+      Animated.parallel([
+        Animated.spring(x, { toValue: target - MARKER / 2, useNativeDriver: true, speed: 14, bounciness: 6 }),
+        Animated.sequence([
+          Animated.timing(hop, { toValue: -14, duration: 170, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(hop, { toValue: 0, duration: 330, easing: Easing.bounce, useNativeDriver: true }),
+        ]),
+      ]).start();
+    });
+  }, [activeRoute, centers, x, hop]);
+
   const item = (t: (typeof TABS)[number]) => {
     const on = activeRoute === t.route;
     const c = on ? colors.accent : colors.textMuted;
     return (
-      <Pressable key={t.route} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }} onPress={() => navigation.navigate(t.route)} style={styles.item}>
+      <Pressable key={t.route} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }}
+        onPress={() => navigation.navigate(t.route)} style={styles.item}
+        onLayout={(e) => { const { x: lx, width } = e.nativeEvent.layout; setCenters((c0) => ({ ...c0, [t.route]: lx + width / 2 })); }}>
         <Icon name={t.icon} size={22} color={c} />
         <T v="tab" color={c}>{t.label}</T>
       </Pressable>
@@ -35,11 +65,20 @@ export function TabBar({ state, navigation }: Props) {
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
+      {/* Faint vertical mown stripes instead of a flat bar. */}
+      <View style={[StyleSheet.absoluteFill, { flexDirection: 'row' }]} pointerEvents="none">
+        {Array.from({ length: 10 }, (_, i) => <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? colors.fieldStripe : 'transparent' }} />)}
+      </View>
+      <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+        style={[styles.marker, { transform: [{ translateX: x }, { translateY: hop }] }]}>
+        <Ball size={MARKER} />
+      </Animated.View>
       {item(TABS[0])}
       {item(TABS[1])}
       <View style={styles.item}>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr.tabs.create} onPress={() => router.push('/create')} style={({ pressed }) => [styles.plus, pressed && { opacity: 0.85 }]}>
-          <Icon name="plus" size={24} color={colors.onAccent} strokeWidth={2.5} />
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.tabs.create} onPress={() => router.push('/create')}
+          style={({ pressed }) => [styles.create, pressed && { transform: [{ scale: 0.94 }] }]}>
+          <Ball size={46} />
         </Pressable>
       </View>
       {item(TABS[2])}
@@ -51,5 +90,6 @@ export function TabBar({ state, navigation }: Props) {
 const styles = themed(() => StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.tabBar, borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: space.sm, paddingHorizontal: space.md },
   item: { flex: 1, alignItems: 'center', gap: 4, minHeight: 44, justifyContent: 'center' },
-  plus: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  create: { width: 56, height: 56, borderRadius: 28, borderWidth: 3, borderColor: colors.accent, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  marker: { position: 'absolute', top: 2, left: 0 },
 }));
