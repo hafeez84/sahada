@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, FeGaussianBlur, Filter, G, Line, Path, Rect } from 'react-native-svg';
 import { colors } from '@/theme/tokens';
 
 /** Faint pitch lines (Splash, PaymentSuccess). Scales to the screen. */
@@ -39,18 +39,25 @@ export function TurfBackground() {
   );
 }
 
-/** Default page backdrop: faint green mown stripes and pitch lines behind every Screen. */
+/** Default page backdrop: faint, blurred green mown stripes and pitch lines behind every Screen. */
 export function FieldBackdrop() {
   const stripes = Array.from({ length: 14 }, (_, i) => i);
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} pointerEvents="none">
       <Svg width="100%" height="100%" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" fill="none">
-        {stripes.map((i) => (i % 2 === 1 ? <Rect key={i} x={0} y={i * 64} width={390} height={64} fill={colors.fieldStripe} /> : null))}
-        <Rect x={16} y={24} width={358} height={796} rx={12} stroke={colors.fieldLine} strokeWidth={2} />
-        <Line x1={16} y1={422} x2={374} y2={422} stroke={colors.fieldLine} strokeWidth={2} />
-        <Circle cx={195} cy={422} r={66} stroke={colors.fieldLine} strokeWidth={2} />
-        <Rect x={95} y={24} width={200} height={120} stroke={colors.fieldLine} strokeWidth={2} />
-        <Rect x={95} y={700} width={200} height={120} stroke={colors.fieldLine} strokeWidth={2} />
+        <Defs>
+          <Filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+            <FeGaussianBlur stdDeviation={4} />
+          </Filter>
+        </Defs>
+        <G filter="url(#soft)">
+          {stripes.map((i) => (i % 2 === 1 ? <Rect key={i} x={0} y={i * 64} width={390} height={64} fill={colors.fieldStripe} /> : null))}
+          <Rect x={16} y={24} width={358} height={796} rx={12} stroke={colors.fieldLine} strokeWidth={2} />
+          <Line x1={16} y1={422} x2={374} y2={422} stroke={colors.fieldLine} strokeWidth={2} />
+          <Circle cx={195} cy={422} r={66} stroke={colors.fieldLine} strokeWidth={2} />
+          <Rect x={95} y={24} width={200} height={120} stroke={colors.fieldLine} strokeWidth={2} />
+          <Rect x={95} y={700} width={200} height={120} stroke={colors.fieldLine} strokeWidth={2} />
+        </G>
       </Svg>
     </View>
   );
