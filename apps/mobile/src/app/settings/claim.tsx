@@ -1,6 +1,6 @@
 import { useDeferredValue, useState } from 'react';
 import { Alert, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Card, Field, Header, Icon, Screen, SearchInput, StickyBottomBar, T } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
@@ -10,10 +10,12 @@ import { useClaimPitch, usePitchSearch } from '@/lib/queries';
 export default function ClaimPitch() {
   const router = useRouter();
   const loc = useMyLocation();
-  const [q, setQ] = useState('');
+  // Opened from the create form for a specific pitch: search for it and pre-select it.
+  const params = useLocalSearchParams<{ pitchId?: string; name?: string }>();
+  const [q, setQ] = useState(params.name ?? '');
   const query = useDeferredValue(q);
   const { data: pitches = [] } = usePitchSearch(loc, { q: query });
-  const [picked, setPicked] = useState<string | undefined>(undefined);
+  const [picked, setPicked] = useState<string | undefined>(params.pitchId);
   const [note, setNote] = useState('');
   const claim = useClaimPitch();
   const pickedPitch = pitches.find((p) => p.id === picked);

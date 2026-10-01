@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Chip, ChipRow, Icon, IconButton, MatchCard, Screen, SearchInput, T } from '@/components';
-import { colors, radii, space, themed } from '@/theme/tokens';
+import { colors, radii, space, themed, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
@@ -32,7 +32,7 @@ export default function Explore() {
   const rest = matches.filter((m) => !almost.includes(m));
 
   return (
-    <Screen bottomSpace={space.lg} style={{ gap: 14 }}>
+    <Screen bottomSpace={sizes.tabBar} style={{ gap: 14 }}>
       <View style={styles.head}>
         <View style={{ gap: 4, flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

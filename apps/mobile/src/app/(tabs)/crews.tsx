@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { AvatarStack, Button, Card, Icon, Screen, T } from '@/components';
-import { colors, radii, space } from '@/theme/tokens';
+import { colors, radii, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { initials } from '@/lib/format';
 import { useMyCrews } from '@/lib/queries';
@@ -10,7 +10,7 @@ export default function Crews() {
   const router = useRouter();
   const { data: crews = [] } = useMyCrews();
   return (
-    <Screen bottomSpace={space.lg} style={{ gap: 12 }}>
+    <Screen bottomSpace={sizes.tabBar} style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: space.md }}>
         <T v="h1">{tr.crews.title}</T>
       </View>

@@ -109,6 +109,10 @@ export default function CreateMatch() {
             </View>
             <Icon name="chevron" size={18} color={colors.textMuted} />
           </Card>
+          {pitch.iOwn ? null : pitch.claimPending ? <T v="small">{tr.owner.claimPendingNote}</T> : (
+            <T v="small" color={colors.textMuted} style={{ textDecorationLine: 'underline' }} accessibilityRole="link"
+              onPress={() => router.push({ pathname: '/settings/claim', params: { pitchId: pitch.id, name: pitch.name } })}>{tr.owner.ownThis}</T>
+          )}
         </Stack>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <PickerButton label={tr.create.date} value={formatLongDate(date)} onPress={() => setPicker('date')} />

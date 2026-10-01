@@ -3,8 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Icon, ProgressBar, SearchInput, Segmented, T, useMatchCta } from '@/components';
-import { colors, radii, space, themed, currentScheme } from '@/theme/tokens';
+import { Icon, ProgressBar, SearchInput, Segmented, T, tabBarBottom, useMatchCta } from '@/components';
+import { colors, radii, sizes, space, themed, currentScheme } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatKm, formatSeat } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
@@ -60,13 +60,13 @@ export default function MapScreen() {
           <Segmented compact items={[tr.explore.list, tr.explore.map]} value={1} onChange={(i) => i === 0 && router.back()} />
         </View>
       </View>
-      {sel ? <SelectedPitchCard match={sel} onPress={() => router.push(`/match/${sel.id}`)} /> : null}
+      {sel ? <SelectedPitchCard match={sel} bottom={tabBarBottom(insets.bottom) + sizes.tabBar + space.md} onPress={() => router.push(`/match/${sel.id}`)} /> : null}
     </View>
   );
 }
 
 /** The card that floats over the map for the selected pin — denser than the list's MatchCard. */
-function SelectedPitchCard({ match, onPress }: { match: Match; onPress: () => void }) {
+function SelectedPitchCard({ match, bottom, onPress }: { match: Match; bottom: number; onPress: () => void }) {
   const count = confirmedCount(match);
   const need = Math.max(0, match.minPlayers - count);
   const shortName = match.pitch.name.replace(' Halı Saha', '');
@@ -77,7 +77,7 @@ function SelectedPitchCard({ match, onPress }: { match: Match; onPress: () => vo
       accessibilityRole="button"
       accessibilityLabel={`${formatDayTime(match.startsAt)}, ${shortName}`}
       onPress={onPress}
-      style={styles.card}
+      style={[styles.card, { bottom }]}
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: space.md }}>
         <View style={{ flex: 1, gap: 2 }}>
@@ -103,6 +103,6 @@ const styles = themed(() => StyleSheet.create({
   top: { paddingHorizontal: space.lg, gap: 10 },
   pin: { height: 30, paddingHorizontal: 10, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong, justifyContent: 'center' },
   pinOn: { height: 36, paddingHorizontal: 12, backgroundColor: colors.accent, borderWidth: 3, borderColor: colors.text },
-  card: { position: 'absolute', left: space.lg, right: space.lg, bottom: space.lg, paddingVertical: 14, paddingHorizontal: space.lg, borderRadius: radii.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: 10 },
+  card: { position: 'absolute', left: space.lg, right: space.lg, paddingVertical: 14, paddingHorizontal: space.lg, borderRadius: radii.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: 10 },
   join: { height: 34, paddingHorizontal: space.lg, borderRadius: radii.sm, backgroundColor: colors.accent, justifyContent: 'center' },
 }));

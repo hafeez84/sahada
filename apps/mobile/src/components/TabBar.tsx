@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useRouter } from 'expo-router';
-import { colors, space, themed } from '@/theme/tokens';
+import { colors, currentScheme, radii, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { Icon, type IconName } from './Icon';
 import { Ball } from './GoalLoader';
@@ -19,8 +20,9 @@ const MARKER = 12;
 type Props = { state: { index: number; routes: { name: string; key: string }[] }; navigation: { navigate: (name: string) => void } };
 
 /**
- * Custom tab bar: 4 tabs + a football in the centre ("create match"). A small ball hops to the
- * active tab. Hidden routes (e.g. map) keep Keşfet active.
+ * Floating glass tab bar: 4 tabs + a football in the centre ("create match"). A small ball hops to
+ * the active tab. Hidden routes (e.g. map) keep Keşfet active. Content scrolls under it, so tab
+ * screens reserve sizes.tabBar at the bottom (see tabBarBottom).
  */
 export function TabBar({ state, navigation }: Props) {
   const insets = useSafeAreaInsets();
@@ -63,12 +65,11 @@ export function TabBar({ state, navigation }: Props) {
     );
   };
 
+  const glass = isLiquidGlassAvailable();
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
-      {/* Faint vertical mown stripes instead of a flat bar. */}
-      <View style={[StyleSheet.absoluteFill, { flexDirection: 'row' }]} pointerEvents="none">
-        {Array.from({ length: 10 }, (_, i) => <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? colors.fieldStripe : 'transparent' }} />)}
-      </View>
+    <View style={[styles.float, { bottom: tabBarBottom(insets.bottom) }]}>
+    <GlassView glassEffectStyle="regular" colorScheme={currentScheme()} isInteractive tintColor={colors.tabBarTint}
+      style={[styles.bar, !glass && { backgroundColor: colors.tabBarGlass }]}>
       <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
         style={[styles.marker, { transform: [{ translateX: x }, { translateY: hop }] }]}>
         <Ball size={MARKER} />
@@ -78,18 +79,23 @@ export function TabBar({ state, navigation }: Props) {
       <View style={styles.item}>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.tabs.create} onPress={() => router.push('/create')}
           style={({ pressed }) => [styles.create, pressed && { transform: [{ scale: 0.94 }] }]}>
-          <Ball size={46} />
+          <Ball size={42} />
         </Pressable>
       </View>
       {item(TABS[2])}
       {item(TABS[3])}
+    </GlassView>
     </View>
   );
 }
 
+/** Gap between the screen bottom and the floating bar: tucked into the home-indicator area. */
+export const tabBarBottom = (safeBottom: number) => Math.max(safeBottom - space.sm, space.md);
+
 const styles = themed(() => StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.tabBar, borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: space.sm, paddingHorizontal: space.md },
+  float: { position: 'absolute', left: space.lg, right: space.lg, borderRadius: radii.pill, shadowColor: colors.shadow, shadowOpacity: 0.25, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 12 },
+  bar: { height: sizes.tabBar, flexDirection: 'row', alignItems: 'center', borderRadius: radii.pill, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, paddingHorizontal: space.sm },
   item: { flex: 1, alignItems: 'center', gap: 4, minHeight: 44, justifyContent: 'center' },
-  create: { width: 56, height: 56, borderRadius: 28, borderWidth: 3, borderColor: colors.accent, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  marker: { position: 'absolute', top: 2, left: 0 },
+  create: { width: 52, height: 52, borderRadius: 26, borderWidth: 3, borderColor: colors.accent, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  marker: { position: 'absolute', top: 3, left: 0 },
 }));

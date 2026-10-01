@@ -1,10 +1,11 @@
 import { Image, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Card, Icon, IconButton, Screen, T, Loading } from '@/components';
-import { colors, fonts, radii, space } from '@/theme/tokens';
+import { Button, Card, Icon, IconButton, Screen, StatusChip, T, Loading } from '@/components';
+import { colors, fonts, radii, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { inTR, initials, publicName } from '@/lib/format';
-import { useMyCrews, useMyProfile } from '@/lib/queries';
+import { useMyCrews, useMyPitches, useMyProfile } from '@/lib/queries';
+import { useMyLocation } from '@/lib/location';
 import { POSITIONS } from '@/lib/profileOptions';
 import { avatarUrl } from '@/lib/supabase';
 
@@ -25,7 +26,7 @@ export default function Profile() {
   if (!profile) return <Loading />;
 
   return (
-    <Screen bottomSpace={space.lg} style={{ gap: 18 }}>
+    <Screen bottomSpace={sizes.tabBar} style={{ gap: 18 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.md }}>
         <T v="h1">{tr.profile.title}</T>
         <IconButton icon="settings" label={tr.common.settings} onPress={() => router.push('/settings')} />
@@ -70,6 +71,40 @@ export default function Profile() {
           </Card>
         ))}
       </View> : null}
+      <MyPitches />
     </Screen>
+  );
+}
+
+/** Sahalarım: pitches I own or claimed; add a missing one (claimed for me) or claim a listed one. */
+function MyPitches() {
+  const router = useRouter();
+  const loc = useMyLocation();
+  const { data: pitches = [] } = useMyPitches(loc);
+  return (
+    <View style={{ gap: 10 }}>
+      <T v="title">{tr.owner.myPitches}</T>
+      {pitches.length === 0 ? <T v="small">{tr.owner.intro}</T> : pitches.map((p) => {
+        const verified = p.claimStatus === 'verified';
+        return (
+          <Card key={p.id} onPress={verified ? () => router.push(`/settings/pitch/${p.id}`) : undefined}
+            accessibilityLabel={`${p.name}, ${verified ? tr.owner.verified : tr.create.pendingReview}`}
+            style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
+            <View style={{ width: 40, height: 40, borderRadius: radii.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="pin" size={20} color={colors.accent} />
+            </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <T v="bodyBold">{p.name}</T>
+              {verified ? <StatusChip label={tr.owner.verified} /> : <StatusChip tone="muted" icon={null} label={tr.create.pendingReview} />}
+            </View>
+            {verified ? <Icon name="chevron" size={18} color={colors.textMuted} /> : null}
+          </Card>
+        );
+      })}
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <Button small icon="plus" label={tr.create.addPitch} onPress={() => router.push('/create/add-pitch?owner=1')} style={{ flex: 1 }} />
+        <Button small variant="secondary" label={tr.owner.claimCta} onPress={() => router.push('/settings/claim')} style={{ flex: 1 }} />
+      </View>
+    </View>
   );
 }
