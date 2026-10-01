@@ -64,7 +64,7 @@ local)
   run -e STEP=claim $F/admin_review.yaml
   login 5320000004 123456
   run $F/owner_match.yaml
-  [ "$(sql "select count(*) from matches m where m.owner_hosted and m.field_label = 'B' and not exists (select 1 from participants p where p.match_id = m.id);" | tr -d ' ')" = 1 ] || { echo 'owner match not stored as seatless on field B'; exit 1; }
+  [ "$(sql "select count(*) from matches m where m.owner_hosted and m.field_label = 'B' and m.format = '6v6' and m.pitch_price_kurus = 216000 and not exists (select 1 from participants p where p.match_id = m.id);" | tr -d ' ')" = 1 ] || { echo 'owner match not stored as seatless on field B with the pre-filled 6v6 / 2160 TL'; exit 1; }
   login 5320000001 123456
   run -e STEP=report $F/admin_review.yaml
   run -e MATCH_ID=66666666-6666-4666-8666-000000000002 $F/deeplink.yaml

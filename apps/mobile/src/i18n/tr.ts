@@ -152,7 +152,7 @@ export const tr = {
     threshold: 'Kaç kişide onaylansın?', decrease: 'Azalt', increase: 'Artır', deadline: 'Son katılım', deadlineValue: (h: number) => `Maçtan ${h} saat önce`,
     womenOnly: 'Sadece kadınlar', checkedPitch: 'Bu saatin müsait olduğunu sahayı arayarak kontrol ettim.', publish: 'Maçı yayınla',
     publishNote: 'Oluşturmak ve katılmak şimdilik ücretsiz. Saha ücreti sahada nakit ödenir.',
-    pickTitle: 'Saha seç', pickSearch: 'Saha adı veya semt', pickChips: ['Yakınımdakiler', 'Otomatik rezervasyon', 'Kapalı'],
+    pickTitle: 'Saha seç', choosePitch: 'Bu sahayı seç', pickSearch: 'Saha adı veya semt', pickChips: ['Yakınımdakiler', 'Otomatik rezervasyon', 'Kapalı'],
     asOwner: 'Saha sahibi olarak kur', asOwnerNote: 'Saha sahibi olarak maça dahil olmazsın; tüm yerler oyunculara açılır. Yeterli oyuncu toplanınca maç doğrudan onaylanır.',
     whichField: 'Hangi saha?', fieldN: (n: number) => `Saha ${n}`,
     pickEmpty: 'Bu aramayla eşleşen saha yok. Listede yoksa ekleyebilirsin.', unverified: 'Doğrulanmamış', pendingReview: 'İncelemede',

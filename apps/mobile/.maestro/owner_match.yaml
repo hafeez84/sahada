@@ -27,7 +27,7 @@ appId: app.sahada.mobile
 - tapOn: "Geri"
 # Create as owner on field B.
 - tapOn: "Maç oluştur"
-- tapOn: "Saha: .*"
+- tapOn: "Liste"
 - tapOn: "Saha adı veya semt"
 - inputText: "Kuzey"
 - extendedWaitUntil:
@@ -56,7 +56,8 @@ appId: app.sahada.mobile
     timeout: 20000
 - tapOn: "Maçı yönet"
 - assertVisible: "Kuzey Park · B · Yarın 22:00"
-- assertVisible: "Toplanıyor 0/14"
+# Format came pre-filled from the seeded 6v6 match at Kuzey Park (get_pitch.lastMatch).
+- assertVisible: "Toplanıyor 0/12"
 # Report a wrong phone from the match screen (manage → published → close).
 - tapOn: "Geri"
 - tapOn: "Kapat"

@@ -36,6 +36,8 @@ export interface Pitch {
   iOwn?: boolean;
   claimPending?: boolean;
   claimStatus?: 'pending' | 'verified';
+  /** get_pitch only: the latest non-cancelled match here, used to pre-fill the create form. */
+  lastMatch?: { format: MatchFormat; pitchPriceKurus: number } | null;
 }
 
 export interface Participant {
