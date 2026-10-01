@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Avatar, Button, Card, Header, Icon, IconButton, InfoRow, ProgressBar, Screen, StatusChip, StickyBottomBar, T, Loading } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_LABEL, formatDayLabel, formatDuration, formatKm, formatTime, formatTRY, initials, publicName } from '@/lib/format';
+import { FORMAT_LABEL, formatDayLabel, formatDayTime, formatDuration, formatKm, formatTime, formatTRY, initials, publicName } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
 import { useMatch } from '@/lib/queries';
@@ -48,6 +48,13 @@ export default function MatchDetail() {
           </View>
           <T v="small" color={colors.textMuted} style={{ textDecorationLine: 'underline' }} accessibilityRole="button" onPress={() => router.push(`/report-pitch/${m.pitch.id}`)}>{tr.reportPitch.link}</T>
         </View>
+        {m.canLeaveFree && m.previousStartsAt ? (
+          <Card highlight>
+            <InfoRow icon="clock" color={colors.accent}><T v="bodyBold">{tr.match.rescheduledTitle}</T></InfoRow>
+            <T v="small">{tr.match.rescheduledBody(formatDayTime(m.previousStartsAt), formatDayTime(m.startsAt), formatDayTime(m.joinDeadline))}</T>
+            <Button small variant="outlineAccent" label={tr.match.leaveFree} onPress={() => router.push(`/match/${m.id}/cancel`)} />
+          </Card>
+        ) : null}
         <Card>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
             <T v="bigNumber">{count}<T v="priceLg" color={colors.textMuted}>/{m.capacity}</T></T>

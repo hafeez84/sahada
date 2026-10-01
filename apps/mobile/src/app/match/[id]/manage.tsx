@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Avatar, Button, Card, Header, Icon, ProgressBar, Screen, StatusChip, T, Loading } from '@/components';
+import { Avatar, Button, Card, Chip, ChipRow, Header, Icon, IconButton, ProgressBar, Screen, Sheet, StatusChip, T, Loading } from '@/components';
 import { confirmedCount } from '@/lib/mock';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { formatDayTime, formatTRY, initials, publicName } from '@/lib/format';
+import { formatDayLabel, formatDayTime, formatLongDate, formatTRY, initials, istanbulDateAt, publicName, timeRange } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { useCheckinCode, useMatch, useOrganizerCancelMatch, useSetCashCollected } from '@/lib/queries';
+import { useCheckinCode, useMatch, useOrganizerCancelMatch, useRescheduleMatch, useSetCashCollected } from '@/lib/queries';
 import { useAuthState } from '@/lib/auth';
 
 export default function OrganizerManage() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // changeTime=1: opened from the booking screen's "Saha dolu mu? Yeni saat öner".
+  const { id, changeTime } = useLocalSearchParams<{ id: string; changeTime?: string }>();
   const loc = useMyLocation();
   const auth = useAuthState();
   const { data: m } = useMatch(id, loc);
@@ -22,6 +24,8 @@ export default function OrganizerManage() {
   const organizerCancelMatch = useOrganizerCancelMatch();
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const { width, height } = useWindowDimensions();
+  const [timeSheet, setTimeSheet] = useState(changeTime === '1');
 
   if (!m) return <Loading />;
 
@@ -30,6 +34,8 @@ export default function OrganizerManage() {
   const paid = m.participants.filter((p) => p.cashCollected).length;
   const players = m.participants;
   const live = m.status === 'open' || m.status === 'booking' || m.status === 'confirmed';
+  // QR fills the top half: as wide as the card allows, capped so the code and timer still fit.
+  const qrSize = Math.min(width - 2 * 20 - 2 * 14 - 2 * 10, height * 0.34);
   const chip =
     m.status === 'open' ? <StatusChip tone="accent" icon={null} label={tr.myMatches.collecting(confirmedCount(m), m.capacity)} />
     : m.status === 'booking' ? <StatusChip tone="light" icon="users" label={tr.manage.bookingNeeded} />
@@ -37,26 +43,26 @@ export default function OrganizerManage() {
     : <StatusChip tone="muted" icon={null} label={m.status === 'played' ? tr.myMatches.playedStatus : m.status === 'cancelled' ? tr.myMatches.cancelledStatus : tr.myMatches.disputedStatus} />;
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <Screen style={{ gap: 12 }}>
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.manage.title} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         {chip}
         <T v="bodySemi">{[m.pitch.name.replace(' Halı Saha', ''), m.fieldLabel, formatDayTime(m.startsAt)].filter(Boolean).join(' · ')}</T>
       </View>
-      {m.status === 'booking' ? <Button label={tr.manage.bookingNeeded} onPress={() => router.push(`/match/${m.id}/booking`)} /> : null}
       {live ? (
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 }}>
-        <View style={{ padding: 6, borderRadius: radii.md, backgroundColor: colors.qrLight }}>
-          <QRCode value={checkinCode?.code ?? m.id} size={120} color={colors.qrDark} backgroundColor={colors.qrLight} />
+      <Card style={{ alignItems: 'center', gap: space.sm, padding: 14 }}>
+        <T v="bodyBold" style={{ fontSize: 16 }}>{tr.manage.code}</T>
+        <View style={{ padding: 10, borderRadius: radii.md, backgroundColor: colors.qrLight }}>
+          <QRCode value={checkinCode?.code ?? m.id} size={qrSize} color={colors.qrDark} backgroundColor={colors.qrLight} />
         </View>
-        <View style={{ flex: 1, gap: 6 }}>
-          <T v="bodyBold" style={{ fontSize: 16 }}>{tr.manage.code}</T>
-          <T v="small">{tr.manage.codeBody}</T>
-          {checkinCode ? <T v="bodyBold" style={{ fontSize: 20, letterSpacing: 3 }} accessibilityLabel={tr.manage.codeA11y(checkinCode.code)}>{checkinCode.code}</T> : null}
-          <T v="smallBold" color={colors.accent}>{tr.manage.refreshIn(`0:${String(secsLeft).padStart(2, '0')}`)}</T>
-        </View>
+        {checkinCode ? <T v="h1Sm" style={{ letterSpacing: 6 }} accessibilityLabel={tr.manage.codeA11y(checkinCode.code)}>{checkinCode.code}</T> : null}
+        <T v="smallBold" color={colors.accent}>{tr.manage.refreshIn(`0:${String(secsLeft).padStart(2, '0')}`)}</T>
+        <T v="small" style={{ textAlign: 'center' }}>{tr.manage.codeBody}</T>
       </Card>
       ) : null}
+      {m.status === 'booking' ? <Button label={tr.manage.bookingNeeded} onPress={() => router.push(`/match/${m.id}/booking`)} /> : null}
+      {m.status === 'open' || m.status === 'booking' ? <Button variant="secondary" label={tr.manage.changeTime} onPress={() => setTimeSheet(true)} /> : null}
       {m.pitchPriceKurus ? (
       <Card style={{ gap: space.sm, paddingVertical: 14 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -115,5 +121,67 @@ export default function OrganizerManage() {
         {tr.manage.cancelMatch}
       </T> : null}
     </Screen>
+    {timeSheet ? <ChangeTimeSheet matchId={m.id} startsAt={m.startsAt} joinDeadline={m.joinDeadline} booking={m.status === 'booking'} onClose={() => setTimeSheet(false)} /> : null}
+    </View>
+  );
+}
+
+const DAYS = Array.from({ length: 14 }, (_, i) => i);
+const HOURS = Array.from({ length: 16 }, (_, i) => i + 8);
+
+/** Pick a new day and hour; reschedule_match re-checks lead time and overlaps and notifies players. */
+function ChangeTimeSheet({ matchId, startsAt, joinDeadline, booking, onClose }: {
+  matchId: string; startsAt: Date; joinDeadline: Date; booking: boolean; onClose: () => void;
+}) {
+  const reschedule = useRescheduleMatch();
+  const insets = useSafeAreaInsets();
+  const [day, setDay] = useState<number>();
+  const [hour, setHour] = useState<number>();
+  const [error, setError] = useState<string | null>(null);
+  // Same join lead time as the match has now; while booking, at least 2 h to call the pitch.
+  const leadMs = Math.max(startsAt.getTime() - joinDeadline.getTime(), booking ? 2 * 3600e3 : 0);
+  const ok = (d: number, h: number) => istanbulDateAt(d, h).getTime() >= Date.now() + leadMs && istanbulDateAt(d, h).getTime() !== startsAt.getTime();
+  const days = DAYS.filter((d) => HOURS.some((h) => ok(d, h)));
+  const at = day !== undefined && hour !== undefined ? istanbulDateAt(day, hour) : undefined;
+
+  const save = () => {
+    if (!at) return;
+    setError(null);
+    reschedule.mutate({ matchId, startsAt: at }, {
+      onSuccess: () => { onClose(); Alert.alert(tr.manage.changeTimeDone); },
+      onError: (err: Error) => {
+        const key = err.message as keyof typeof tr.manage.timeErrors;
+        setError(tr.manage.timeErrors[key] ?? tr.manage.timeErrors.generic);
+      },
+    });
+  };
+
+  return (
+    <Sheet onClose={onClose} label={tr.common.close} top={120}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <T v="titleLg">{tr.manage.changeTimeTitle}</T>
+        <IconButton icon="x" label={tr.common.close} onPress={onClose} />
+      </View>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 14, paddingBottom: space.lg }} showsVerticalScrollIndicator={false}>
+      <T v="small">{tr.manage.changeTimeNote}</T>
+      <T v="label">{tr.create.date}</T>
+      <ChipRow wrap>
+        {days.map((d) => {
+          const label = d < 2 ? formatDayLabel(istanbulDateAt(d, 12)) : formatLongDate(istanbulDateAt(d, 12));
+          return <Chip key={d} label={label} selected={d === day} onPress={() => { setDay(d); if (hour !== undefined && !ok(d, hour)) setHour(undefined); }} />;
+        })}
+      </ChipRow>
+      {day !== undefined ? (
+        <>
+          <T v="label">{tr.create.time}</T>
+          <ChipRow wrap>{HOURS.filter((h) => ok(day, h)).map((h) => <Chip key={h} label={timeRange(h)} selected={h === hour} onPress={() => setHour(h)} />)}</ChipRow>
+        </>
+      ) : null}
+      {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+      </ScrollView>
+      <View style={{ paddingBottom: insets.bottom + space.md }}>
+      <Button label={at ? tr.manage.changeTimeSave(formatDayTime(at)) : tr.manage.changeTimeTitle} disabled={!at} loading={reschedule.isPending} onPress={save} />
+      </View>
+    </Sheet>
   );
 }

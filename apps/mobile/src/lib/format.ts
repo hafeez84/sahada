@@ -22,6 +22,9 @@ const istDayNumber = (d: Date) => Math.floor(ist(d).getTime() / DAY_MS);
 export const istanbulDateAt = (dayOffset: number, hour: number, now: Date = new Date()) =>
   new Date((istDayNumber(now) + dayOffset) * DAY_MS + hour * 3600e3 - ISTANBUL_OFFSET_MS);
 
+/** One-hour slot label: "21:00–22:00". */
+export const timeRange = (h: number) => `${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00`;
+
 export function formatTime(d: Date): string {
   const x = ist(d);
   return `${String(x.getUTCHours()).padStart(2, '0')}:${String(x.getUTCMinutes()).padStart(2, '0')}`;

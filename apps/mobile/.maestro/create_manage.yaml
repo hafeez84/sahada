@@ -23,7 +23,7 @@ appId: app.sahada.mobile
 - tapOn: "Son katılım: .*"
 - tapOn: "Maçtan 6 saat önce"
 - assertVisible: "Son katılım: Maçtan 6 saat önce"
-- tapOn: "Bu saatin müsait olduğunu sahayı arayarak kontrol ettim."
+- tapOn: "Bu saatin müsait olduğunu sahayı arayarak kontrol ettim veya ederim."
 # Overlap guard: same slot as an existing match of ours is refused.
 - runFlow:
     when:

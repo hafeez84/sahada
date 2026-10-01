@@ -14,6 +14,7 @@ function parseMatch(row: Record<string, unknown>): Match {
     endsAt: new Date(row.endsAt as string),
     joinDeadline: new Date(row.joinDeadline as string),
     bookingDeadline: row.bookingDeadline ? new Date(row.bookingDeadline as string) : undefined,
+    previousStartsAt: row.previousStartsAt ? new Date(row.previousStartsAt as string) : undefined,
   } as Match;
 }
 
@@ -279,12 +280,28 @@ export function useOrganizerCancelMatch() {
   });
 }
 
+/** Organizer moves an open/booking match; players are notified and may leave for free (0023). */
+export function useRescheduleMatch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { matchId: string; startsAt: Date }) => {
+      const { error } = await supabase.rpc('reschedule_match', { p_match_id: input.matchId, p_starts_at: input.startsAt.toISOString() });
+      if (error) throw error;
+    },
+    onSuccess: (_data, input) => {
+      queryClient.invalidateQueries({ queryKey: ['match', input.matchId] });
+      queryClient.invalidateQueries({ queryKey: ['my-matches'] });
+    },
+  });
+}
+
 /** Server-pushed notification types (see notify_match() calls across the SQL functions). */
 const NOTIFICATION_KIND = {
   match_confirmed: 'confirmed',
   booking_window: 'booking',
   match_cancelled: 'cancelled',
   rate_prompt: 'rating',
+  match_rescheduled: 'rescheduled',
 } as const;
 
 const NOTIFICATION_HREF: Record<keyof typeof NOTIFICATION_KIND, (matchId: string) => string> = {
@@ -292,6 +309,7 @@ const NOTIFICATION_HREF: Record<keyof typeof NOTIFICATION_KIND, (matchId: string
   booking_window: (id) => `/match/${id}/booking`,
   match_cancelled: (id) => `/match/${id}`,
   rate_prompt: (id) => `/match/${id}/rate`,
+  match_rescheduled: (id) => `/match/${id}`,
 };
 
 function parseNotification(row: {

@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { Button, Card, Checkbox, Chip, ChipRow, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StatusChip, StickyBottomBar, Switch, T, Loading } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, type MatchFormat } from '@/lib/format';
+import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, timeRange, type MatchFormat } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
 import { useCreateMatch, usePitch } from '@/lib/queries';
 import { setSelectedPitchId, useSelectedPitchId } from '@/lib/pitchSelection';
@@ -27,7 +27,6 @@ const DAYS = Array.from({ length: 14 }, (_, i) => i);
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 8);
 // Must match create_match's allowed p_deadline_hours.
 const DEADLINES = [1, 3, 6, 24] as const;
-const timeRange = (h: number) => `${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00`;
 
 export default function CreateMatch() {
   const router = useRouter();
