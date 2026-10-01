@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Card, Icon, Screen, Segmented, StatusChip, T } from '@/components';
-import { colors, space } from '@/theme/tokens';
+import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatTRY } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
@@ -81,7 +81,7 @@ export default function MyMatches() {
   );
 
   return (
-    <Screen bottomSpace={space.lg} style={{ gap: 12 }}>
+    <Screen bottomSpace={sizes.tabBar} style={{ gap: 12 }}>
       <T v="h1" style={{ marginTop: space.md }}>{tr.myMatches.title}</T>
       <Segmented items={[tr.myMatches.upcoming, tr.myMatches.past]} value={tab} onChange={setTab} />
       {myMatches.length === 0 ? (

@@ -42,7 +42,23 @@ appId: app.sahada.mobile
 - inputText: "Test Kapalı Halı Saha"
 - tapOn: "Örn. Battalgazi"
 - inputText: "Yeşilyurt"
+# The pitch's phone is required and verified by SMS code (local stack: fixed code 123456).
+- tapOn: "5XX XXX XX XX"
+- inputText: "04223334455"
 - tapOn: "Saha ekle"
+- assertVisible:
+    text: "Ekle ve seç"
+    enabled: false
+- tapOn: "Doğrulama kodu gönder"
+- extendedWaitUntil:
+    visible: "Kod, sahanın telefonuna SMS ile gitti.*"
+    timeout: 15000
+- tapOn: "Doğrulama kodu"
+# The 6th digit submits the code.
+- inputText: "123456"
+- extendedWaitUntil:
+    visible: "Saha telefonu doğrulandı"
+    timeout: 15000
 - tapOn: "Ekle ve seç"
 - extendedWaitUntil:
     visible: "Saha: Test Kapalı Halı Saha"

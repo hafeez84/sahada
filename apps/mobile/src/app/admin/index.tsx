@@ -6,6 +6,24 @@ import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useAdminAction, useAdminCoverage, useAdminQueue, useMyProfile } from '@/lib/queries';
 
+/** auth.users stores phones without '+'; pitches with it. */
+const e164 = (p: string) => (p.startsWith('+') ? p : `+${p}`);
+const call = (p: string) => Linking.openURL(`tel:${e164(p)}`);
+
+/** One tappable call button per number, so admins can verify by phone before approving. */
+function CallButtons({ numbers }: { numbers: [label: string, phone: string | null][] }) {
+  const shown = numbers.filter((n): n is [string, string] => !!n[1]);
+  if (!shown.length) return null;
+  return (
+    <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+      {shown.map(([label, phone]) => (
+        <Button key={label} small variant="secondary" icon="phone" label={`${label} · ${e164(phone)}`}
+          accessibilityLabel={tr.admin.callA11y(label, e164(phone))} onPress={() => call(phone)} style={{ flexGrow: 1 }} />
+      ))}
+    </View>
+  );
+}
+
 const REASON_INDEX = { closed: 0, wrong_location: 1, wrong_phone: 2, not_a_pitch: 3, duplicate: 4, other: 5 } as const;
 
 export default function Admin() {
@@ -34,8 +52,7 @@ export default function Admin() {
           <T v="bodyBold">{c.pitchName} · {c.city}</T>
           <T v="small">{tr.admin.claimBy(c.user)}</T>
           {c.note ? <T v="small">“{c.note}”</T> : null}
-          {c.userPhone ? <T v="smallBold" color={colors.accent} accessibilityRole="link" onPress={() => Linking.openURL(`tel:+${c.userPhone}`)}>{tr.admin.callUser(`+${c.userPhone}`)}</T> : null}
-          {c.pitchPhone ? <T v="small">{tr.admin.pitchPhone(c.pitchPhone)}</T> : null}
+          <CallButtons numbers={[[tr.admin.callClaimant, c.userPhone], [tr.admin.callPitch, c.pitchPhone]]} />
           <View style={row}>
             <Button small label={tr.admin.approve} disabled={busy} onPress={() => act.mutate({ kind: 'claim', pitchId: c.pitchId, userId: c.userId, approve: true })} style={{ flex: 1 }} />
             <Button small variant="secondary" label={tr.admin.reject} disabled={busy} onPress={() => act.mutate({ kind: 'claim', pitchId: c.pitchId, userId: c.userId, approve: false })} style={{ flex: 1 }} />
@@ -46,8 +63,9 @@ export default function Admin() {
       {tab === 1 ? (pitches.length === 0 ? <T v="muted">{tr.admin.empty}</T> : pitches.map((p) => (
         <Card key={p.id} style={{ gap: 6 }}>
           <T v="bodyBold">{p.name}</T>
-          <T v="small">{[p.district, p.city, p.phone].filter(Boolean).join(' · ')}</T>
+          <T v="small">{[p.district, p.city, p.phoneVerified ? tr.admin.phoneVerifiedNote : null].filter(Boolean).join(' · ')}</T>
           {p.by ? <T v="small">{tr.admin.addedBy(p.by)}</T> : null}
+          <CallButtons numbers={[[tr.admin.callPitch, p.phone], [tr.admin.callAdder, p.byPhone]]} />
           {p.nearby > 0 ? <T v="smallBold" color={colors.accent}>{tr.admin.nearby(p.nearby)}</T> : null}
           <View style={row}>
             <Button small label={tr.admin.approve} disabled={busy} onPress={() => act.mutate({ kind: 'pitch', pitchId: p.id, approve: true })} style={{ flex: 1 }} />

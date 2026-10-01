@@ -7,6 +7,10 @@ const dark = {
   surface2: '#202026',
   sheet: '#141418',
   tabBar: '#111114',
+  // Floating tab bar where liquid glass is unavailable (Android, iOS < 26).
+  tabBarGlass: 'rgba(23,23,27,0.88)',
+  tabBarTint: 'rgba(13,13,15,0.45)', // tint on liquid glass so labels stay readable over content
+  shadow: '#000000',
   border: '#2A2A31',
   borderStrong: '#3A3A42',
   radioOff: '#4A4A52',
@@ -47,6 +51,9 @@ const light: typeof dark = {
   surface2: '#F0EEEA',
   sheet: '#FFFFFF',
   tabBar: '#FFFFFF',
+  tabBarGlass: 'rgba(255,255,255,0.90)',
+  tabBarTint: 'rgba(255,255,255,0.55)',
+  shadow: '#000000',
   border: '#E4E1DB',
   borderStrong: '#CBC7BF',
   radioOff: '#A9A59C',
@@ -151,7 +158,8 @@ export const sizes = {
   input: 52,
   chip: 34,
   statusChip: 28,
-  tabBar: 84,
+  /** Floating tab bar capsule; tab screens leave this much room at the bottom. */
+  tabBar: 64,
   avatarSm: 30,
   avatarMd: 38,
   avatarLg: 44,

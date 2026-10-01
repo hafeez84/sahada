@@ -133,23 +133,33 @@ export function usePitch(id: string | undefined, loc: LatLng) {
   });
 }
 
-/** "Saha ekle": inserts a pending pitch. Allowed directly by the pitches_add RLS policy — no RPC. */
+/** Error code from an Edge Function's JSON body ({ error }), or 'generic'. */
+async function functionError(error: unknown): Promise<string> {
+  const res = (error as { context?: Response }).context;
+  const body = res ? await res.json().catch(() => null) : null;
+  return (body as { error?: string } | null)?.error ?? 'generic';
+}
+
+/** "Saha ekle": SMS code to the pitch's phone (pitch-phone-otp Edge Function). */
+export function usePitchPhoneOtp() {
+  return useMutation({
+    mutationFn: async (input: { action: 'send' | 'check'; phone: string; code?: string }) => {
+      const { error } = await supabase.functions.invoke('pitch-phone-otp', { body: input });
+      if (error) throw new Error(await functionError(error));
+    },
+  });
+}
+
+/** "Saha ekle": add_pitch (0024) accepts only a phone verified by usePitchPhoneOtp in the last 30 min. */
 export function useAddPitch() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { name: string; district: string; phone: string; indoor: boolean; city: string; lat: number; lng: number }) => {
-      const { data: auth } = await supabase.auth.getUser();
-      const { data, error } = await supabase
-        .from('pitches')
-        .insert({
-          name: input.name.trim(), district: input.district.trim() || null, phone: input.phone || null,
-          phone_source: input.phone ? 'user' : null, indoor: input.indoor, city: input.city,
-          lat: input.lat, lng: input.lng, created_by: auth.user?.id,
-        })
-        .select('id')
-        .single();
+    mutationFn: async (input: { name: string; district: string; phone: string; indoor: boolean; lat: number; lng: number }) => {
+      const { data, error } = await supabase.rpc('add_pitch', {
+        p_name: input.name, p_district: input.district, p_phone: input.phone, p_indoor: input.indoor, p_lat: input.lat, p_lng: input.lng,
+      });
       if (error) throw error;
-      return (data as { id: string }).id;
+      return data as string;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pitches'] }),
   });
@@ -681,7 +691,7 @@ export function useReportPitch() {
 }
 
 export interface AdminQueue {
-  pitches: { id: string; name: string; city: string; district: string | null; phone: string | null; by: string | null; nearby: number; createdAt: string }[];
+  pitches: { id: string; name: string; city: string; district: string | null; phone: string | null; phoneVerified: boolean; by: string | null; byPhone: string | null; nearby: number; createdAt: string }[];
   claims: { pitchId: string; pitchName: string; city: string; pitchPhone: string | null; userId: string; user: string; userPhone: string | null; note: string | null; createdAt: string }[];
   reports: { id: string; pitchId: string; pitchName: string; city: string; reason: PitchReportReason; details: string | null; count: number; createdAt: string }[];
 }

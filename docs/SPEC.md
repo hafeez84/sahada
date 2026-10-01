@@ -49,6 +49,7 @@ Screens: Splash → Welcome → PhoneEntry → OtpVerify → ProfileSetup → Pe
 
 - Pitch record: name, city, district, address, lat/lng, phone, indoor/outdoor, pitch count, `is_partner`, status (pending/approved/rejected).
 - Users can add a missing pitch from PitchPicker. New pitches are `pending`; the creator can use their own pending pitch immediately, others see it only after approval.
+- Adding a pitch requires its phone, verified by an SMS code sent to that number (Edge Function `pitch-phone-otp`, Vonage Verify — same account as sign-in SMS; max 5 codes per user per day, a code lives 15 min). `add_pitch` accepts only a phone the user verified in the last 30 minutes, once. The pitch is stored with `phone_verified_at`.
 - Seed data: we enter Malatya pitches manually (name, phone, location). Do not scrape Google Maps data into the DB (terms of service).
 
 ---
