@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button, Card, Checkbox, Chip, ChipRow, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StatusChip, StickyBottomBar, Switch, T, Loading } from '@/components';
@@ -6,8 +6,9 @@ import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, type MatchFormat } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { useCreateMatch, usePitch, usePitchSearch } from '@/lib/queries';
-import { useSelectedPitchId } from '@/lib/pitchSelection';
+import { useCreateMatch, usePitch } from '@/lib/queries';
+import { setSelectedPitchId, useSelectedPitchId } from '@/lib/pitchSelection';
+import { PitchPicker } from './pitch';
 
 const FORMATS = ['5v5', '6v6', '7v7'] as MatchFormat[];
 
@@ -32,9 +33,7 @@ export default function CreateMatch() {
   const router = useRouter();
   const loc = useMyLocation();
   const selectedPitchId = useSelectedPitchId();
-  const { data: selected } = usePitch(selectedPitchId, loc);
-  const { data: nearest = [] } = usePitchSearch(loc);
-  const pitch = selected ?? nearest[0];
+  const { data: pitch } = usePitch(selectedPitchId, loc);
   const [fmt, setFmt] = useState(2);
   const [threshold, setThreshold] = useState(12);
   const [price, setPrice] = useState('2800');
@@ -56,6 +55,20 @@ export default function CreateMatch() {
   const createMatch = useCreateMatch();
 
   const changeFormat = (i: number) => { setFmt(i); setThreshold(FORMAT_CAPACITY[FORMATS[i]] - 2); };
+  // Each create flow starts on the map; the choice is forgotten when the flow closes.
+  useEffect(() => () => setSelectedPitchId(undefined), []);
+  // A newly picked pitch fills format and price from its last match (set during render, not in an effect).
+  const [filledFor, setFilledFor] = useState<string>();
+  if (pitch && pitch.id !== filledFor) {
+    setFilledFor(pitch.id);
+    const last = pitch.lastMatch;
+    if (last) {
+      const i = FORMATS.indexOf(last.format);
+      if (i >= 0) changeFormat(i);
+      setFreePitch(last.pitchPriceKurus === 0);
+      if (last.pitchPriceKurus > 0) setPrice(String(last.pitchPriceKurus / 100));
+    }
+  }
   const priceKurus = freePitch ? 0 : Math.round(Number(price.replace(',', '.')) * 100);
   // Only a verified owner of the selected pitch can host without a seat (server re-checks).
   const asOwner = ownerMode && !!pitch?.iOwn;
@@ -80,6 +93,7 @@ export default function CreateMatch() {
     );
   };
 
+  if (!selectedPitchId) return <PitchPicker first />;
   if (!pitch) return <Loading />;
 
   return (

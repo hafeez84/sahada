@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react';
 let selectedPitchId: string | undefined;
 const listeners = new Set<() => void>();
 
-export function setSelectedPitchId(id: string) {
+export function setSelectedPitchId(id: string | undefined) {
   selectedPitchId = id;
   listeners.forEach((l) => l());
 }
