@@ -47,7 +47,7 @@ export function FieldBackdrop() {
       <Svg width="100%" height="100%" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" fill="none">
         <Defs>
           <Filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
-            <FeGaussianBlur stdDeviation={4} />
+            <FeGaussianBlur stdDeviation={1.5} />
           </Filter>
         </Defs>
         <G filter="url(#soft)">
