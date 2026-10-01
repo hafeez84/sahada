@@ -137,7 +137,9 @@ def write(rows):
         req = urllib.request.Request(
             f'{url}/rest/v1/rpc/import_pitch_batch', method='POST',
             data=json.dumps({'p_rows': rows[i:i + 300]}).encode(),
-            headers={'apikey': key, 'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'})
+            # Legacy service_role keys are JWTs and also go in Authorization; new sb_secret_ keys only in apikey.
+            headers={'apikey': key, 'Content-Type': 'application/json',
+                     **({} if key.startswith('sb_secret_') else {'Authorization': f'Bearer {key}'})})
         res = json.load(urllib.request.urlopen(req))
         for k in totals: totals[k] += res[k]
     return totals
