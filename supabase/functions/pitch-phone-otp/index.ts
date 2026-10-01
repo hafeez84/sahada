@@ -1,7 +1,8 @@
 // "Saha ekle": send / check an SMS code for the pitch's phone (SPEC §4, migration 0024).
 // POST { action: 'send', phone } | { action: 'check', phone, code } with the user's JWT.
-// Production uses Vonage Verify v2 (VONAGE_API_KEY, VONAGE_API_SECRET) — the same Vonage account
-// as sign-in SMS. Locally PITCH_OTP_TEST_CODE (config.toml) skips the SMS and accepts that code.
+// Production uses Vonage Verify v2 — the same Vonage account as sign-in SMS. Credentials:
+// VONAGE_API_KEY / VONAGE_API_SECRET from function env, else private.secrets (key → value, read via service_secret(), 0029).
+// Locally PITCH_OTP_TEST_CODE (config.toml) skips the SMS and accepts that code.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
@@ -14,15 +15,17 @@ const CODE_TTL_MS = 15 * 60_000;
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-const vonageVerify = (path: string, body: unknown) =>
-  fetch(`https://api.nexmo.com/v2/verify${path}`, {
+const secret = async (name: string) =>
+  Deno.env.get(name) ?? ((await admin.rpc('service_secret', { p_name: name })).data as string | null) ?? '';
+let vonageAuth: Promise<string> | undefined;
+const vonageVerify = async (path: string, body: unknown) => {
+  vonageAuth ??= Promise.all([secret('VONAGE_API_KEY'), secret('VONAGE_API_SECRET')]).then(([k, s]) => `Basic ${btoa(`${k}:${s}`)}`);
+  return fetch(`https://api.nexmo.com/v2/verify${path}`, {
     method: 'POST',
-    headers: {
-      Authorization: `Basic ${btoa(`${Deno.env.get('VONAGE_API_KEY')}:${Deno.env.get('VONAGE_API_SECRET')}`)}`,
-      'Content-Type': 'application/json',
-    },
+    headers: { Authorization: await vonageAuth, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
+};
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
