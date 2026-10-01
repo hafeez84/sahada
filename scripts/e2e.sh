@@ -43,6 +43,8 @@ local)
   sql "update matches set starts_at=now()-interval '2 hours', ends_at=now()-interval '1 hour', join_deadline=now()-interval '3 hours', status='played' where id='$M5';"
   login 5320000002 123456
   run $F/rate_crew_repeat.yaml
+  [ "$(sql "select rating_count from pitches where id='22222222-2222-4222-8222-000000000003';" | tr -d ' ')" = 1 ] || { echo 'pitch rating not saved'; exit 1; }
+  [ "$(sql "select phone from pitches where id='22222222-2222-4222-8222-000000000003';" | tr -d ' ')" = "+904223330000" ] || { echo 'phone correction not saved'; exit 1; }
   # Explore/map and links on seeded data, then the throwaway account signs out, back in, deletes
   # itself, and a signed-out link is sent to Welcome.
   login 5320000001 123456

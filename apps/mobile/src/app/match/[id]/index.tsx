@@ -42,6 +42,8 @@ export default function MatchDetail() {
             <StatusChip tone="light" icon={null} label={FORMAT_LABEL[m.format]} />
             <StatusChip tone="light" icon={null} label={m.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor} />
             {m.pitch.isPartner ? <StatusChip label={tr.match.autoBooking} /> : null}
+            {m.pitch.ratingCount ? <StatusChip tone="accent" icon={null} label={tr.match.pitchRating(m.pitch.ratingAvg!.toFixed(1).replace('.', ','), m.pitch.ratingCount)} /> : null}
+            {m.pitch.verified === false ? <StatusChip tone="muted" icon={null} label={tr.create.unverified} /> : null}
           </View>
         </View>
         <Card>

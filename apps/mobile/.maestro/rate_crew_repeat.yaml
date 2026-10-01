@@ -11,6 +11,8 @@ appId: app.sahada.mobile
 - tapOn: "Geçmiş"
 - tapOn: ".*Yeşil Vadi.*"
 - assertVisible: "Maç nasıldı\\?"
+- tapOn: "Sahaya 4 yıldız"
+- tapOn: "Bilgiler doğruydu"
 - tapOn: "Burak Y. için 5 yıldız"
 - tapOn: "Puanları gönder"
 - extendedWaitUntil:

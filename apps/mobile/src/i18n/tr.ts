@@ -59,7 +59,7 @@ export const tr = {
     players: 'Oyuncular', organizer: 'Organizatör', trustedOrganizer: 'Güvenilir organizatör',
     organizerStats: (n: number, pct: number) => `Organizatör · ${n} maç düzenledi · %${pct} katılım`, organizerNew: 'Organizatör · İlk maçını düzenliyor',
     payNow: (fee: string) => `${fee} şimdi`, cashAtPitch: (p: string) => `+${p} sahada nakit`, reserve: 'Yerini ayır',
-    alreadyIn: 'Bu maçtasın', freeNow: 'Şimdilik ücretsiz',
+    alreadyIn: 'Bu maçtasın', freeNow: 'Şimdilik ücretsiz', pitchRating: (avg: string, n: number) => `★ ${avg} · ${n} oy`,
     noFeeNote: 'Şimdilik hizmet bedeli alınmıyor. Sadece saha payını sahada nakit ödersin.',
   },
   checkout: {
@@ -132,6 +132,8 @@ export const tr = {
   rate: {
     title: 'Maç nasıldı?', intro: 'Takım arkadaşlarını puanla. Sadece sahaya gelenler puan verebilir.', came: 'Geldi', noShow: 'Gelmedi',
     cantRate: 'Gelmediği için puanlanamaz', repeatTitle: 'Haftaya aynı saat?', repeatNote: 'Bu maçtaki oyunculara 24 saat öncelik verilir, sonra herkese açılır.',
+    pitchTitle: (n: string) => `${n} sahası nasıldı?`, pitchStarA11y: (n: number) => `Sahaya ${n} yıldız`,
+    infoOk: 'Bilgiler doğruydu', infoWrong: 'Bilgiler yanlıştı',
     repeat: 'Tekrar kur', saveCrew: 'Bu grubu ekip olarak kaydet', submit: 'Puanları gönder', starA11y: (name: string, n: number) => `${name} için ${n} yıldız`,
     errors: {
       not_played: 'Bu maç henüz oynanmadı.', rating_window_closed: 'Puanlama süresi doldu.', not_checked_in: 'Puanlamak için sahada check-in yapmış olman gerekir.',
@@ -175,6 +177,8 @@ export const tr = {
     organizer: 'Organizatör', full: (a: number, b: number) => `${a}/${b} DOLDU`, callNow: 'Şimdi sahayı ara ve rezervasyonu yap.',
     timeLeft: 'Rezervasyon için kalan süre', timeoutNote: 'Süre dolarsa maç iptal edilir.',
     call: (p: string) => `${p}'ı ara`, steps: (t: string) => [`Sahayı ara, ${t}'i sor`, 'Rezervasyonu kendi adına yaptır', 'Aşağıdan onayla, oyunculara haber gitsin'],
+    wrongPhone: 'Numara yanlış mı? Doğrusunu ekle', noPhone: 'Bu sahanın numarası henüz yok. Numarayı bulduysan ekle; sonraki organizatörler de kullanır.',
+    phoneLabel: 'Sahanın doğru numarası', phoneSave: 'Kaydet', phoneSaved: 'Teşekkürler, numara güncellendi.', phoneFailed: 'Numara kaydedilemedi. Tekrar dene.',
     nameLabel: 'Rezervasyon hangi isimle yapıldı?', namePlaceholder: 'Örn. Emre Aydın', done: 'Rezervasyonu yaptım',
     newTime: 'Saha dolu mu? Yeni saat öner', cashNote: (n: number, p: string) => `Saha payı sahada nakit ödenir · ${n} × ${p}`,
     errors: {
