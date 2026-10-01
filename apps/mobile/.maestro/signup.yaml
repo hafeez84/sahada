@@ -1,0 +1,29 @@
+# First-time sign-up: OTP, profile setup (GPS city), permissions, Explore.
+# Local stack only — needs a test-OTP number with no profile (seed: 5320000099 / 123456).
+# Reset the simulator keychain first (run.sh does this).
+appId: app.sahada.mobile
+---
+- runFlow: login.yaml
+- extendedWaitUntil:
+    visible: "Seni tanıyalım"
+    timeout: 20000
+- tapOn: "Adın ve soyadın"
+- inputText: "Test Oyuncu"
+- tapOn: "Seni tanıyalım"
+# City comes from the simulator's GPS position (Malatya).
+- extendedWaitUntil:
+    visible: "Şehir: Malatya"
+    timeout: 15000
+- tapOn: "Kaleci"
+- runFlow: dismiss_banner.yaml
+- tapOn: "Devam"
+- extendedWaitUntil:
+    visible: "Son bir adım"
+    timeout: 15000
+- tapOn: "Şimdi değil"
+- extendedWaitUntil:
+    visible: "Yakındaki maçlar"
+    timeout: 20000
+- tapOn: "Profil"
+- assertVisible: "Test O."
+- assertVisible: "Kaleci · Malatya'da 0 aydır"

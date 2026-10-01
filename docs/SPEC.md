@@ -164,9 +164,11 @@ On OrganizerManage each player row has "Nakit al / Nakit alındı". Header: "6/1
 
 | Level | How to get it | Unlocks |
 |---|---|---|
-| new | verified phone | join matches, organize 1 open match |
-| verified | photo + ≥ 2 checked-in matches + no open reports | organize 3 open matches; "Doğrulanmış oyuncu" badge |
-| trusted_organizer | ≥ 5 hosted played matches, organizer cancel rate < 10 %, no strikes in 60 days | 10 open matches, recurring matches, "Güvenilir organizatör" badge |
+| new | verified phone | join matches, organize matches (see limit below) |
+| verified | photo + ≥ 2 checked-in matches + no open reports | "Doğrulanmış oyuncu" badge |
+| trusted_organizer | ≥ 5 hosted played matches, organizer cancel rate < 10 %, no strikes in 60 days | recurring matches, "Güvenilir organizatör" badge |
+
+Organizer limit (all levels): up to 10 open/booking/confirmed matches at once, and no two of an organizer's own matches may overlap in time (`organizer_time_conflict`). Enforced in `assert_organizer_slot()`.
 
 Recomputed by `run_lifecycle()` daily and after each played match. Downgrade automatically when conditions stop holding.
 

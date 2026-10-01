@@ -19,11 +19,11 @@ export function Field({ label, note, focused, sectionLabel, style, ...input }: T
   );
 }
 
-export function SearchInput({ placeholder, label, left }: { placeholder: string; label: string; left?: React.ReactNode }) {
+export function SearchInput({ placeholder, label, left, value, onChangeText }: { placeholder: string; label: string; left?: React.ReactNode; value?: string; onChangeText?: (t: string) => void }) {
   return (
     <View style={styles.search}>
       {left}
-      <TextInput accessibilityLabel={label} placeholder={placeholder} placeholderTextColor={colors.textMuted} selectionColor={colors.accent} style={styles.searchInput} />
+      <TextInput accessibilityLabel={label} value={value} onChangeText={onChangeText} autoCorrect={false} placeholder={placeholder} placeholderTextColor={colors.textMuted} selectionColor={colors.accent} style={styles.searchInput} />
     </View>
   );
 }

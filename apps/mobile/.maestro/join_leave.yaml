@@ -1,0 +1,34 @@
+# Player loop on seeded data: open a match, reserve a free seat, see it in My Matches, give it up.
+# Local stack, run after signup.yaml (the new user is in no match yet).
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Yakındaki maçlar"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+# Seed match 2: Fırat Arena 6v6, open, organised by Onur.
+- scrollUntilVisible:
+    element: ".*Fırat Arena.*"
+    direction: DOWN
+- tapOn: ".*Fırat Arena.*"
+- assertVisible: "Yerini ayır"
+- tapOn: "Yerini ayır"
+- assertVisible: "Şimdilik ücretsiz. Sahada sadece saha payını nakit ödersin."
+- tapOn: "Ön Bilgilendirme Formu Mesafeli Hizmet Sözleşmesi"
+- tapOn: "Yerimi ayır"
+- extendedWaitUntil:
+    visible: "Yerinden vazgeç"
+    timeout: 15000
+- tapOn: "Geri"
+- tapOn: "Maçlarım"
+- assertVisible: ".*Fırat Arena.*"
+- tapOn: ".*Fırat Arena.*"
+- tapOn: "Yerinden vazgeç"
+- assertVisible: "Yerinden vazgeçiyor musun\\?"
+- tapOn: "Yerimi iptal et"
+# Leaving lands on My Matches, and the match is gone from Upcoming.
+- extendedWaitUntil:
+    visible: "Yaklaşan"
+    timeout: 15000
+- assertNotVisible: ".*Fırat Arena.*"

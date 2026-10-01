@@ -1,22 +1,40 @@
-import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, Pressable, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Checkbox, Icon, Radio, Sheet, StickyBottomBar, T } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { publicName } from '@/lib/format';
-import { people } from '@/lib/mock';
+import { supabase } from '@/lib/supabase';
+
+// Index-aligned with tr.report.reasons.
+const REASONS = ['no_show', 'fake_match_fraud', 'asked_money_iban', 'abusive', 'other'] as const;
 
 export default function ReportUser() {
   const router = useRouter();
   const { userId } = useLocalSearchParams<{ userId: string }>();
-  const person = Object.values(people).find((p) => p.id === userId) ?? people.kaan;
-  const [reason, setReason] = useState(1);
+  const [name, setName] = useState('');
+  const [reason, setReason] = useState(0);
   const [details, setDetails] = useState('');
   const [block, setBlock] = useState(false);
-  const name = publicName(person.firstName, person.lastName);
+  const [busy, setBusy] = useState(false);
 
-  // Phase 7: report_user(reported_id, match_id, reason, details) + blocks insert
+  useEffect(() => {
+    supabase.from('public_profiles').select('first_name, last_initial').eq('id', userId).single()
+      .then(({ data }) => data && setName(`${data.first_name} ${data.last_initial}`));
+  }, [userId]);
+
+  const submit = async () => {
+    setBusy(true);
+    const { error } = await supabase.rpc('report_user', { p_reported: userId, p_reason: REASONS[reason], p_details: details });
+    const blockError = !error && block
+      ? (await supabase.from('blocks').upsert({ blocked_id: userId, blocker_id: (await supabase.auth.getUser()).data.user?.id }, { ignoreDuplicates: true })).error
+      : null;
+    setBusy(false);
+    if (error || blockError) { Alert.alert(tr.report.failed); return; }
+    Alert.alert(tr.report.sent);
+    router.back();
+  };
+
   return (
     <Sheet onClose={() => router.back()} label={tr.common.close} top={60}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -39,7 +57,7 @@ export default function ReportUser() {
       <Checkbox checked={block} onChange={setBlock} accessibilityLabel={tr.report.block}><T v="body">{tr.report.block}</T></Checkbox>
       <StickyBottomBar background={colors.sheet} row>
         <Button variant="secondary" label={tr.common.cancel} onPress={() => router.back()} style={{ flex: 1 }} />
-        <Button label={tr.report.submit} onPress={() => router.back()} style={{ flex: 1 }} />
+        <Button label={tr.report.submit} loading={busy} onPress={submit} style={{ flex: 1 }} />
       </StickyBottomBar>
     </Sheet>
   );

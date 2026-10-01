@@ -27,25 +27,30 @@ function weekendRange(): { from: Date; to: Date } {
   return { from: istDayRange(daysToSat).from, to: istDayRange(daysToSat + 1).to };
 }
 
+// -1 = no selection. Kept at module level so reopening the sheet shows what is applied.
+const NONE = { when: -1, format: -1, dist: -1, level: 0, women: false, near: false, partner: false };
+let applied = NONE;
+const toggle = (set: (v: number) => void, cur: number, i: number) => set(cur === i ? -1 : i);
+
 export default function Filters() {
   const router = useRouter();
-  const [when, setWhen] = useState(0);
-  const [format, setFormat] = useState(2);
-  const [dist, setDist] = useState(2);
-  const [level, setLevel] = useState(0);
-  const [women, setWomen] = useState(false);
-  const [near, setNear] = useState(true);
-  const [partner, setPartner] = useState(false);
-  const clear = () => { setWhen(0); setFormat(2); setDist(2); setLevel(0); setWomen(false); setNear(false); setPartner(false); };
+  const [when, setWhen] = useState(applied.when);
+  const [format, setFormat] = useState(applied.format);
+  const [dist, setDist] = useState(applied.dist);
+  const [level, setLevel] = useState(applied.level);
+  const [women, setWomen] = useState(applied.women);
+  const [near, setNear] = useState(applied.near);
+  const [partner, setPartner] = useState(applied.partner);
+  const clear = () => { setWhen(-1); setFormat(-1); setDist(-1); setLevel(0); setWomen(false); setNear(false); setPartner(false); };
 
   const apply = () => {
-    // "Tarih seç" (index 3) has no date-picker UI yet, so it applies no date bound.
+    applied = { when, format, dist, level, women, near, partner };
     const range = when === 0 ? istDayRange(0) : when === 1 ? istDayRange(1) : when === 2 ? weekendRange() : undefined;
     const filters: MatchFilters = {
       from: range?.from,
       to: range?.to,
-      format: FORMAT_KEYS[format],
-      maxDistanceKm: DISTANCES[dist],
+      format: format >= 0 ? FORMAT_KEYS[format] : undefined,
+      maxDistanceKm: dist >= 0 ? DISTANCES[dist] : undefined,
       level: LEVEL_KEYS[level],
       womenOnly: women,
       nearThreshold: near,
@@ -61,14 +66,14 @@ export default function Filters() {
         <T v="titleLg">{tr.filters.title}</T>
         <IconButton icon="x" label={tr.common.close} onPress={() => router.back()} />
       </View>
-      <Stack gap={space.sm}><T v="label">{tr.filters.when}</T><ChipRow wrap>{tr.filters.whenOptions.map((o, i) => <Chip key={o} label={o} selected={when === i} onPress={() => setWhen(i)} />)}</ChipRow></Stack>
-      <Stack gap={space.sm}><T v="label">{tr.filters.format}</T><ChipRow wrap>{FORMATS.map((o, i) => <Chip key={o} label={o} selected={format === i} onPress={() => setFormat(i)} />)}</ChipRow></Stack>
+      <Stack gap={space.sm}><T v="label">{tr.filters.when}</T><ChipRow wrap>{tr.filters.whenOptions.map((o, i) => <Chip key={o} label={o} selected={when === i} onPress={() => toggle(setWhen, when, i)} />)}</ChipRow></Stack>
+      <Stack gap={space.sm}><T v="label">{tr.filters.format}</T><ChipRow wrap>{FORMATS.map((o, i) => <Chip key={o} label={o} selected={format === i} onPress={() => toggle(setFormat, format, i)} />)}</ChipRow></Stack>
       <Stack gap={space.sm}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <T v="label">{tr.filters.distance}</T>
-          <T v="bodyBold" style={{ fontSize: 14 }}>{tr.filters.within(DISTANCES[dist])}</T>
+          {dist >= 0 ? <T v="bodyBold" style={{ fontSize: 14 }}>{tr.filters.within(DISTANCES[dist])}</T> : null}
         </View>
-        <ChipRow>{DISTANCES.map((d, i) => <Chip key={d} label={`${d} km`} selected={dist === i} onPress={() => setDist(i)} />)}</ChipRow>
+        <ChipRow>{DISTANCES.map((d, i) => <Chip key={d} label={`${d} km`} selected={dist === i} onPress={() => toggle(setDist, dist, i)} />)}</ChipRow>
       </Stack>
       <Stack gap={space.sm}><T v="label">{tr.filters.level}</T><ChipRow wrap>{tr.filters.levelOptions.map((o, i) => <Chip key={o} label={o} selected={level === i} onPress={() => setLevel(i)} />)}</ChipRow></Stack>
       <View>

@@ -1,0 +1,50 @@
+# Tabs, profile, settings and profile editing (city picker). Needs a signed-in user (login.yaml).
+# env: CITY — the user's current city, restored at the end.
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Maçlarım"
+- assertVisible: "Yaklaşan"
+- tapOn: "Geçmiş"
+- tapOn: "Yaklaşan"
+- tapOn: "Ekipler"
+- assertVisible: "Ekipler"
+- tapOn: "Profil"
+- assertVisible: ".*${CITY}'.*aydır"
+- tapOn: "Ayarlar"
+# Real masked phone, no mock card row.
+- assertVisible: "Telefon numarası: \\+90 \\d{3} ••• •• \\d{2}"
+- assertNotVisible: "Kayıtlı kartlar"
+# Edit profile: change city through the picker, check the profile, then restore it.
+- tapOn: "Profili düzenle"
+- assertVisible: "Kaydet"
+- tapOn: "Şehir: ${CITY}"
+- tapOn:
+    text: "Şehir ara"
+    index: 1
+- inputText: "izmir"
+# Index 0 is the typed text in the search field; 1 is the list row.
+- tapOn:
+    text: "İzmir"
+    index: 1
+- assertVisible: "Şehir: İzmir"
+- tapOn: "Kaydet"
+- tapOn: "Geri"
+- assertVisible: ".*İzmir'de.*aydır"
+- tapOn: "Ayarlar"
+- tapOn: "Profili düzenle"
+- tapOn: "Şehir: İzmir"
+- tapOn:
+    text: "Şehir ara"
+    index: 1
+- inputText: ${CITY}
+- tapOn:
+    text: ${CITY}
+    index: 1
+- tapOn: "Kaydet"
+- tapOn: "Geri"
+- assertVisible: ".*${CITY}'.*aydır"

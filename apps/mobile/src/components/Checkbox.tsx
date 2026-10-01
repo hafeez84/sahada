@@ -5,13 +5,16 @@ import { Icon } from './Icon';
 export function Checkbox({ checked, onChange, children, accessibilityLabel }: {
   checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode; accessibilityLabel: string;
 }) {
+  // The box is the accessible checkbox; the label toggles too but stays non-accessible so links
+  // inside it (KVKK, terms) remain separately reachable.
   return (
-    <Pressable accessibilityRole="checkbox" accessibilityLabel={accessibilityLabel} accessibilityState={{ checked }} onPress={() => onChange(!checked)} style={styles.row}>
-      <View style={[styles.box, checked && { backgroundColor: colors.accent, borderColor: colors.accent }]}>
+    <View style={styles.row}>
+      <Pressable accessibilityRole="checkbox" accessibilityLabel={accessibilityLabel} accessibilityState={{ checked }} hitSlop={11} onPress={() => onChange(!checked)}
+        style={[styles.box, checked && { backgroundColor: colors.accent, borderColor: colors.accent }]}>
         {checked ? <Icon name="check" size={14} color={colors.onAccent} strokeWidth={3} /> : null}
-      </View>
-      <View style={{ flex: 1 }}>{children}</View>
-    </Pressable>
+      </Pressable>
+      <Pressable accessible={false} onPress={() => onChange(!checked)} style={{ flex: 1 }}>{children}</Pressable>
+    </View>
   );
 }
 

@@ -1,0 +1,58 @@
+# Organizer loop: create with the date/time/deadline pickers, overlap guard, manage, cancel.
+# Needs a signed-in user (login.yaml).
+# env: TAKEN_TIME — a "HH:00–HH:00" slot tomorrow where this user already organizes a match.
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Maç oluştur"
+- assertVisible: "Maçı yayınla"
+# Date sheet
+- tapOn: "Tarih: .*"
+- tapOn: "Yarın"
+# Time sheet
+- tapOn: "Saat: .*"
+- tapOn: "20:00–21:00"
+- assertVisible: "Saat: 20:00–21:00"
+# Deadline sheet
+- tapOn: "Son katılım: .*"
+- tapOn: "Maçtan 6 saat önce"
+- assertVisible: "Son katılım: Maçtan 6 saat önce"
+- tapOn: "Bu saatin müsait olduğunu sahayı arayarak kontrol ettim."
+# Overlap guard: same slot as an existing match of ours is refused.
+- runFlow:
+    when:
+      true: ${TAKEN_TIME != null}
+    commands:
+      - tapOn: "Saat: .*"
+      - tapOn: ${TAKEN_TIME}
+      - tapOn: "Maçı yayınla"
+      - extendedWaitUntil:
+          visible: "Bu saatte zaten kurduğun bir maç var. Başka bir saat seç."
+          timeout: 15000
+      - tapOn: "Saat: .*"
+      - tapOn: "20:00–21:00"
+- tapOn: "Maçı yayınla"
+- extendedWaitUntil:
+    visible: "Maçı yönet"
+    timeout: 20000
+- tapOn: "Maçı yönet"
+- assertVisible: "Check-in kodu"
+- assertVisible: "Toplanıyor 1/14"
+- assertVisible: ".*\\(sen\\)"
+# Cancel asks first; "Vazgeç" keeps the match.
+- tapOn: "Maçı iptal et"
+- assertVisible: "Maç iptal edilsin mi?"
+- tapOn: "Vazgeç"
+- assertVisible: "Check-in kodu"
+- tapOn: "Maçı iptal et"
+# The alert's button, not the link underneath it.
+- tapOn:
+    text: "Maçı iptal et"
+    rightOf: "Vazgeç"
+- extendedWaitUntil:
+    visible: "Maçlarım"
+    timeout: 15000

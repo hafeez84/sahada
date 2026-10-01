@@ -1,25 +1,59 @@
-import { useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import { Button, Chip, ChipRow, Field, Header, Icon, Screen, Segmented, Stack, StepIndicator, StickyBottomBar, T } from '@/components';
+import { Button, Chip, ChipRow, Field, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StepIndicator, StickyBottomBar, T } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { supabase } from '@/lib/supabase';
-
-// Index order matches tr.auth.positions / levels / genders, which follow the designs.
-const POSITIONS = ['goalkeeper', 'defender', 'midfielder', 'forward'] as const;
-const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
-const GENDERS = ['female', 'male', 'undisclosed'] as const;
+import { useQueryClient } from '@tanstack/react-query';
+import { CITIES, foldTR, provinceFrom } from '@/lib/cities';
+import { GENDERS, LEVELS, POSITIONS } from '@/lib/profileOptions';
 
 export default function ProfileSetup() {
   const router = useRouter();
-  const { marketing } = useLocalSearchParams<{ marketing?: string }>();
+  const { marketing, edit } = useLocalSearchParams<{ marketing?: string; edit?: string }>();
+  // Settings → "Profili düzenle" reuses this screen to update the existing row.
+  const editing = edit === '1';
+  const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [position, setPosition] = useState(2);
   const [level, setLevel] = useState(1);
   const [gender, setGender] = useState(1);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [city, setCity] = useState('Malatya');
+  const cityTouched = useRef(false);
+  const [cityOpen, setCityOpen] = useState(false);
+  const [citySearch, setCitySearch] = useState('');
+
+  useEffect(() => {
+    if (!editing) return;
+    supabase.from('profiles').select('first_name, last_name, city, position, level, gender').single().then(({ data }) => {
+      if (!data) return;
+      cityTouched.current = true;
+      setName(`${data.first_name} ${data.last_name}`);
+      setCity(data.city);
+      setPosition(Math.max(0, POSITIONS.indexOf(data.position)));
+      setLevel(Math.max(0, LEVELS.indexOf(data.level)));
+      setGender(Math.max(0, GENDERS.indexOf(data.gender)));
+    });
+  }, [editing]);
+
+  // Prefill from GPS; Malatya stays if permission is denied or the place isn't a known province.
+  useEffect(() => {
+    if (editing) return;
+    let active = true;
+    (async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') return;
+      const pos = (await Location.getLastKnownPositionAsync()) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
+      const [place] = await Location.reverseGeocodeAsync(pos.coords);
+      const found = place && provinceFrom(place.region, place.subregion, place.city);
+      if (active && found && !cityTouched.current) setCity(found);
+    })().catch(() => {});
+    return () => { active = false; };
+  }, [editing]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,11 +83,21 @@ export default function ProfileSetup() {
       if (!up.error) photoPath = path;
     }
 
+    if (editing) {
+      const fields = { first_name: firstName, last_name: lastName, city, position: POSITIONS[position], level: LEVELS[level], gender: GENDERS[gender] };
+      const { error: updError } = await supabase.from('profiles').update(photoPath ? { ...fields, photo_path: photoPath } : fields).eq('id', userId);
+      setBusy(false);
+      if (updError) { setError(tr.auth.profileSaveFailed); return; }
+      queryClient.invalidateQueries();
+      router.back();
+      return;
+    }
+
     const { error: saveError } = await supabase.from('profiles').insert({
       id: userId,
       first_name: firstName,
       last_name: lastName,
-      city: 'Malatya',
+      city,
       position: POSITIONS[position],
       level: LEVELS[level],
       gender: GENDERS[gender],
@@ -70,8 +114,8 @@ export default function ProfileSetup() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen pad={sizes.authPad} bottomSpace={110} style={{ gap: space.md }}>
-        <Header onBack={() => router.back()} backLabel={tr.common.back} right={<StepIndicator step={2} />} />
-        <T v="h1">{tr.auth.profileTitle}</T>
+        <Header onBack={() => router.back()} backLabel={tr.common.back} right={editing ? undefined : <StepIndicator step={2} />} />
+        <T v="h1">{editing ? tr.settings.editProfile : tr.auth.profileTitle}</T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Pressable accessibilityRole="button" accessibilityLabel={tr.auth.addPhoto} onPress={pickPhoto} style={styles.photo}>
             {photo ? <Image source={{ uri: photo }} style={styles.photoImage} /> : <Icon name="camera" size={26} color={colors.accent} />}
@@ -81,9 +125,9 @@ export default function ProfileSetup() {
         <Field sectionLabel label={tr.auth.fullName} value={name} onChangeText={setName} placeholder={tr.auth.fullNamePlaceholder} autoComplete="name" textContentType="name" note={tr.auth.fullNameNote} />
         <Stack gap={6}>
           <T v="label">{tr.auth.city}</T>
-          <Pressable accessibilityRole="button" accessibilityLabel={`${tr.auth.city}: Malatya`} style={styles.select}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${tr.auth.city}: ${city}`} onPress={() => setCityOpen(true)} style={styles.select}>
             <Icon name="pin" size={18} color={colors.accent} />
-            <T v="bodySemi" style={{ flex: 1, fontSize: 16 }}>Malatya</T>
+            <T v="bodySemi" style={{ flex: 1, fontSize: 16 }}>{city}</T>
             <Icon name="chevron" size={16} color={colors.textMuted} />
           </Pressable>
         </Stack>
@@ -103,8 +147,31 @@ export default function ProfileSetup() {
         {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
       </Screen>
       <StickyBottomBar>
-        <Button label={tr.common.continue} disabled={!valid} loading={busy} onPress={save} />
+        <Button label={editing ? tr.common.save : tr.common.continue} disabled={!valid} loading={busy} onPress={save} />
       </StickyBottomBar>
+      {cityOpen ? (
+        <Sheet onClose={() => setCityOpen(false)} label={tr.common.close} top={80}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <T v="titleLg">{tr.auth.city}</T>
+            <IconButton icon="x" label={tr.common.close} onPress={() => setCityOpen(false)} />
+          </View>
+          <Field label={tr.auth.citySearch} value={citySearch} onChangeText={setCitySearch} placeholder={tr.auth.citySearch} autoCorrect={false} />
+          <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
+            {CITIES.filter((c) => foldTR(c).includes(foldTR(citySearch))).map((c) => (
+              <Pressable
+                key={c}
+                accessibilityRole="button"
+                accessibilityState={{ selected: c === city }}
+                onPress={() => { setCity(c); cityTouched.current = true; setCityOpen(false); setCitySearch(''); }}
+                style={styles.cityRow}
+              >
+                <T v="bodySemi" style={{ flex: 1 }} color={c === city ? colors.accent : colors.text}>{c}</T>
+                {c === city ? <Icon name="check" size={18} color={colors.accent} /> : null}
+              </Pressable>
+            ))}
+          </ScrollView>
+        </Sheet>
+      ) : null}
     </View>
   );
 }
@@ -112,5 +179,6 @@ export default function ProfileSetup() {
 const styles = StyleSheet.create({
   photoImage: { width: 80, height: 80, borderRadius: 40 },
   photo: { width: 80, height: 80, borderRadius: 40, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.accent, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  cityRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.divider },
   select: { height: 50, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

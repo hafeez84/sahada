@@ -1,0 +1,42 @@
+# Explore: quick chips, search, filters sheet, map, notifications. Needs a signed-in user (login.yaml).
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Yakındaki maçlar"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+# Header shows the profile city, not a mock location.
+- assertVisible: "Malatya"
+# Quick chips filter and can be cleared by tapping again.
+- tapOn: "Bugün"
+- tapOn: "Bugün"
+- tapOn: "7'ye 7"
+- tapOn: "7'ye 7"
+# Search filters by pitch name; nonsense hides everything.
+- tapOn: "Maç ara"
+- inputText: "zzzz"
+- assertVisible: "Yakında maç yok. İlk maçı sen kur."
+- eraseText: 10
+# Tapping the title dismisses the keyboard without hitting a card.
+- tapOn: "Yakındaki maçlar"
+# Filters start empty, apply, reopen with the applied choice, clear.
+- tapOn: "Filtre"
+- assertVisible: "Filtreler"
+- tapOn: "20 km"
+- assertVisible: "20 km içinde"
+- tapOn: "Maçları göster"
+- tapOn: "Filtre"
+- assertVisible: "20 km içinde"
+- tapOn: "Temizle"
+- tapOn: "Maçları göster"
+# Map and back.
+- tapOn: "Harita görünümü"
+- assertVisible: "Liste"
+- takeScreenshot: map
+- tapOn: "Liste"
+- assertVisible: "Yakındaki maçlar"
+# Notifications and back.
+- tapOn: "Bildirimler"
+- assertVisible: "Tümünü okundu say"
+- tapOn: "Geri"

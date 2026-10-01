@@ -1,0 +1,14 @@
+# A link opened from outside the app: the screen opens directly and "Geri" falls back to Explore.
+# Signed in (any seeded user). env: MATCH_ID
+appId: app.sahada.mobile
+---
+- stopApp
+- openLink: app.sahada.mobile://match/${MATCH_ID}
+- extendedWaitUntil:
+    visible: "Maç detayı"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Geri"
+- extendedWaitUntil:
+    visible: "Yakındaki maçlar"
+    timeout: 15000

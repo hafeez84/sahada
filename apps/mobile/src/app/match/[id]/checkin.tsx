@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Card, Header, ProgressBar, Screen, StatusChip, T } from '@/components';
-import { colors, radii, space } from '@/theme/tokens';
+import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, formatTRY } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
@@ -19,6 +20,12 @@ export default function CheckIn() {
   const checkin = useCheckin();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [manual, setManual] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [camPerm, requestCamPerm] = useCameraPermissions();
+  // onBarcodeScanned fires per frame; only the first read of a scan session counts.
+  const scanned = useRef(false);
 
   if (!m) return null;
 
@@ -49,8 +56,20 @@ export default function CheckIn() {
     submit({ lat: pos.coords.latitude, lng: pos.coords.longitude });
   };
 
-  // Camera barcode scanning needs expo-camera (not yet a dependency) + a native rebuild — the
-  // GPS path above covers the same check_in RPC, so this screen isn't blocked on it.
+  const startScan = async () => {
+    setError(null);
+    const perm = camPerm?.granted ? camPerm : await requestCamPerm();
+    if (!perm.granted) { setError(tr.checkin.errors.camera_denied); return; }
+    scanned.current = false;
+    setScanning(true);
+  };
+
+  const onScan = ({ data }: { data: string }) => {
+    if (scanned.current) return;
+    scanned.current = true;
+    setScanning(false);
+    submit({ code: data.trim().toLowerCase() });
+  };
 
   return (
     <Screen>
@@ -68,19 +87,45 @@ export default function CheckIn() {
           </View>
         ) : (
           <View style={styles.viewfinder} accessibilityLabel={tr.checkin.camera}>
+            {scanning ? (
+              <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={onScan} />
+            ) : (
+              <T v="small">{busy ? tr.checkin.locating : checkin.isPending ? tr.checkin.checking : tr.checkin.camera}</T>
+            )}
             <View style={[styles.corner, { left: 14, top: 14, borderLeftWidth: 4, borderTopWidth: 4, borderTopLeftRadius: 8 }]} />
             <View style={[styles.corner, { right: 14, top: 14, borderRightWidth: 4, borderTopWidth: 4, borderTopRightRadius: 8 }]} />
             <View style={[styles.corner, { left: 14, bottom: 14, borderLeftWidth: 4, borderBottomWidth: 4, borderBottomLeftRadius: 8 }]} />
             <View style={[styles.corner, { right: 14, bottom: 14, borderRightWidth: 4, borderBottomWidth: 4, borderBottomRightRadius: 8 }]} />
-            <T v="small">{busy ? tr.checkin.locating : tr.checkin.camera}</T>
           </View>
         )}
         <T v="small" style={{ textAlign: 'center' }}>{tr.checkin.scanHint}</T>
         {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
         {!iAmCheckedIn ? (
           <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>
-            <Button small disabled label={tr.checkin.scan} icon="qr" style={{ flex: 1, paddingHorizontal: space.sm }} />
+            <Button small label={scanning ? tr.common.cancel : tr.checkin.scan} icon="qr" onPress={scanning ? () => setScanning(false) : startScan} style={{ flex: 1, paddingHorizontal: space.sm }} />
             <Button small variant="secondary" loading={busy} label={tr.checkin.gps} icon="pin" onPress={checkInWithGps} style={{ flex: 1, paddingHorizontal: space.sm }} />
+          </View>
+        ) : null}
+        {!iAmCheckedIn && !manual ? (
+          <T v="bodySemi" color={colors.accent} accessibilityRole="button" onPress={() => setManual(true)}>{tr.checkin.manual}</T>
+        ) : null}
+        {!iAmCheckedIn && manual ? (
+          <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>
+            <TextInput
+              accessibilityLabel={tr.checkin.manualLabel}
+              placeholder={tr.checkin.manualPlaceholder}
+              placeholderTextColor={colors.textMuted}
+              value={typed}
+              onChangeText={(t) => setTyped(t.replace(/\s/g, '').toLowerCase())}
+              autoCapitalize="none"
+              autoCorrect={false}
+              maxLength={8}
+              autoFocus
+              returnKeyType="go"
+              onSubmitEditing={() => typed.length === 8 && submit({ code: typed })}
+              style={styles.codeInput}
+            />
+            <Button small label={tr.checkin.manualSubmit} disabled={typed.length !== 8} loading={checkin.isPending} onPress={() => submit({ code: typed })} />
           </View>
         ) : null}
       </Card>
@@ -97,6 +142,7 @@ export default function CheckIn() {
 }
 
 const styles = StyleSheet.create({
-  viewfinder: { width: 220, height: 220, borderRadius: radii.card, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
+  viewfinder: { width: 220, height: 220, borderRadius: radii.card, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   corner: { position: 'absolute', width: 36, height: 36, borderColor: colors.accent },
+  codeInput: { flex: 1, height: 44, paddingHorizontal: 12, borderRadius: radii.md, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, color: colors.text, fontFamily: fonts.bodyBold, fontSize: 18, letterSpacing: 2 },
 });

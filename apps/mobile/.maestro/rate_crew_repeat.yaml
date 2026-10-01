@@ -1,0 +1,44 @@
+# After the match: rate a teammate, save the group as a crew, repeat next week.
+# Local stack, signed in as Mert after checkin.yaml; run.sh then marks his match `played`.
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Maçlarım"
+- tapOn: "Geçmiş"
+- tapOn: ".*Yeşil Vadi.*"
+- assertVisible: "Maç nasıldı\\?"
+- tapOn: "Burak Y. için 5 yıldız"
+- tapOn: "Puanları gönder"
+- extendedWaitUntil:
+    visible: "Profil"
+    timeout: 15000
+# Crew from the same played match.
+- tapOn: "Maçlarım"
+- tapOn: "Geçmiş"
+- tapOn: ".*Yeşil Vadi.*"
+- scrollUntilVisible:
+    element: "Bu grubu ekip olarak kaydet"
+    direction: DOWN
+    # Centre it so it is not under the sticky "Puanları gönder" bar.
+    centerElement: true
+- tapOn: "Bu grubu ekip olarak kaydet"
+- extendedWaitUntil:
+    visible: "Yeşil Vadi Ekibi"
+    timeout: 15000
+# Repeat next week.
+- tapOn: "Maçlarım"
+- tapOn: "Geçmiş"
+- tapOn: ".*Yeşil Vadi.*"
+- scrollUntilVisible:
+    element: "Tekrar kur"
+    direction: DOWN
+    # Centre it so it is not under the sticky "Puanları gönder" bar.
+    centerElement: true
+- tapOn: "Tekrar kur"
+- extendedWaitUntil:
+    visible: "Maçı yönet"
+    timeout: 15000

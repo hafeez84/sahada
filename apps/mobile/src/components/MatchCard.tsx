@@ -4,6 +4,7 @@ import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatDeadline, formatKm, formatTRY, initials } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import type { Match } from '@/lib/types';
+import { useAuthState } from '@/lib/auth';
 import { Card } from './Card';
 import { AvatarStack } from './Avatar';
 import { Icon } from './Icon';
@@ -11,7 +12,15 @@ import { ProgressBar } from './ProgressBar';
 import { StatusChip } from './Chip';
 import { T } from './T';
 
+/** "Senin maçın" / "Bu maçtasın" / "Katıl" for the signed-in user. */
+export function useMatchCta(match: Match): string {
+  const auth = useAuthState();
+  const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
+  return match.organizer.id === myId ? tr.explore.yours : match.participants.some((p) => p.person.id === myId) ? tr.match.alreadyIn : tr.common.join;
+}
+
 export function MatchCard({ match, onPress, compact }: { match: Match; onPress?: () => void; compact?: boolean }) {
+  const cta = useMatchCta(match);
   const count = confirmedCount(match);
   const need = Math.max(0, match.minPlayers - count);
   const shortName = match.pitch.name.replace(' Halı Saha', '');
@@ -33,7 +42,7 @@ export function MatchCard({ match, onPress, compact }: { match: Match; onPress?:
         </View>
         <View style={{ alignItems: 'flex-end', gap: 2 }}>
           <T v="price">{formatTRY(match.seatPriceKurus)}</T>
-          <T v="small" style={{ fontSize: 12 }}>+{formatTRY(match.serviceFeeKurus)} {tr.common.serviceFee}</T>
+          <T v="small" style={{ fontSize: 12 }}>{tr.explore.cash}</T>
         </View>
       </View>
       <View style={{ gap: 6 }}>
@@ -53,7 +62,7 @@ export function MatchCard({ match, onPress, compact }: { match: Match; onPress?:
           </View>
         )}
         <View style={styles.join}>
-          <T v="bodyBold" color={colors.onAccent} style={{ fontSize: 14 }}>{tr.common.join}</T>
+          <T v="bodyBold" color={colors.onAccent} style={{ fontSize: 14 }}>{cta}</T>
         </View>
       </View>
     </Card>

@@ -30,8 +30,8 @@ export default function RateMatch() {
   const submit = () => {
     setError(null);
     const ratings = mates
-      .filter((p) => p.id)
-      .map((p) => ({ rateeId: p.id!, fairPlay: noShow[p.person.id] ? undefined : stars[p.person.id], showedUp: p.status === 'checked_in' && !noShow[p.person.id] }));
+      // submit_ratings matches ratee_id against participants.user_id, not the participant row id.
+      .map((p) => ({ rateeId: p.person.id, fairPlay: noShow[p.person.id] ? undefined : stars[p.person.id], showedUp: p.status === 'checked_in' && !noShow[p.person.id] }));
     submitRatings.mutate(
       { matchId: m.id, ratings },
       {
@@ -115,9 +115,9 @@ export default function RateMatch() {
           <Button small label={tr.rate.repeat} loading={repeatMatch.isPending} onPress={repeat} />
         </Card>
         <Button variant="secondary" small icon="users" label={tr.rate.saveCrew} loading={createCrew.isPending} onPress={saveCrew} />
-        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
       </Screen>
       <StickyBottomBar>
+        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
         <Button variant="light" label={tr.rate.submit} loading={submitRatings.isPending} onPress={submit} />
       </StickyBottomBar>
     </View>

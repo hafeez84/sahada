@@ -1,0 +1,10 @@
+# Dev builds only: LogBox's "Open debugger to view warnings" toast sits over the tab bar and
+# sticky buttons (e.g. after Metro restarts). Tap its close button if it is showing.
+appId: app.sahada.mobile
+---
+- runFlow:
+    when:
+      visible: "Open debugger to view warnings."
+    commands:
+      - tapOn:
+          point: "92%,93%"

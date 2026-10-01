@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Icon, ProgressBar, SearchInput, Segmented, T } from '@/components';
+import { Icon, ProgressBar, SearchInput, Segmented, T, useMatchCta } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatKm, formatTRY } from '@/lib/format';
@@ -11,15 +11,16 @@ import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
 import { useMatches } from '@/lib/queries';
 import type { Match } from '@/lib/types';
+import { foldTR } from '@/lib/cities';
 
-const MALATYA = { latitude: 38.3552, longitude: 38.3095, latitudeDelta: 0.06, longitudeDelta: 0.06 };
 
 export default function MapScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const loc = useMyLocation();
+  const [q, setQ] = useState('');
   const { data: matches = [] } = useMatches(loc);
-  const open = matches.filter((m) => m.status === 'open' || m.status === 'confirmed');
+  const open = matches.filter((m) => foldTR(`${m.pitch.name} ${m.pitch.district}`).includes(foldTR(q)));
   const [selected, setSelected] = useState<string | undefined>(open[0]?.id);
   // matches load asynchronously, so the useState initializer above runs before any data exists —
   // pick the first pin once it arrives, but only if nothing has been explicitly selected yet.
@@ -30,13 +31,16 @@ export default function MapScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.mapBg }}>
-      <MapView style={StyleSheet.absoluteFill} initialRegion={MALATYA} userInterfaceStyle="dark" showsPointsOfInterests={false}>
-        {open.map((m, i) => {
+      {/* Keyed on the location so the map recentres once GPS replaces the Malatya fallback. */}
+      <MapView key={`${loc.lat},${loc.lng}`} style={StyleSheet.absoluteFill} initialRegion={{ latitude: loc.lat, longitude: loc.lng, latitudeDelta: 0.06, longitudeDelta: 0.06 }} userInterfaceStyle="dark" showsPointsOfInterests={false}>
+        {open.map((m) => {
           const on = m.id === selected;
+          // Matches at the same pitch would stack exactly; fan them out slightly.
+          const i = open.filter((o) => o.pitch.id === m.pitch.id).indexOf(m);
           return (
             <Marker
               key={m.id}
-              coordinate={{ latitude: m.pitch.lat + i * 0.004, longitude: m.pitch.lng + i * 0.003 }}
+              coordinate={{ latitude: m.pitch.lat + i * 0.0006, longitude: m.pitch.lng + i * 0.0006 }}
               onPress={() => setSelected(m.id)}
               accessibilityLabel={`${m.pitch.name} ${confirmedCount(m)}/${m.capacity}`}
             >
@@ -50,7 +54,7 @@ export default function MapScreen() {
       <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
         {/* SearchInput takes flex:1, so it needs a row parent to stretch sideways instead of down. */}
         <View style={{ flexDirection: 'row' }}>
-          <SearchInput label={tr.explore.mapSearch} placeholder={tr.explore.mapSearch} left={<Icon name="search" size={18} color={colors.textMuted} />} />
+          <SearchInput label={tr.explore.mapSearch} value={q} onChangeText={setQ} placeholder={tr.explore.mapSearch} left={<Icon name="search" size={18} color={colors.textMuted} />} />
         </View>
         <View style={{ width: 190 }}>
           <Segmented compact items={[tr.explore.list, tr.explore.map]} value={1} onChange={(i) => i === 0 && router.back()} />
@@ -66,6 +70,7 @@ function SelectedPitchCard({ match, onPress }: { match: Match; onPress: () => vo
   const count = confirmedCount(match);
   const need = Math.max(0, match.minPlayers - count);
   const shortName = match.pitch.name.replace(' Halı Saha', '');
+  const cta = useMatchCta(match);
 
   return (
     <Pressable
@@ -87,7 +92,7 @@ function SelectedPitchCard({ match, onPress }: { match: Match; onPress: () => vo
           {need > 0 ? tr.explore.toConfirm(need) : tr.explore.confirmed} · {count}/{match.capacity}
         </T>
         <View style={styles.join}>
-          <T v="bodyBold" color={colors.onAccent} style={{ fontSize: 14 }}>{tr.common.join}</T>
+          <T v="bodyBold" color={colors.onAccent} style={{ fontSize: 14 }}>{cta}</T>
         </View>
       </View>
     </Pressable>

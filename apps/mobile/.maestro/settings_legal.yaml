@@ -1,0 +1,58 @@
+# Settings: legal web views, consent toggle, blocked users, notification switches kept locally.
+# Local stack, signed in as Mert after organizer_booking.yaml (he blocked Burak there).
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Profil"
+- tapOn: "Ayarlar"
+# KVKK and terms open as web pages.
+- tapOn: "KVKK Aydınlatma Metni"
+- extendedWaitUntil:
+    visible: ".*Veri sorumlusu.*"
+    timeout: 15000
+- tapOn: "Geri"
+- tapOn: "Kullanım Koşulları"
+- extendedWaitUntil:
+    visible: ".*halı saha maçı kurmak.*"
+    timeout: 15000
+- tapOn: "Geri"
+# Consent: switch on, reopen, still on; then off again.
+- tapOn: "Açık rıza ve ileti tercihleri"
+- tapOn: "Ticari ileti ve öneriler"
+- tapOn: "Açık rıza metnini oku"
+- extendedWaitUntil:
+    visible: ".*İleti Yönetim Sistemi.*"
+    timeout: 15000
+- tapOn: "Geri"
+- tapOn: "Geri"
+- tapOn: "Açık rıza ve ileti tercihleri"
+- assertVisible:
+    text: "Ticari ileti ve öneriler"
+    checked: true
+- tapOn: "Ticari ileti ve öneriler"
+- tapOn: "Geri"
+# Blocked users: Burak is listed, unblock empties the list.
+- tapOn: "Engellenen kullanıcılar"
+- assertVisible: "Burak Y."
+- tapOn: "Burak Y. için engeli kaldır"
+- extendedWaitUntil:
+    visible: "Engellediğin kimse yok."
+    timeout: 10000
+- tapOn: "Geri"
+# Notification switch survives an app restart.
+- tapOn: "Maç hatırlatmaları"
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Profil"
+- tapOn: "Ayarlar"
+- assertVisible:
+    text: "Maç hatırlatmaları"
+    checked: false
+- tapOn: "Maç hatırlatmaları"

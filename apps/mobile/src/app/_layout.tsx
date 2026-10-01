@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { LogBox } from 'react-native';
+import { Stack, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -13,8 +14,11 @@ import { Barlow_700Bold } from '@expo-google-fonts/barlow/700Bold';
 import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
 import { colors } from '@/theme/tokens';
+import { useAuthState } from '@/lib/auth';
 
 SplashScreen.preventAutoHideAsync();
+// Harmless RN dev notice from native-driver animations; its banner covers the sticky bottom buttons.
+LogBox.ignoreLogs(['Sending `onAnimatedValueUpdate` with no listeners registered.']);
 
 const sheet = { presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } } as const;
 
@@ -26,6 +30,20 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync();
   }, [loaded, error]);
+
+  const auth = useAuthState();
+  const segments = useSegments() as string[];
+  const navReady = !!useRootNavigationState()?.key;
+  const router = useRouter();
+
+  // Links can open any screen directly; the splash (index) normally does this routing.
+  useEffect(() => {
+    if (!navReady || auth.status === 'loading') return;
+    const inAuth = segments.length === 0 || segments[0] === '(auth)';
+    // Signed-out only: "needsProfile" here goes stale once profile-setup inserts the row (no auth
+    // event fires), so that case stays with the splash screen's routing.
+    if (auth.status === 'signedOut' && !inAuth) router.replace('/welcome');
+  }, [navReady, auth.status, segments, router]);
 
   if (!loaded && !error) return null;
 

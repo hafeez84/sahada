@@ -1,0 +1,41 @@
+# Organizer on seeded data: booking window -> confirm booking -> manage (cash, report a player).
+# Local stack, signed in as Mert (seed: 5320000002 / 123456), whose Yeşil Vadi match is in `booking`.
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Maçlarım"
+- tapOn: ".*Yeşil Vadi.*"
+- assertVisible: "Rezervasyon için kalan süre"
+- tapOn: "Örn. Emre Aydın"
+- inputText: "Mert Kaya"
+- tapOn: "Rezervasyon için kalan süre"
+- tapOn: "Rezervasyonu yaptım"
+# Confirmed booking lands on Manage with the live check-in code.
+- extendedWaitUntil:
+    visible: "Check-in kodu"
+    timeout: 15000
+- assertVisible: "Onaylandı"
+# Cash toggle for one player (Burak's row is on screen; Emre's is scrolled off).
+- tapOn:
+    text: "Nakit al"
+    rightOf: "Burak Y."
+- extendedWaitUntil:
+    visible:
+      text: "Nakit alındı"
+      rightOf: "Burak Y."
+    timeout: 10000
+# Report a player from their row.
+- tapOn: "Burak Y. için seçenekler"
+- assertVisible: "Burak Y.'yı bildir"
+- tapOn: "Maça gelmedi"
+- tapOn: "Bu kullanıcıyı engelle"
+- tapOn: "Bildir"
+- extendedWaitUntil:
+    visible: "Bildirimin alındı. Ekibimiz inceleyecek."
+    timeout: 10000
+- tapOn: "OK"
+- assertVisible: "Check-in kodu"

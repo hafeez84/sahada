@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Card, Checkbox, Header, Icon, IconButton, Screen, Segmented, Stack, StatusChip, StickyBottomBar, Switch, T } from '@/components';
+import { Button, Card, Checkbox, Chip, ChipRow, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StatusChip, StickyBottomBar, Switch, T } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_CAPACITY, FORMAT_LABEL, formatLongDate, formatTRY, seatPriceKurus, type MatchFormat } from '@/lib/format';
-import { draftTime } from '@/lib/mock';
+import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, type MatchFormat } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
 import { usePitches, useCreateMatch } from '@/lib/queries';
 import { useSelectedPitchId } from '@/lib/pitchSelection';
@@ -23,12 +22,11 @@ function PickerButton({ label, value, onPress }: { label: string; value: string;
   );
 }
 
-// 5 days out at 21:00 Istanbul — there is no date/time picker component or design yet
-// (see PickerButton above), so this mirrors the static date/time the screen already shows.
-function draftStartsAt(): Date {
-  const day = new Date(Date.now() + 5 * 864e5);
-  return new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 18, 0, 0));
-}
+const DAYS = Array.from({ length: 14 }, (_, i) => i);
+const HOURS = Array.from({ length: 16 }, (_, i) => i + 8);
+// Must match create_match's allowed p_deadline_hours.
+const DEADLINES = [1, 3, 6, 24] as const;
+const timeRange = (h: number) => `${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00`;
 
 export default function CreateMatch() {
   const router = useRouter();
@@ -41,22 +39,28 @@ export default function CreateMatch() {
   const [price, setPrice] = useState('2800');
   const [women, setWomen] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [day, setDay] = useState(1);
+  const [hour, setHour] = useState(21);
+  const [deadlineH, setDeadlineH] = useState<(typeof DEADLINES)[number]>(3);
+  const [picker, setPicker] = useState<'date' | 'time' | 'deadline' | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const cap = FORMAT_CAPACITY[FORMATS[fmt]];
-  const date = draftStartsAt();
+  const date = istanbulDateAt(day, hour);
+  const startsOk = (d: number, h: number) => istanbulDateAt(d, h).getTime() >= Date.now() + deadlineH * 3600e3;
+  const timeOk = startsOk(day, hour);
   const createMatch = useCreateMatch();
 
   const changeFormat = (i: number) => { setFmt(i); setThreshold(FORMAT_CAPACITY[FORMATS[i]] - 2); };
   const priceKurus = Math.round(Number(price.replace(',', '.')) * 100);
-  const canPublish = checked && !!pitch && Number.isFinite(priceKurus) && priceKurus > 0;
+  const canPublish = checked && !!pitch && timeOk && Number.isFinite(priceKurus) && priceKurus > 0;
 
   const publish = () => {
     if (!pitch) return;
     setError(null);
     setBusy(true);
     createMatch.mutate(
-      { pitchId: pitch.id, startsAt: date, format: FORMATS[fmt], pitchPriceKurus: priceKurus, minPlayers: threshold, womenOnly: women },
+      { pitchId: pitch.id, startsAt: date, format: FORMATS[fmt], pitchPriceKurus: priceKurus, minPlayers: threshold, deadlineHours: deadlineH, womenOnly: women },
       {
         onSuccess: (id) => router.replace(`/create/published?id=${id}`),
         onError: (err: Error) => {
@@ -86,8 +90,8 @@ export default function CreateMatch() {
           </Card>
         </Stack>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <PickerButton label={tr.create.date} value={formatLongDate(date)} />
-          <PickerButton label={tr.create.time} value={draftTime} />
+          <PickerButton label={tr.create.date} value={formatLongDate(date)} onPress={() => setPicker('date')} />
+          <PickerButton label={tr.create.time} value={timeRange(hour)} onPress={() => setPicker('time')} />
         </View>
         <Stack gap={6}>
           <T v="label">{tr.create.format}</T>
@@ -109,7 +113,7 @@ export default function CreateMatch() {
           </View>
           <View style={{ alignItems: 'flex-end', gap: 2 }}>
             <T v="price" color={colors.accent}>{tr.create.perPerson(formatTRY(Number.isFinite(priceKurus) ? seatPriceKurus(priceKurus, cap) : 0))}</T>
-            <T v="small" style={{ fontSize: 12 }}>{tr.create.feeFromPlayer(formatTRY(1500))}</T>
+            <T v="small" style={{ fontSize: 12 }}>{tr.create.cashNote}</T>
           </View>
         </Card>
         <Card style={{ padding: 0, gap: 0, borderRadius: radii.lg }}>
@@ -121,10 +125,10 @@ export default function CreateMatch() {
               <IconButton icon="plus" label={tr.create.increase} size={36} onPress={() => setThreshold((t) => Math.min(cap, t + 1))} />
             </View>
           </View>
-          <Pressable accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, height: 52, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${tr.create.deadline}: ${tr.create.deadlineValue(deadlineH)}`} onPress={() => setPicker('deadline')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, height: 52, borderBottomWidth: 1, borderBottomColor: colors.border }}>
             <T v="bodySemi">{tr.create.deadline}</T>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <T v="muted">{tr.create.deadlineValue(3)}</T>
+              <T v="muted">{tr.create.deadlineValue(deadlineH)}</T>
               <Icon name="chevron" size={16} color={colors.textMuted} />
             </View>
           </Pressable>
@@ -135,12 +139,31 @@ export default function CreateMatch() {
         <Checkbox checked={checked} onChange={setChecked} accessibilityLabel={tr.create.checkedPitch}>
           <T v="body" style={{ fontSize: 14, lineHeight: 20 }}>{tr.create.checkedPitch}</T>
         </Checkbox>
+        {!timeOk ? <T v="smallBold" color={colors.accent}>{tr.create.errors.starts_too_soon}</T> : null}
         {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
       </Screen>
       <StickyBottomBar>
         <Button label={tr.create.publish} disabled={!canPublish} loading={busy} onPress={publish} />
         <T v="small" style={{ textAlign: 'center', fontSize: 12 }}>{tr.create.publishNote}</T>
       </StickyBottomBar>
+      {picker ? (
+        <Sheet onClose={() => setPicker(null)} label={tr.common.close} top={picker === 'deadline' ? 420 : 220}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <T v="titleLg">{picker === 'date' ? tr.create.date : picker === 'time' ? tr.create.time : tr.create.deadline}</T>
+            <IconButton icon="x" label={tr.common.close} onPress={() => setPicker(null)} />
+          </View>
+          <ChipRow wrap>
+            {picker === 'date'
+              ? DAYS.map((d) => {
+                  const at = istanbulDateAt(d, hour);
+                  return <Chip key={d} label={d < 2 ? formatDayLabel(at) : formatLongDate(at)} selected={d === day} onPress={() => { setDay(d); setPicker(null); }} />;
+                })
+              : picker === 'time'
+                ? HOURS.filter((h) => startsOk(day, h)).map((h) => <Chip key={h} label={timeRange(h)} selected={h === hour} onPress={() => { setHour(h); setPicker(null); }} />)
+                : DEADLINES.map((h) => <Chip key={h} label={tr.create.deadlineValue(h)} selected={h === deadlineH} onPress={() => { setDeadlineH(h); setPicker(null); }} />)}
+          </ChipRow>
+        </Sheet>
+      ) : null}
     </View>
   );
 }
