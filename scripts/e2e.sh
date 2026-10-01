@@ -47,6 +47,13 @@ local)
   # itself, and a signed-out link is sent to Welcome.
   login 5320000001 123456
   run $F/explore.yaml
+  # Imported (unverified) pitches as scripts/import_pitches.py would write them; fixtures keep this offline.
+  sql "select public.import_pitch_batch('[
+    {\"source\":\"overture\",\"source_ref\":\"e2e-1\",\"name\":\"Ayyıldız Kapalı Halı Saha\",\"city\":\"Malatya\",\"district\":\"Battalgazi\",\"lat\":38.37,\"lng\":38.33,\"indoor\":true,\"confidence\":1},
+    {\"source\":\"overture\",\"source_ref\":\"e2e-2\",\"name\":\"VIP Arena Kapali Ikiz Hali Sahalari\",\"city\":\"Malatya\",\"district\":\"Yeşilyurt\",\"lat\":38.3744,\"lng\":38.2777,\"indoor\":true,\"confidence\":0.9},
+    {\"source\":\"overture\",\"source_ref\":\"e2e-3\",\"name\":\"Final Hali Saha\",\"city\":\"Malatya\",\"district\":\"Yeşilyurt\",\"lat\":38.353,\"lng\":38.2909,\"indoor\":false,\"confidence\":1}
+  ]'::jsonb);" >/dev/null
+  run $F/pitch_picker.yaml
   run -e MATCH_ID=66666666-6666-4666-8666-000000000002 $F/deeplink.yaml
   login 5320000099 123456
   run -e PHONE=5320000099 -e OTP=123456 $F/account.yaml

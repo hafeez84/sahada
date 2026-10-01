@@ -24,17 +24,24 @@ _src = (ROOT / 'apps/mobile/src/lib/cities.ts').read_text()
 CITIES = re.findall(r"'([^']+)'", _src.split('CITIES = [', 1)[1].split('] as const', 1)[0])
 assert len(CITIES) == 81 and CITIES[0] == 'Adana' and CITIES[-1] == 'Zonguldak', CITIES[:3]
 
-FOLD = str.maketrans('İIıŞşĞğÜüÖöÇç', 'iiissgguuoocc')
+FOLD = str.maketrans('İIıŞşĞğÜüÖöÇçÂâÎîÛû', 'iiissgguuooccaaiiuu')
 def fold(s: str) -> str:
     return (s or '').translate(FOLD).lower().strip()
 
 PROVINCE_BY_FOLD = {fold(c): c for c in CITIES}
 
 # "halı saha" in all the ways people write it, plus other unambiguous football words.
-PITCH_NAME = re.compile(r'hal[ıi]\s*saha|sentetik\s*saha|futbol\s*saha|futsal|mini\s*saha|spor\s*kompleks|arena', re.I)
+PITCH_NAME = re.compile(r'hal[ıi]\s*saha|sentetik\s*saha|futbol\s*saha|futsal|mini\s*saha', re.I)
+# Broad venue words: only count when Overture also says it is a football field.
+VENUE_NAME = re.compile(r'arena|spor\s*kompleks|spor\s*tesis', re.I)
 FOOTBALL_TAXONOMY = {'soccer_field', 'soccer_club'}
-# "halı" also means carpet: drop shops, cleaners, furniture; drop real stadiums and indoor halls.
-NOT_A_PITCH = re.compile(r'y[ıi]kama|koltuk|ma[gğ]aza|mobilya|kilim|perde|dokuma|hal[ıi]\s*(ve|&)|stadyum|spor salonu|yüzme|havuz|düğün', re.I)
+# "halı" also means carpet: drop shops, cleaners, furniture; drop stadiums, halls and other sports.
+NOT_A_PITCH = re.compile(
+    r'y[ıi]kama|koltuk|ma[gğ]aza|mobilya|kilim|perde|dokuma|hal[ıi]\s*(ve|&)|stadyum|stadium|telekom arena'
+    r'|spor salonu|yüzme|havuz|düğün|fitness|gym|eskrim|tenis|basketbol|voleybol|yürüyüş|atletizm|binicilik|golf|pilates'
+    # Stadiums/stands and school or university grounds are not bookable halı sahas.
+    r'|\bstad[ıi]\b|tribün|lisesi|okulu|ortaokul|ilkokul|üniversite',
+    re.I)
 
 
 def connect():
@@ -100,7 +107,10 @@ def classify(rows):
         if NOT_A_PITCH.search(name or ''):
             continue
         by_name = bool(PITCH_NAME.search(name))
-        if not (by_name or cat in FOOTBALL_TAXONOMY):
+        football_cat = cat in FOOTBALL_TAXONOMY
+        if not (by_name or football_cat):
+            continue
+        if not by_name and VENUE_NAME.search(name) and not football_cat:
             continue
         kept.append({
             'source': 'overture', 'source_ref': id_, 'name': name.strip(), 'city': city,

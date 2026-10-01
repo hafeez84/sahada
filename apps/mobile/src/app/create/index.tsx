@@ -6,7 +6,7 @@ import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, type MatchFormat } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { usePitches, useCreateMatch } from '@/lib/queries';
+import { useCreateMatch, usePitch, usePitchSearch } from '@/lib/queries';
 import { useSelectedPitchId } from '@/lib/pitchSelection';
 
 const FORMATS = ['5v5', '6v6', '7v7'] as MatchFormat[];
@@ -31,9 +31,10 @@ const timeRange = (h: number) => `${String(h).padStart(2, '0')}:00–${String(h 
 export default function CreateMatch() {
   const router = useRouter();
   const loc = useMyLocation();
-  const { data: pitches = [] } = usePitches(loc);
   const selectedPitchId = useSelectedPitchId();
-  const pitch = pitches.find((p) => p.id === selectedPitchId) ?? pitches[0];
+  const { data: selected } = usePitch(selectedPitchId, loc);
+  const { data: nearest = [] } = usePitchSearch(loc);
+  const pitch = selected ?? nearest[0];
   const [fmt, setFmt] = useState(2);
   const [threshold, setThreshold] = useState(12);
   const [price, setPrice] = useState('2800');

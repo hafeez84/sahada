@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { tr } from '@/i18n/tr';
-import { distanceKm, type LatLng } from './location';
+import type { LatLng } from './location';
 import type { Crew, Match, NotificationItem, Pitch } from './types';
 import { formatDayLabel, formatDuration, type MatchFormat } from './format';
 
@@ -95,30 +95,40 @@ export function useMatchByCode(code: string | undefined, loc: LatLng) {
   });
 }
 
-export function usePitches(loc: LatLng) {
+const parsePitch = (row: Record<string, unknown>) =>
+  ({ ...row, district: (row.district as string | null) ?? '', phone: (row.phone as string | null) ?? '', ratingAvg: row.ratingAvg == null ? null : Number(row.ratingAvg) }) as Pitch;
+
+export interface PitchSearch {
+  q?: string;
+  partnerOnly?: boolean;
+  indoorOnly?: boolean;
+}
+
+/** Pitch picker: server-side search in my city, nearest first (search_pitches, 0018). */
+export function usePitchSearch(loc: LatLng, search: PitchSearch = {}) {
   return useQuery({
-    queryKey: ['pitches', loc],
+    queryKey: ['pitches', loc, search],
     queryFn: async () => {
-      const { data, error } = await supabase.from('pitches').select('*');
+      const { data, error } = await supabase.rpc('search_pitches', {
+        p_lat: loc.lat, p_lng: loc.lng, p_q: search.q?.trim() || null,
+        p_partner_only: !!search.partnerOnly, p_indoor_only: !!search.indoorOnly,
+      });
       if (error) throw error;
-      return (data as Record<string, any>[])
-        .map(
-          (p): Pitch => ({
-            id: p.id,
-            name: p.name,
-            city: p.city,
-            district: p.district ?? '',
-            indoor: p.indoor,
-            isPartner: p.is_partner,
-            pitchCount: p.pitch_count,
-            phone: p.phone ?? '',
-            lat: p.lat,
-            lng: p.lng,
-            distanceKm: distanceKm(loc, { lat: p.lat, lng: p.lng }),
-          }),
-        )
-        .sort((a, b) => a.distanceKm - b.distanceKm);
+      return (data as Record<string, unknown>[]).map(parsePitch);
     },
+    placeholderData: (prev) => prev,
+  });
+}
+
+export function usePitch(id: string | undefined, loc: LatLng) {
+  return useQuery({
+    queryKey: ['pitch', id, loc],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('get_pitch', { p_id: id, p_lat: loc.lat, p_lng: loc.lng });
+      if (error) throw error;
+      return data ? parsePitch(data as Record<string, unknown>) : null;
+    },
+    enabled: !!id,
   });
 }
 
@@ -126,14 +136,19 @@ export function usePitches(loc: LatLng) {
 export function useAddPitch() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { name: string; district: string; indoor: boolean; lat: number; lng: number }) => {
+    mutationFn: async (input: { name: string; district: string; phone: string; indoor: boolean; city: string; lat: number; lng: number }) => {
+      const { data: auth } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from('pitches')
-        .insert({ name: input.name, district: input.district, indoor: input.indoor, lat: input.lat, lng: input.lng })
-        .select()
+        .insert({
+          name: input.name.trim(), district: input.district.trim() || null, phone: input.phone || null,
+          phone_source: input.phone ? 'user' : null, indoor: input.indoor, city: input.city,
+          lat: input.lat, lng: input.lng, created_by: auth.user?.id,
+        })
+        .select('id')
         .single();
       if (error) throw error;
-      return data;
+      return (data as { id: string }).id;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pitches'] }),
   });

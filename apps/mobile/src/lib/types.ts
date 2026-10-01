@@ -23,6 +23,15 @@ export interface Pitch {
   phone: string;
   lat: number;
   lng: number;
+  address?: string | null;
+  /** Approved or confirmed by someone; imported pitches start unverified ("doğrulanmamış"). */
+  verified?: boolean;
+  /** Added by me with "Saha ekle", waiting for review — usable by me only. */
+  pending?: boolean;
+  phoneVerified?: boolean;
+  ratingAvg?: number | null;
+  ratingCount?: number;
+  fieldLabels?: string[];
 }
 
 export interface Participant {
