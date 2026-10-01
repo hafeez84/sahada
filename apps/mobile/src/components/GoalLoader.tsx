@@ -12,7 +12,7 @@ const NET_Y = 30;
 const NET_W = 140;
 const NET_H = 90;
 
-function Ball({ size }: { size: number }) {
+export function Ball({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Circle cx={12} cy={12} r={11} fill={colors.surface} stroke={colors.ball} strokeWidth={1.6} />

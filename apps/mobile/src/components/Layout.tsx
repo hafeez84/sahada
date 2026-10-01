@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { colors, sizes, space, themed } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
+import { FieldBackdrop } from './Backgrounds';
 import { IconButton } from './IconButton';
 import { T } from './T';
 
@@ -20,7 +21,7 @@ export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomS
   const inner = [{ flexGrow: 1, paddingTop: insets.top + space.sm, paddingHorizontal: pad, paddingBottom: bottomSpace + insets.bottom + space.xl + keyboardSpace, gap: space.lg }, style];
   return (
     <View style={styles.root}>
-      {background ? <View style={StyleSheet.absoluteFill}>{background}</View> : null}
+      <View style={StyleSheet.absoluteFill}>{background ?? <FieldBackdrop />}</View>
       {scroll ? (
         <ScrollView contentContainerStyle={inner} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>{children}</ScrollView>
       ) : (
