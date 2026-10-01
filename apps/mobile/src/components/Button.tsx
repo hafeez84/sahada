@@ -1,17 +1,17 @@
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radii, sizes, space } from '@/theme/tokens';
+import { colors, radii, sizes, space, themed } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { T } from './T';
 
 type Variant = 'primary' | 'secondary' | 'light' | 'outlineAccent' | 'ghost';
 
-const V: Record<Variant, { bg: string; fg: string; border?: string }> = {
+const V: Record<Variant, { bg: string; fg: string; border?: string }> = themed(() => ({
   primary: { bg: colors.accent, fg: colors.onAccent },
   secondary: { bg: colors.surface, fg: colors.text, border: colors.borderStrong },
   light: { bg: colors.text, fg: colors.onAccent },
   outlineAccent: { bg: 'transparent', fg: colors.accent, border: colors.accent },
   ghost: { bg: 'transparent', fg: colors.textMuted },
-};
+}));
 
 export function Button({ label, onPress, variant = 'primary', icon, iconRight, disabled, loading, small, style, accessibilityLabel }: {
   label: string; onPress?: () => void; variant?: Variant; icon?: IconName; iconRight?: IconName; disabled?: boolean; loading?: boolean;

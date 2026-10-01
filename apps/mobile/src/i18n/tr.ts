@@ -2,7 +2,7 @@
 export const tr = {
   brand: { name: 'SAHADA', tagline: 'Maçını bul. Ekibini kur.' },
   common: {
-    back: 'Geri', close: 'Kapat', save: 'Kaydet', cancel: 'Vazgeç', continue: 'Devam', share: 'Paylaş', change: 'Değiştir',
+    back: 'Geri', close: 'Kapat', save: 'Kaydet', loading: 'Yükleniyor', cancel: 'Vazgeç', continue: 'Devam', share: 'Paylaş', change: 'Değiştir',
     serviceFee: 'hizmet', serviceFeeLong: 'Hizmet bedeli', players: 'oyuncu', empty: 'Boş', others: 'diğer',
     receipt: 'Makbuz', notNow: 'Şimdi değil', copy: 'Kopyala', settings: 'Ayarlar', notifications: 'Bildirimler',
     today: 'Bugün', thisWeek: 'Bu hafta', filter: 'Filtre', join: 'Katıl', go: 'Git', minutesShort: 'dk',

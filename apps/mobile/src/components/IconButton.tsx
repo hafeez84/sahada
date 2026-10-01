@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet } from 'react-native';
-import { colors, sizes } from '@/theme/tokens';
+import { colors, sizes, themed } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 
 export function IconButton({ icon, label, onPress, size = sizes.touch, square }: {
@@ -18,6 +18,6 @@ export function IconButton({ icon, label, onPress, size = sizes.touch, square }:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   btn: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-});
+}));

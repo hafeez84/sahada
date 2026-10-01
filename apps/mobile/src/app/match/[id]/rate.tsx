@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Avatar, Button, Card, Chip, ChipRow, Header, Icon, Screen, StickyBottomBar, T } from '@/components';
+import { Avatar, Button, Card, Chip, ChipRow, Header, Icon, Screen, StickyBottomBar, T, Loading } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, initials, publicName } from '@/lib/format';
@@ -25,7 +25,7 @@ export default function RateMatch() {
   const [pitchStars, setPitchStars] = useState(0);
   const [infoOk, setInfoOk] = useState<boolean | undefined>(undefined);
 
-  if (!m) return null;
+  if (!m) return <Loading />;
 
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const mates = m.participants.filter((p) => p.person.id !== myId);

@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors } from '@/theme/tokens';
+import { colors, themed } from '@/theme/tokens';
 
 export function ProgressBar({ value, color = colors.accent, height = 6, markerAt }: { value: number; color?: string; height?: number; markerAt?: number }) {
   const pct = `${Math.max(0, Math.min(1, value)) * 100}%` as const;
@@ -11,7 +11,7 @@ export function ProgressBar({ value, color = colors.accent, height = 6, markerAt
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   track: { backgroundColor: colors.border, width: '100%' },
   marker: { position: 'absolute', width: 2, backgroundColor: colors.text },
-});
+}));

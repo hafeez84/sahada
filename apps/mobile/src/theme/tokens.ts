@@ -1,7 +1,7 @@
-import type { TextStyle } from 'react-native';
+import { Appearance, type TextStyle } from 'react-native';
 
 // The ONLY place colors, fonts, sizes and radii are defined. See docs/DESIGN.md §1.
-export const colors = {
+const dark = {
   bg: '#0D0D0F',
   surface: '#17171B',
   surface2: '#202026',
@@ -32,7 +32,76 @@ export const colors = {
   turfLine: '#1C261F',
   qrLight: '#F4F3F0',
   qrDark: '#0D0D0F',
-} as const;
+  netLine: '#3A3A42',
+  ball: '#F4F3F0',
+  thumb: '#F4F3F0',
+};
+
+// Light: same roles; the coral is deepened (#C93C17) so text/buttons keep ≥ 4.5:1 on white.
+const light: typeof dark = {
+  bg: '#F7F6F3',
+  surface: '#FFFFFF',
+  surface2: '#F0EEEA',
+  sheet: '#FFFFFF',
+  tabBar: '#FFFFFF',
+  border: '#E4E1DB',
+  borderStrong: '#CBC7BF',
+  radioOff: '#A9A59C',
+  divider: '#ECE9E4',
+  text: '#141416',
+  textMuted: '#5C5B62',
+  textFaint: '#E4E1DB',
+  accent: '#C93C17',
+  onAccent: '#FFFFFF',
+  success: '#0B7A4C',
+  successBg: '#E2F4EB',
+  overlay: 'rgba(20,20,22,0.35)',
+  avatarA: '#E6E3DD',
+  avatarB: '#DAD6CF',
+  mapBg: '#EEEBE4',
+  mapBlock: '#E4E0D7',
+  mapRoad: '#FFFFFF',
+  mapPark: '#D8EBD9',
+  mapWater: '#CFE2EF',
+  pitchLine: '#E1DDD5',
+  turfA: '#EEF3EC',
+  turfB: '#E6EEE3',
+  turfLine: '#D6E2D1',
+  qrLight: '#FFFFFF',
+  qrDark: '#141416',
+  netLine: '#CBC7BF',
+  ball: '#141416',
+  thumb: '#FFFFFF',
+};
+
+export type Scheme = 'light' | 'dark';
+const palettes: Record<Scheme, typeof dark> = { dark, light };
+
+// Follows the system appearance. `colors` is mutated in place on a switch, so every
+// `colors.x` read at render time is current; module-level style sheets use themed() below.
+let scheme: Scheme = Appearance.getColorScheme() === 'light' ? 'light' : 'dark';
+let version = 0;
+export const colors = { ...palettes[scheme] };
+export const currentScheme = () => scheme;
+
+export function setScheme(next: Scheme) {
+  if (next === scheme) return;
+  scheme = next;
+  Object.assign(colors, palettes[next]);
+  version += 1;
+}
+
+/** A style object built from `colors`, rebuilt after the scheme changes. Use for module-level StyleSheets. */
+export function themed<S extends object>(make: () => S): S {
+  let built = -1;
+  let value = {} as S;
+  return new Proxy({} as S, {
+    get(_, key) {
+      if (built !== version) { value = make(); built = version; }
+      return value[key as keyof S];
+    },
+  });
+}
 
 export const fonts = {
   display: 'BarlowCondensed_700Bold',
@@ -43,7 +112,7 @@ export const fonts = {
   bodyBold: 'Barlow_700Bold',
 } as const;
 
-export const type = {
+export const type = themed(() => ({
   hero: { fontFamily: fonts.display, fontSize: 50, lineHeight: 52, textTransform: 'uppercase', color: colors.text },
   h1: { fontFamily: fonts.display, fontSize: 36, lineHeight: 38, textTransform: 'uppercase', color: colors.text },
   h1Sm: { fontFamily: fonts.display, fontSize: 30, lineHeight: 32, textTransform: 'uppercase', color: colors.text },
@@ -64,7 +133,7 @@ export const type = {
   tab: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 14 },
   button: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22 },
   chip: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 18 },
-} satisfies Record<string, TextStyle>;
+}) satisfies Record<string, TextStyle>);
 
 export type TypeVariant = keyof typeof type;
 

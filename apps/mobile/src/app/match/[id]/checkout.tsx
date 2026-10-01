@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Checkbox, Header, Icon, InfoRow, NoticeBox, Screen, StickyBottomBar, T } from '@/components';
-import { colors, radii, sizes, space } from '@/theme/tokens';
+import { Button, Card, Checkbox, Header, Icon, InfoRow, NoticeBox, Screen, StickyBottomBar, T, Loading } from '@/components';
+import { colors, radii, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatTime, formatTRY, formatSeat } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
@@ -18,7 +18,7 @@ export default function Checkout() {
   const [legal, setLegal] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!m) return null;
+  if (!m) return <Loading />;
 
   const confirm = () => {
     setError(null);
@@ -67,6 +67,6 @@ export default function Checkout() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   seats: { height: sizes.statusChip, paddingHorizontal: 10, borderRadius: radii.pill, backgroundColor: colors.surface2, justifyContent: 'center' },
-});
+}));

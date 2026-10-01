@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button, Checkbox, Header, Icon, Screen, Spacer, Stack, StickyBottomBar, T } from '@/components';
-import { colors, fonts, radii, sizes, space } from '@/theme/tokens';
+import { colors, fonts, radii, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { supabase, toE164 } from '@/lib/supabase';
 
@@ -87,8 +87,8 @@ export default function PhoneEntry() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   cc: { height: 56, paddingHorizontal: space.md, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 6 },
   phone: { flex: 1, height: 56, paddingHorizontal: space.lg, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.accent, color: colors.text, fontFamily: fonts.bodySemi, fontSize: 18, letterSpacing: 1 },
   link: { fontSize: 14, textDecorationLine: 'underline' },
-});
+}));

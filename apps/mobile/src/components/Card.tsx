@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radii, space } from '@/theme/tokens';
+import { colors, radii, space, themed } from '@/theme/tokens';
 
 export function Card({ children, style, onPress, accessibilityLabel, accessibilityState, dashed, highlight }: {
   children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string; accessibilityState?: { selected?: boolean }; dashed?: boolean; highlight?: boolean;
@@ -15,7 +15,7 @@ export function Card({ children, style, onPress, accessibilityLabel, accessibili
   return <View accessible={!!accessibilityLabel} accessibilityLabel={accessibilityLabel} style={s}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radii.card, padding: space.lg, gap: space.md },
   dashed: { backgroundColor: 'transparent', borderStyle: 'dashed', borderColor: colors.borderStrong, borderWidth: 1.5 },
-});
+}));

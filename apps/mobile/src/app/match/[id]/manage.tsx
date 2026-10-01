@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Avatar, Button, Card, Header, Icon, ProgressBar, Screen, StatusChip, T } from '@/components';
+import { Avatar, Button, Card, Header, Icon, ProgressBar, Screen, StatusChip, T, Loading } from '@/components';
 import { confirmedCount } from '@/lib/mock';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
@@ -23,7 +23,7 @@ export default function OrganizerManage() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
 
-  if (!m) return null;
+  if (!m) return <Loading />;
 
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const secsLeft = checkinCode ? Math.max(0, Math.round((checkinCode.expiresAt.getTime() - now) / 1000)) : 60;
