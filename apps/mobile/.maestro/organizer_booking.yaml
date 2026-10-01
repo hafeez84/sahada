@@ -10,6 +10,15 @@ appId: app.sahada.mobile
 - tapOn: "Maçlarım"
 - tapOn: ".*Yeşil Vadi.*"
 - assertVisible: "Rezervasyon için kalan süre"
+# The listed number is wrong: enter the right one (suggest_pitch_phone).
+- tapOn: "Numara yanlış mı\\? Doğrusunu ekle"
+- tapOn: "5XX XXX XX XX"
+- inputText: "4223330000"
+- tapOn: "Rezervasyon için kalan süre"
+- tapOn: "Kaydet"
+- extendedWaitUntil:
+    visible: "Teşekkürler, numara güncellendi."
+    timeout: 10000
 - tapOn: "Örn. Emre Aydın"
 - inputText: "Mert Kaya"
 - tapOn: "Rezervasyon için kalan süre"

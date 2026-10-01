@@ -8,3 +8,6 @@ dist/
 
 # local MCP server config: may contain real credentials (e.g. Twilio), not just ${VAR} refs
 .mcp.json
+
+# Python bytecode (scripts/)
+__pycache__/

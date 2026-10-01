@@ -560,3 +560,30 @@ export function useUnblock() {
     },
   });
 }
+
+// ---------------------------------------------------------------- pitch rating + phone corrections
+
+export function useRatePitch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { matchId: string; overall: number; infoAccurate?: boolean }) => {
+      const { error } = await supabase.rpc('rate_pitch', {
+        p_match_id: input.matchId, p_overall: input.overall, p_info_accurate: input.infoAccurate ?? null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: (_d, input) => queryClient.invalidateQueries({ queryKey: ['match', input.matchId] }),
+  });
+}
+
+/** Organizer's correction from the booking step (suggest_pitch_phone, 0019). `phone` is +90XXXXXXXXXX. */
+export function useSuggestPitchPhone() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { matchId: string; phone: string }) => {
+      const { error } = await supabase.rpc('suggest_pitch_phone', { p_match_id: input.matchId, p_phone: input.phone });
+      if (error) throw error;
+    },
+    onSuccess: (_d, input) => queryClient.invalidateQueries({ queryKey: ['match', input.matchId] }),
+  });
+}

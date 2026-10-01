@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Avatar, Button, Card, Header, Icon, Screen, StickyBottomBar, T } from '@/components';
+import { Avatar, Button, Card, Chip, ChipRow, Header, Icon, Screen, StickyBottomBar, T } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, initials, publicName } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { useCreateCrewFromMatch, useMatch, useRepeatMatch, useSubmitRatings } from '@/lib/queries';
+import { useCreateCrewFromMatch, useMatch, useRatePitch, useRepeatMatch, useSubmitRatings } from '@/lib/queries';
 import { useAuthState } from '@/lib/auth';
 
 export default function RateMatch() {
@@ -21,6 +21,9 @@ export default function RateMatch() {
   const [stars, setStars] = useState<Record<string, number>>({});
   const [noShow, setNoShow] = useState<Record<string, boolean>>({});
   const [error, setError] = useState<string | null>(null);
+  const ratePitch = useRatePitch();
+  const [pitchStars, setPitchStars] = useState(0);
+  const [infoOk, setInfoOk] = useState<boolean | undefined>(undefined);
 
   if (!m) return null;
 
@@ -35,7 +38,10 @@ export default function RateMatch() {
     submitRatings.mutate(
       { matchId: m.id, ratings },
       {
-        onSuccess: () => router.replace('/profile'),
+        // The pitch rating is optional and must not block the teammate ratings that already saved.
+        onSuccess: () => (pitchStars
+          ? ratePitch.mutate({ matchId: m.id, overall: pitchStars, infoAccurate: infoOk }, { onSettled: () => router.replace('/profile') })
+          : router.replace('/profile')),
         onError: (err: Error) => setError(tr.rate.errors[err.message as keyof typeof tr.rate.errors] ?? tr.rate.errors.generic),
       },
     );
@@ -66,6 +72,20 @@ export default function RateMatch() {
         <Header onBack={() => router.back()} backIcon="x" backLabel={tr.common.close} title={<T v="small" style={{ fontSize: 14 }}>{m.pitch.name.replace(' Halı Saha', '')} · {formatDayTime(m.startsAt)}</T>} />
         <T v="h1" style={{ fontSize: 34 }}>{tr.rate.title}</T>
         <T v="muted" style={{ fontSize: 14 }}>{tr.rate.intro}</T>
+        <Card style={{ gap: 10 }}>
+          <T v="bodyBold">{tr.rate.pitchTitle(m.pitch.name.replace(' Halı Saha', ''))}</T>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <Pressable key={n} accessibilityRole="button" accessibilityLabel={tr.rate.pitchStarA11y(n)} hitSlop={4} onPress={() => setPitchStars(n)}>
+                <Icon name="star" size={26} filled color={n <= pitchStars ? colors.accent : colors.borderStrong} />
+              </Pressable>
+            ))}
+          </View>
+          <ChipRow wrap>
+            <Chip label={tr.rate.infoOk} selected={infoOk === true} onPress={() => setInfoOk(infoOk === true ? undefined : true)} />
+            <Chip label={tr.rate.infoWrong} selected={infoOk === false} onPress={() => setInfoOk(infoOk === false ? undefined : false)} />
+          </ChipRow>
+        </Card>
         {mates.map((p, idx) => {
           const pid = p.person.id;
           const name = publicName(p.person.firstName, p.person.lastName);
@@ -118,7 +138,7 @@ export default function RateMatch() {
       </Screen>
       <StickyBottomBar>
         {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
-        <Button variant="light" label={tr.rate.submit} loading={submitRatings.isPending} onPress={submit} />
+        <Button variant="light" label={tr.rate.submit} loading={submitRatings.isPending || ratePitch.isPending} onPress={submit} />
       </StickyBottomBar>
     </View>
   );
