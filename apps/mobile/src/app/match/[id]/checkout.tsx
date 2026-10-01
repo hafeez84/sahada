@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Card, Checkbox, Header, Icon, InfoRow, NoticeBox, Screen, StickyBottomBar, T } from '@/components';
 import { colors, radii, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_LABEL, formatDayTime, formatTime, formatTRY } from '@/lib/format';
+import { FORMAT_LABEL, formatDayTime, formatTime, formatTRY, formatSeat } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
 import { useMatch, useReserveSeat } from '@/lib/queries';
@@ -49,7 +49,7 @@ export default function Checkout() {
             <Icon name="card" size={20} />
             <T v="body">{tr.checkout.step2}</T>
           </View>
-          <T v="price">{formatTRY(m.seatPriceKurus)}</T>
+          <T v="price">{formatSeat(m.seatPriceKurus)}</T>
         </Card>
         <InfoRow icon="info"><T v="small">{tr.checkout.policy}</T></InfoRow>
         <Checkbox checked={legal} onChange={setLegal} accessibilityLabel={`${tr.checkout.legalA} ${tr.checkout.legalC}`}>

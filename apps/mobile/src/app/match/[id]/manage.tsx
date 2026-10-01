@@ -41,7 +41,7 @@ export default function OrganizerManage() {
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.manage.title} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         {chip}
-        <T v="bodySemi">{m.pitch.name.replace(' Halı Saha', '')} · {formatDayTime(m.startsAt)}</T>
+        <T v="bodySemi">{[m.pitch.name.replace(' Halı Saha', ''), m.fieldLabel, formatDayTime(m.startsAt)].filter(Boolean).join(' · ')}</T>
       </View>
       {m.status === 'booking' ? <Button label={tr.manage.bookingNeeded} onPress={() => router.push(`/match/${m.id}/booking`)} /> : null}
       {live ? (
@@ -57,6 +57,7 @@ export default function OrganizerManage() {
         </View>
       </Card>
       ) : null}
+      {m.pitchPriceKurus ? (
       <Card style={{ gap: space.sm, paddingVertical: 14 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <T v="bodyBold" style={{ fontSize: 14 }}>{tr.manage.pitchFee}</T>
@@ -64,6 +65,7 @@ export default function OrganizerManage() {
         </View>
         <ProgressBar value={players.length ? paid / players.length : 0} color={colors.success} />
       </Card>
+      ) : null}
       <View>
         {players.map((p, i) => {
           const name = `${publicName(p.person.firstName, p.person.lastName)}${p.person.id === myId ? ` ${tr.manage.you}` : ''}`;

@@ -39,7 +39,10 @@ export default function CreateMatch() {
   const [threshold, setThreshold] = useState(12);
   const [price, setPrice] = useState('2800');
   const [women, setWomen] = useState(false);
+  const [freePitch, setFreePitch] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [ownerMode, setOwnerMode] = useState(false);
+  const [field, setField] = useState<string | undefined>(undefined);
   const [day, setDay] = useState(1);
   const [hour, setHour] = useState(21);
   const [deadlineH, setDeadlineH] = useState<(typeof DEADLINES)[number]>(3);
@@ -53,15 +56,19 @@ export default function CreateMatch() {
   const createMatch = useCreateMatch();
 
   const changeFormat = (i: number) => { setFmt(i); setThreshold(FORMAT_CAPACITY[FORMATS[i]] - 2); };
-  const priceKurus = Math.round(Number(price.replace(',', '.')) * 100);
-  const canPublish = checked && !!pitch && timeOk && Number.isFinite(priceKurus) && priceKurus > 0;
+  const priceKurus = freePitch ? 0 : Math.round(Number(price.replace(',', '.')) * 100);
+  // Only a verified owner of the selected pitch can host without a seat (server re-checks).
+  const asOwner = ownerMode && !!pitch?.iOwn;
+  const fields = pitch ? (pitch.fieldLabels?.length ? pitch.fieldLabels : Array.from({ length: pitch.pitchCount }, (_, i) => tr.create.fieldN(i + 1))) : [];
+  const pickedField = field && fields.includes(field) ? field : fields[0];
+  const canPublish = (checked || asOwner) && !!pitch && timeOk && Number.isFinite(priceKurus) && (freePitch || priceKurus > 0);
 
   const publish = () => {
     if (!pitch) return;
     setError(null);
     setBusy(true);
     createMatch.mutate(
-      { pitchId: pitch.id, startsAt: date, format: FORMATS[fmt], pitchPriceKurus: priceKurus, minPlayers: threshold, deadlineHours: deadlineH, womenOnly: women },
+      { pitchId: pitch.id, startsAt: date, format: FORMATS[fmt], pitchPriceKurus: priceKurus, minPlayers: threshold, deadlineHours: deadlineH, womenOnly: women, asOwner, fieldLabel: asOwner ? pickedField : undefined },
       {
         onSuccess: (id) => router.replace(`/create/published?id=${id}`),
         onError: (err: Error) => {
@@ -101,6 +108,7 @@ export default function CreateMatch() {
         <Card style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderRadius: radii.lg }}>
           <View style={{ gap: 2 }}>
             <T v="small">{tr.create.hourly}</T>
+            {freePitch ? <T v="bodyBold" style={{ fontSize: 18 }}>{tr.create.freePitchValue}</T> : (
             <TextInput
               accessibilityLabel={tr.create.hourly}
               value={price}
@@ -111,9 +119,10 @@ export default function CreateMatch() {
               selectionColor={colors.accent}
               style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: colors.text, padding: 0, minWidth: 80 }}
             />
+            )}
           </View>
           <View style={{ alignItems: 'flex-end', gap: 2 }}>
-            <T v="price" color={colors.accent}>{tr.create.perPerson(formatTRY(Number.isFinite(priceKurus) ? seatPriceKurus(priceKurus, cap) : 0))}</T>
+            <T v="price" color={colors.accent}>{freePitch ? tr.create.freePitchSeat : tr.create.perPerson(formatTRY(Number.isFinite(priceKurus) ? seatPriceKurus(priceKurus, cap) : 0))}</T>
             <T v="small" style={{ fontSize: 12 }}>{tr.create.cashNote}</T>
           </View>
         </Card>
@@ -133,13 +142,32 @@ export default function CreateMatch() {
               <Icon name="chevron" size={16} color={colors.textMuted} />
             </View>
           </Pressable>
+          <View style={{ paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+            <Switch label={tr.create.freePitch} value={freePitch} onValueChange={setFreePitch} />
+          </View>
           <View style={{ paddingHorizontal: 14 }}>
             <Switch label={tr.create.womenOnly} value={women} onValueChange={setWomen} />
           </View>
         </Card>
-        <Checkbox checked={checked} onChange={setChecked} accessibilityLabel={tr.create.checkedPitch}>
-          <T v="body" style={{ fontSize: 14, lineHeight: 20 }}>{tr.create.checkedPitch}</T>
-        </Checkbox>
+        {pitch.iOwn ? (
+          <Card style={{ gap: space.md, borderRadius: radii.lg }}>
+            <Checkbox checked={ownerMode} onChange={setOwnerMode} accessibilityLabel={tr.create.asOwner}>
+              <T v="bodySemi">{tr.create.asOwner}</T>
+            </Checkbox>
+            {asOwner ? (
+              <>
+                <T v="small">{tr.create.asOwnerNote}</T>
+                <T v="label">{tr.create.whichField}</T>
+                <ChipRow wrap>{fields.map((f) => <Chip key={f} label={f} selected={f === pickedField} onPress={() => setField(f)} />)}</ChipRow>
+              </>
+            ) : null}
+          </Card>
+        ) : null}
+        {!asOwner ? (
+          <Checkbox checked={checked} onChange={setChecked} accessibilityLabel={tr.create.checkedPitch}>
+            <T v="body" style={{ fontSize: 14, lineHeight: 20 }}>{tr.create.checkedPitch}</T>
+          </Checkbox>
+        ) : null}
         {!timeOk ? <T v="smallBold" color={colors.accent}>{tr.create.errors.starts_too_soon}</T> : null}
         {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
       </Screen>

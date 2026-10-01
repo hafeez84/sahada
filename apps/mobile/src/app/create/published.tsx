@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Card, Header, Icon, ProgressBar, Screen, Spacer, T, TurfBackground } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_LABEL, formatLongDateTime, formatTime, formatTRY } from '@/lib/format';
+import { FORMAT_LABEL, formatLongDateTime, formatTime, formatTRY, formatSeat } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
 import { useMatch } from '@/lib/queries';
@@ -25,9 +25,9 @@ export default function MatchPublished() {
       <T v="hero" style={{ fontSize: 54, lineHeight: 56, marginTop: space.lg }}>{tr.create.liveA} <T v="hero" color={colors.accent} style={{ fontSize: 54, lineHeight: 56 }}>{tr.create.liveB}</T></T>
       <Card style={{ gap: 10 }}>
         <T v="title">{m.pitch.name.replace(' Halı Saha', '')} · {formatLongDateTime(m.startsAt)}</T>
-        <T v="small" style={{ fontSize: 14 }}>{tr.create.liveMeta(FORMAT_LABEL[m.format], formatTRY(m.seatPriceKurus), formatTime(m.joinDeadline))}</T>
+        <T v="small" style={{ fontSize: 14 }}>{tr.create.liveMeta(FORMAT_LABEL[m.format], formatSeat(m.seatPriceKurus), formatTime(m.joinDeadline))}</T>
         <ProgressBar value={count / m.capacity} />
-        <T v="bodyBold" color={colors.accent} style={{ fontSize: 14 }}>{tr.create.youJoined(count, m.capacity, Math.max(0, m.minPlayers - count))}</T>
+        <T v="bodyBold" color={colors.accent} style={{ fontSize: 14 }}>{m.ownerHosted ? tr.create.ownerOpen(count, m.capacity, Math.max(0, m.minPlayers - count)) : tr.create.youJoined(count, m.capacity, Math.max(0, m.minPlayers - count))}</T>
       </Card>
       <T v="muted">{tr.create.shareTip}</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, paddingLeft: 14, paddingRight: 8, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>

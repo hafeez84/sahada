@@ -73,6 +73,9 @@ export function formatDuration(ms: number): string {
   return h === 0 ? `${m} dk` : `${h} sa ${m} dk`;
 }
 
+/** Seat price for display: free pitches (0) read "Ücretsiz". */
+export const formatSeat = (kurus: number) => (kurus === 0 ? 'Ücretsiz' : formatTRY(kurus));
+
 /** "1,2 km" */
 export const formatKm = (km: number) => `${km.toFixed(1).replace('.', ',')} km`;
 

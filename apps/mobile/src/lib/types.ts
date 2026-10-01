@@ -32,6 +32,10 @@ export interface Pitch {
   ratingAvg?: number | null;
   ratingCount?: number;
   fieldLabels?: string[];
+  /** I am a verified owner of this pitch (can host without taking a seat). */
+  iOwn?: boolean;
+  claimPending?: boolean;
+  claimStatus?: 'pending' | 'verified';
 }
 
 export interface Participant {
@@ -46,6 +50,9 @@ export interface Match {
   id: string;
   shareCode: string;
   pitch: Pitch;
+  /** Hosted by the pitch owner on one of their fields; the owner holds no seat. */
+  ownerHosted?: boolean;
+  fieldLabel?: string | null;
   organizer: Person & { hostedCount: number; attendancePct: number; trusted: boolean };
   startsAt: Date;
   endsAt: Date;

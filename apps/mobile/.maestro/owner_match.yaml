@@ -1,0 +1,71 @@
+# Verified owner names the fields, then hosts a match on field "B" without taking a seat,
+# and reports a wrong phone on the pitch. Local stack, signed in as Onur after admin approval.
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Profil"
+- tapOn: "Ayarlar"
+- tapOn: "Sahalarım"
+- tapOn: "Kuzey Park Halı Saha, Onaylı sahip"
+# Clear first: the fields are pre-filled with the current names.
+- tapOn: "1. sahanın adı"
+- eraseText: 20
+- inputText: "A"
+- tapOn: "2. sahanın adı"
+- eraseText: 20
+- inputText: "B"
+- tapOn: "Saha adları"
+- tapOn: "Kaydet"
+- extendedWaitUntil:
+    visible: "Saha sahibiyim"
+    timeout: 10000
+- tapOn: "Geri"
+- tapOn: "Geri"
+# Create as owner on field B.
+- tapOn: "Maç oluştur"
+- tapOn: "Saha: .*"
+- tapOn: "Saha adı veya semt"
+- inputText: "Kuzey"
+- extendedWaitUntil:
+    visible: "Kuzey Park Halı Saha.*"
+    timeout: 15000
+- tapOn: "Kuzey Park Halı Saha.*"
+- tapOn: "Tarih: .*"
+- tapOn: "Yarın"
+- tapOn: "Saat: .*"
+- tapOn: "22:00–23:00"
+- scrollUntilVisible:
+    element: "Saha sahibi olarak kur"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Saha sahibi olarak kur"
+- assertVisible: "Saha sahibi olarak maça dahil olmazsın.*"
+# The chips sit low on the screen; centre them so the tap is not taken by the sticky publish bar.
+- scrollUntilVisible:
+    element: "B"
+    direction: DOWN
+    centerElement: true
+- tapOn: "B"
+- tapOn: "Maçı yayınla"
+- extendedWaitUntil:
+    visible: "Maçı yönet"
+    timeout: 20000
+- tapOn: "Maçı yönet"
+- assertVisible: "Kuzey Park · B · Yarın 22:00"
+- assertVisible: "Toplanıyor 0/14"
+# Report a wrong phone from the match screen (manage → published → close).
+- tapOn: "Geri"
+- tapOn: "Kapat"
+- tapOn: "Maçlarım"
+- tapOn: ".*Kuzey Park.*"
+- tapOn: "Saha bilgisi yanlış mı\\?"
+- tapOn: "Telefon yanlış"
+- tapOn: "Bildir"
+- extendedWaitUntil:
+    visible: "Teşekkürler, bildirimin alındı."
+    timeout: 10000
+- tapOn: "OK"

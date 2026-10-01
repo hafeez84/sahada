@@ -39,7 +39,8 @@ export default function RootLayout() {
   // Links can open any screen directly; the splash (index) normally does this routing.
   useEffect(() => {
     if (!navReady || auth.status === 'loading') return;
-    const inAuth = segments.length === 0 || segments[0] === '(auth)';
+    // Legal pages are linked from the sign-up screens, so they must open while signed out.
+    const inAuth = segments.length === 0 || segments[0] === '(auth)' || segments[0] === 'legal';
     // Signed-out only: "needsProfile" here goes stale once profile-setup inserts the row (no auth
     // event fires), so that case stays with the splash screen's routing.
     if (auth.status === 'signedOut' && !inAuth) router.replace('/welcome');
@@ -58,6 +59,7 @@ export default function RootLayout() {
           <Stack.Screen name="filters" options={sheet} />
           <Stack.Screen name="match/[id]/cancel" options={sheet} />
           <Stack.Screen name="report/[userId]" options={sheet} />
+          <Stack.Screen name="report-pitch/[pitchId]" options={sheet} />
           <Stack.Screen name="payment/success" options={{ animation: 'fade', gestureEnabled: false }} />
         </Stack>
       </SafeAreaProvider>

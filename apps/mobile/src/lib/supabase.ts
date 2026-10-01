@@ -57,3 +57,6 @@ AppState.addEventListener('change', (state) => {
 
 /** Turkish mobile input ("5XX XXX XX XX") to the E.164 form Supabase expects. */
 export const toE164 = (digits: string) => `90${digits.replace(/\D/g, '')}`;
+
+/** Public URL of an avatar in the (public) avatars bucket. */
+export const avatarUrl = (path: string) => `${url}/storage/v1/object/public/avatars/${path}`;

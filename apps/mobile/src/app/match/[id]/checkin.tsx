@@ -77,7 +77,7 @@ export default function CheckIn() {
       <View style={{ gap: 6 }}>
         <StatusChip label={tr.checkin.confirmed} />
         <T v="titleLg" style={{ fontSize: 20 }}>{m.pitch.name.replace(' Halı Saha', '')} · {formatDayTime(m.startsAt)}</T>
-        <T v="small" style={{ fontSize: 14 }}>{tr.checkin.cashLine(formatTRY(m.seatPriceKurus))}</T>
+        <T v="small" style={{ fontSize: 14 }}>{m.seatPriceKurus ? tr.checkin.cashLine(formatTRY(m.seatPriceKurus)) : tr.match.freePitch}</T>
       </View>
       <Card style={{ alignItems: 'center', padding: 18, gap: 14, borderRadius: radii.xl }}>
         <T v="title" style={{ fontSize: 18 }}>{tr.checkin.arrived}</T>

@@ -66,6 +66,8 @@ export default function Settings() {
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.settings.title} />
       <Group title={tr.settings.account}>
         <Row icon="user" label={tr.settings.editProfile} href="/profile-setup?edit=1" />
+        <Row icon="pin" label={tr.owner.myPitches} href="/settings/my-pitches" />
+        {profile?.isAdmin ? <Row icon="shield" label={tr.admin.title} href="/admin" /> : null}
         <Row icon="phone" label={tr.settings.phone} value={phone ? maskPhone(phone) : undefined} />
         <Row icon="shield" label={tr.settings.verification} value={profile?.verified ? tr.settings.verified : tr.settings.notVerified} valueColor={profile?.verified ? colors.success : undefined} last />
       </Group>

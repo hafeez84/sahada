@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_LABEL, formatDayTime, formatDeadline, formatKm, formatTRY, initials } from '@/lib/format';
+import { FORMAT_LABEL, formatDayTime, formatDeadline, formatKm, formatSeat, initials } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import type { Match } from '@/lib/types';
 import { useAuthState } from '@/lib/auth';
@@ -41,8 +41,8 @@ export function MatchCard({ match, onPress, compact }: { match: Match; onPress?:
           ) : null}
         </View>
         <View style={{ alignItems: 'flex-end', gap: 2 }}>
-          <T v="price">{formatTRY(match.seatPriceKurus)}</T>
-          <T v="small" style={{ fontSize: 12 }}>{tr.explore.cash}</T>
+          <T v="price">{formatSeat(match.seatPriceKurus)}</T>
+          {match.seatPriceKurus ? <T v="small" style={{ fontSize: 12 }}>{tr.explore.cash}</T> : null}
         </View>
       </View>
       <View style={{ gap: 6 }}>

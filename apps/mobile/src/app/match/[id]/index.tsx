@@ -40,11 +40,13 @@ export default function MatchDetail() {
           <InfoRow icon="pin"><T v="small" style={{ fontSize: 14 }}>{m.pitch.district}, {m.pitch.city} · {formatKm(m.pitch.distanceKm)}</T></InfoRow>
           <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.xs, flexWrap: 'wrap' }}>
             <StatusChip tone="light" icon={null} label={FORMAT_LABEL[m.format]} />
+            {m.fieldLabel ? <StatusChip tone="light" icon={null} label={m.fieldLabel} /> : null}
             <StatusChip tone="light" icon={null} label={m.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor} />
             {m.pitch.isPartner ? <StatusChip label={tr.match.autoBooking} /> : null}
             {m.pitch.ratingCount ? <StatusChip tone="accent" icon={null} label={tr.match.pitchRating(m.pitch.ratingAvg!.toFixed(1).replace('.', ','), m.pitch.ratingCount)} /> : null}
             {m.pitch.verified === false ? <StatusChip tone="muted" icon={null} label={tr.create.unverified} /> : null}
           </View>
+          <T v="small" color={colors.textMuted} style={{ textDecorationLine: 'underline' }} accessibilityRole="button" onPress={() => router.push(`/report-pitch/${m.pitch.id}`)}>{tr.reportPitch.link}</T>
         </View>
         <Card>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
@@ -107,7 +109,7 @@ export default function MatchDetail() {
       <StickyBottomBar row>
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <T v="priceLg" numberOfLines={1} adjustsFontSizeToFit>{tr.match.freeNow}</T>
-          <T v="small" style={{ fontSize: 12 }}>{tr.match.cashAtPitch(formatTRY(m.seatPriceKurus))}</T>
+          <T v="small" style={{ fontSize: 12 }}>{m.seatPriceKurus ? tr.match.cashAtPitch(formatTRY(m.seatPriceKurus)) : tr.match.freePitch}</T>
         </View>
         {m.status === 'cancelled' || m.status === 'played' || m.status === 'disputed' ? (
           <T v="bodyBold" color={colors.textMuted}>{m.status === 'cancelled' ? tr.myMatches.cancelledStatus : m.status === 'played' ? tr.myMatches.playedStatus : tr.myMatches.disputedStatus}</T>

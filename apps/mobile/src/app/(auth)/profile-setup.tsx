@@ -6,7 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Button, Chip, ChipRow, Field, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StepIndicator, StickyBottomBar, T } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { supabase } from '@/lib/supabase';
+import { avatarUrl, supabase } from '@/lib/supabase';
 import { useQueryClient } from '@tanstack/react-query';
 import { CITIES, foldTR, provinceFrom } from '@/lib/cities';
 import { GENDERS, LEVELS, POSITIONS } from '@/lib/profileOptions';
@@ -22,6 +22,7 @@ export default function ProfileSetup() {
   const [level, setLevel] = useState(1);
   const [gender, setGender] = useState(1);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [photoB64, setPhotoB64] = useState<string | null>(null);
   const [city, setCity] = useState('Malatya');
   const cityTouched = useRef(false);
   const [cityOpen, setCityOpen] = useState(false);
@@ -29,8 +30,9 @@ export default function ProfileSetup() {
 
   useEffect(() => {
     if (!editing) return;
-    supabase.from('profiles').select('first_name, last_name, city, position, level, gender').single().then(({ data }) => {
+    supabase.from('profiles').select('first_name, last_name, city, position, level, gender, photo_path').single().then(({ data }) => {
       if (!data) return;
+      if (data.photo_path) setPhoto(avatarUrl(data.photo_path));
       cityTouched.current = true;
       setName(`${data.first_name} ${data.last_name}`);
       setCity(data.city);
@@ -63,8 +65,8 @@ export default function ProfileSetup() {
   const valid = !!firstName && !!lastName;
 
   const pickPhoto = async () => {
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
-    if (!res.canceled) setPhoto(res.assets[0].uri);
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.5, base64: true });
+    if (!res.canceled) { setPhoto(res.assets[0].uri); setPhotoB64(res.assets[0].base64 ?? null); }
   };
 
   const save = async () => {
@@ -75,12 +77,16 @@ export default function ProfileSetup() {
     if (!userId) { setBusy(false); setError(tr.auth.profileSaveFailed); return; }
 
     // Uploaded under the uid folder the avatars policy requires.
+    // Uploaded under the uid folder the avatars policy requires. A fresh name per upload so the
+    // public URL changes and no cache keeps showing the old photo. Bytes come from the picker's
+    // base64 (fetch(fileUri).arrayBuffer() is unreliable on React Native).
     let photoPath: string | null = null;
-    if (photo) {
-      const path = `${userId}/avatar.jpg`;
-      const body = await (await fetch(photo)).arrayBuffer();
-      const up = await supabase.storage.from('avatars').upload(path, body, { contentType: 'image/jpeg', upsert: true });
-      if (!up.error) photoPath = path;
+    if (photoB64) {
+      const path = `${userId}/avatar-${Date.now()}.jpg`;
+      const bytes = Uint8Array.from(atob(photoB64), (c) => c.charCodeAt(0));
+      const up = await supabase.storage.from('avatars').upload(path, bytes, { contentType: 'image/jpeg', upsert: true });
+      if (up.error) { setBusy(false); setError(tr.auth.photoUploadFailed); return; }
+      photoPath = path;
     }
 
     if (editing) {

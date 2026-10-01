@@ -65,7 +65,7 @@ export default function MyMatches() {
           <StatusChip tone="accent" icon={null} label={tr.myMatches.collecting(count, m.capacity)} />
         </View>
         <T v="bodySemi">{short(m.pitch.name)} · {FORMAT_LABEL[m.format]}</T>
-        <T v="small">{tr.myMatches.cashOnly(formatTRY(m.seatPriceKurus))}</T>
+        <T v="small">{m.seatPriceKurus ? tr.myMatches.cashOnly(formatTRY(m.seatPriceKurus)) : tr.match.freePitch}</T>
       </Card>
     );
   };
