@@ -63,6 +63,7 @@ export default function OrganizerManage() {
       ) : null}
       {m.status === 'booking' ? <Button label={tr.manage.bookingNeeded} onPress={() => router.push(`/match/${m.id}/booking`)} /> : null}
       {m.status === 'open' || m.status === 'booking' ? <Button variant="secondary" label={tr.manage.changeTime} onPress={() => setTimeSheet(true)} /> : null}
+      {m.status !== 'cancelled' ? <Button variant="secondary" icon="chat" label={tr.chat.open} onPress={() => router.push(`/match/${m.id}/chat`)} /> : null}
       {m.pitchPriceKurus ? (
       <Card style={{ gap: space.sm, paddingVertical: 14 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

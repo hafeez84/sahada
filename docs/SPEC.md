@@ -162,10 +162,21 @@ On OrganizerManage each player row has "Nakit al / Nakit alındı". Header: "6/1
 ### 7.4 Repeat and crews
 - After a played match: "Haftaya aynı saat?" → creates a new match same pitch/time +7 days with the same settings; everyone from the old match gets a 24 h priority window (notification + seats visible only to them for 24 h).
 - "Bu grubu ekip olarak kaydet" → crew with all checked-in players (they get a notification and can leave).
-- Crews screen lists crews, next match, "Bu ekiple maç kur".
+- Crews are listed in the Favoriler tab (§7.6) with "Bu ekiple maç kur"; also on the profile.
 
 ### 7.5 Reliability shown on profile
 `reliability = checked_in / (checked_in + no_show + late_cancel)` over the last 20 reserved seats. Show "Yeni" until 3 data points. Also: matches played, fair-play average.
+
+### 7.6 Favoriler (tab, replaced Ekipler)
+- Supported club ("Tuttuğun takım", `profiles.fav_club`), shown on the profile.
+- Favorite pitches (heart on a match's pitch, or "Favori saha ekle" → pitch picker). Upcoming matches at favorite pitches are listed.
+- Favorite crews: a heart on any crew the user is in.
+- A new match at a favorite pitch, or opened by the owner of a favorite crew, notifies the user — at most **one such notification per user per hour**, however many matches open (`notify_favorites` trigger). Not across blocks; women-only matches only notify women; never the organizer.
+
+### 7.7 Match chat
+- Each match has a group chat. Members: the organizer and everyone holding a seat (held/reserved/checked-in). Leaving the match removes access.
+- Members see all earlier messages and new ones live. Messages are 1–1000 chars, max 20 per minute per user, written via `send_match_message`; no chat in a cancelled match.
+- Messages from users I blocked are hidden from me.
 
 ---
 
@@ -233,6 +244,7 @@ ReportUser sheet reasons: Maça gelmedi · Sahte maç veya dolandırıcılık ·
 | played | participants | "Maç nasıldı? Takımını puanla" |
 | refund done | user | "15 ₺ iade edildi" |
 | added to crew | user | "{name} seni ekibe ekledi" |
+| new match at a favorite pitch / by a favorite crew's owner | user (max 1 per hour) | "Favorilerinde yeni maç · {pitch} · {dd.mm hh:mm}" |
 
 ---
 
@@ -241,7 +253,7 @@ ReportUser sheet reasons: Maça gelmedi · Sahte maç veya dolandırıcılık ·
 Auth: Splash, Welcome, PhoneEntry, OtpVerify, ProfileSetup, Permissions
 Explore: Main (list), MapView, Filters (sheet), MatchDetail
 Payment: Checkout, PaymentCard (iyzico hosted form in reality), Payment3DS, PaymentSuccess, PaymentFailed, CancelSeat (sheet)
-Social: MyMatches, Notifications, Crews, CheckIn, RateMatch
+Social: MyMatches, Notifications, Favoriler (club, favorite pitches, crews), MatchChat, CheckIn, RateMatch
 Organizer: CreateMatch, PitchPicker, MatchPublished, BookingWindow, OrganizerManage
 Account: Profile, Settings, PaymentHistory, ReportUser (sheet)
 

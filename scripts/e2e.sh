@@ -73,6 +73,15 @@ local)
   login 5320000005 123456
   run -e STEP=player $F/reschedule.yaml
   [ "$(sql "select status from participants where match_id = '66666666-6666-4666-8666-000000000001' and user_id = '11111111-1111-4111-8111-000000000005';" | tr -d ' ')" = cancelled_refund ] || { echo 'free leave after reschedule not refunded'; exit 1; }
+  # Favoriler + chat: Can (in match 1) picks a club and a favorite pitch, then writes in match 1's chat.
+  login 5320000006 123456
+  run -e STEP=fav $F/favorites_chat.yaml
+  sql "insert into matches (organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players, pitch_price_kurus, seat_price_kurus, service_fee_kurus, join_deadline) select '11111111-1111-4111-8111-000000000001', id, now() + make_interval(days => d), now() + make_interval(days => d, hours => 1), '5v5', 10, 8, 200000, 20000, 0, now() + make_interval(days => d - 1) from pitches, generate_series(5, 6) d where name = 'Kuzey Park Halı Saha';" >/dev/null
+  [ "$(sql "select count(*) from notifications where user_id = '11111111-1111-4111-8111-000000000006' and type = 'fav_match';" | tr -d ' ')" = 1 ] || { echo 'favorite pitch: expected exactly one notification for two new matches'; exit 1; }
+  [ "$(sql "select fav_club from profiles where id = '11111111-1111-4111-8111-000000000006';" | tr -d ' ')" = Galatasaray ] || { echo 'club not saved'; exit 1; }
+  run -e STEP=send $F/favorites_chat.yaml
+  login 5320000001 123456
+  run -e STEP=read $F/favorites_chat.yaml
   run -e MATCH_ID=66666666-6666-4666-8666-000000000002 $F/deeplink.yaml
   login 5320000099 123456
   run -e PHONE=5320000099 -e OTP=123456 $F/account.yaml

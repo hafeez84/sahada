@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { tr } from '@/i18n/tr';
-import type { LatLng } from './location';
+import { distanceKm, type LatLng } from './location';
 import type { Crew, Match, NotificationItem, Pitch } from './types';
 import { formatDayLabel, formatDuration, type MatchFormat } from './format';
 
@@ -312,6 +312,7 @@ const NOTIFICATION_KIND = {
   match_cancelled: 'cancelled',
   rate_prompt: 'rating',
   match_rescheduled: 'rescheduled',
+  fav_match: 'favorite',
 } as const;
 
 const NOTIFICATION_HREF: Record<keyof typeof NOTIFICATION_KIND, (matchId: string) => string> = {
@@ -320,6 +321,7 @@ const NOTIFICATION_HREF: Record<keyof typeof NOTIFICATION_KIND, (matchId: string
   match_cancelled: (id) => `/match/${id}`,
   rate_prompt: (id) => `/match/${id}/rate`,
   match_rescheduled: (id) => `/match/${id}`,
+  fav_match: (id) => `/match/${id}`,
 };
 
 function parseNotification(row: {
@@ -480,6 +482,8 @@ export interface MyProfile {
   reliabilityPct: number | null;
   fairPlayAvg: number | null;
   monthsSinceJoined: number;
+  /** Supported football club (Favoriler), null until picked. */
+  favClub: string | null;
 }
 
 /** The signed-in user's own profile row. RLS (profiles_self_read) already scopes this. */
@@ -490,7 +494,7 @@ export function useMyProfile() {
       const { data, error } = await supabase.from('profiles').select('*').single();
       if (error) throw error;
       const row = data as {
-        first_name: string; last_name: string; city: string; trust: string; position: string; level: string; gender: string; marketing_consent: boolean; is_admin: boolean; photo_path: string | null;
+        first_name: string; last_name: string; city: string; trust: string; fav_club: string | null; position: string; level: string; gender: string; marketing_consent: boolean; is_admin: boolean; photo_path: string | null;
         matches_played: number; reliability: number | null; fair_play_avg: number | null; created_at: string;
       };
       return {
@@ -507,6 +511,7 @@ export function useMyProfile() {
         matchesPlayed: row.matches_played,
         reliabilityPct: row.reliability == null ? null : Math.round(row.reliability * 100),
         fairPlayAvg: row.fair_play_avg,
+        favClub: row.fav_club,
         monthsSinceJoined: Math.max(0, Math.floor((Date.now() - new Date(row.created_at).getTime()) / (30 * 24 * 3600_000))),
       };
     },
@@ -738,5 +743,136 @@ export function useAdminCoverage() {
       if (error) throw error;
       return data as CoverageRow[];
     },
+  });
+}
+
+// ---------------------------------------------------------------- favorites (0026)
+const myUserId = async () => (await supabase.auth.getSession()).data.session?.user.id;
+
+export interface FavoritePitch { id: string; name: string; district: string; distanceKm: number }
+
+/** Favorite pitches, nearest first. RLS scopes favorite_pitches to my rows. */
+export function useFavoritePitches(loc: LatLng) {
+  return useQuery({
+    queryKey: ['fav-pitches', loc],
+    queryFn: async (): Promise<FavoritePitch[]> => {
+      const { data, error } = await supabase.from('favorite_pitches').select('pitches(id, name, district, lat, lng)');
+      if (error) throw error;
+      return (data as unknown as { pitches: { id: string; name: string; district: string | null; lat: number; lng: number } | null }[])
+        .flatMap((r) => (r.pitches ? [r.pitches] : []))
+        .map((p) => ({ id: p.id, name: p.name, district: p.district ?? '', distanceKm: distanceKm(loc, { lat: p.lat, lng: p.lng }) }))
+        .sort((a, b) => a.distanceKm - b.distanceKm);
+    },
+  });
+}
+
+export function useToggleFavoritePitch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { pitchId: string; on: boolean }) => {
+      const userId = await myUserId();
+      const { error } = input.on
+        ? await supabase.from('favorite_pitches').upsert({ user_id: userId, pitch_id: input.pitchId })
+        : await supabase.from('favorite_pitches').delete().eq('pitch_id', input.pitchId);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['fav-pitches'] }),
+  });
+}
+
+/** Ids of crews I favorited (their owner opening a match notifies me). */
+export function useFavoriteCrewIds() {
+  return useQuery({
+    queryKey: ['fav-crews'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('favorite_crews').select('crew_id');
+      if (error) throw error;
+      return new Set((data as { crew_id: string }[]).map((r) => r.crew_id));
+    },
+  });
+}
+
+export function useToggleFavoriteCrew() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { crewId: string; on: boolean }) => {
+      const userId = await myUserId();
+      const { error } = input.on
+        ? await supabase.from('favorite_crews').upsert({ user_id: userId, crew_id: input.crewId })
+        : await supabase.from('favorite_crews').delete().eq('crew_id', input.crewId);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['fav-crews'] }),
+  });
+}
+
+export function useSetFavClub() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (club: string | null) => {
+      const userId = await myUserId();
+      const { error } = await supabase.from('profiles').update({ fav_club: club }).eq('id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['my-profile'] }),
+  });
+}
+
+// ---------------------------------------------------------------- match chat (0026)
+export interface ChatMessage { id: string; userId: string; body: string; createdAt: Date }
+
+const parseMessage = (r: { id: string; user_id: string; body: string; created_at: string }): ChatMessage =>
+  ({ id: r.id, userId: r.user_id, body: r.body, createdAt: new Date(r.created_at) });
+
+/** Match chat, oldest first, live: new rows arrive over realtime (RLS decides who receives them). */
+export function useMatchMessages(matchId: string | undefined) {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!matchId) return;
+    const channel = supabase
+      .channel(`chat:${matchId}:${Math.random().toString(36).slice(2)}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'match_messages', filter: `match_id=eq.${matchId}` }, (payload) => {
+        const msg = parseMessage(payload.new as Parameters<typeof parseMessage>[0]);
+        queryClient.setQueryData<ChatMessage[]>(['chat', matchId], (old = []) => (old.some((m) => m.id === msg.id) ? old : [...old, msg]));
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [matchId, queryClient]);
+
+  return useQuery({
+    queryKey: ['chat', matchId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('match_messages').select('id, user_id, body, created_at')
+        .eq('match_id', matchId!).order('created_at', { ascending: true }).limit(500);
+      if (error) throw error;
+      return (data as Parameters<typeof parseMessage>[0][]).map(parseMessage);
+    },
+    enabled: !!matchId,
+  });
+}
+
+export function useSendMessage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { matchId: string; body: string }) => {
+      const { error } = await supabase.rpc('send_match_message', { p_match_id: input.matchId, p_body: input.body });
+      if (error) throw error;
+    },
+    // Realtime normally delivers it first; refetch covers a dropped socket.
+    onSuccess: (_d, input) => queryClient.invalidateQueries({ queryKey: ['chat', input.matchId] }),
+  });
+}
+
+/** "Ayşe K." for message authors, including people who have since left the match. */
+export function usePublicNames(ids: string[]) {
+  const key = [...new Set(ids)].sort();
+  return useQuery({
+    queryKey: ['public-names', key],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('public_profiles').select('id, first_name, last_initial').in('id', key);
+      if (error) throw error;
+      return new Map((data as { id: string; first_name: string; last_initial: string }[]).map((p) => [p.id, `${p.first_name} ${p.last_initial}`]));
+    },
+    enabled: key.length > 0,
   });
 }

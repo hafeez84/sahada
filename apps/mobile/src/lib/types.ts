@@ -88,7 +88,7 @@ export interface Crew {
 
 export interface NotificationItem {
   id: string;
-  kind: 'confirmed' | 'spot' | 'booking' | 'refund' | 'rating' | 'crew' | 'cancelled' | 'rescheduled';
+  kind: 'confirmed' | 'spot' | 'booking' | 'refund' | 'rating' | 'crew' | 'cancelled' | 'rescheduled' | 'favorite';
   title: string;
   body: string;
   time: string;

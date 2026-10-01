@@ -15,6 +15,7 @@ const KIND: Record<NotificationItem['kind'], { icon: IconName; color: string; fi
   rating: { icon: 'star', color: colors.accent, filled: true },
   crew: { icon: 'users', color: colors.text },
   rescheduled: { icon: 'clock', color: colors.accent },
+  favorite: { icon: 'heart', color: colors.accent, filled: true },
 };
 
 export default function Notifications() {

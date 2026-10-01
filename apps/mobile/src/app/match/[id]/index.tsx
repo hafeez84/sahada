@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Avatar, Button, Card, Header, Icon, IconButton, InfoRow, ProgressBar, Screen, StatusChip, StickyBottomBar, T, Loading } from '@/components';
+import { Avatar, Button, Card, FavoriteButton, Header, Icon, IconButton, InfoRow, ProgressBar, Screen, StatusChip, StickyBottomBar, T, Loading } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayLabel, formatDayTime, formatDuration, formatKm, formatTime, formatTRY, initials, publicName } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
-import { useMatch } from '@/lib/queries';
+import { useFavoritePitches, useMatch, useToggleFavoritePitch } from '@/lib/queries';
 import { useAuthState } from '@/lib/auth';
 
 export default function MatchDetail() {
@@ -16,6 +16,8 @@ export default function MatchDetail() {
   const loc = useMyLocation();
   const auth = useAuthState();
   const { data: m } = useMatch(id, loc);
+  const { data: favs = [] } = useFavoritePitches(loc);
+  const toggleFav = useToggleFavoritePitch();
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
 
@@ -29,6 +31,8 @@ export default function MatchDetail() {
   const shown = m.participants.slice(0, 7);
   const extra = count - shown.length;
   const empties = m.capacity - count;
+  const isFav = favs.some((f) => f.id === m.pitch.id);
+  const inChat = (iAmIn || iOrganize) && m.status !== 'cancelled';
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -36,7 +40,11 @@ export default function MatchDetail() {
         <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.match.detailTitle} right={<IconButton icon="share" label={tr.common.share} />} />
         <View style={{ gap: 6 }}>
           <T v="h1" style={{ fontSize: 40, lineHeight: 42 }}>{formatDayLabel(m.startsAt)} · {formatTime(m.startsAt)}–{formatTime(m.endsAt)}</T>
-          <T v="titleLg" style={{ fontSize: 20 }}>{m.pitch.name}</T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <T v="titleLg" style={{ fontSize: 20, flex: 1 }}>{m.pitch.name}</T>
+            <FavoriteButton on={isFav} label={isFav ? tr.favorites.fav(m.pitch.name) : tr.favorites.notFav(m.pitch.name)}
+              onPress={() => toggleFav.mutate({ pitchId: m.pitch.id, on: !isFav })} />
+          </View>
           <InfoRow icon="pin"><T v="small" style={{ fontSize: 14 }}>{m.pitch.district}, {m.pitch.city} · {formatKm(m.pitch.distanceKm)}</T></InfoRow>
           <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.xs, flexWrap: 'wrap' }}>
             <StatusChip tone="light" icon={null} label={FORMAT_LABEL[m.format]} />
@@ -97,6 +105,7 @@ export default function MatchDetail() {
             ))}
           </View>
         </View>
+        {inChat ? <Button variant="secondary" icon="chat" label={tr.chat.open} onPress={() => router.push(`/match/${m.id}/chat`)} /> : null}
         <Card style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
           <Avatar text={initials(m.organizer.firstName, m.organizer.lastName)} size={40} tone="accent" />
           <View style={{ flex: 1, gap: 2 }}>

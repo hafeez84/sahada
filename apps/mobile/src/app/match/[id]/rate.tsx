@@ -60,7 +60,7 @@ export default function RateMatch() {
     createCrew.mutate(
       { matchId: m.id, name: `${m.pitch.name.replace(' Halı Saha', '')} Ekibi` },
       {
-        onSuccess: () => router.push('/crews'),
+        onSuccess: () => router.push('/favorites'),
         onError: (err: Error) => setError(tr.rate.crewErrors[err.message as keyof typeof tr.rate.crewErrors] ?? tr.rate.crewErrors.generic),
       },
     );

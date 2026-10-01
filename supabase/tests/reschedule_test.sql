@@ -39,7 +39,7 @@ reset role;
 select is((select ends_at - starts_at from public.matches where id = 'cccccccc-cccc-4ccc-8ccc-000000000001'), interval '1 hour', 'duration kept');
 select is((select starts_at - join_deadline from public.matches where id = 'cccccccc-cccc-4ccc-8ccc-000000000001'), interval '3 hours', 'join lead kept');
 select is((select previous_starts_at from public.matches where id = 'cccccccc-cccc-4ccc-8ccc-000000000001'), now() + interval '2 days', 'old time remembered');
-select is((select array_agg(user_id) from public.notifications where type = 'match_rescheduled'), array[:'u2'::uuid], 'players are notified, the organizer is not');
+select is((select array_agg(user_id) from public.notifications where type = 'match_rescheduled' and data ->> 'match_id' = 'cccccccc-cccc-4ccc-8ccc-000000000001'), array[:'u2'::uuid], 'players are notified, the organizer is not');
 
 -- u3 joins after the change: they agreed to the new time.
 insert into public.participants (id, match_id, user_id, status) values

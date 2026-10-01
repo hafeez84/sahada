@@ -1,0 +1,63 @@
+# Favoriler (club, favorite pitch) and match chat. Local seed; match 66666666-…-0001 (organizer Emre).
+# env: STEP=fav (as Can) | send (as Can, holds a seat in match 1) | read (as Emre, the organizer)
+appId: app.sahada.mobile
+---
+- runFlow:
+    when:
+      true: ${STEP == 'fav'}
+    commands:
+      - launchApp
+      - extendedWaitUntil:
+          visible: "Keşfet"
+          timeout: 60000
+      - runFlow: dismiss_banner.yaml
+      - tapOn: "Favoriler"
+      - tapOn: "Tuttuğun takım: Seçilmedi"
+      - tapOn: "Galatasaray"
+      - assertVisible: "Tuttuğun takım: Galatasaray"
+      - tapOn: "Favori saha ekle"
+      - tapOn: "Liste"
+      - tapOn: "Saha adı veya semt"
+      - inputText: "Kuzey"
+      - extendedWaitUntil:
+          visible: "Kuzey Park Halı Saha.*"
+          timeout: 15000
+      - tapOn: "Kuzey Park Halı Saha.*"
+      - extendedWaitUntil:
+          visible: "Kuzey Park Halı Saha favorilerde"
+          timeout: 15000
+- runFlow:
+    when:
+      true: ${STEP == 'send' || STEP == 'read'}
+    commands:
+      - stopApp
+      - openLink: app.sahada.mobile://match/66666666-6666-4666-8666-000000000001
+      - extendedWaitUntil:
+          visible: "Maç detayı"
+          timeout: 60000
+      - runFlow: dismiss_banner.yaml
+      - scrollUntilVisible:
+          element: "Maç sohbeti"
+          direction: DOWN
+          centerElement: true
+      - tapOn: "Maç sohbeti"
+- runFlow:
+    when:
+      true: ${STEP == 'send'}
+    commands:
+      - assertVisible: "Henüz mesaj yok. İlk mesajı sen yaz."
+      - tapOn: "Mesaj yaz.*"
+      - inputText: "Kim forma getiriyor?"
+      - tapOn: "Gönder"
+      - extendedWaitUntil:
+          visible: "Kim forma getiriyor?"
+          timeout: 15000
+      - assertNotVisible: "Henüz mesaj yok. İlk mesajı sen yaz."
+- runFlow:
+    when:
+      true: ${STEP == 'read'}
+    commands:
+      - extendedWaitUntil:
+          visible: "Kim forma getiriyor?"
+          timeout: 15000
+      - assertVisible: "Can D."
