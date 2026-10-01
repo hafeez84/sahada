@@ -67,6 +67,11 @@ local)
   [ "$(sql "select count(*) from matches m where m.owner_hosted and m.field_label = 'B' and m.format = '6v6' and m.pitch_price_kurus = 216000 and not exists (select 1 from participants p where p.match_id = m.id);" | tr -d ' ')" = 1 ] || { echo 'owner match not stored as seatless on field B with the pre-filled 6v6 / 2160 TL'; exit 1; }
   login 5320000001 123456
   run -e STEP=report $F/admin_review.yaml
+  # Pitch busy: Emre moves match 1; Selim (already in) leaves with a refund under 24 h.
+  run -e STEP=organizer $F/reschedule.yaml
+  login 5320000005 123456
+  run -e STEP=player $F/reschedule.yaml
+  [ "$(sql "select status from participants where match_id = '66666666-6666-4666-8666-000000000001' and user_id = '11111111-1111-4111-8111-000000000005';" | tr -d ' ')" = cancelled_refund ] || { echo 'free leave after reschedule not refunded'; exit 1; }
   run -e MATCH_ID=66666666-6666-4666-8666-000000000002 $F/deeplink.yaml
   login 5320000099 123456
   run -e PHONE=5320000099 -e OTP=123456 $F/account.yaml

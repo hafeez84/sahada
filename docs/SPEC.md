@@ -89,11 +89,18 @@ States: `open → booking → confirmed → played` plus `cancelled`, `disputed`
 | confirmed | now > ends_at and checked_in < ceil(min_players/2) | disputed | admin review; no automatic strikes; no refunds until reviewed |
 
 - Seats stay reservable in `booking` and `confirmed` until capacity or join_deadline.
-- A cancelled match can never reopen. "Yeni saat öner" = organizer creates a new match; app pre-fills it and invites current players first.
+- A cancelled match can never reopen. "Saha dolu mu? Yeni saat öner" moves the same match to a new time (§5.5) instead of cancelling it.
 - The lifecycle job `run_lifecycle()` runs every 5 minutes (pg_cron) and also after every reservation/cancellation for the affected match.
 
 ### 5.4 Organizer booking window (non-partner pitches)
 Screen: BookingWindow. Shows countdown, "call pitch" button (tel:), three steps, "booked under which name" input, confirm button, and "Saha dolu mu? Yeni saat öner". Pitch fee reminder: "Saha payı sahada nakit ödenir · N × seat_price".
+
+### 5.5 Changing date/time (pitch busy)
+At creation the organizer confirms "Bu saatin müsait olduğunu sahayı arayarak kontrol ettim veya ederim." If the pitch turns out to be busy, OrganizerManage → "Tarihi veya saati değiştir" (`reschedule_match`):
+- Organizer only, while the match is `open` or `booking` (a confirmed match is already booked).
+- Same rules as creation: the join lead time (starts_at − join_deadline) and the duration are kept; the new start must leave that lead time (and ≥ 2 h while `booking`, to call the pitch); no overlap with the organizer's other matches (owner-hosted: with other matches on the same field). In `booking`, `booking_deadline` restarts.
+- Every player already in (held/reserved, not the organizer) gets a notification with the new time.
+- Those players may leave with a full refund and no reliability effect until the new join deadline (`free_leave_after_reschedule`). Doing nothing = accepting the new time; they keep their seat. Players who join after the change follow the normal §6.3 rules.
 
 ---
 
@@ -123,6 +130,7 @@ Always verify iyzico request/response fields against the current official docs (
 | Player cancels < 24 h before start | kept | counts as late cancel |
 | Match cancelled (didn't fill, booking timeout, organizer cancel) | refunded to everyone | no effect for players |
 | Organizer removes a player | refunded | no effect |
+| Player leaves after the organizer changed the time (joined before the change, before the new join deadline) | refunded | no effect |
 | Player no-show | kept | counts as no-show |
 
 Refunds: set payment `refund_requested`; the `payments-refund-worker` Edge Function (cron every 2 min) calls iyzico cancel/refund and sets `refunded` / `refund_failed` (retry 5×, then alert). Refunds never block the UI.
@@ -218,6 +226,7 @@ ReportUser sheet reasons: Maça gelmedi · Sahte maç veya dolandırıcılık ·
 | booking confirmed | all | "Maç onaylandı" |
 | 1 seat left | followers of the pitch/crew members | "{pitch}'da 1 yer kaldı" |
 | match cancelled | all | "Maç iptal edildi · 15 ₺ iade edilecek" |
+| organizer changed date/time | players already in | "Maç saati değişti · {pitch} · yeni saat {dd.mm hh:mm}. Uymuyorsa ücretsiz ayrılabilirsin (son: {join_deadline})." |
 | 1 h before | participants | "Maçına 1 saat kaldı · 200 ₺ nakit getirmeyi unutma" |
 | check-in open | participants | "Check-in açıldı" |
 | played | participants | "Maç nasıldı? Takımını puanla" |

@@ -1,0 +1,41 @@
+# Pitch busy: the organizer moves the match; a player who was already in sees it and leaves for free.
+# Local seed, match 66666666-…-0001 (organizer Emre). env: STEP=organizer (as Emre) | player (as Selim)
+appId: app.sahada.mobile
+---
+- stopApp
+- openLink: app.sahada.mobile://match/66666666-6666-4666-8666-000000000001
+- extendedWaitUntil:
+    visible: "Maç detayı"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- runFlow:
+    when:
+      true: ${STEP == 'organizer'}
+    commands:
+      - tapOn: "Maçı yönet"
+      # The check-in QR leads the screen.
+      - assertVisible: "Check-in kodu"
+      - tapOn: "Tarihi veya saati değiştir"
+      - assertVisible: "Yeni tarih ve saat"
+      - tapOn: "Yarın"
+      - scrollUntilVisible:
+          element: "22:00–23:00"
+          direction: DOWN
+      - tapOn: "22:00–23:00"
+      - tapOn: ".* olarak kaydet"
+      - extendedWaitUntil:
+          visible: "Maç saati değişti, oyunculara bildirim gitti."
+          timeout: 15000
+      - tapOn: "OK"
+      - assertVisible: ".*Yarın 22:00.*"
+- runFlow:
+    when:
+      true: ${STEP == 'player'}
+    commands:
+      - assertVisible: "Maç saati değişti"
+      - tapOn: "Ücretsiz ayrıl"
+      - assertVisible: "Maçın saati değiştiği için ücretsiz ayrılabilirsin.*"
+      - tapOn: "Yerimi iptal et"
+      - extendedWaitUntil:
+          visible: "Maçlarım"
+          timeout: 15000

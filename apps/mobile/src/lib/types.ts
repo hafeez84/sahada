@@ -70,6 +70,10 @@ export interface Match {
   keeperWanted?: boolean;
   status: MatchStatus;
   participants: Participant[];
+  /** Set when the organizer moved the match (reschedule_match). */
+  previousStartsAt?: Date;
+  /** I joined before the latest time change and may still leave with a refund. */
+  canLeaveFree?: boolean;
 }
 
 export interface Crew {
@@ -84,7 +88,7 @@ export interface Crew {
 
 export interface NotificationItem {
   id: string;
-  kind: 'confirmed' | 'spot' | 'booking' | 'refund' | 'rating' | 'crew' | 'cancelled';
+  kind: 'confirmed' | 'spot' | 'booking' | 'refund' | 'rating' | 'crew' | 'cancelled' | 'rescheduled';
   title: string;
   body: string;
   time: string;
