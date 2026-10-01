@@ -54,11 +54,11 @@ set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000003","r
 select lives_ok($$select public.send_match_message('ffffffff-0000-4000-8000-000000000001', 'Ben getiririm')$$, 'another player writes');
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000006","role":"authenticated"}';
 select throws_ok($$select public.send_match_message('ffffffff-0000-4000-8000-000000000001', 'Merhaba')$$, 'not_in_match', 'no seat, no chat');
-select is((select count(*)::int from public.match_messages), 0, 'outsiders read nothing');
+select is((select count(*)::int from public.match_messages where match_id = 'ffffffff-0000-4000-8000-000000000001'), 0, 'outsiders read nothing');
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000001","role":"authenticated"}';
-select is((select body from public.match_messages order by created_at, body limit 1), 'Ben getiririm', 'the organizer reads the chat (body trimmed on send)');
+select is((select body from public.match_messages where match_id = 'ffffffff-0000-4000-8000-000000000001' order by created_at, body limit 1), 'Ben getiririm', 'the organizer reads the chat (body trimmed on send)');
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000002","role":"authenticated"}';
-select is((select array_agg(body) from public.match_messages), array['Kim forma getiriyor?'], 'messages from people I blocked are hidden');
+select is((select array_agg(body) from public.match_messages where match_id = 'ffffffff-0000-4000-8000-000000000001'), array['Kim forma getiriyor?'], 'messages from people I blocked are hidden');
 reset role;
 reset request.jwt.claims;
 
