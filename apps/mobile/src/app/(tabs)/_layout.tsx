@@ -10,7 +10,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="explore" />
       <Tabs.Screen name="matches" />
-      <Tabs.Screen name="crews" />
+      <Tabs.Screen name="favorites" />
       <Tabs.Screen name="profile" />
       <Tabs.Screen name="map" />
     </Tabs>

@@ -76,7 +76,7 @@ export const sizes = { touch: 44, cta: 54, input: 52, chip: 34, tabBar: 84, avat
 | `Avatar` | initials, circle, alternate bg colors; organizer avatar = accent bg. Stacked mode with −8 overlap and 2px border in surface color. |
 | `Switch` | 50×30 track (accent on / #3A3A42 off), 24px thumb #F4F3F0. accessibilityRole="switch". |
 | `Sheet` | bottom sheet: sheet bg, r24 top, handle 40×5, overlay 0.55. Used for Filters, CancelSeat, ReportUser. |
-| `TabBar` | 5 slots: Keşfet (compass), Maçlarım (calendar), center 52px accent circle "+" (Maç oluştur), Ekipler (users), Profil (user). Active = accent. h84 incl. safe area. |
+| `TabBar` | Floating liquid-glass capsule (h64, inset 16, above the home indicator): Keşfet (compass), Maçlarım (calendar), center football (Maç oluştur), Favoriler (heart), Profil (user). Active = accent; a small ball hops to the active tab. Tab screens reserve `sizes.tabBar` at the bottom. |
 | `MatchCard` | time (cardTime) · pitch + format · meta row (clock icon, deadline, distance, partner/phone) · price right (price + "+15 ₺ hizmet") · progress with "Onay için N kişi daha" (accent) + "11/14" · avatars + "Katıl" pill. |
 | `StickyBottomBar` | tabBar bg, top divider, padding 12/20/28 (+ safe area). Holds the primary CTA. |
 | `InfoRow` | icon (muted) + text + optional right link. |
@@ -101,7 +101,8 @@ Icons: lucide-react-native, size 16–22, strokeWidth 2. Map lucide names: compa
 | Main | `(tabs)/explore.tsx` | `/explore` |
 | MapView | `(tabs)/map.tsx` (+ `map.web.tsx` fallback) | `/map` |
 | MyMatches | `(tabs)/matches.tsx` | `/matches` |
-| Crews | `(tabs)/crews.tsx` | `/crews` |
+| Favoriler | `(tabs)/favorites.tsx` | `/favorites` |
+| MatchChat | `match/[id]/chat.tsx` | `/match/[id]/chat` |
 | Profile | `(tabs)/profile.tsx` | `/profile` |
 | Filters | `filters.tsx` (sheet) | `/filters` |
 | Notifications | `notifications.tsx` | `/notifications` |

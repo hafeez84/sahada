@@ -12,7 +12,7 @@ import { T } from './T';
 const TABS: { route: string; label: string; icon: IconName }[] = [
   { route: 'explore', label: tr.tabs.explore, icon: 'compass' },
   { route: 'matches', label: tr.tabs.matches, icon: 'calendar' },
-  { route: 'crews', label: tr.tabs.crews, icon: 'users' },
+  { route: 'favorites', label: tr.tabs.favorites, icon: 'heart' },
   { route: 'profile', label: tr.tabs.profile, icon: 'user' },
 ];
 const MARKER = 12;

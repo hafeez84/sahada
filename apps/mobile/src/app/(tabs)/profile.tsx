@@ -43,6 +43,12 @@ export default function Profile() {
           <View style={{ gap: 3, flex: 1 }}>
             <T v="titleLg">{publicName(profile.firstName, profile.lastName)}</T>
             <T v="small" style={{ fontSize: 14 }}>{tr.profile.inCity(tr.auth.positions[Math.max(0, POSITIONS.indexOf(profile.position as (typeof POSITIONS)[number]))], inTR(profile.city), profile.monthsSinceJoined)}</T>
+            {profile.favClub ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                <Icon name="heart" size={14} color={colors.accent} filled />
+                <T v="smallBold">{profile.favClub}</T>
+              </View>
+            ) : null}
             {profile.verified ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                 <Icon name="shield" size={14} color={colors.success} />
@@ -60,7 +66,7 @@ export default function Profile() {
       {crews.length > 0 ? <View style={{ gap: 10 }}>
         <T v="title">{tr.profile.yourCrews}</T>
         {crews.map((c) => (
-          <Card key={c.id} onPress={() => router.push('/crews')} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
+          <Card key={c.id} onPress={() => router.push('/favorites')} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
             <View style={{ width: 40, height: 40, borderRadius: radii.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={c.recurring ? 'repeat' : 'users'} size={20} color={colors.accent} />
             </View>

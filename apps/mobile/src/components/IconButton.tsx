@@ -18,6 +18,16 @@ export function IconButton({ icon, label, onPress, size = sizes.touch, square }:
   );
 }
 
+/** Heart toggle for favorites; the label says what a tap does / what the state is. */
+export function FavoriteButton({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} hitSlop={6} onPress={onPress}
+      style={({ pressed }) => [styles.btn, { width: sizes.touch, height: sizes.touch, borderRadius: sizes.touch / 2 }, pressed && { opacity: 0.8 }]}>
+      <Icon name="heart" size={20} color={on ? colors.accent : colors.textMuted} filled={on} />
+    </Pressable>
+  );
+}
+
 const styles = themed(() => StyleSheet.create({
   btn: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
 }));

@@ -1,13 +1,13 @@
 import { useDeferredValue, useState } from 'react';
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Card, Chip, ChipRow, Header, Icon, Screen, SearchInput, Segmented, StatusChip, StickyBottomBar, T } from '@/components';
 import { PitchMap } from '@/components/PitchMap';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatKm, lowerTR } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { usePitchSearch } from '@/lib/queries';
+import { usePitchSearch, useToggleFavoritePitch } from '@/lib/queries';
 import { setSelectedPitchId } from '@/lib/pitchSelection';
 import type { Pitch } from '@/lib/types';
 
@@ -50,8 +50,9 @@ function PitchDetails({ p }: { p: Pitch }) {
 /**
  * `first`: rendered by CreateMatch before any pitch is chosen — picking one reveals the form
  * underneath, and back closes the create flow. Otherwise it's the pushed "change pitch" route.
+ * `fav`: opened from Favoriler — picking adds the pitch to favorites.
  */
-export function PitchPicker({ first }: { first?: boolean }) {
+export function PitchPicker({ first, fav }: { first?: boolean; fav?: boolean }) {
   const router = useRouter();
   // tr.create.pickChips: 0 nearest (no filter), 1 auto-booking partners, 2 indoor.
   const [chip, setChip] = useState(0);
@@ -60,14 +61,19 @@ export function PitchPicker({ first }: { first?: boolean }) {
   const query = useDeferredValue(q);
   const loc = useMyLocation();
   const { data: pitches = [], isLoading } = usePitchSearch(loc, { q: query, partnerOnly: chip === 1, indoorOnly: chip === 2 });
-  const pick = (p: Pitch) => { setSelectedPitchId(p.id); if (!first) router.back(); };
+  const toggleFavorite = useToggleFavoritePitch();
+  const pick = (p: Pitch) => {
+    if (fav) { toggleFavorite.mutate({ pitchId: p.id, on: true }); router.back(); return; }
+    setSelectedPitchId(p.id);
+    if (!first) router.back();
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Screen scroll={view === 1} bottomSpace={110} style={{ gap: 12 }}>
+      <Screen scroll={view === 1} bottomSpace={fav ? 0 : 110} style={{ gap: 12 }}>
         <Header onBack={() => router.back()} backIcon={first ? 'x' : 'back'} backLabel={first ? tr.common.close : tr.common.back}
           right={<View style={{ width: 190 }}><Segmented compact items={[tr.explore.map, tr.explore.list]} value={view} onChange={setView} /></View>} />
-        <T v="h1">{tr.create.pickTitle}</T>
+        <T v="h1">{fav ? tr.favorites.addPitch : tr.create.pickTitle}</T>
         <View style={{ flexDirection: 'row' }}>
           <SearchInput label={tr.create.pickSearch} placeholder={tr.create.pickSearch} value={q} onChangeText={setQ} left={<Icon name="search" size={18} color={colors.textMuted} />} />
         </View>
@@ -79,14 +85,17 @@ export function PitchPicker({ first }: { first?: boolean }) {
           </Card>
         ))}
       </Screen>
-      <StickyBottomBar row>
-        <T v="small" style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>{tr.create.notListed}</T>
-        <Button small variant="secondary" label={tr.create.addPitch} onPress={() => router.push('/create/add-pitch')} />
-      </StickyBottomBar>
+      {fav ? null : (
+        <StickyBottomBar row>
+          <T v="small" style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>{tr.create.notListed}</T>
+          <Button small variant="secondary" label={tr.create.addPitch} onPress={() => router.push('/create/add-pitch')} />
+        </StickyBottomBar>
+      )}
     </View>
   );
 }
 
 export default function PitchPickerRoute() {
-  return <PitchPicker />;
+  const { fav } = useLocalSearchParams<{ fav?: string }>();
+  return <PitchPicker fav={fav === '1'} />;
 }

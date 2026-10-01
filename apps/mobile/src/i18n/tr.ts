@@ -7,7 +7,7 @@ export const tr = {
     receipt: 'Makbuz', notNow: 'Şimdi değil', copy: 'Kopyala', settings: 'Ayarlar', notifications: 'Bildirimler',
     today: 'Bugün', thisWeek: 'Bu hafta', filter: 'Filtre', join: 'Katıl', go: 'Git', minutesShort: 'dk',
   },
-  tabs: { explore: 'Keşfet', matches: 'Maçlarım', create: 'Maç oluştur', crews: 'Ekipler', profile: 'Profil' },
+  tabs: { explore: 'Keşfet', matches: 'Maçlarım', create: 'Maç oluştur', favorites: 'Favoriler', profile: 'Profil' },
   auth: {
     welcomeTitleA: 'Şehirde tanıdığın yok mu?', welcomeTitleB: 'Sahada tanışırsın.',
     welcomePoints: ['Yakınındaki maça tek dokunuşla katıl', 'Eksik oyuncunu dakikalar içinde bul', 'Aynı ekiple her hafta oyna'],
@@ -114,6 +114,21 @@ export const tr = {
   },
   notifications: {
     title: 'Bildirimler', markAll: 'Tümünü okundu say', today: 'Bugün', thisWeek: 'Bu hafta',
+  },
+  favorites: {
+    title: 'Favoriler',
+    club: 'Tuttuğun takım', pickClub: 'Takımını seç', noClub: 'Seçilmedi', clubSheet: 'Hangi takımı tutuyorsun?', clearClub: 'Takımı kaldır',
+    pitches: 'Favori sahalar', addPitch: 'Favori saha ekle',
+    pitchesNote: 'Favori sahanda yeni maç açılınca bildirim alırsın (saatte en fazla bir).',
+    pitchesEmpty: 'Henüz favori sahan yok.',
+    matchesAt: 'Favori sahalarındaki maçlar',
+    crews: 'Ekiplerin', crewsNote: 'Kalbe dokun: ekibin kurucusu yeni maç açınca bildirim alırsın.',
+    fav: (name: string) => `${name} favorilerde`, notFav: (name: string) => `${name} favorilere ekle`,
+  },
+  chat: {
+    title: 'Maç sohbeti', open: 'Maç sohbeti', placeholder: 'Mesaj yaz', send: 'Gönder',
+    empty: 'Henüz mesaj yok. İlk mesajı sen yaz.', you: 'Sen', leftPlayer: 'Ayrılan oyuncu',
+    errors: { rate_limited: 'Çok hızlı yazıyorsun. Biraz bekle.', match_cancelled: 'Maç iptal edildi, sohbet kapandı.', generic: 'Mesaj gönderilemedi. Tekrar dene.' },
   },
   crews: {
     title: 'Ekipler', newCrew: 'Yeni ekip', intro: 'Birlikte oynadığın kişileri ekip olarak kaydet, haftalık maçı tek dokunuşla kur.',
