@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Button, Icon, Logo, T, TurfBackground, type IconName } from '@/components';
-import { colors, radii, sizes, space } from '@/theme/tokens';
+import { colors, radii, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 
 const ICONS: IconName[] = ['compass', 'users', 'repeat'];
@@ -38,9 +38,9 @@ export default function Welcome() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   content: { flex: 1, paddingHorizontal: sizes.authPad, justifyContent: 'space-between' },
   point: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   pointIcon: { width: 42, height: 42, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-});
+}));

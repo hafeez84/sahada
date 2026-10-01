@@ -1,6 +1,6 @@
 import { Image, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Card, Icon, IconButton, Screen, T } from '@/components';
+import { Card, Icon, IconButton, Screen, T, Loading } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { inTR, initials, publicName } from '@/lib/format';
@@ -22,7 +22,7 @@ export default function Profile() {
     </View>
   );
 
-  if (!profile) return null;
+  if (!profile) return <Loading />;
 
   return (
     <Screen bottomSpace={space.lg} style={{ gap: 18 }}>

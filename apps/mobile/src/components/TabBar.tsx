@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { colors, space } from '@/theme/tokens';
+import { colors, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { Icon, type IconName } from './Icon';
 import { T } from './T';
@@ -48,8 +48,8 @@ export function TabBar({ state, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.tabBar, borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: space.sm, paddingHorizontal: space.md },
   item: { flex: 1, alignItems: 'center', gap: 4, minHeight: 44, justifyContent: 'center' },
   plus: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
-});
+}));

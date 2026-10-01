@@ -5,9 +5,9 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "scheme": "sahada",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "icon": "./assets/images/icon.png",
-    "backgroundColor": "#0D0D0F",
+    "backgroundColor": "#F7F6F3",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.sahada.mobile",
@@ -33,9 +33,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0D0D0F",
+          "backgroundColor": "#F7F6F3",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 96
+          "imageWidth": 96,
+          "dark": {
+            "backgroundColor": "#0D0D0F",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ],
       "expo-secure-store",

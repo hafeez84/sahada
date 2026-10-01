@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Card, Header, Screen, Switch, T } from '@/components';
+import { Card, Header, Screen, Switch, T, Loading } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useMyProfile, useSetMarketingConsent } from '@/lib/queries';
@@ -9,7 +9,7 @@ export default function Consent() {
   const router = useRouter();
   const { data: profile } = useMyProfile();
   const setConsent = useSetMarketingConsent();
-  if (!profile) return null;
+  if (!profile) return <Loading />;
   const on = setConsent.isPending ? !!setConsent.variables : profile.marketingConsent;
   return (
     <Screen style={{ gap: 14 }}>

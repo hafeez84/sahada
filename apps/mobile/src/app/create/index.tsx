@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Card, Checkbox, Chip, ChipRow, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StatusChip, StickyBottomBar, Switch, T } from '@/components';
+import { Button, Card, Checkbox, Chip, ChipRow, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StatusChip, StickyBottomBar, Switch, T, Loading } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, type MatchFormat } from '@/lib/format';
@@ -80,7 +80,7 @@ export default function CreateMatch() {
     );
   };
 
-  if (!pitch) return null;
+  if (!pitch) return <Loading />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

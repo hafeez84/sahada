@@ -3,8 +3,8 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Header, ProgressBar, Screen, StatusChip, T } from '@/components';
-import { colors, fonts, radii, space } from '@/theme/tokens';
+import { Button, Card, Header, ProgressBar, Screen, StatusChip, T, Loading } from '@/components';
+import { colors, fonts, radii, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, formatTRY } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
@@ -27,7 +27,7 @@ export default function CheckIn() {
   // onBarcodeScanned fires per frame; only the first read of a scan session counts.
   const scanned = useRef(false);
 
-  if (!m) return null;
+  if (!m) return <Loading />;
 
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const me = m.participants.find((p) => p.person.id === myId);
@@ -141,8 +141,8 @@ export default function CheckIn() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   viewfinder: { width: 220, height: 220, borderRadius: radii.card, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   corner: { position: 'absolute', width: 36, height: 36, borderColor: colors.accent },
   codeInput: { flex: 1, height: 44, paddingHorizontal: 12, borderRadius: radii.md, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, color: colors.text, fontFamily: fonts.bodyBold, fontSize: 18, letterSpacing: 2 },
-});
+}));

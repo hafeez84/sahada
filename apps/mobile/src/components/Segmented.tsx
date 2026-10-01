@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, fonts, radii, space } from '@/theme/tokens';
+import { colors, fonts, radii, space, themed } from '@/theme/tokens';
 import { T } from './T';
 
 export function Segmented({ items, value, onChange, compact }: { items: readonly string[]; value: number; onChange?: (i: number) => void; compact?: boolean }) {
@@ -23,7 +23,7 @@ export function Segmented({ items, value, onChange, compact }: { items: readonly
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   wrap: { flexDirection: 'row', gap: 6, padding: space.xs, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-});
+}));

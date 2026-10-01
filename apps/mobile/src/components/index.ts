@@ -18,3 +18,4 @@ export * from './TabBar';
 export * from './MatchCard';
 export * from './OtpInput';
 export * from './StepIndicator';
+export * from './GoalLoader';

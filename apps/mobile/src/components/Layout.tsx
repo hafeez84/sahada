@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Keyboard, Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { colors, sizes, space } from '@/theme/tokens';
+import { colors, sizes, space, themed } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { IconButton } from './IconButton';
 import { T } from './T';
@@ -115,11 +115,11 @@ export function Stack({ children, gap = space.md, style }: { children: React.Rea
   return <View style={[{ gap }, style]}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginHorizontal: -8, marginBottom: -space.xs },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.xl, paddingTop: space.md, gap: 10, borderTopWidth: 1, borderTopColor: colors.divider },
   // flex-start like the designs, so the icon stays on the first line when the text wraps.
   info: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   notice: { flexDirection: 'row', gap: space.sm, padding: 14, borderRadius: 12, alignItems: 'flex-start' },
-});
+}));

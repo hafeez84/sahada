@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Header, Icon, ProgressBar, Screen, Spacer, T, TurfBackground } from '@/components';
+import { Button, Card, Header, Icon, ProgressBar, Screen, Spacer, T, TurfBackground, Loading } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatLongDateTime, formatTime, formatTRY, formatSeat } from '@/lib/format';
@@ -16,7 +16,7 @@ export default function MatchPublished() {
   const loc = useMyLocation();
   const { data: m } = useMatch(id, loc);
   const [copied, setCopied] = useState(false);
-  if (!m) return null;
+  if (!m) return <Loading />;
   const count = confirmedCount(m);
   const link = `sahada.app/m/${m.shareCode}`;
   return (

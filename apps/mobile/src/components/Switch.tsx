@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, space } from '@/theme/tokens';
+import { colors, space, themed } from '@/theme/tokens';
 import { T } from './T';
 
 export function Switch({ label, value, onValueChange }: { label: string; value: boolean; onValueChange?: (v: boolean) => void }) {
@@ -20,8 +20,8 @@ export function Switch({ label, value, onValueChange }: { label: string; value: 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52 },
   track: { width: 50, height: 30, borderRadius: 15, padding: 3, justifyContent: 'center' },
-  thumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.text },
-});
+  thumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.thumb },
+}));

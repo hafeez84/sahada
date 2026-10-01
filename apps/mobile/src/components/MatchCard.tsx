@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radii, space } from '@/theme/tokens';
+import { colors, radii, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatDeadline, formatKm, formatSeat, initials } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
@@ -69,9 +69,9 @@ export function MatchCard({ match, onPress, compact }: { match: Match; onPress?:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   join: { height: 36, paddingHorizontal: 18, borderRadius: radii.sm, backgroundColor: colors.accent, justifyContent: 'center' },
-});
+}));

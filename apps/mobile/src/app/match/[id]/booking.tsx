@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Field, Header, Screen, T } from '@/components';
+import { Button, Card, Field, Header, Screen, T, Loading } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatCountdown, formatDayTime, formatTime, formatTRY } from '@/lib/format';
@@ -24,7 +24,7 @@ export default function BookingWindow() {
   const suggestPhone = useSuggestPitchPhone();
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
 
-  if (!m) return null;
+  if (!m) return <Loading />;
 
   const deadline = m.bookingDeadline ?? new Date(now);
   const short = m.pitch.name.replace(' Halı Saha', '');

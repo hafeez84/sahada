@@ -1,5 +1,5 @@
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
-import { colors, fonts, radii, sizes, space } from '@/theme/tokens';
+import { colors, fonts, radii, sizes, space, themed } from '@/theme/tokens';
 import { T } from './T';
 
 /** `sectionLabel` switches the label to the uppercase section style the designs use inside forms of sections. */
@@ -28,8 +28,8 @@ export function SearchInput({ placeholder, label, left, value, onChangeText }: {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   input: { height: sizes.input, paddingHorizontal: 14, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, color: colors.text, fontFamily: fonts.body, fontSize: 16 },
   search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, height: 46, paddingHorizontal: 14, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   searchInput: { flex: 1, color: colors.text, fontFamily: fonts.body, fontSize: 15, paddingVertical: space.sm },
-});
+}));

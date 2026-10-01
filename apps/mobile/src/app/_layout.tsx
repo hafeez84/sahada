@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { LogBox } from 'react-native';
+import { LogBox, useColorScheme } from 'react-native';
 import { Stack, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -13,7 +13,7 @@ import { Barlow_600SemiBold } from '@expo-google-fonts/barlow/600SemiBold';
 import { Barlow_700Bold } from '@expo-google-fonts/barlow/700Bold';
 import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
-import { colors } from '@/theme/tokens';
+import { colors, setScheme } from '@/theme/tokens';
 import { useAuthState } from '@/lib/auth';
 
 SplashScreen.preventAutoHideAsync();
@@ -25,12 +25,18 @@ const sheet = { presentation: 'transparentModal', animation: 'fade', contentStyl
 const queryClient = new QueryClient();
 
 export default function RootLayout() {
+  // Opt out of React Compiler memoization: setScheme() below is a deliberate render-time side effect.
+  'use no memo';
   const [loaded, error] = useFonts({ Barlow_400Regular, Barlow_500Medium, Barlow_600SemiBold, Barlow_700Bold, BarlowCondensed_600SemiBold, BarlowCondensed_700Bold });
 
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync();
   }, [loaded, error]);
 
+  // Follow the system light/dark setting. The palette is swapped in place and the tree remounted
+  // (key below) so module-level styles rebuild; navigation restarts at the splash on a switch.
+  const system = useColorScheme() === 'light' ? 'light' : 'dark';
+  setScheme(system);
   const auth = useAuthState();
   const segments = useSegments() as string[];
   const navReady = !!useRootNavigationState()?.key;
@@ -49,9 +55,9 @@ export default function RootLayout() {
   if (!loaded && !error) return null;
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient} key={system}>
       <SafeAreaProvider>
-        <StatusBar style="light" />
+        <StatusBar style={system === 'light' ? 'dark' : 'light'} />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'slide_from_right' }}>
           <Stack.Screen name="index" options={{ animation: 'none' }} />
           <Stack.Screen name="(auth)" />

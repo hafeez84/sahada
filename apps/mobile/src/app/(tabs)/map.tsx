@@ -4,7 +4,7 @@ import MapView, { Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Icon, ProgressBar, SearchInput, Segmented, T, useMatchCta } from '@/components';
-import { colors, radii, space } from '@/theme/tokens';
+import { colors, radii, space, themed, currentScheme } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatKm, formatSeat } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
@@ -32,7 +32,7 @@ export default function MapScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.mapBg }}>
       {/* Keyed on the location so the map recentres once GPS replaces the Malatya fallback. */}
-      <MapView key={`${loc.lat},${loc.lng}`} style={StyleSheet.absoluteFill} initialRegion={{ latitude: loc.lat, longitude: loc.lng, latitudeDelta: 0.06, longitudeDelta: 0.06 }} userInterfaceStyle="dark" showsPointsOfInterests={false}>
+      <MapView key={`${loc.lat},${loc.lng}`} style={StyleSheet.absoluteFill} initialRegion={{ latitude: loc.lat, longitude: loc.lng, latitudeDelta: 0.06, longitudeDelta: 0.06 }} userInterfaceStyle={currentScheme()} showsPointsOfInterests={false}>
         {open.map((m) => {
           const on = m.id === selected;
           // Matches at the same pitch would stack exactly; fan them out slightly.
@@ -99,10 +99,10 @@ function SelectedPitchCard({ match, onPress }: { match: Match; onPress: () => vo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   top: { paddingHorizontal: space.lg, gap: 10 },
   pin: { height: 30, paddingHorizontal: 10, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong, justifyContent: 'center' },
   pinOn: { height: 36, paddingHorizontal: 12, backgroundColor: colors.accent, borderWidth: 3, borderColor: colors.text },
   card: { position: 'absolute', left: space.lg, right: space.lg, bottom: space.lg, paddingVertical: 14, paddingHorizontal: space.lg, borderRadius: radii.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: 10 },
   join: { height: 34, paddingHorizontal: space.lg, borderRadius: radii.sm, backgroundColor: colors.accent, justifyContent: 'center' },
-});
+}));

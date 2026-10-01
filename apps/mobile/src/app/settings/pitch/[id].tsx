@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Field, Header, IconButton, Screen, StickyBottomBar, Switch, T } from '@/components';
+import { Button, Field, Header, IconButton, Screen, StickyBottomBar, Switch, T, Loading } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useMyLocation } from '@/lib/location';
@@ -30,7 +30,7 @@ export default function EditOwnedPitch() {
     setAddress(pitch.address ?? '');
   }, [pitch]);
 
-  if (!pitch) return null;
+  if (!pitch) return <Loading />;
 
   const digits = phone.replace(/\D/g, '');
   // Empty name boxes fall back to "Saha N"; all-empty means "use the default names".

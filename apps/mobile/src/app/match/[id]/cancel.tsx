@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Chip, ChipRow, NoticeBox, Sheet, Stack, StickyBottomBar, T } from '@/components';
+import { Button, Chip, ChipRow, NoticeBox, Sheet, Stack, StickyBottomBar, T, Loading } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime } from '@/lib/format';
@@ -22,7 +22,7 @@ export default function CancelSeat() {
   const { data: preview } = usePreviewCancel(participantId);
   const cancelSeat = useCancelSeat();
 
-  if (!m) return null;
+  if (!m) return <Loading />;
 
   const confirm = () => {
     if (!participantId) return;
