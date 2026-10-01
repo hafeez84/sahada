@@ -1,0 +1,47 @@
+# Pitch picker: server search, filter chips, unverified badge, "Saha ekle".
+# Local stack after `scripts/import_pitches.py --province Malatya --write`, signed in (Malatya).
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Maç oluştur"
+- tapOn: "Saha: .*"
+- assertVisible: "Saha seç"
+# Search narrows the list; imported pitches carry the "Doğrulanmamış" badge.
+- tapOn: "Saha adı veya semt"
+- inputText: "Ayyıldız"
+- extendedWaitUntil:
+    visible: "Ayyıldız Kapalı Halı Saha.*Doğrulanmamış"
+    timeout: 15000
+- eraseText: 10
+- tapOn: "Saha seç"
+# "Kapalı" shows only indoor pitches.
+- tapOn: "Kapalı"
+- extendedWaitUntil:
+    visible: "VIP Arena Kapali Ikiz Hali Sahalari.*"
+    timeout: 15000
+- assertNotVisible: "Final Hali Saha.*"
+- tapOn: "Yakınımdakiler"
+# Select a pitch: the create screen uses it.
+- tapOn: "Saha adı veya semt"
+- inputText: "Ayyıldız"
+- extendedWaitUntil:
+    visible: "Ayyıldız Kapalı Halı Saha.*"
+    timeout: 15000
+- tapOn: "Ayyıldız Kapalı Halı Saha.*"
+- assertVisible: "Saha: Ayyıldız Kapalı Halı Saha"
+# Add a pitch that is not listed; it comes back selected and "İncelemede".
+- tapOn: "Saha: .*"
+- tapOn: "Saha ekle"
+- tapOn: "Örn. Yıldız Halı Saha"
+- inputText: "Test Kapalı Halı Saha"
+- tapOn: "Örn. Battalgazi"
+- inputText: "Yeşilyurt"
+- tapOn: "Saha ekle"
+- tapOn: "Ekle ve seç"
+- extendedWaitUntil:
+    visible: "Saha: Test Kapalı Halı Saha"
+    timeout: 20000
