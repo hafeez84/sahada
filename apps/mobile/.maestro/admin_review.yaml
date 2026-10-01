@@ -1,0 +1,35 @@
+# Admin reviews owner claims and pitch reports; coverage tab. Local stack, signed in as an admin.
+# env: STEP = claim | report
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Profil"
+- tapOn: "Ayarlar"
+- tapOn: "Yönetim"
+- runFlow:
+    when:
+      true: ${STEP == 'claim'}
+    commands:
+      - tapOn: "Talepler 1"
+      - assertVisible: "Kuzey Park Halı Saha · Malatya"
+      - assertVisible: "“Sahanın işletmecisiyim”"
+      - tapOn: "Onayla"
+      - extendedWaitUntil:
+          visible: "Bekleyen bir şey yok."
+          timeout: 10000
+      - tapOn: "Kapsam"
+      - assertVisible: "Malatya: .* saha, .* sahipli, .*"
+- runFlow:
+    when:
+      true: ${STEP == 'report'}
+    commands:
+      - tapOn: "Bildirim 1"
+      - assertVisible: "Telefon yanlış"
+      - tapOn: "Düzeltildi"
+      - extendedWaitUntil:
+          visible: "Bekleyen bir şey yok."
+          timeout: 10000

@@ -1,4 +1,4 @@
-import { inTR, maskPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR } from './format';
+import { formatSeat, inTR, maskPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR } from './format';
 
 describe('formatTRY', () => {
   it('formats whole lira without decimals', () => {
@@ -60,6 +60,13 @@ describe('misc', () => {
     expect(publicName('Mert', 'kaya')).toBe('Mert K.');
     expect(initials('selim', 'çelik')).toBe('SÇ');
     expect(initials('ilker', 'ışık')).toBe('İI');
+  });
+});
+
+describe('formatSeat', () => {
+  it('shows free pitches as Ücretsiz', () => {
+    expect(formatSeat(0)).toBe('Ücretsiz');
+    expect(formatSeat(20000)).toBe('200 ₺');
   });
 });
 

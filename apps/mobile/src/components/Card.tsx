@@ -1,18 +1,18 @@
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, radii, space } from '@/theme/tokens';
 
-export function Card({ children, style, onPress, accessibilityLabel, dashed, highlight }: {
-  children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string; dashed?: boolean; highlight?: boolean;
+export function Card({ children, style, onPress, accessibilityLabel, accessibilityState, dashed, highlight }: {
+  children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string; accessibilityState?: { selected?: boolean }; dashed?: boolean; highlight?: boolean;
 }) {
   const s = [styles.card, dashed && styles.dashed, highlight && { borderColor: colors.accent }, style];
   if (onPress) {
     return (
-      <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={({ pressed }) => [s, pressed && { opacity: 0.9 }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={accessibilityState} onPress={onPress} style={({ pressed }) => [s, pressed && { opacity: 0.9 }]}>
         {children}
       </Pressable>
     );
   }
-  return <View style={s}>{children}</View>;
+  return <View accessible={!!accessibilityLabel} accessibilityLabel={accessibilityLabel} style={s}>{children}</View>;
 }
 
 const styles = StyleSheet.create({

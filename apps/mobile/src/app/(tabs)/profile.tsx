@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Card, Icon, IconButton, Screen, T } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
@@ -6,6 +6,7 @@ import { tr } from '@/i18n/tr';
 import { inTR, initials, publicName } from '@/lib/format';
 import { useMyCrews, useMyProfile } from '@/lib/queries';
 import { POSITIONS } from '@/lib/profileOptions';
+import { avatarUrl } from '@/lib/supabase';
 
 export default function Profile() {
   const router = useRouter();
@@ -31,8 +32,12 @@ export default function Profile() {
       </View>
       <Card style={{ borderRadius: radii.xl, padding: 18, gap: space.lg }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-            <T style={{ fontFamily: fonts.display, fontSize: 30, color: colors.onAccent }}>{initials(profile.firstName, profile.lastName)}</T>
+          <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            {profile.photoPath ? (
+              <Image source={{ uri: avatarUrl(profile.photoPath) }} style={{ width: 72, height: 72 }} accessibilityIgnoresInvertColors />
+            ) : (
+              <T style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 34, color: colors.onAccent, textAlign: 'center' }}>{initials(profile.firstName, profile.lastName)}</T>
+            )}
           </View>
           <View style={{ gap: 3, flex: 1 }}>
             <T v="titleLg">{publicName(profile.firstName, profile.lastName)}</T>

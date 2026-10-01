@@ -96,7 +96,7 @@ export default function BookingWindow() {
       {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
       <Button variant="light" label={tr.booking.done} loading={confirmBooking.isPending} disabled={!name.trim()} onPress={confirm} />
       <T v="bodySemi" style={{ fontSize: 14, textAlign: 'center', textDecorationLine: 'underline' }} accessibilityRole="button" onPress={() => router.push('/create')}>{tr.booking.newTime}</T>
-      <T v="small" style={{ textAlign: 'center', fontSize: 12, marginBottom: space.lg }}>{tr.booking.cashNote(m.capacity, formatTRY(m.seatPriceKurus))}</T>
+      {m.seatPriceKurus ? <T v="small" style={{ textAlign: 'center', fontSize: 12, marginBottom: space.lg }}>{tr.booking.cashNote(m.capacity, formatTRY(m.seatPriceKurus))}</T> : null}
     </Screen>
   );
 }

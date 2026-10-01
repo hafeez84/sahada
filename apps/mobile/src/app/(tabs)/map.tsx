@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { Icon, ProgressBar, SearchInput, Segmented, T, useMatchCta } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_LABEL, formatDayTime, formatKm, formatTRY } from '@/lib/format';
+import { FORMAT_LABEL, formatDayTime, formatKm, formatSeat } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
 import { useMatches } from '@/lib/queries';
@@ -84,7 +84,7 @@ function SelectedPitchCard({ match, onPress }: { match: Match; onPress: () => vo
           <T v="cardTime">{formatDayTime(match.startsAt)}</T>
           <T v="bodySemi" numberOfLines={1}>{shortName} · {FORMAT_LABEL[match.format]} · {formatKm(match.pitch.distanceKm)}</T>
         </View>
-        <T v="price">{formatTRY(match.seatPriceKurus)}</T>
+        <T v="price">{formatSeat(match.seatPriceKurus)}</T>
       </View>
       <ProgressBar value={count / match.capacity} color={need > 0 ? colors.accent : colors.success} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.md }}>

@@ -162,6 +162,9 @@ export interface CreateMatchInput {
   minPlayers?: number;
   deadlineHours?: 1 | 3 | 6 | 24;
   womenOnly?: boolean;
+  /** Owner hosting at their own pitch: no seat for them, `fieldLabel` books one field. */
+  asOwner?: boolean;
+  fieldLabel?: string;
 }
 
 export function useCreateMatch() {
@@ -176,6 +179,8 @@ export function useCreateMatch() {
         p_min_players: input.minPlayers ?? null,
         p_deadline_hours: input.deadlineHours ?? 3,
         p_women_only: input.womenOnly ?? false,
+        p_as_owner: input.asOwner ?? false,
+        p_field_label: input.asOwner ? input.fieldLabel ?? null : null,
       });
       if (error) throw error;
       return data as string;
@@ -440,6 +445,8 @@ export interface MyProfile {
   level: string;
   gender: string;
   marketingConsent: boolean;
+  isAdmin: boolean;
+  photoPath: string | null;
   verified: boolean;
   matchesPlayed: number;
   reliabilityPct: number | null;
@@ -455,7 +462,7 @@ export function useMyProfile() {
       const { data, error } = await supabase.from('profiles').select('*').single();
       if (error) throw error;
       const row = data as {
-        first_name: string; last_name: string; city: string; trust: string; position: string; level: string; gender: string; marketing_consent: boolean;
+        first_name: string; last_name: string; city: string; trust: string; position: string; level: string; gender: string; marketing_consent: boolean; is_admin: boolean; photo_path: string | null;
         matches_played: number; reliability: number | null; fair_play_avg: number | null; created_at: string;
       };
       return {
@@ -466,6 +473,8 @@ export function useMyProfile() {
         level: row.level,
         gender: row.gender,
         marketingConsent: row.marketing_consent,
+        isAdmin: row.is_admin,
+        photoPath: row.photo_path,
         verified: row.trust !== 'new',
         matchesPlayed: row.matches_played,
         reliabilityPct: row.reliability == null ? null : Math.round(row.reliability * 100),
@@ -585,5 +594,121 @@ export function useSuggestPitchPhone() {
       if (error) throw error;
     },
     onSuccess: (_d, input) => queryClient.invalidateQueries({ queryKey: ['match', input.matchId] }),
+  });
+}
+
+// ---------------------------------------------------------------- owners, pitch reports, admin (Phase 9D/9E)
+
+export function useMyPitches(loc: LatLng) {
+  return useQuery({
+    queryKey: ['my-pitches', loc],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('my_pitches', { p_lat: loc.lat, p_lng: loc.lng });
+      if (error) throw error;
+      return (data as Record<string, unknown>[]).map(parsePitch);
+    },
+  });
+}
+
+export function useClaimPitch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { pitchId: string; note: string }) => {
+      const { error } = await supabase.rpc('claim_pitch', { p_pitch_id: input.pitchId, p_note: input.note });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['my-pitches'] });
+      queryClient.invalidateQueries({ queryKey: ['pitches'] });
+    },
+  });
+}
+
+export interface OwnedPitchInput {
+  pitchId: string;
+  phone: string | null;
+  pitchCount: number;
+  fieldLabels: string[];
+  indoor: boolean;
+  address: string;
+}
+
+export function useUpdateOwnedPitch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (i: OwnedPitchInput) => {
+      const { error } = await supabase.rpc('update_owned_pitch', {
+        p_pitch_id: i.pitchId, p_phone: i.phone, p_pitch_count: i.pitchCount,
+        p_field_labels: i.fieldLabels, p_indoor: i.indoor, p_address: i.address,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['my-pitches'] });
+      queryClient.invalidateQueries({ queryKey: ['pitch'] });
+      queryClient.invalidateQueries({ queryKey: ['pitches'] });
+    },
+  });
+}
+
+export type PitchReportReason = 'closed' | 'wrong_location' | 'wrong_phone' | 'not_a_pitch' | 'duplicate' | 'other';
+
+export function useReportPitch() {
+  return useMutation({
+    mutationFn: async (input: { pitchId: string; reason: PitchReportReason; details: string }) => {
+      const { error } = await supabase.rpc('report_pitch', { p_pitch_id: input.pitchId, p_reason: input.reason, p_details: input.details });
+      if (error) throw error;
+    },
+  });
+}
+
+export interface AdminQueue {
+  pitches: { id: string; name: string; city: string; district: string | null; phone: string | null; by: string | null; nearby: number; createdAt: string }[];
+  claims: { pitchId: string; pitchName: string; city: string; pitchPhone: string | null; userId: string; user: string; userPhone: string | null; note: string | null; createdAt: string }[];
+  reports: { id: string; pitchId: string; pitchName: string; city: string; reason: PitchReportReason; details: string | null; count: number; createdAt: string }[];
+}
+
+export function useAdminQueue() {
+  return useQuery({
+    queryKey: ['admin-queue'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('admin_queue');
+      if (error) throw error;
+      return data as AdminQueue;
+    },
+  });
+}
+
+/** One mutation for every admin decision; each refreshes the queue. */
+export function useAdminAction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (a:
+      | { kind: 'pitch'; pitchId: string; approve: boolean }
+      | { kind: 'claim'; pitchId: string; userId: string; approve: boolean }
+      | { kind: 'report'; reportId: string; action: 'hide_pitch' | 'resolved' | 'dismissed' }) => {
+      const { error } =
+        a.kind === 'pitch' ? await supabase.rpc('admin_review_pitch', { p_pitch_id: a.pitchId, p_approve: a.approve })
+        : a.kind === 'claim' ? await supabase.rpc('admin_review_claim', { p_pitch_id: a.pitchId, p_user_id: a.userId, p_approve: a.approve })
+        : await supabase.rpc('admin_resolve_pitch_report', { p_report_id: a.reportId, p_action: a.action });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-queue'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-coverage'] });
+    },
+  });
+}
+
+export interface CoverageRow { city: string; pitches: number; verified: number; withPhone: number; rated: number; owned: number; matches: number }
+
+export function useAdminCoverage() {
+  return useQuery({
+    queryKey: ['admin-coverage'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('admin_coverage');
+      if (error) throw error;
+      return data as CoverageRow[];
+    },
   });
 }

@@ -1,0 +1,28 @@
+# A pitch owner claims their pitch from Settings → Sahalarım. Local stack, signed in as Onur.
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Profil"
+- tapOn: "Ayarlar"
+- tapOn: "Sahalarım"
+- assertVisible: "Henüz sahan yok."
+- tapOn: "Saha sahibiyim"
+- tapOn: "Saha adı veya semt"
+- inputText: "Kuzey"
+- extendedWaitUntil:
+    visible: "Kuzey Park Halı Saha"
+    timeout: 15000
+- tapOn: "Kuzey Park Halı Saha"
+- tapOn: "Örn. Sahanın sahibiyim, işletmeyi ben yürütüyorum"
+- inputText: "Sahanın işletmecisiyim"
+- tapOn: "Sahanı talep et"
+- tapOn: "Talep gönder"
+- extendedWaitUntil:
+    visible: "Talebin alındı. Ekibimiz seninle iletişime geçecek."
+    timeout: 10000
+- tapOn: "OK"
+- assertVisible: "Kuzey Park Halı Saha, İncelemede"
