@@ -1,15 +1,18 @@
-import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Header, Icon, Screen, Switch, T, type IconName } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { supabase } from '@/lib/supabase';
+import { useAuthState } from '@/lib/auth';
+import { useMyProfile } from '@/lib/queries';
+import { maskPhone } from '@/lib/format';
+import { useNotifPrefs } from '@/lib/notifPrefs';
 
 function Row({ icon, label, value, valueColor, href, onPress, danger, last }: { icon: IconName; label: string; value?: string; valueColor?: string; href?: Href; onPress?: () => void; danger?: boolean; last?: boolean }) {
   const router = useRouter();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => (onPress ? onPress() : href && router.push(href))} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 50, paddingHorizontal: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.divider }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={value ? `${label}: ${value}` : label} onPress={() => (onPress ? onPress() : href && router.push(href))} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 50, paddingHorizontal: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.divider }}>
       <Icon name={icon} size={19} color={colors.textMuted} />
       <T v="bodySemi" color={danger ? colors.accent : colors.text} style={{ flex: 1 }}>{label}</T>
       {value ? <T v="small" color={valueColor ?? colors.textMuted} style={{ fontSize: 14 }}>{value}</T> : null}
@@ -29,9 +32,14 @@ function Group({ title, children }: { title?: string; children: React.ReactNode 
 
 export default function Settings() {
   const router = useRouter();
+  const auth = useAuthState();
+  const { data: profile } = useMyProfile();
+  const phone = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.phone : undefined;
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    // A failed server sign-out (offline, expired) must still drop the stored session.
+    const { error } = await supabase.auth.signOut();
+    if (error) await supabase.auth.signOut({ scope: 'local' });
     router.replace('/welcome');
   };
 
@@ -46,36 +54,33 @@ export default function Settings() {
         onPress: async () => {
           const { error } = await supabase.rpc('delete_account');
           if (error) { Alert.alert(tr.settings.deleteFailed); return; }
-          await supabase.auth.signOut();
+          // The auth user is gone, so a server sign-out fails; clear the stored session locally.
+          await supabase.auth.signOut({ scope: 'local' });
           router.replace('/welcome');
         },
       },
     ]);
-  const [rem, setRem] = useState(true);
-  const [near, setNear] = useState(true);
+  const [prefs, setPrefs] = useNotifPrefs();
   return (
     <Screen style={{ gap: 14 }}>
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.settings.title} />
       <Group title={tr.settings.account}>
-        <Row icon="user" label={tr.settings.editProfile} href="/profile-setup" />
-        <Row icon="phone" label={tr.settings.phone} value="+90 532 ••• •• 47" />
-        <Row icon="shield" label={tr.settings.verification} value={tr.settings.verified} valueColor={colors.success} last />
-      </Group>
-      <Group title={tr.settings.payments}>
-        <Row icon="card" label={tr.settings.cards} value="•••• 2081" />
-        <Row icon="doc" label={tr.settings.history} href="/settings/payments" last />
+        <Row icon="user" label={tr.settings.editProfile} href="/profile-setup?edit=1" />
+        <Row icon="phone" label={tr.settings.phone} value={phone ? maskPhone(phone) : undefined} />
+        <Row icon="shield" label={tr.settings.verification} value={profile?.verified ? tr.settings.verified : tr.settings.notVerified} valueColor={profile?.verified ? colors.success : undefined} last />
       </Group>
       <View style={{ gap: 6 }}>
         <T v="label">{tr.settings.notifications}</T>
         <View style={{ paddingHorizontal: 14, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
-          <Switch label={tr.settings.reminders} value={rem} onValueChange={setRem} />
-          <Switch label={tr.settings.nearby} value={near} onValueChange={setNear} />
+          <Switch label={tr.settings.reminders} value={prefs.reminders} onValueChange={(v) => setPrefs({ reminders: v })} />
+          <Switch label={tr.settings.nearby} value={prefs.nearby} onValueChange={(v) => setPrefs({ nearby: v })} />
         </View>
       </View>
       <Group title={tr.settings.legal}>
-        <Row icon="doc" label={tr.settings.kvkk} />
-        <Row icon="lock" label={tr.settings.consent} />
-        <Row icon="flag" label={tr.settings.blocked} last />
+        <Row icon="doc" label={tr.settings.kvkk} href="/legal/kvkk" />
+        <Row icon="doc" label={tr.settings.terms} href="/legal/terms" />
+        <Row icon="lock" label={tr.settings.consent} href="/settings/consent" />
+        <Row icon="flag" label={tr.settings.blocked} href="/settings/blocked" last />
       </Group>
       <Group>
         <Row icon="logout" label={tr.settings.logout} onPress={signOut} />

@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# End-to-end UI tests (Maestro) on the booted iOS simulator. The app must already be installed
+# (npx expo run:ios once) and Metro running against the backend you test:
+#
+#   local:   supabase start, then in apps/mobile:
+#            EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 EXPO_PUBLIC_SUPABASE_ANON_KEY=<local anon key> npx expo start
+#            scripts/e2e.sh local          # resets the local DB; full player + organizer lifecycle
+#   hosted:  npx expo start (uses .env)
+#            scripts/e2e.sh hosted <10-digit phone> <otp> [busy slot, e.g. "14:00–15:00"] [city]
+#            # login, explore, create→manage→cancel, profile/settings. Uses a real account; the
+#            # match it creates is cancelled again and the city is restored.
+set -euo pipefail
+cd "$(dirname "$0")/../apps/mobile"
+M=${MAESTRO:-$HOME/.maestro/bin/maestro}
+F=.maestro
+sql() { docker exec supabase_db_sahada psql -U postgres -q -t -c "$1"; }
+login() { xcrun simctl keychain booted reset; "$M" test -e PHONE="$1" -e OTP="$2" $F/login.yaml; }
+run() { "$M" test "$@"; }
+
+xcrun simctl location booted set 38.3552,38.3095   # central Malatya
+
+case "${1:-}" in
+local)
+  (cd ../.. && supabase db reset)
+  # New player: sign-up with GPS city, join + leave a seeded match.
+  xcrun simctl keychain booted reset
+  run -e PHONE=5320000099 -e OTP=123456 $F/signup.yaml
+  run $F/join_leave.yaml
+  # Organizer (Mert): his Yeşil Vadi match is in the booking window. He reports + blocks Burak.
+  login 5320000002 123456
+  run $F/organizer_booking.yaml
+  run $F/settings_legal.yaml
+  # Match day: starts in 15 min. Mert types the current rotating code; Burak checks in by GPS.
+  M5=66666666-6666-4666-8666-000000000005
+  sql "update matches set starts_at=now()+interval '15 min', ends_at=now()+interval '75 min', join_deadline=now()-interval '1 min' where id='$M5';"
+  code=$(sql "select public.checkin_code_for('$M5', floor(extract(epoch from now())/60)::bigint);" | tr -d ' ')
+  run -e CODE="$code" $F/checkin_code.yaml
+  login 5320000003 123456
+  xcrun simctl location booted set 38.3401,38.3301
+  run $F/checkin_gps.yaml
+  xcrun simctl location booted set 38.3552,38.3095
+  # After the match: rate, crew, repeat.
+  sql "update matches set starts_at=now()-interval '2 hours', ends_at=now()-interval '1 hour', join_deadline=now()-interval '3 hours', status='played' where id='$M5';"
+  login 5320000002 123456
+  run $F/rate_crew_repeat.yaml
+  # Explore/map and links on seeded data, then the throwaway account signs out, back in, deletes
+  # itself, and a signed-out link is sent to Welcome.
+  login 5320000001 123456
+  run $F/explore.yaml
+  run -e MATCH_ID=66666666-6666-4666-8666-000000000002 $F/deeplink.yaml
+  login 5320000099 123456
+  run -e PHONE=5320000099 -e OTP=123456 $F/account.yaml
+  ;;
+hosted)
+  phone=${2:?phone}; otp=${3:?otp}
+  login "$phone" "$otp"
+  run $F/explore.yaml
+  run ${4:+-e "TAKEN_TIME=$4"} $F/create_manage.yaml
+  run -e CITY="${5:-Malatya}" $F/profile_settings.yaml
+  ;;
+*) sed -n 2,13p "$0"; exit 1 ;;
+esac
+echo "e2e $1: all flows passed"

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
+import { tr } from '@/i18n/tr';
 import { distanceKm, type LatLng } from './location';
 import type { Crew, Match, NotificationItem, Pitch } from './types';
 import { formatDayLabel, formatDuration, type MatchFormat } from './format';
@@ -57,7 +58,8 @@ export function useMatch(id: string | undefined, loc: LatLng) {
   useEffect(() => {
     if (!id) return;
     const channel = supabase
-      .channel(`participants:${id}`)
+      // supabase.channel() returns the existing channel for a reused name; match + manage screens mount together.
+      .channel(`participants:${id}:${Math.random().toString(36).slice(2)}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'participants', filter: `match_id=eq.${id}` },
@@ -332,7 +334,8 @@ export function useCheckinCode(matchId: string | undefined) {
       return { code: row.code, expiresAt: new Date(row.expires_at) };
     },
     enabled: !!matchId,
-    refetchInterval: 60_000,
+    // The code rotates on each server minute boundary; refetch right after it expires.
+    refetchInterval: (q) => (q.state.data ? Math.max(1000, q.state.data.expiresAt.getTime() - Date.now() + 500) : 60_000),
   });
 }
 
@@ -418,6 +421,10 @@ export interface MyProfile {
   firstName: string;
   lastName: string;
   city: string;
+  position: string;
+  level: string;
+  gender: string;
+  marketingConsent: boolean;
   verified: boolean;
   matchesPlayed: number;
   reliabilityPct: number | null;
@@ -433,13 +440,17 @@ export function useMyProfile() {
       const { data, error } = await supabase.from('profiles').select('*').single();
       if (error) throw error;
       const row = data as {
-        first_name: string; last_name: string; city: string; trust: string;
+        first_name: string; last_name: string; city: string; trust: string; position: string; level: string; gender: string; marketing_consent: boolean;
         matches_played: number; reliability: number | null; fair_play_avg: number | null; created_at: string;
       };
       return {
         firstName: row.first_name,
         lastName: row.last_name,
         city: row.city,
+        position: row.position,
+        level: row.level,
+        gender: row.gender,
+        marketingConsent: row.marketing_consent,
         verified: row.trust !== 'new',
         matchesPlayed: row.matches_played,
         reliabilityPct: row.reliability == null ? null : Math.round(row.reliability * 100),
@@ -450,31 +461,87 @@ export function useMyProfile() {
   });
 }
 
-interface CrewRow {
-  id: string;
-  name: string;
-  crew_members: { user_id: string; profiles: { id: string; first_name: string; last_name: string } | null }[];
-}
-
 /** Crews I'm a member of. RLS (is_crew_member) already scopes `crews`/`crew_members` reads. */
 export function useMyCrews() {
   return useQuery({
     queryKey: ['my-crews'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('crews').select('id, name, crew_members(user_id, profiles(id, first_name, last_name))');
+      const { data, error } = await supabase.from('crews').select('id, name, crew_members(user_id)');
       if (error) throw error;
-      // Postgrest returns a single object for this many-to-one embed (crew_members.user_id ->
-      // profiles.id), but supabase-js's untyped inference can't know that and defaults to an
-      // array shape — cast through unknown since the declared CrewRow reflects the real runtime shape.
-      return (data as unknown as CrewRow[]).map(
+      const crews = data as { id: string; name: string; crew_members: { user_id: string }[] }[];
+      // profiles is self-read only; other members' names come from the public_profiles view.
+      const ids = [...new Set(crews.flatMap((c) => c.crew_members.map((m) => m.user_id)))];
+      const { data: people, error: peopleError } = ids.length
+        ? await supabase.from('public_profiles').select('id, first_name, last_initial').in('id', ids)
+        : { data: [], error: null };
+      if (peopleError) throw peopleError;
+      const byId = new Map((people as { id: string; first_name: string; last_initial: string }[]).map((p) => [p.id, p]));
+      return crews.map(
         (row): Crew => ({
           id: row.id,
           name: row.name,
-          meta: `${row.crew_members.length} kişi`,
-          members: row.crew_members.filter((m) => m.profiles).map((m) => ({ id: m.profiles!.id, firstName: m.profiles!.first_name, lastName: m.profiles!.last_name })),
+          meta: tr.crews.memberCount(row.crew_members.length),
+          members: row.crew_members.flatMap((m) => {
+            const p = byId.get(m.user_id);
+            return p ? [{ id: p.id, firstName: p.first_name, lastName: p.last_initial }] : [];
+          }),
           recurring: false,
         }),
       );
+    },
+  });
+}
+
+// ---------------------------------------------------------------- consent, blocks
+
+/** Ticari ileti / açık rıza (SPEC §3). profiles_self_update allows these two columns. */
+export function useSetMarketingConsent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (value: boolean) => {
+      const { data: auth } = await supabase.auth.getUser();
+      const { error } = await supabase
+        .from('profiles')
+        .update({ marketing_consent: value, marketing_consent_at: new Date().toISOString() })
+        .eq('id', auth.user?.id ?? '');
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['my-profile'] }),
+  });
+}
+
+export interface BlockedUser {
+  id: string;
+  name: string;
+}
+
+/** People I blocked. blocks_self scopes the rows; names come from public_profiles. */
+export function useBlockedUsers() {
+  return useQuery({
+    queryKey: ['blocked-users'],
+    queryFn: async (): Promise<BlockedUser[]> => {
+      const { data, error } = await supabase.from('blocks').select('blocked_id').order('created_at', { ascending: false });
+      if (error) throw error;
+      const ids = (data as { blocked_id: string }[]).map((b) => b.blocked_id);
+      if (!ids.length) return [];
+      const { data: people, error: peopleError } = await supabase.from('public_profiles').select('id, first_name, last_initial').in('id', ids);
+      if (peopleError) throw peopleError;
+      const byId = new Map((people as { id: string; first_name: string; last_initial: string }[]).map((p) => [p.id, `${p.first_name} ${p.last_initial}`]));
+      return ids.map((id) => ({ id, name: byId.get(id) ?? '—' }));
+    },
+  });
+}
+
+export function useUnblock() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (blockedId: string) => {
+      const { error } = await supabase.from('blocks').delete().eq('blocked_id', blockedId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['blocked-users'] });
+      queryClient.invalidateQueries({ queryKey: ['matches'] });
     },
   });
 }

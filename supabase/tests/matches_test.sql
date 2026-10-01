@@ -1,7 +1,7 @@
 -- create_match (0001_init.sql) and list_matches (0004_matches.sql) — BUILD_PLAN Phase 3.
 -- Run with: supabase test db
 begin;
-select plan(16);
+select plan(19);
 
 -- Seeded users/pitches from supabase/seed.sql.
 -- new_user = Tolga (trust=new), verified_user = Burak (trust=verified), female_user = Deniz,
@@ -22,6 +22,18 @@ insert into public.matches (
   pitch_price_kurus, seat_price_kurus, service_fee_kurus, women_only, join_deadline, status
 ) values (
   '88888888-8888-4888-8888-000000000001', :'verified_user', :'kayisi',
+  now() + interval '10 days', now() + interval '10 days 1 hour', '7v7', 14, 12, 280000, 20000, 1500, false,
+  now() + interval '9 days 21 hours', 'open'
+);
+
+-- Same organizer and time, but at a pitch in another city.
+insert into public.pitches (id, name, city, district, lat, lng, phone, indoor, pitch_count, is_partner, status) values
+  ('88888888-8888-4888-8888-0000000000a1', 'Ankara Test Halı Saha', 'Ankara', 'Çankaya', 39.92, 32.85, '+903120000001', true, 1, false, 'approved');
+insert into public.matches (
+  id, organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players,
+  pitch_price_kurus, seat_price_kurus, service_fee_kurus, women_only, join_deadline, status
+) values (
+  '88888888-8888-4888-8888-000000000002', :'verified_user', '88888888-8888-4888-8888-0000000000a1',
   now() + interval '10 days', now() + interval '10 days 1 hour', '7v7', 14, 12, 280000, 20000, 1500, false,
   now() + interval '9 days 21 hours', 'open'
 );
@@ -56,11 +68,31 @@ select is(
   'the organizer gets their own reserved seat'
 );
 
--- a 'new' trust user may only have 1 open match at a time
+-- Any organizer may hold up to 10 open matches, but never two with overlapping times.
 select throws_ok(
+  $$select public.create_match('22222222-2222-4222-8222-000000000001'::uuid, now() + interval '2 days 30 minutes', '7v7', 280000)$$,
+  'organizer_time_conflict',
+  'an organizer cannot open a match overlapping one of their own'
+);
+select lives_ok(
   $$select public.create_match('22222222-2222-4222-8222-000000000001'::uuid, now() + interval '3 days', '7v7', 280000)$$,
+  'a new-trust organizer can open a second match at another time'
+);
+
+-- Top the organizer up to 10 open matches (2 so far), then the 11th is refused.
+reset role;
+reset request.jwt.claims;
+insert into public.matches (organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players,
+    pitch_price_kurus, seat_price_kurus, service_fee_kurus, join_deadline, status)
+  select :'new_user', :'kayisi', now() + make_interval(days => 20 + i), now() + make_interval(days => 20 + i, hours => 1),
+    '7v7', 14, 12, 280000, 20000, 1500, now() + make_interval(days => 19 + i), 'open'
+  from generate_series(1, 8) i;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000008","role":"authenticated"}';
+select throws_ok(
+  $$select public.create_match('22222222-2222-4222-8222-000000000001'::uuid, now() + interval '40 days', '7v7', 280000)$$,
   'organizer_limit_reached',
-  'a new-trust organizer cannot open a second match'
+  'an organizer cannot hold more than 10 open matches'
 );
 
 select throws_ok(
@@ -130,6 +162,11 @@ set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000009","r
 select ok(
   exists (select 1 from public.list_matches(:lat, :lng) m where (m ->> 'id') = '66666666-6666-4666-8666-000000000003'),
   'a female caller does see a women-only match'
+);
+
+select ok(
+  not exists (select 1 from public.list_matches(:lat, :lng) m where (m ->> 'id') = '88888888-8888-4888-8888-000000000002'),
+  'a match at a pitch in another city is excluded'
 );
 
 select * from finish();

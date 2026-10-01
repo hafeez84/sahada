@@ -25,6 +25,7 @@ export default function MatchDetail() {
   const count = confirmedCount(m);
   const need = Math.max(0, m.minPlayers - count);
   const iAmIn = m.participants.some((p) => p.person.id === myId);
+  const iOrganize = m.organizer.id === myId;
   const shown = m.participants.slice(0, 7);
   const extra = count - shown.length;
   const empties = m.capacity - count;
@@ -97,16 +98,24 @@ export default function MatchDetail() {
                 </View>
               ) : null}
             </View>
-            <T v="small">{tr.match.organizerStats(m.organizer.hostedCount, m.organizer.attendancePct)}</T>
+            <T v="small">{m.organizer.hostedCount > 0 ? tr.match.organizerStats(m.organizer.hostedCount, m.organizer.attendancePct) : tr.match.organizerNew}</T>
           </View>
         </Card>
       </Screen>
       <StickyBottomBar row>
         <View style={{ flex: 1, justifyContent: 'center' }}>
-          <T v="priceLg">{tr.match.freeNow}</T>
+          <T v="priceLg" numberOfLines={1} adjustsFontSizeToFit>{tr.match.freeNow}</T>
           <T v="small" style={{ fontSize: 12 }}>{tr.match.cashAtPitch(formatTRY(m.seatPriceKurus))}</T>
         </View>
-        <Button label={iAmIn ? tr.match.alreadyIn : tr.match.reserve} disabled={iAmIn} onPress={() => router.push(`/match/${m.id}/checkout`)} style={{ paddingHorizontal: 28 }} />
+        {m.status === 'cancelled' || m.status === 'played' || m.status === 'disputed' ? (
+          <T v="bodyBold" color={colors.textMuted}>{m.status === 'cancelled' ? tr.myMatches.cancelledStatus : m.status === 'played' ? tr.myMatches.playedStatus : tr.myMatches.disputedStatus}</T>
+        ) : iOrganize ? (
+          <Button label={tr.manage.title} onPress={() => router.push(`/match/${m.id}/manage`)} style={{ paddingHorizontal: 28 }} />
+        ) : iAmIn ? (
+          <Button variant="secondary" label={tr.myMatches.leave} onPress={() => router.push(`/match/${m.id}/cancel`)} style={{ paddingHorizontal: 20 }} />
+        ) : (
+          <Button label={tr.match.reserve} onPress={() => router.push(`/match/${m.id}/checkout`)} style={{ paddingHorizontal: 28 }} />
+        )}
       </StickyBottomBar>
     </View>
   );

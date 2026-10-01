@@ -109,6 +109,5 @@ export const paymentRows: PaymentRow[] = [
 
 export const myLocation = 'Malatya · Battalgazi';
 export const pastMatch = { label: 'Salı 21:00 · Kuzey Park', refundKurus: 1500 };
-export const draftTime = '21:00–22:00';
 
 export const myStats = { matches: 18, attendancePct: 96, fairPlay: 4.6, monthsInCity: 3, city: 'Malatya', skills: [4.2, 3.6, 4.5, 4.8] };

@@ -72,8 +72,8 @@ export default function PhoneEntry() {
         <Spacer />
         <Checkbox checked={kvkk} onChange={setKvkk} accessibilityLabel={`${tr.auth.kvkkA} ${tr.auth.termsA}`}>
           <T v="body" style={{ fontSize: 14, lineHeight: 20 }}>
-            <T v="bodyBold" style={styles.link}>{tr.auth.kvkkA}</T>{tr.auth.kvkkB}
-            <T v="bodyBold" style={styles.link}>{tr.auth.termsA}</T>{tr.auth.termsB}
+            <T v="bodyBold" style={styles.link} accessibilityRole="link" onPress={() => router.push('/legal/kvkk')}>{tr.auth.kvkkA}</T>{tr.auth.kvkkB}
+            <T v="bodyBold" style={styles.link} accessibilityRole="link" onPress={() => router.push('/legal/terms')}>{tr.auth.termsA}</T>{tr.auth.termsB}
           </T>
         </Checkbox>
         <Checkbox checked={marketing} onChange={setMarketing} accessibilityLabel={tr.auth.marketing}>

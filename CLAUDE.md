@@ -59,6 +59,7 @@ docs/  design/
 - `supabase test db` — run pgTAP tests
 - `scripts/shot.sh <Screen> [ios|android]` — screenshot the running simulator/emulator next to its design
 - `/check-screen <Screen>` — Claude Code command: screenshot, compare with design, fix, repeat
+- `scripts/e2e.sh local` / `scripts/e2e.sh hosted <phone> <otp>` — Maestro UI flows (`apps/mobile/.maestro/`) on the booted iOS simulator; header of the script says how to point Metro at each backend
 - `supabase functions serve` — run edge functions locally
 
 ## Workflow

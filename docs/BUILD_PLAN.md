@@ -162,7 +162,7 @@ longer applies (payments deferred, see Phase 4 note). Crew-from-match doesn't pr
 Read docs/SPEC.md §7 and screens (design/screens/*.png) CheckIn, OrganizerManage, RateMatch, Crews, Profile.
 1. get_checkin_code(match_id) (organizer only, HMAC rotating every 60 s — sketch in 0001_init.sql) and check_in(match_id, code, lat, lng) accepting code OR GPS within 300 m, only inside the check-in window. DONE (both RPCs already existed in 0001_init.sql; this phase wired and tested them for the first time).
 2. OrganizerManage: QR (react-native-qrcode-svg) refreshing every 60 s, cash tracker via set_cash_collected, player rows with status, remove player (refund), report. DONE except "remove player" (payments deferred — see above).
-3. CheckIn screen: expo-camera barcode scanning + "Konumla gir". TODO — only the GPS half is wired. Needs expo-camera added (not currently a dependency) + app.json camera permission strings + a native rebuild — deferred alongside Phase 5's push notifications, same "needs a real device" category. The scan button is visibly disabled, not silently faked.
+3. CheckIn screen: expo-camera barcode scanning + "Konumla gir". DONE — camera scan (expo-camera, QR only), GPS, and a manual "Kodu elle gir" fallback; OrganizerManage also shows the code as text. e2e: `checkin_code.yaml`, `checkin_gps.yaml` (simulators have no camera, so the scan itself still needs the two-phone check below).
 4. RateMatch: submit_ratings(match_id, ratings jsonb) with Geldi/Gelmedi flags; only checked-in raters and ratees; 48 h window. DONE.
 5. Reliability + fair-play averages recomputed after played matches (SPEC §7.5, rating-ring exclusion from §9.2). Profile screen live. DONE — rating-ring exclusion from §9.2 is Phase 7 (risk scoring) scope, not done here.
 6. "Haftaya aynı saat?" → repeat_match(match_id) with 24 h priority window; crews: create_crew_from_match, crew list, "Bu ekiple maç kur" pre-fills CreateMatch. DONE except the CreateMatch pre-fill (see note above).
@@ -171,7 +171,7 @@ Plan first.
 ```
 
 Acceptance
-- [ ] Two phones at the same location: organizer shows QR, player scans, both see "Geldi". (blocked on TODO #3 above — the GPS path works today, camera scanning doesn't yet)
+- [ ] Two phones at the same location: organizer shows QR, player scans, both see "Geldi". (code + GPS paths covered by e2e; the camera read itself needs two real phones)
 - [x] After a played match, ratings appear on Profile after 3 raters.
 
 ---
@@ -215,6 +215,72 @@ Acceptance / launch checklist
 - [ ] Pilot: 2–3 partner pitches, first 10 matches hosted by you.
 - [ ] Metrics dashboard (SQL or PostHog): confirmation rate, 14-day repeat rate, no-show rate, refunds, organizer booking timeouts.
 - [ ] Kill/continue review after 6 weeks (targets: >60 % confirmation, >40 % repeat, <10 % no-show).
+
+---
+
+## Phase 9 — All halı sahas in Türkiye: import, ratings, phones, owners
+
+Decisions (2026-10-01): OSM/ODbL is fine (credit "© OpenStreetMap", our imported copy stays open).
+Imported pitches are selectable immediately, labelled "doğrulanmamış". Submissions and owner
+claims are reviewed by hand in a small admin view. Google Places is allowed for **live** phone and
+rating only (its terms forbid storing anything but `place_id`); needs a Google Cloud billing key
+in Edge Function env and a monthly budget cap.
+
+Coverage check (2026-10-01, Malatya): OSM has 39 football pitches in the province but only 2
+named and 0 with a phone (Ankara: 743 / 56 named / 1 phone) — mostly unnamed school and park
+pitches. **Overture Maps Places** (CDLA-Permissive-2.0, storable) has ~29 football venues around
+Malatya, most named "… Halı Saha", 13 with a phone (e.g. VIP Arena Kapalı İkiz Halı Sahaları,
+Final Halı Saha). So:
+
+Sources: **Overture Places = primary** (name, phone, address; filter on taxonomy soccer_field /
+stadium_arena / sport facility or a "halı saha" name, drop carpet shops/cleaners, keep a
+confidence score) · OSM (extra pitches + geometry, dedupe against Overture) · players ("Saha
+ekle", pitch rating after each match, wrong-info reports) · organizers (confirm/correct the phone
+in the booking step) · owners (claim, verified details) · Google live lookup (rating + phone on
+pitch detail only). Foursquare OS Places (Apache-2.0) as a later cross-check.
+Rejected: scraping booking sites or Google Maps.
+
+Tasks
+A. **Schema.** `pitches`: `source` (overture|osm|user|owner), `source_ref` (Overture/OSM id, unique per source), `source_confidence`,
+   `address`, `verified_at`, status `unverified` (selectable), `phone_source`, `phone_verified_at`,
+   `google_place_id`, `rating_avg`, `rating_count`, `field_labels text[]` (default "Saha 1…N" from
+   `pitch_count`), trigram index on name. New `pitch_ratings` (match, rater, pitch, overall 1–5 +
+   surface, changing rooms, info accurate; unique per rater per match; aggregate kept by trigger).
+   New `pitch_owners` (user, pitch, status pending|verified|rejected). `matches.field_label`.
+B. **Import script** `scripts/import-pitches` (service key, never in the app): Overture Places
+   (DuckDB over the public release parquet, bbox per province, then point-in-province) plus an
+   Overpass query per province (81) for football pitches; drop `access=private`, school grounds, and unnamed pitches
+   unless artificial turf; map province to `CITIES`, district/address from tags; phone tags to
+   +90 E.164; dedupe (< 150 m and similar name); upsert on (`source`,`source_ref`). `--dry-run`
+   prints counts per province. Optional: one-off Google match to store `google_place_id`.
+C. **App at scale.** `search_pitches(city, lat, lng, q, limit)` RPC replaces `select('*')` in the
+   pitch picker; map pin clustering; OSM credit; "doğrulanmamış" badge; rating + call button on
+   pitch screens (Google live rating/phone with attribution when we have none); RateMatch also
+   rates the pitch; booking step lets the organizer correct the phone (owner or 2 matching
+   corrections verify it); "Bu saha kapandı / bilgi yanlış" report.
+D. **Growth + review.** Admin view (approve/merge/reject submissions, reports, owner claims);
+   owner claim "Bu saha benim" (verified by SMS code to the listed number or manual review);
+   verified owners edit phone, field count/labels, indoor/outdoor, address; monthly OSM re-import.
+E. **Coverage.** Per-province table: imported / verified / with phone / rated / matches created.
+F. **Owner-created matches** (needs D). Create screen unchanged except: when the selected pitch is
+   one the user verifiably owns, a "Saha sahibi olarak kur" checkbox appears; checked, it asks
+   which field — the pitch's `field_labels` (Saha 1/2/3, A/B/C, or names the owner set) — and the
+   creator does **not** take a seat (all capacity is for players; note "Saha sahibi olarak maça
+   dahil olmazsın"). Server decides: `create_match`/`repeat_match` take `p_as_owner`,
+   `p_field_label`; refused unless `pitch_owners` is verified. Owner matches skip the booking
+   window (auto-confirm at threshold, like partner pitches). Owner still manages: QR code, cash,
+   roster, cancel (cancellation strikes apply); not rated as a player, no check-in, no crew.
+   Limits for owner matches: one open match per field per overlapping time slot (instead of
+   "no two overlapping matches"); open-match cap = 10 × field count.
+
+Acceptance
+- [ ] Dry run for Malatya, then all 81 provinces, reviewed before writing.
+- [ ] Re-running the import updates rows, never duplicates.
+- [ ] Pitch picker search stays fast with 10k+ pitches (RPC, not client filtering).
+- [ ] Pitch rating after a played match updates the average; phone correction by owner verifies.
+- [ ] Owner flow e2e: claim → verify (admin) → create on "Saha 2" → owner not in roster → players
+      fill to threshold → confirmed without booking step → owner checks players in.
+- [ ] pgTAP: owner-only create path, per-field overlap, non-owner can't use `p_as_owner`.
 
 ---
 

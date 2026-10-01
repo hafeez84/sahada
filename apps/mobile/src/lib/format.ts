@@ -18,6 +18,10 @@ const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz'
 const ist = (d: Date) => new Date(d.getTime() + ISTANBUL_OFFSET_MS);
 const istDayNumber = (d: Date) => Math.floor(ist(d).getTime() / DAY_MS);
 
+/** Istanbul wall-clock `hour`:00 on the day `dayOffset` days after `now`'s Istanbul date. */
+export const istanbulDateAt = (dayOffset: number, hour: number, now: Date = new Date()) =>
+  new Date((istDayNumber(now) + dayOffset) * DAY_MS + hour * 3600e3 - ISTANBUL_OFFSET_MS);
+
 export function formatTime(d: Date): string {
   const x = ist(d);
   return `${String(x.getUTCHours()).padStart(2, '0')}:${String(x.getUTCMinutes()).padStart(2, '0')}`;
@@ -84,6 +88,21 @@ export const seatPriceKurus = (pitchPriceKurus: number, capacity: number) =>
 // and Hermes ignores the locale argument of toLocaleUpperCase, so map those two by hand.
 export const upperTR = (s: string) => s.replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase();
 export const lowerTR = (s: string) => s.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
+
+/** Locative suffix with vowel harmony and consonant hardening: "İzmir'de", "Ankara'da", "Muş'ta". */
+export function inTR(place: string): string {
+  const w = lowerTR(place);
+  const lastVowel = [...w].reverse().find((c) => 'aıoueiöü'.includes(c)) ?? 'a';
+  const v = 'aıou'.includes(lastVowel) ? 'a' : 'e';
+  const d = 'çfhkpsşt'.includes(w[w.length - 1]) ? 't' : 'd';
+  return `${place}'${d}${v}`;
+}
+
+/** "905321234567" -> "+90 532 ••• •• 67" */
+export const maskPhone = (e164: string) => {
+  const d = e164.replace(/\D/g, '').replace(/^90/, '');
+  return `+90 ${d.slice(0, 3)} ••• •• ${d.slice(-2)}`;
+};
 
 /** "Mert K." */
 export const publicName = (first: string, last: string) => `${first} ${upperTR(last.charAt(0))}.`;

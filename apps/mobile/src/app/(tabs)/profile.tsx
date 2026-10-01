@@ -1,14 +1,11 @@
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Card, Icon, IconButton, ProgressBar, Screen, T } from '@/components';
+import { Card, Icon, IconButton, Screen, T } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { initials, publicName } from '@/lib/format';
+import { inTR, initials, publicName } from '@/lib/format';
 import { useMyCrews, useMyProfile } from '@/lib/queries';
-// Per-skill sub-ratings (Pas/Şut/Kondisyon/Takım oyunu) aren't collected anywhere yet — SPEC §7.3
-// explicitly scopes them out of v1 ("shows overall only"). Keeping the section with its mock
-// values rather than removing it outright, matching the approved screen design.
-import { myStats } from '@/lib/mock';
+import { POSITIONS } from '@/lib/profileOptions';
 
 export default function Profile() {
   const router = useRouter();
@@ -39,7 +36,7 @@ export default function Profile() {
           </View>
           <View style={{ gap: 3, flex: 1 }}>
             <T v="titleLg">{publicName(profile.firstName, profile.lastName)}</T>
-            <T v="small" style={{ fontSize: 14 }}>{tr.profile.inCity(profile.city, profile.monthsSinceJoined)}</T>
+            <T v="small" style={{ fontSize: 14 }}>{tr.profile.inCity(tr.auth.positions[Math.max(0, POSITIONS.indexOf(profile.position as (typeof POSITIONS)[number]))], inTR(profile.city), profile.monthsSinceJoined)}</T>
             {profile.verified ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                 <Icon name="shield" size={14} color={colors.success} />
@@ -54,17 +51,7 @@ export default function Profile() {
           {stat(profile.fairPlayAvg == null ? 'Yeni' : profile.fairPlayAvg.toFixed(1).replace('.', ','), tr.profile.fairPlay, profile.fairPlayAvg != null)}
         </View>
       </Card>
-      <View style={{ gap: space.md }}>
-        <T v="title">{tr.profile.teammatesRating}</T>
-        {tr.profile.skills.map((s, i) => (
-          <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-            <T v="small" style={{ width: 96, fontSize: 14 }}>{s}</T>
-            <View style={{ flex: 1 }}><ProgressBar value={myStats.skills[i] / 5} /></View>
-            <T v="bodyBold" style={{ width: 28, textAlign: 'right', fontSize: 14 }}>{myStats.skills[i].toFixed(1).replace('.', ',')}</T>
-          </View>
-        ))}
-      </View>
-      <View style={{ gap: 10 }}>
+      {crews.length > 0 ? <View style={{ gap: 10 }}>
         <T v="title">{tr.profile.yourCrews}</T>
         {crews.map((c) => (
           <Card key={c.id} onPress={() => router.push('/crews')} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
@@ -77,7 +64,7 @@ export default function Profile() {
             </View>
           </Card>
         ))}
-      </View>
+      </View> : null}
     </Screen>
   );
 }

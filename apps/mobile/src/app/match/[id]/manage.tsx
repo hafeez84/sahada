@@ -1,7 +1,9 @@
-import { Pressable, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, Pressable, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Avatar, Card, Header, Icon, ProgressBar, Screen, StatusChip, T } from '@/components';
+import { Avatar, Button, Card, Header, Icon, ProgressBar, Screen, StatusChip, T } from '@/components';
+import { confirmedCount } from '@/lib/mock';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, formatTRY, initials, publicName } from '@/lib/format';
@@ -18,21 +20,31 @@ export default function OrganizerManage() {
   const { data: checkinCode } = useCheckinCode(id);
   const setCashCollected = useSetCashCollected();
   const organizerCancelMatch = useOrganizerCancelMatch();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
 
   if (!m) return null;
 
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
-  const secsLeft = checkinCode ? Math.max(0, Math.round((checkinCode.expiresAt.getTime() - Date.now()) / 1000)) : 60;
+  const secsLeft = checkinCode ? Math.max(0, Math.round((checkinCode.expiresAt.getTime() - now) / 1000)) : 60;
   const paid = m.participants.filter((p) => p.cashCollected).length;
-  const players = m.participants.slice(0, 4);
+  const players = m.participants;
+  const live = m.status === 'open' || m.status === 'booking' || m.status === 'confirmed';
+  const chip =
+    m.status === 'open' ? <StatusChip tone="accent" icon={null} label={tr.myMatches.collecting(confirmedCount(m), m.capacity)} />
+    : m.status === 'booking' ? <StatusChip tone="light" icon="users" label={tr.manage.bookingNeeded} />
+    : m.status === 'confirmed' ? <StatusChip label={tr.myMatches.confirmed} />
+    : <StatusChip tone="muted" icon={null} label={m.status === 'played' ? tr.myMatches.playedStatus : m.status === 'cancelled' ? tr.myMatches.cancelledStatus : tr.myMatches.disputedStatus} />;
 
   return (
     <Screen style={{ gap: 12 }}>
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.manage.title} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <StatusChip label={tr.myMatches.confirmed} />
+        {chip}
         <T v="bodySemi">{m.pitch.name.replace(' Halı Saha', '')} · {formatDayTime(m.startsAt)}</T>
       </View>
+      {m.status === 'booking' ? <Button label={tr.manage.bookingNeeded} onPress={() => router.push(`/match/${m.id}/booking`)} /> : null}
+      {live ? (
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 }}>
         <View style={{ padding: 6, borderRadius: radii.md, backgroundColor: colors.qrLight }}>
           <QRCode value={checkinCode?.code ?? m.id} size={120} color={colors.qrDark} backgroundColor={colors.qrLight} />
@@ -40,15 +52,17 @@ export default function OrganizerManage() {
         <View style={{ flex: 1, gap: 6 }}>
           <T v="bodyBold" style={{ fontSize: 16 }}>{tr.manage.code}</T>
           <T v="small">{tr.manage.codeBody}</T>
+          {checkinCode ? <T v="bodyBold" style={{ fontSize: 20, letterSpacing: 3 }} accessibilityLabel={tr.manage.codeA11y(checkinCode.code)}>{checkinCode.code}</T> : null}
           <T v="smallBold" color={colors.accent}>{tr.manage.refreshIn(`0:${String(secsLeft).padStart(2, '0')}`)}</T>
         </View>
       </Card>
+      ) : null}
       <Card style={{ gap: space.sm, paddingVertical: 14 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <T v="bodyBold" style={{ fontSize: 14 }}>{tr.manage.pitchFee}</T>
-          <T v="small" style={{ fontSize: 13 }}>{tr.manage.cashCount(paid, m.capacity, formatTRY(paid * m.seatPriceKurus), formatTRY(m.pitchPriceKurus))}</T>
+          <T v="small" style={{ fontSize: 13 }}>{tr.manage.cashCount(paid, players.length, formatTRY(paid * m.seatPriceKurus), formatTRY(m.pitchPriceKurus))}</T>
         </View>
-        <ProgressBar value={paid / m.capacity} color={colors.success} />
+        <ProgressBar value={players.length ? paid / players.length : 0} color={colors.success} />
       </Card>
       <View>
         {players.map((p, i) => {
@@ -77,15 +91,27 @@ export default function OrganizerManage() {
           );
         })}
       </View>
-      <T
+      {live ? <T
         v="bodySemi"
         color={colors.textMuted}
         style={{ fontSize: 14, textAlign: 'center', textDecorationLine: 'underline', marginTop: space.xs }}
         accessibilityRole="button"
-        onPress={() => organizerCancelMatch.mutate({ matchId: m.id }, { onSuccess: () => router.replace('/matches') })}
+        onPress={() =>
+          Alert.alert(tr.manage.cancelTitle, tr.manage.cancelBody, [
+            { text: tr.manage.cancelKeep, style: 'cancel' },
+            {
+              text: tr.manage.cancelMatch,
+              style: 'destructive',
+              onPress: () => organizerCancelMatch.mutate({ matchId: m.id }, {
+                onSuccess: () => router.replace('/matches'),
+                onError: () => Alert.alert(tr.manage.cancelFailed),
+              }),
+            },
+          ])
+        }
       >
         {tr.manage.cancelMatch}
-      </T>
+      </T> : null}
     </Screen>
   );
 }

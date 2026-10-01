@@ -1,0 +1,26 @@
+# Signs in with a Supabase test-OTP number. Reset the simulator keychain first so no old session
+# survives (`xcrun simctl keychain booted reset`); run.sh does this.
+# env: PHONE (10 digits, no +90), OTP
+appId: app.sahada.mobile
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible: "Telefonla devam et"
+    timeout: 60000
+- tapOn: "Telefonla devam et"
+- assertVisible: "Telefon numaran"
+- tapOn: "5XX XXX XX XX"
+- inputText: ${PHONE}
+# The number pad has no return key; tapping the title dismisses it.
+- tapOn: "Telefon numaran"
+# Send is disabled until the KVKK/terms box is ticked.
+- tapOn: "KVKK Aydınlatma Metni Kullanım Koşulları"
+- tapOn: "Kod gönder"
+- extendedWaitUntil:
+    visible: "Kodu gir"
+    timeout: 20000
+- inputText: ${OTP}
+- tapOn: "Doğrula"

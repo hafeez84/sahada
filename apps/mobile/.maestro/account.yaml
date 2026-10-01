@@ -1,0 +1,52 @@
+# Sign out, sign back in, then delete the account. Local stack only (deletion is permanent);
+# run with the throwaway sign-up number from signup.yaml.
+# env: PHONE, OTP
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Profil"
+- tapOn: "Ayarlar"
+- scrollUntilVisible:
+    element: "Çıkış yap"
+    direction: DOWN
+- tapOn: "Çıkış yap"
+- extendedWaitUntil:
+    visible: "Telefonla devam et"
+    timeout: 15000
+# Back in with the same number: existing profile skips setup.
+- tapOn: "Giriş yap"
+- tapOn: "5XX XXX XX XX"
+- inputText: ${PHONE}
+- tapOn: "Telefon numaran"
+- tapOn: "KVKK Aydınlatma Metni Kullanım Koşulları"
+- tapOn: "Kod gönder"
+- extendedWaitUntil:
+    visible: "Kodu gir"
+    timeout: 20000
+- inputText: ${OTP}
+- tapOn: "Doğrula"
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 20000
+# Delete account (asks first).
+- tapOn: "Profil"
+- tapOn: "Ayarlar"
+- scrollUntilVisible:
+    element: "Hesabı sil"
+    direction: DOWN
+- tapOn: "Hesabı sil"
+- assertVisible: "Hesabını silmek istiyor musun\\?"
+- tapOn: "Hesabımı sil"
+- extendedWaitUntil:
+    visible: "Telefonla devam et"
+    timeout: 15000
+# Signed out, a link to a match screen lands on Welcome instead of an empty screen.
+- stopApp
+- openLink: app.sahada.mobile://match/66666666-6666-4666-8666-000000000001/manage
+- extendedWaitUntil:
+    visible: "Telefonla devam et"
+    timeout: 60000

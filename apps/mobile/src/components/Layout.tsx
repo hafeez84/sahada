@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Keyboard, Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { colors, sizes, space } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { IconButton } from './IconButton';
@@ -33,10 +34,13 @@ export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomS
 export function Header({ onBack, backIcon = 'back', title, right, backLabel, bigTitle }: {
   onBack?: () => void; backIcon?: IconName; title?: React.ReactNode; right?: React.ReactNode; backLabel: string; bigTitle?: boolean;
 }) {
+  const router = useRouter();
   const centred = right ? ({ textAlign: 'center' } as const) : null;
+  // Opened from a link there may be nothing to go back to; land on Explore instead of doing nothing.
+  const back = () => (router.canGoBack() ? onBack?.() : router.replace('/explore'));
   return (
     <View style={styles.header}>
-      {onBack ? <IconButton icon={backIcon} label={backLabel} onPress={onBack} /> : null}
+      {onBack ? <IconButton icon={backIcon} label={backLabel} onPress={back} /> : null}
       {/* With an action on both sides the designs centre the title; otherwise it sits next to the back button. */}
       {typeof title !== 'string' && title ? (
         <View style={{ flex: 1 }}>{title}</View>

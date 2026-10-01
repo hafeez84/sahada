@@ -23,7 +23,7 @@ export default function Checkout() {
   const confirm = () => {
     setError(null);
     reserveSeat.mutate(m.id, {
-      onSuccess: () => router.replace(`/match/${m.id}`),
+      onSuccess: () => router.back(),
       onError: (err: Error) => {
         const key = err.message as keyof typeof tr.checkout.errors;
         setError(tr.checkout.errors[key] ?? tr.checkout.errors.generic);
@@ -54,8 +54,8 @@ export default function Checkout() {
         <InfoRow icon="info"><T v="small">{tr.checkout.policy}</T></InfoRow>
         <Checkbox checked={legal} onChange={setLegal} accessibilityLabel={`${tr.checkout.legalA} ${tr.checkout.legalC}`}>
           <T v="body" style={{ fontSize: 14, lineHeight: 20 }}>
-            <T v="bodyBold" style={{ fontSize: 14, textDecorationLine: 'underline' }}>{tr.checkout.legalA}</T>{tr.checkout.legalB}
-            <T v="bodyBold" style={{ fontSize: 14, textDecorationLine: 'underline' }}>{tr.checkout.legalC}</T>{tr.checkout.legalD}
+            <T v="bodyBold" style={{ fontSize: 14, textDecorationLine: 'underline' }} accessibilityRole="link" onPress={() => router.push('/legal/distance')}>{tr.checkout.legalA}</T>{tr.checkout.legalB}
+            <T v="bodyBold" style={{ fontSize: 14, textDecorationLine: 'underline' }} accessibilityRole="link" onPress={() => router.push('/legal/distance')}>{tr.checkout.legalC}</T>{tr.checkout.legalD}
           </T>
         </Checkbox>
         {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}

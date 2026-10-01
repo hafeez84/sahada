@@ -1,4 +1,4 @@
-import { formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR } from './format';
+import { inTR, maskPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR } from './format';
 
 describe('formatTRY', () => {
   it('formats whole lira without decimals', () => {
@@ -14,6 +14,11 @@ describe('formatTRY', () => {
 
 describe('dates (Europe/Istanbul, UTC+3)', () => {
   const now = new Date('2026-09-26T09:00:00Z'); // Saturday 12:00 in Istanbul
+  it('builds an Istanbul wall-clock time from day offset + hour', () => {
+    expect(istanbulDateAt(1, 21, now).toISOString()).toBe('2026-09-27T18:00:00.000Z');
+    // 01:30 Istanbul is still the previous UTC day — must count from the Istanbul date.
+    expect(istanbulDateAt(0, 8, new Date('2026-09-25T22:30:00Z')).toISOString()).toBe('2026-09-26T05:00:00.000Z');
+  });
   it('formats time in Istanbul', () => {
     expect(formatTime(new Date('2026-09-26T17:00:00Z'))).toBe('20:00');
   });
@@ -55,5 +60,23 @@ describe('misc', () => {
     expect(publicName('Mert', 'kaya')).toBe('Mert K.');
     expect(initials('selim', 'çelik')).toBe('SÇ');
     expect(initials('ilker', 'ışık')).toBe('İI');
+  });
+});
+
+describe('maskPhone', () => {
+  it('keeps the operator prefix and last two digits', () => {
+    expect(maskPhone('905321234567')).toBe('+90 532 ••• •• 67');
+    expect(maskPhone('+90 532 000 00 47')).toBe('+90 532 ••• •• 47');
+  });
+});
+
+describe('inTR', () => {
+  it('applies vowel harmony and hardening', () => {
+    expect(inTR('Malatya')).toBe("Malatya'da");
+    expect(inTR('İzmir')).toBe("İzmir'de");
+    expect(inTR('Muş')).toBe("Muş'ta");
+    expect(inTR('Elazığ')).toBe("Elazığ'da");
+    expect(inTR('Tekirdağ')).toBe("Tekirdağ'da");
+    expect(inTR('Kahramanmaraş')).toBe("Kahramanmaraş'ta");
   });
 });

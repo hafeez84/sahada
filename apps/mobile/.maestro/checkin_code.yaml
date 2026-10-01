@@ -1,0 +1,29 @@
+# Match day: check in with the organizer's rotating code typed by hand (the camera path reads the
+# same code from the QR; simulators have no camera). env: CODE — the current code (e2e.sh reads it
+# from the database).
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Maçlarım"
+- tapOn: "Maç günü ekranı"
+- assertVisible: "Kodu okut"
+- tapOn: "Kodu elle gir"
+- tapOn: "8 haneli kod"
+# The keyboard covers "Gönder"; its return key submits.
+- inputText: "00000000"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Kod geçersiz."
+    timeout: 15000
+# Enter submitted and blurred the field; focus it again before replacing the code.
+- tapOn: "Check-in kodu"
+- eraseText: 8
+- inputText: ${CODE}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Giriş yapıldı"
+    timeout: 15000

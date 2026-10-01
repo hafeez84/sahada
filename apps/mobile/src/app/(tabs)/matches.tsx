@@ -51,7 +51,9 @@ export default function MyMatches() {
           <T v="small">{tr.myMatches.checkinOpens}</T>
           <View style={{ flexDirection: 'row', gap: space.lg, marginTop: space.xs }}>
             <T v="bodyBold" color={colors.accent} style={{ fontSize: 14 }} onPress={() => router.push(`/match/${m.id}/checkin`)} accessibilityRole="link">{tr.myMatches.matchDay}</T>
-            {!amOrganizer ? <T v="bodySemi" color={colors.textMuted} style={{ fontSize: 14 }} onPress={() => router.push(`/match/${m.id}/cancel`)} accessibilityRole="link">{tr.myMatches.leave}</T> : null}
+            {amOrganizer
+              ? <T v="bodySemi" color={colors.textMuted} style={{ fontSize: 14 }} onPress={() => router.push(`/match/${m.id}/manage`)} accessibilityRole="link">{tr.manage.title}</T>
+              : <T v="bodySemi" color={colors.textMuted} style={{ fontSize: 14 }} onPress={() => router.push(`/match/${m.id}/cancel`)} accessibilityRole="link">{tr.myMatches.leave}</T>}
           </View>
         </Card>
       );
@@ -69,7 +71,7 @@ export default function MyMatches() {
   };
 
   const pastCard = (m: Match) => (
-    <Card key={m.id} dashed style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <Card key={m.id} dashed onPress={m.status === 'played' ? () => router.push(`/match/${m.id}/rate`) : undefined} style={{ flexDirection: 'row', alignItems: 'center' }}>
       <View style={{ flex: 1, gap: 2 }}>
         <T v="bodySemi" color={colors.textMuted}>{short(m.pitch.name)} · {formatDayTime(m.startsAt)}</T>
         <T v="small">{PAST_STATUS[m.status]}</T>

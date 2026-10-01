@@ -1,7 +1,7 @@
 -- check_in (0001_init.sql, never tested before), submit_ratings/repeat_match/crews
 -- (0009_checkin_ratings_crews.sql). Run with: supabase test db
 begin;
-select plan(17);
+select plan(18);
 
 \set organizer '11111111-1111-4111-8111-000000000001'
 \set u2 '11111111-1111-4111-8111-000000000002'
@@ -134,21 +134,21 @@ select throws_ok(
 reset role;
 reset request.jwt.claims;
 
--- Onur (u4, trust='new', limit 1) gets a played match to repeat, plus one already-open match so
--- he's already at his limit before the repeat_match call.
+-- Onur (u4) gets a played match to repeat, plus an open match exactly where the repeat would land
+-- (7 days later), so the repeat collides with his own schedule.
 insert into public.matches (id, organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players,
     pitch_price_kurus, seat_price_kurus, service_fee_kurus, join_deadline, status) values
   ('bbbbbbbb-bbbb-4bbb-8bbb-000000000004', :'u4', :'kayisi',
    now() - interval '3 hours', now() - interval '1 hour', '5v5', 10, 8, 200000, 20000, 0,
    now() - interval '6 hours', 'played'),
   ('bbbbbbbb-bbbb-4bbb-8bbb-000000000005', :'u4', :'kayisi',
-   now() + interval '1 day', now() + interval '1 day 1 hour', '5v5', 10, 8, 200000, 20000, 0,
-   now() + interval '20 hours', 'open');
+   now() - interval '3 hours' + interval '7 days', now() - interval '1 hour' + interval '7 days', '5v5', 10, 8, 200000, 20000, 0,
+   now() - interval '6 hours' + interval '7 days', 'open');
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000004","role":"authenticated"}';
 select throws_ok(
   $$select public.repeat_match('bbbbbbbb-bbbb-4bbb-8bbb-000000000004'::uuid)$$,
-  'organizer_limit_reached', 'repeating is blocked by the same organizer open-match limit create_match enforces'
+  'organizer_time_conflict', 'repeating is blocked when it would overlap one of the organizer''s own matches'
 );
 reset role;
 reset request.jwt.claims;
@@ -164,6 +164,15 @@ select is(
   (select count(*)::int from public.crew_members where crew_id = :'new_crew_id'::uuid),
   2, 'every checked-in participant of the match is added to the crew'
 );
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000001","role":"authenticated"}';
+select is(
+  public.create_crew_from_match('bbbbbbbb-bbbb-4bbb-8bbb-000000000002'::uuid, 'Perşembe Ekibi'), :'new_crew_id'::uuid,
+  'saving the same match as a crew again returns the existing crew'
+);
+reset role;
+reset request.jwt.claims;
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000003","role":"authenticated"}';
