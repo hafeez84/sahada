@@ -9,7 +9,8 @@ import { supabase, toE164 } from '@/lib/supabase';
 export default function PhoneEntry() {
   const router = useRouter();
   const [phone, setPhone] = useState('');
-  const [kvkk, setKvkk] = useState(false);
+  // Pre-ticked (product decision); the optional marketing consent below never is (İYS/KVKK).
+  const [kvkk, setKvkk] = useState(true);
   const [marketing, setMarketing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

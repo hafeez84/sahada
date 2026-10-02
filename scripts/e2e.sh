@@ -25,6 +25,7 @@ local)
   # New player: sign-up with GPS city, join + leave a seeded match.
   xcrun simctl keychain booted reset
   run -e PHONE=5320000099 -e OTP=123456 $F/signup.yaml
+  [ "$(sql "select positions::text from profiles p join auth.users u on u.id = p.id where u.phone = '905320000099';" | tr -d ' ')" = "{midfielder,goalkeeper}" ] || { echo 'positions not saved'; exit 1; }
   run $F/join_leave.yaml
   # Organizer (Mert): his Yeşil Vadi match is in the booking window. He reports + blocks Burak.
   login 5320000002 123456
@@ -45,6 +46,7 @@ local)
   run $F/rate_crew_repeat.yaml
   [ "$(sql "select rating_count from pitches where id='22222222-2222-4222-8222-000000000003';" | tr -d ' ')" = 1 ] || { echo 'pitch rating not saved'; exit 1; }
   [ "$(sql "select phone from pitches where id='22222222-2222-4222-8222-000000000003';" | tr -d ' ')" = "+904223330000" ] || { echo 'phone correction not saved'; exit 1; }
+  [ "$(sql "select passing from ratings where rater_id='11111111-1111-4111-8111-000000000002' and ratee_id='11111111-1111-4111-8111-000000000003' order by created_at desc limit 1;" | tr -d ' ')" = 5 ] || { echo 'skill rating not saved'; exit 1; }
   # Explore/map and links on seeded data, then the throwaway account signs out, back in, deletes
   # itself, and a signed-out link is sent to Welcome.
   login 5320000001 123456

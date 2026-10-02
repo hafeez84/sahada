@@ -27,8 +27,12 @@ appId: app.sahada.mobile
 - scrollUntilVisible:
     element: "Adresi haritada bul"
     direction: DOWN
+# The pin's address fills the field; "find" is enabled only once it has text (map street
+# labels would also match an address regex, so wait on the button instead).
 - extendedWaitUntil:
-    visible: ".*(Sk|Cd|Mh|Bulvarı|Sokak|Caddesi).*"
+    visible:
+      text: "Adresi haritada bul"
+      enabled: true
     timeout: 20000
 - tapOn: "İncelemeye gönder"
 - extendedWaitUntil:

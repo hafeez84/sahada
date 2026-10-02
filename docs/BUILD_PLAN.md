@@ -298,6 +298,7 @@ Acceptance
 - Match group chat for seat holders + organizer, live (0026/0027).
 - "Saha ekle" needs the pitch phone verified by SMS (`pitch-phone-otp`, Vonage Verify; 0024/0025/0029); Sahalarım moved to Profil.
 - Yönetim: call buttons for claimants, pitch phones and adders; sign-in OTP gate hardened (0028).
+- FIFA-style player card on Profil from the signup level + teammates' optional skill ratings; multiple positions; KVKK box pre-ticked; OTP resend after 180 s, no voice call; organizers cancel upcoming matches before deleting the account (0033).
 
 ## Later (not v1)
 Owner web panel (partner pitches publish slots) · pay pitch fee in app (iyzico marketplace, pitch as sub-merchant, release after check-in) · hire-a-goalkeeper marketplace · waitlist · in-app chat · lunch/coffee groups · more cities.

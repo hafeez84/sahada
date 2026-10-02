@@ -11,11 +11,16 @@ function mask(digits?: string) {
   return `+90 ${d.slice(0, 3)} ••• •• ${d.slice(8)}`;
 }
 
+const RESEND_AFTER = 180;
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
 export default function OtpVerify() {
   const router = useRouter();
   const { phone, marketing } = useLocalSearchParams<{ phone?: string; marketing?: string }>();
   const [code, setCode] = useState('');
-  const [left, setLeft] = useState(42);
+  // No voice-call fallback: after 3 minutes a new SMS can be requested.
+  const [left, setLeft] = useState(RESEND_AFTER);
+  const [resending, setResending] = useState(false);
 
   useEffect(() => {
     const t = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
@@ -24,6 +29,21 @@ export default function OtpVerify() {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Same server gate as the phone screen (daily cap, lockout), then a fresh SMS.
+  const resend = async () => {
+    if (!phone || resending) return;
+    setError(null);
+    setResending(true);
+    const e164 = toE164(phone);
+    const gate = await supabase.rpc('otp_can_send', { p_phone: e164 });
+    const sent = gate.error ? null : await supabase.auth.signInWithOtp({ phone: e164 });
+    setResending(false);
+    if (gate.error) { setError(gate.error.message.includes('otp_locked_out') ? tr.auth.otpLockedOut : tr.auth.otpDailyCap); return; }
+    if (sent?.error) { setError(tr.auth.otpSendFailed); return; }
+    setCode('');
+    setLeft(RESEND_AFTER);
+  };
 
   const verify = async () => {
     if (!phone) return;
@@ -63,12 +83,11 @@ export default function OtpVerify() {
         <OtpInput value={code} onChange={setCode} label={tr.auth.otpA11y} />
         <InfoRow icon="clock">
           {left > 0 ? (
-            <T v="muted" style={{ fontSize: 14 }}>{tr.auth.resendIn} <T v="bodyBold" style={{ fontSize: 14 }}>0:{String(left).padStart(2, '0')}</T></T>
+            <T v="muted" style={{ fontSize: 14 }}>{tr.auth.resendIn} <T v="bodyBold" style={{ fontSize: 14 }}>{clock(left)}</T></T>
           ) : (
-            <T v="bodyBold" color={colors.accent} onPress={() => setLeft(60)} accessibilityRole="button">{tr.auth.resend}</T>
+            <T v="bodyBold" color={colors.accent} onPress={resend} accessibilityRole="button" accessibilityState={{ busy: resending }}>{tr.auth.resend}</T>
           )}
         </InfoRow>
-        <T v="bodySemi" style={{ fontSize: 14, textDecorationLine: 'underline' }} accessibilityRole="link">{tr.auth.voiceCall}</T>
         {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
         <View style={{ marginTop: space.sm }}>
           <InfoRow icon="info"><T v="small">{tr.auth.lockoutNote}</T></InfoRow>

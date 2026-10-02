@@ -11,6 +11,11 @@ const dark = {
   tabBarGlass: 'rgba(23,23,27,0.88)',
   tabBarTint: 'rgba(13,13,15,0.45)', // tint on liquid glass so labels stay readable over content
   shadow: '#000000',
+  // FIFA-style player card tiers (same in both themes): gradient top → bottom, plus dark ink on it.
+  cardGoldA: '#F6DB8C', cardGoldB: '#B98A2C',
+  cardSilverA: '#EEF0F2', cardSilverB: '#9DA4AC',
+  cardBronzeA: '#EBB383', cardBronzeB: '#97582B',
+  cardInk: '#22190A', cardInkMuted: '#4A3B1E',
   border: '#2A2A31',
   borderStrong: '#3A3A42',
   radioOff: '#4A4A52',
@@ -54,6 +59,11 @@ const light: typeof dark = {
   tabBarGlass: 'rgba(255,255,255,0.90)',
   tabBarTint: 'rgba(255,255,255,0.55)',
   shadow: '#000000',
+  // FIFA-style player card tiers (same in both themes): gradient top → bottom, plus dark ink on it.
+  cardGoldA: '#F6DB8C', cardGoldB: '#B98A2C',
+  cardSilverA: '#EEF0F2', cardSilverB: '#9DA4AC',
+  cardBronzeA: '#EBB383', cardBronzeB: '#97582B',
+  cardInk: '#22190A', cardInkMuted: '#4A3B1E',
   border: '#E4E1DB',
   borderStrong: '#CBC7BF',
   radioOff: '#A9A59C',

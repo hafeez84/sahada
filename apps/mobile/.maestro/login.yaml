@@ -16,8 +16,8 @@ appId: app.sahada.mobile
 - inputText: ${PHONE}
 # The number pad has no return key; tapping the title dismisses it.
 - tapOn: "Telefon numaran"
-# Send is disabled until the KVKK/terms box is ticked.
-- tapOn: "KVKK Aydınlatma Metni Kullanım Koşulları"
+# The KVKK/terms box starts ticked (send stays disabled otherwise, so "Kodu gir" proves it).
+- assertVisible: "KVKK Aydınlatma Metni Kullanım Koşulları"
 - tapOn: "Kod gönder"
 - extendedWaitUntil:
     visible: "Kodu gir"

@@ -1,10 +1,11 @@
-import { Image, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Card, Icon, IconButton, Screen, StatusChip, T, Loading } from '@/components';
-import { colors, fonts, radii, space, sizes } from '@/theme/tokens';
+import { Button, Card, Icon, IconButton, PlayerCard, Screen, StatusChip, T, Loading } from '@/components';
+import { colors, radii, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { inTR, initials, publicName } from '@/lib/format';
-import { useMyCrews, useMyPitches, useMyProfile } from '@/lib/queries';
+import { useMyCrews, useMyPitches, useMyProfile, usePlayerCard } from '@/lib/queries';
+import { useAuthState } from '@/lib/auth';
 import { useMyLocation } from '@/lib/location';
 import { POSITIONS } from '@/lib/profileOptions';
 import { avatarUrl } from '@/lib/supabase';
@@ -13,6 +14,9 @@ export default function Profile() {
   const router = useRouter();
   const { data: profile } = useMyProfile();
   const { data: crews = [] } = useMyCrews();
+  const auth = useAuthState();
+  const { data: card } = usePlayerCard(auth.status === 'ready' ? auth.session.user.id : undefined);
+  const { width } = useWindowDimensions();
   const stat = (value: string, label: string, star?: boolean) => (
     <View style={{ flex: 1, padding: space.md, borderRadius: radii.md, backgroundColor: colors.surface2, gap: 2 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -24,6 +28,9 @@ export default function Profile() {
   );
 
   if (!profile) return <Loading />;
+  const positionsText = profile.positions
+    .map((p) => tr.auth.positions[POSITIONS.indexOf(p as (typeof POSITIONS)[number])])
+    .filter(Boolean).join(', ');
 
   return (
     <Screen bottomSpace={sizes.tabBar} style={{ gap: 18 }}>
@@ -31,31 +38,26 @@ export default function Profile() {
         <T v="h1">{tr.profile.title}</T>
         <IconButton icon="settings" label={tr.common.settings} onPress={() => router.push('/settings')} />
       </View>
+      {card ? (
+        <PlayerCard card={card} name={publicName(profile.firstName, profile.lastName)} initials={initials(profile.firstName, profile.lastName)}
+          photoUri={profile.photoPath ? avatarUrl(profile.photoPath) : null} width={Math.min(300, width - 2 * sizes.screenPad)} />
+      ) : null}
+      {card ? <T v="small" style={{ textAlign: 'center' }}>{card.raters ? tr.card.fromMates(card.raters) : tr.card.start}</T> : null}
       <Card style={{ borderRadius: radii.xl, padding: 18, gap: space.lg }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-            {profile.photoPath ? (
-              <Image source={{ uri: avatarUrl(profile.photoPath) }} style={{ width: 72, height: 72 }} accessibilityIgnoresInvertColors />
-            ) : (
-              <T style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 34, color: colors.onAccent, textAlign: 'center' }}>{initials(profile.firstName, profile.lastName)}</T>
-            )}
-          </View>
-          <View style={{ gap: 3, flex: 1 }}>
-            <T v="titleLg">{publicName(profile.firstName, profile.lastName)}</T>
-            <T v="small" style={{ fontSize: 14 }}>{tr.profile.inCity(tr.auth.positions[Math.max(0, POSITIONS.indexOf(profile.position as (typeof POSITIONS)[number]))], inTR(profile.city), profile.monthsSinceJoined)}</T>
-            {profile.favClub ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                <Icon name="heart" size={14} color={colors.accent} filled />
-                <T v="smallBold">{profile.favClub}</T>
-              </View>
-            ) : null}
-            {profile.verified ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                <Icon name="shield" size={14} color={colors.success} />
-                <T v="smallBold" color={colors.success}>{tr.profile.verified}</T>
-              </View>
-            ) : null}
-          </View>
+        <View style={{ gap: 3 }}>
+          <T v="small" style={{ fontSize: 14 }}>{tr.profile.inCity(positionsText, inTR(profile.city), profile.monthsSinceJoined)}</T>
+          {profile.favClub ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+              <Icon name="heart" size={14} color={colors.accent} filled />
+              <T v="smallBold">{profile.favClub}</T>
+            </View>
+          ) : null}
+          {profile.verified ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+              <Icon name="shield" size={14} color={colors.success} />
+              <T v="smallBold" color={colors.success}>{tr.profile.verified}</T>
+            </View>
+          ) : null}
         </View>
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           {stat(String(profile.matchesPlayed), tr.profile.matches)}

@@ -36,12 +36,12 @@ Screens: Splash → Welcome → PhoneEntry → OtpVerify → ProfileSetup → Pe
 
 - Phone number is the only login (sign-up and sign-in are the same flow). Turkish mobile numbers only in v1 (+90 5XX…).
 - One account per phone number. Phone number is never shown to other users.
-- OTP: 6 digits, resend after 60 s, voice-call fallback link. After 3 wrong codes → 10 min lockout (server-side).
-- Required at sign-up: KVKK Aydınlatma Metni acknowledgement + Terms acceptance (store `kvkk_accepted_at`, terms version).
+- OTP: 6 digits, "Kodu tekrar gönder" after 180 s (no voice-call fallback). After 3 wrong codes → 10 min lockout (server-side).
+- Required at sign-up: KVKK Aydınlatma Metni acknowledgement + Terms acceptance (store `kvkk_accepted_at`, terms version). The box starts ticked (product decision; confirm with a lawyer that a pre-ticked acknowledgement is acceptable).
 - Optional: commercial message consent (ETK / İYS). Store `marketing_consent` + timestamp. Default false.
-- ProfileSetup: first name, last name (shown as "Mert K."), city, position (Kaleci/Defans/Orta saha/Forvet), level (Yeni başladım/Orta/İddialıyım), gender (Kadın/Erkek/Belirtmek istemiyorum — used only for women-only matches), photo (optional at sign-up, required for Verified).
+- ProfileSetup: first name, last name (shown as "Mert K."), city, positions (Kaleci/Defans/Orta saha/Forvet — at least one, any number; the first picked is the primary, `profiles.positions`, 0033), level (Yeni başladım/Orta/İddialıyım), gender (Kadın/Erkek/Belirtmek istemiyorum — used only for women-only matches), photo (optional at sign-up, required for Verified).
 - Permissions screen asks for location and notifications, both skippable.
-- Account deletion is in Settings (App Store requirement). Deletion anonymises the profile, keeps payment rows for accounting.
+- Account deletion is in Settings (App Store requirement). Deletion anonymises the profile, keeps payment rows for accounting. An organizer with upcoming matches (open/booking/confirmed) must cancel them first (`has_upcoming_matches`); past matches stay, anonymised.
 
 ---
 
@@ -158,7 +158,7 @@ On OrganizerManage each player row has "Nakit al / Nakit alındı". Header: "6/1
 
 ### 7.3 Ratings
 - Open for 48 h after `played`. Only checked-in participants can rate other checked-in participants.
-- Per teammate: 1–5 stars (fair play). Optional skill sub-ratings (pas, şut, kondisyon, takım oyunu) — v1 shows overall only in the rating screen, profile shows averages when ≥ 3 ratings.
+- Per teammate: 1–5 stars (fair play). Optional skill ratings 1–5 for HIZ/ŞUT/PAS/DRİ/DEF/FİZ ("yeteneklerini puanla"); they move the player card (§7.5).
 - "Geldi / Gelmedi" toggle: raters can flag a no-show; ≥ 2 flags on someone who is also not checked in confirms `no_show`.
 
 ### 7.4 Repeat and crews
@@ -168,6 +168,8 @@ On OrganizerManage each player row has "Nakit al / Nakit alındı". Header: "6/1
 
 ### 7.5 Reliability shown on profile
 `reliability = checked_in / (checked_in + no_show + late_cancel)` over the last 20 reserved seats. Show "Yeni" until 3 data points. Also: matches played, fair-play average.
+
+**Player card** (FIFA-style, top of the profile; `player_card()`, 0033): six attributes HIZ ŞUT PAS DRİ DEF FİZ start from the signup level (Yeni başladım 55 / Orta 70 / İddialıyım 82) with a small nudge for the primary position (e.g. Orta saha PAS +6, Forvet ŞUT +6, Defans DEF +6). Each teammate skill rating (1–5 → 40/55/70/82/94) pulls the attribute; the starting value counts as 5 ratings. Overall = average of the six, 30–99. Rating-ring ratings (§9.2) don't count. Tier colour: bronze < 65 ≤ silver < 75 ≤ gold.
 
 ### 7.6 Favoriler (tab, replaced Ekipler)
 - Supported club ("Tuttuğun takım", `profiles.fav_club`), shown on the profile.

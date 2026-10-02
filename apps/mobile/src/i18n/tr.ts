@@ -19,7 +19,7 @@ export const tr = {
     marketing: 'Maç önerileri ve kampanyalar için ticari ileti almak istiyorum (isteğe bağlı).',
     sendCode: 'Kod gönder', otpTitle: 'Kodu gir', otpIntro: (phone: string) => `${phone} numarasına gönderdiğimiz 6 haneli kodu gir.`,
     changeNumber: 'Numarayı değiştir', otpA11y: 'Doğrulama kodu', resendIn: 'Kodu tekrar gönder:', resend: 'Kodu tekrar gönder',
-    voiceCall: 'SMS gelmedi mi? Sesli arama ile al', lockoutNote: 'Kod 3 kez yanlış girilirse güvenliğin için 10 dakika beklemen gerekir.',
+    lockoutNote: 'Kod 3 kez yanlış girilirse güvenliğin için 10 dakika beklemen gerekir.',
     verify: 'Doğrula', step: (n: number) => `Adım ${n}/3`,
     otpWrong: 'Kod hatalı. Tekrar dene.',
     otpLockedOut: 'Çok fazla yanlış deneme. Güvenliğin için 10 dakika sonra tekrar dene.',
@@ -28,7 +28,7 @@ export const tr = {
     profileSaveFailed: 'Profilin kaydedilemedi. Tekrar dene.', photoUploadFailed: 'Fotoğraf yüklenemedi. Başka bir fotoğraf dene ya da fotoğrafsız devam et.',
     profileTitle: 'Seni tanıyalım', addPhoto: 'Fotoğraf ekle', photoNote: 'Gerçek bir fotoğraf güven verir. Doğrulanmış rozeti için gerekli.',
     fullName: 'Ad soyad', fullNamePlaceholder: 'Adın ve soyadın', fullNameNote: 'Diğer oyuncular seni "Mert K." gibi görür.',
-    city: 'Şehir', citySearch: 'Şehir ara', position: 'Mevki', positions: ['Kaleci', 'Defans', 'Orta saha', 'Forvet'],
+    city: 'Şehir', citySearch: 'Şehir ara', position: 'Mevki', positionsHint: 'Oynadığın tüm mevkileri seç; ilk seçtiğin kartında görünür.', positions: ['Kaleci', 'Defans', 'Orta saha', 'Forvet'],
     level: 'Seviye', levels: ['Yeni başladım', 'Orta', 'İddialıyım'],
     gender: 'Cinsiyet', genders: ['Kadın', 'Erkek', 'Belirtmek istemiyorum'], genderNote: 'Sadece kadın maçlarına katılım için kullanılır.',
     permsTitle: 'Son bir adım', permsIntro: 'Bu izinler olmadan da kullanabilirsin ama maçları kaçırabilirsin.',
@@ -149,6 +149,8 @@ export const tr = {
     },
   },
   rate: {
+    rateSkills: (n: string) => `${n} · yeteneklerini puanla (isteğe bağlı)`,
+    skillA11y: (n: string, skill: string, v: number) => `${n}, ${skill}: ${v} / 5`,
     title: 'Maç nasıldı?', intro: 'Takım arkadaşlarını puanla. Sadece sahaya gelenler puan verebilir.', came: 'Geldi', noShow: 'Gelmedi',
     cantRate: 'Gelmediği için puanlanamaz', repeatTitle: 'Haftaya aynı saat?', repeatNote: 'Bu maçtaki oyunculara 24 saat öncelik verilir, sonra herkese açılır.',
     pitchTitle: (n: string) => `${n} sahası nasıldı?`, pitchStarA11y: (n: number) => `Sahaya ${n} yıldız`,
@@ -249,6 +251,13 @@ export const tr = {
       generic: 'Saat değiştirilemedi. Tekrar dene.',
     },
   },
+  card: {
+    attrs: { pace: 'HIZ', shooting: 'ŞUT', passing: 'PAS', dribbling: 'DRİ', defending: 'DEF', physical: 'FİZ' },
+    attrNames: { pace: 'Hız', shooting: 'Şut', passing: 'Pas', dribbling: 'Top sürme', defending: 'Savunma', physical: 'Fizik' },
+    positions: { goalkeeper: 'KL', defender: 'DF', midfielder: 'OS', forward: 'FV' } as Record<string, string>,
+    start: 'Başlangıç kartı · seviyene göre', fromMates: (n: number) => `${n} takım arkadaşının puanıyla`,
+    a11y: (name: string, ovr: number, pos: string, attrs: string) => `Oyuncu kartı: ${name}, genel ${ovr}, ${pos}. ${attrs}`,
+  },
   profile: {
     title: 'Profil', verified: 'Doğrulanmış oyuncu', inCity: (pos: string, cityIn: string, m: number) => `${pos} · ${cityIn} ${m} aydır`,
     matches: 'Maç', attendance: 'Katılım', fairPlay: 'Fair play',
@@ -262,6 +271,7 @@ export const tr = {
     deleteTitle: 'Hesabını silmek istiyor musun?',
     deleteBody: 'Profilin kalıcı olarak anonimleştirilir ve yaklaşan maçlardaki yerlerin iptal edilir. Ödeme kayıtların muhasebe için saklanır. Bu işlem geri alınamaz.',
     deleteConfirm: 'Hesabımı sil', deleteFailed: 'Hesap silinemedi. Tekrar dene.',
+    deleteHasMatches: 'Kurduğun yaklaşan maçlar var. Hesabını silmeden önce bu maçları iptal et (Maçlarım → Maçı yönet → Maçı iptal et).',
   },
   history: {
     title: 'Ödeme geçmişi', thisMonth: 'Bu ay ödenen', refunded: 'İade edilen', paid: 'Ödendi', refundedChip: 'İade edildi',

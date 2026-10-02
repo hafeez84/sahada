@@ -22,7 +22,6 @@ appId: app.sahada.mobile
 - tapOn: "5XX XXX XX XX"
 - inputText: ${PHONE}
 - tapOn: "Telefon numaran"
-- tapOn: "KVKK Aydınlatma Metni Kullanım Koşulları"
 - tapOn: "Kod gönder"
 - extendedWaitUntil:
     visible: "Kodu gir"

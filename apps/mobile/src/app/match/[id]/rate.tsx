@@ -6,7 +6,7 @@ import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, initials, publicName } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { useCreateCrewFromMatch, useMatch, useRatePitch, useRepeatMatch, useSubmitRatings } from '@/lib/queries';
+import { CARD_ATTRS, useCreateCrewFromMatch, useMatch, useRatePitch, useRepeatMatch, useSubmitRatings } from '@/lib/queries';
 import { useAuthState } from '@/lib/auth';
 
 export default function RateMatch() {
@@ -20,6 +20,9 @@ export default function RateMatch() {
   const createCrew = useCreateCrewFromMatch();
   const [stars, setStars] = useState<Record<string, number>>({});
   const [noShow, setNoShow] = useState<Record<string, boolean>>({});
+  // Optional skill ratings (1–5) per teammate; they move that player's card.
+  const [skills, setSkills] = useState<Record<string, Partial<Record<string, number>>>>({});
+  const [skillsOpen, setSkillsOpen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const ratePitch = useRatePitch();
   const [pitchStars, setPitchStars] = useState(0);
@@ -34,7 +37,8 @@ export default function RateMatch() {
     setError(null);
     const ratings = mates
       // submit_ratings matches ratee_id against participants.user_id, not the participant row id.
-      .map((p) => ({ rateeId: p.person.id, fairPlay: noShow[p.person.id] ? undefined : stars[p.person.id], showedUp: p.status === 'checked_in' && !noShow[p.person.id] }));
+      .map((p) => ({ rateeId: p.person.id, fairPlay: noShow[p.person.id] ? undefined : stars[p.person.id], showedUp: p.status === 'checked_in' && !noShow[p.person.id],
+        skills: noShow[p.person.id] ? undefined : skills[p.person.id] }));
     submitRatings.mutate(
       { matchId: m.id, ratings },
       {
@@ -92,7 +96,8 @@ export default function RateMatch() {
           const wasAbsent = p.status !== 'checked_in';
           const absent = wasAbsent || !!noShow[pid];
           return (
-            <Card key={pid} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: space.md }}>
+            <Card key={pid} style={{ paddingVertical: 10, paddingHorizontal: space.md, gap: space.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
               <Avatar text={initials(p.person.firstName, p.person.lastName)} tone={idx} />
               <View style={{ flex: 1, gap: 4 }}>
                 <T v="bodyBold">{name}</T>
@@ -118,6 +123,29 @@ export default function RateMatch() {
                 {!absent ? <Icon name="check" size={13} color={colors.success} strokeWidth={2.5} /> : null}
                 <T v="smallBold" color={absent ? colors.accent : colors.success}>{absent ? tr.rate.noShow : tr.rate.came}</T>
               </Pressable>
+            </View>
+            {absent ? null : skillsOpen === pid ? (
+              <View style={{ gap: 2 }}>
+                {CARD_ATTRS.map((a) => (
+                  <View key={a} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                    <T v="small" style={{ width: 84 }}>{tr.card.attrNames[a]}</T>
+                    {[1, 2, 3, 4, 5].map((n) => {
+                      const on = n <= (skills[pid]?.[a] ?? 0);
+                      return (
+                        <Pressable key={n} accessibilityRole="button" accessibilityLabel={tr.rate.skillA11y(name, tr.card.attrNames[a], n)}
+                          accessibilityState={{ selected: skills[pid]?.[a] === n }} hitSlop={6}
+                          onPress={() => setSkills((s) => ({ ...s, [pid]: { ...s[pid], [a]: n } }))}
+                          style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+                          <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: on ? colors.accent : 'transparent', borderWidth: 2, borderColor: on ? colors.accent : colors.borderStrong }} />
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <T v="smallBold" color={colors.accent} accessibilityRole="button" onPress={() => setSkillsOpen(pid)}>{tr.rate.rateSkills(name)}</T>
+            )}
             </Card>
           );
         })}
