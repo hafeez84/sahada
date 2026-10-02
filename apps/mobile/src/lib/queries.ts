@@ -140,17 +140,7 @@ async function functionError(error: unknown): Promise<string> {
   return (body as { error?: string } | null)?.error ?? 'generic';
 }
 
-/** "Saha ekle": SMS code to the pitch's phone (pitch-phone-otp Edge Function). */
-export function usePitchPhoneOtp() {
-  return useMutation({
-    mutationFn: async (input: { action: 'send' | 'check'; phone: string; code?: string }) => {
-      const { error } = await supabase.functions.invoke('pitch-phone-otp', { body: input });
-      if (error) throw new Error(await functionError(error));
-    },
-  });
-}
-
-/** "Saha ekle": add_pitch (0032) needs a phone verified by usePitchPhoneOtp in the last 30 min, unless the pitch is public. */
+/** "Saha ekle": add_pitch (0032/0034) needs a phone unless the pitch is public; admins call it before approving. */
 export function useAddPitch() {
   const queryClient = useQueryClient();
   return useMutation({

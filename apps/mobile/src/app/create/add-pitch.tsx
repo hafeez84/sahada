@@ -2,16 +2,13 @@ import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Field, Header, InfoRow, OtpInput, Screen, StickyBottomBar, Switch, T } from '@/components';
+import { Button, Field, Header, Screen, StickyBottomBar, Switch, T } from '@/components';
 import { LocationPicker } from '@/components/LocationPicker';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useMyLocation, type LatLng } from '@/lib/location';
-import { useAddPitch, useClaimPitch, useMyProfile, usePitchPhoneOtp } from '@/lib/queries';
+import { useAddPitch, useClaimPitch, useMyProfile } from '@/lib/queries';
 import { toE164 } from '@/lib/supabase';
-
-type OtpErr = keyof typeof tr.create.otpErrors;
-const otpError = (e: Error) => tr.create.otpErrors[e.message as OtpErr] ?? tr.create.otpErrors.generic;
 
 /** "Cadde No, Mahalle, İlçe" from a reverse-geocode hit; empty parts dropped. */
 const addressOf = (a: Location.LocationGeocodedAddress) =>
@@ -24,7 +21,6 @@ export default function AddPitch() {
   const { data: profile } = useMyProfile();
   const addPitch = useAddPitch();
   const claim = useClaimPitch();
-  const otp = usePitchPhoneOtp();
   const here = useMyLocation();
   const [name, setName] = useState('');
   const [district, setDistrict] = useState('');
@@ -36,18 +32,13 @@ export default function AddPitch() {
   const [finding, setFinding] = useState(false);
   const [phone, setPhone] = useState('');
   const [indoor, setIndoor] = useState(false);
-  // The phone the code was sent to / verified for; editing the number starts over.
-  const [sentTo, setSentTo] = useState<string>();
-  const [verified, setVerified] = useState<string>();
-  const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const at = pin ?? here;
   // People write landlines as 0422 …; the leading 0 is not part of the 10 digits.
   const phoneDigits = phone.replace(/\D/g, '').replace(/^0/, '');
   const e164 = phoneDigits.length === 10 ? `+${toE164(phoneDigits)}` : undefined;
-  const isVerified = !!e164 && verified === e164;
-  const codeSent = !!e164 && sentTo === e164 && !isVerified;
-  const valid = name.trim().length >= 3 && (isPublic || isVerified) && !!profile;
+  // Public pitches need no phone; others need one (admins call it before approving).
+  const valid = name.trim().length >= 3 && (isPublic || !!e164) && !!profile;
 
   // Moving the pin fills in the address (and district) unless the user typed their own.
   const movePin = (next: LatLng) => {
@@ -69,24 +60,9 @@ export default function AddPitch() {
     setPin({ lat: hits[0].latitude, lng: hits[0].longitude });
   };
 
-  const send = () => {
-    if (!e164) return;
-    setError(null);
-    setCode('');
-    otp.mutate({ action: 'send', phone: e164 }, { onSuccess: () => setSentTo(e164), onError: (e) => setError(otpError(e)) });
-  };
-  const check = (c = code) => {
-    if (!e164) return;
-    setError(null);
-    otp.mutate({ action: 'check', phone: e164, code: c }, { onSuccess: () => setVerified(e164), onError: (e) => setError(otpError(e)) });
-  };
-  // Like the sign-in code screen: the 6th digit submits.
-  const onCode = (v: string) => { setCode(v); if (v.length === 6) check(v); };
-
   const submit = () => {
     setError(null);
     addPitch.mutate(
-      // Public pitches have no phone to verify; others send the verified one.
       { name, district, address, phone: isPublic ? '' : e164!, indoor, isPublic, lat: at.lat, lng: at.lng },
       {
         onSuccess: (id) => {
@@ -97,7 +73,7 @@ export default function AddPitch() {
             onError: () => setError(tr.owner.claimFailed),
           });
         },
-        onError: (e) => setError(e.message.includes('phone_not_verified') ? tr.create.otpErrors.phone_not_verified : tr.create.addFailed),
+        onError: (e) => setError(e.message.includes('invalid_phone') ? tr.create.invalidPhone : tr.create.addFailed),
       },
     );
   };
@@ -119,24 +95,7 @@ export default function AddPitch() {
         <Button small variant="secondary" icon="search" label={tr.create.findAddress} disabled={address.trim().length < 5} loading={finding} onPress={findAddress} />
 
         {isPublic ? null : (
-          <>
-            <Field sectionLabel label={tr.create.addPhone} placeholder={tr.auth.phonePlaceholder} value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={13} />
-            {isVerified ? (
-              <InfoRow icon="check" color={colors.success}><T v="bodySemi" color={colors.success}>{tr.create.phoneVerified}</T></InfoRow>
-            ) : codeSent ? (
-              <>
-                <T v="small">{tr.create.codeSent}</T>
-                <OtpInput value={code} onChange={onCode} label={tr.create.codeA11y} />
-                <Button label={tr.create.verifyCode} disabled={code.length !== 6} loading={otp.isPending} onPress={() => check()} />
-                <T v="bodySemi" color={colors.textMuted} style={{ textAlign: 'center', textDecorationLine: 'underline' }} accessibilityRole="button" onPress={send}>{tr.create.resendCode}</T>
-              </>
-            ) : (
-              <>
-                <T v="small">{tr.create.phoneNeedsVerify}</T>
-                <Button variant="secondary" label={tr.create.sendCode} disabled={!e164} loading={otp.isPending} onPress={send} />
-              </>
-            )}
-          </>
+          <Field sectionLabel label={tr.create.addPhone} placeholder={tr.auth.phonePlaceholder} value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={13} />
         )}
         <Switch label={tr.explore.indoor} value={indoor} onValueChange={setIndoor} />
         <T v="small">{tr.create.notListed}</T>

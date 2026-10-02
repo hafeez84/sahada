@@ -58,7 +58,7 @@ local)
     {\"source\":\"overture\",\"source_ref\":\"e2e-3\",\"name\":\"Final Hali Saha\",\"city\":\"Malatya\",\"district\":\"Yeşilyurt\",\"lat\":38.353,\"lng\":38.2909,\"indoor\":false,\"confidence\":1}
   ]'::jsonb);" >/dev/null
   run $F/pitch_picker.yaml
-  [ "$(sql "select phone || '/' || (phone_verified_at is not null)::text || '/' || status from pitches where name = 'Test Kapalı Halı Saha';" | tr -d ' ')" = "+904223334455/true/pending" ] || { echo 'added pitch not pending with a verified phone'; exit 1; }
+  [ "$(sql "select phone || '/' || (phone_verified_at is not null)::text || '/' || status from pitches where name = 'Test Kapalı Halı Saha';" | tr -d ' ')" = "+904223334455/false/pending" ] || { echo 'added pitch not pending with its (unverified) phone'; exit 1; }
   # Owners: Onur claims Kuzey Park, Emre (admin) approves, Onur names fields and hosts on "B".
   sql "update profiles set is_admin = true where id = '11111111-1111-4111-8111-000000000001';"
   login 5320000004 123456
