@@ -2,7 +2,7 @@
 -- to the user's phones through the Expo push service, plus the time-based triggers (1 h before,
 -- check-in open) and "1 seat left" for the favorites audience.
 
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions;
 
 -- ---------------------------------------------------------------- preferences (Ayarlar)
 -- Reminders: match_soon, checkin_open. Nearby: fav_match, seat_left. Everything else about my own

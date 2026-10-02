@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -9,7 +9,7 @@ import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayLabel, formatDayTime, formatLongDate, formatTRY, initials, istanbulDateAt, publicName, timeRange } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { useCheckinCode, useMatch, useOrganizerCancelMatch, useRescheduleMatch, useSetCashCollected } from '@/lib/queries';
+import { useCheckinCode, useMatch, useMatchPhones, useOrganizerCancelMatch, useRescheduleMatch, useSetCashCollected } from '@/lib/queries';
 import { useAuthState } from '@/lib/auth';
 
 export default function OrganizerManage() {
@@ -20,6 +20,8 @@ export default function OrganizerManage() {
   const auth = useAuthState();
   const { data: m } = useMatch(id, loc);
   const { data: checkinCode } = useCheckinCode(id);
+  // Only the organizer gets these (match_phones, 0037): call a player who is late or missing.
+  const { data: phones } = useMatchPhones(id, true);
   const setCashCollected = useSetCashCollected();
   const organizerCancelMatch = useOrganizerCancelMatch();
   const [now, setNow] = useState(Date.now());
@@ -82,6 +84,10 @@ export default function OrganizerManage() {
               <Avatar text={initials(p.person.firstName, p.person.lastName)} size={34} tone={i} />
               <T v="bodySemi" style={{ flex: 1 }} numberOfLines={1}>{name}</T>
               {p.status === 'checked_in' ? <StatusChip label={tr.manage.arrived} /> : <T v="small">{tr.manage.waiting}</T>}
+              {phones?.[p.person.id] ? (
+                <IconButton icon="phone" label={tr.manage.callA11y(publicName(p.person.firstName, p.person.lastName))}
+                  onPress={() => Linking.openURL(`tel:${phones[p.person.id]}`)} />
+              ) : null}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`${publicName(p.person.firstName, p.person.lastName)}: ${took ? tr.manage.cashTaken : tr.manage.takeCash}`}

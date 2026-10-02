@@ -128,8 +128,8 @@ export const tr = {
   chat: {
     title: 'Maç sohbeti', open: 'Maç sohbeti', placeholder: 'Mesaj yaz', send: 'Gönder',
     empty: 'Henüz mesaj yok. İlk mesajı sen yaz.', you: 'Sen', leftPlayer: 'Ayrılan oyuncu',
-    reportHint: 'Bildirmek için basılı tut',
-    errors: { account_on_hold: 'Hesabın incelemede, şimdilik mesaj gönderemezsin.', rate_limited: 'Çok hızlı yazıyorsun. Biraz bekle.', match_cancelled: 'Maç iptal edildi, sohbet kapandı.', generic: 'Mesaj gönderilemedi. Tekrar dene.' },
+    reportHint: 'Bildirmek için basılı tut', addPhoto: 'Fotoğraf gönder', photo: 'Fotoğraf', photoOpen: 'Fotoğrafı büyüt', photoClose: 'Kapat',
+    errors: { account_on_hold: 'Hesabın incelemede, şimdilik mesaj gönderemezsin.', rate_limited: 'Çok hızlı yazıyorsun. Biraz bekle.', match_cancelled: 'Maç iptal edildi, sohbet kapandı.', invalid_image: 'Fotoğraf gönderilemedi. Tekrar dene.', generic: 'Mesaj gönderilemedi. Tekrar dene.' },
   },
   crews: {
     title: 'Ekipler', newCrew: 'Yeni ekip', intro: 'Birlikte oynadığın kişileri ekip olarak kaydet, haftalık maçı tek dokunuşla kur.',
@@ -227,7 +227,7 @@ export const tr = {
   manage: {
     title: 'Maçı yönet', code: 'Check-in kodu', codeBody: 'Oyuncular sahada bu kodu okutarak giriş yapar.', refreshIn: (s: string) => `${s} sonra yenilenir`,
     pitchFee: 'Saha payı', cashCount: (a: number, b: number, x: string, y: string) => `${a}/${b} nakit alındı · ${x} / ${y}`,
-    arrived: 'Geldi', waiting: 'Bekleniyor', cashTaken: 'Nakit alındı', takeCash: 'Nakit al', you: '(sen)', options: (n: string) => `${n} için seçenekler`,
+    arrived: 'Geldi', waiting: 'Bekleniyor', cashTaken: 'Nakit alındı', takeCash: 'Nakit al', you: '(sen)', options: (n: string) => `${n} için seçenekler`, callA11y: (n: string) => `${n} adlı oyuncuyu ara`,
     cancelMatch: 'Maçı iptal et', bookingNeeded: 'Sahayı ayırt', codeA11y: (c: string) => `Kod: ${c.split('').join(' ')}`,
     cancelTitle: 'Maç iptal edilsin mi?', cancelBody: 'Katılan herkese bildirim gider. Bu işlem geri alınamaz.',
     cancelKeep: 'Vazgeç', cancelFailed: 'Maç iptal edilemedi. Tekrar dene.',

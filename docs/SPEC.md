@@ -35,7 +35,7 @@ Launch city: Malatya. Language: Turkish. Currency: TRY.
 Screens: Splash → Welcome → PhoneEntry → OtpVerify → ProfileSetup → Permissions → Explore.
 
 - Phone number is the only login (sign-up and sign-in are the same flow). Turkish mobile numbers only in v1 (+90 5XX…).
-- One account per phone number. Phone number is never shown to other users.
+- One account per phone number. Phone number is never shown to other users, with one exception: the organizer of a match sees the numbers of the players holding a seat in it, to call them (OrganizerManage, `match_phones`, 0037). The KVKK Aydınlatma Metni must say so.
 - OTP: 6 digits, "Kodu tekrar gönder" after 180 s (no voice-call fallback). After 3 wrong codes → 10 min lockout (server-side).
 - Required at sign-up: KVKK Aydınlatma Metni acknowledgement + Terms acceptance (store `kvkk_accepted_at`, terms version). The box starts ticked (product decision; confirm with a lawyer that a pre-ticked acknowledgement is acceptable).
 - Optional: commercial message consent (ETK / İYS). Store `marketing_consent` + timestamp. Default false.
@@ -181,6 +181,7 @@ On OrganizerManage each player row has "Nakit al / Nakit alındı". Header: "6/1
 - Each match has a group chat. Members: the organizer and everyone holding a seat (held/reserved/checked-in). Leaving the match removes access.
 - Members see all earlier messages and new ones live. Messages are 1–1000 chars, max 20 per minute per user, written via `send_match_message`; no chat in a cancelled match.
 - Messages from users I blocked are hidden from me.
+- Photos (0037): one per message, optional caption. The app shrinks them before upload (longest side 1600 px, WebP 0.7 — typically 100–350 KB) and stores them in the private `chat` bucket under `<match>/<user>/`; only that match's chat members can read them (short-lived signed links).
 
 ---
 

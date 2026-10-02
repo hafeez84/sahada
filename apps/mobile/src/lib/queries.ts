@@ -856,10 +856,10 @@ export function useSetFavClub() {
 }
 
 // ---------------------------------------------------------------- match chat (0026)
-export interface ChatMessage { id: string; userId: string; body: string; createdAt: Date }
+export interface ChatMessage { id: string; userId: string; body: string; createdAt: Date; imagePath: string | null }
 
-const parseMessage = (r: { id: string; user_id: string; body: string; created_at: string }): ChatMessage =>
-  ({ id: r.id, userId: r.user_id, body: r.body, createdAt: new Date(r.created_at) });
+const parseMessage = (r: { id: string; user_id: string; body: string; created_at: string; image_path: string | null }): ChatMessage =>
+  ({ id: r.id, userId: r.user_id, body: r.body, createdAt: new Date(r.created_at), imagePath: r.image_path ?? null });
 
 /** Match chat, oldest first, live: new rows arrive over realtime (RLS decides who receives them). */
 export function useMatchMessages(matchId: string | undefined) {
@@ -879,7 +879,7 @@ export function useMatchMessages(matchId: string | undefined) {
   return useQuery({
     queryKey: ['chat', matchId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('match_messages').select('id, user_id, body, created_at')
+      const { data, error } = await supabase.from('match_messages').select('id, user_id, body, created_at, image_path')
         .eq('match_id', matchId!).order('created_at', { ascending: true }).limit(500);
       if (error) throw error;
       return (data as Parameters<typeof parseMessage>[0][]).map(parseMessage);
@@ -891,12 +891,58 @@ export function useMatchMessages(matchId: string | undefined) {
 export function useSendMessage() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { matchId: string; body: string }) => {
-      const { error } = await supabase.rpc('send_match_message', { p_match_id: input.matchId, p_body: input.body });
+    mutationFn: async (input: { matchId: string; body: string; imagePath?: string }) => {
+      const { error } = await supabase.rpc('send_match_message', { p_match_id: input.matchId, p_body: input.body, p_image_path: input.imagePath ?? null });
       if (error) throw error;
     },
     // Realtime normally delivers it first; refetch covers a dropped socket.
     onSuccess: (_d, input) => queryClient.invalidateQueries({ queryKey: ['chat', input.matchId] }),
+  });
+}
+
+/**
+ * A chat photo, shrunk before upload: longest side 1600 px (sharper than a phone screen needs) and
+ * WebP at 0.7 — typically 150–350 KB instead of several MB, with no visible loss on a phone.
+ * Stored privately under <match>/<me>/ (only that match's chat can read it, 0037).
+ */
+export async function uploadChatPhoto(matchId: string, uri: string, width: number, height: number): Promise<string> {
+  const { manipulateAsync, SaveFormat } = await import('expo-image-manipulator');
+  const long = Math.max(width, height);
+  const resize = long > 1600 ? [{ resize: width >= height ? { width: 1600 } : { height: 1600 } }] : [];
+  const out = await manipulateAsync(uri, resize, { compress: 0.7, format: SaveFormat.WEBP });
+  const bytes = new Uint8Array(await (await fetch(out.uri)).arrayBuffer());
+  const path = `${matchId}/${await myUserId()}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
+  const { error } = await supabase.storage.from('chat').upload(path, bytes, { contentType: 'image/webp' });
+  if (error) throw new Error('invalid_image');
+  return path;
+}
+
+/** Short-lived links for the chat's photos (private bucket). */
+export function useChatPhotoUrls(paths: string[]) {
+  const key = [...new Set(paths)].sort();
+  return useQuery({
+    queryKey: ['chat-photos', key],
+    queryFn: async () => {
+      const { data, error } = await supabase.storage.from('chat').createSignedUrls(key, 3600);
+      if (error) throw error;
+      return new Map(data.filter((d) => d.signedUrl).map((d) => [d.path!, d.signedUrl]));
+    },
+    enabled: key.length > 0,
+    staleTime: 30 * 60_000,
+    placeholderData: (prev) => prev,
+  });
+}
+
+/** Organizer only: the players' numbers to call them (match_phones, 0037). */
+export function useMatchPhones(matchId: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ['match-phones', matchId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('match_phones', { p_match_id: matchId });
+      if (error) throw error;
+      return data as Record<string, string>;
+    },
+    enabled: !!matchId && enabled,
   });
 }
 
