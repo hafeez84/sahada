@@ -426,17 +426,22 @@ export interface RatingInput {
   rateeId: string;
   fairPlay?: number;
   showedUp: boolean;
+  /** Optional 1–5 per card attribute (pace, shooting, …). */
+  skills?: Partial<Record<string, number>>;
 }
 
 export function useSubmitRatings() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: { matchId: string; ratings: RatingInput[] }) => {
-      const payload = input.ratings.map((r) => ({ ratee_id: r.rateeId, fair_play: r.fairPlay ?? null, showed_up: r.showedUp }));
+      const payload = input.ratings.map((r) => ({ ratee_id: r.rateeId, fair_play: r.fairPlay ?? null, showed_up: r.showedUp, skills: r.skills ?? {} }));
       const { error } = await supabase.rpc('submit_ratings', { p_match_id: input.matchId, p_ratings: payload });
       if (error) throw error;
     },
-    onSuccess: (_data, input) => queryClient.invalidateQueries({ queryKey: ['match', input.matchId] }),
+    onSuccess: (_data, input) => {
+      queryClient.invalidateQueries({ queryKey: ['match', input.matchId] });
+      queryClient.invalidateQueries({ queryKey: ['player-card'] });
+    },
   });
 }
 
@@ -490,6 +495,8 @@ export interface MyProfile {
   monthsSinceJoined: number;
   /** Supported football club (Favoriler), null until picked. */
   favClub: string | null;
+  /** Every position picked at signup, the primary first. */
+  positions: string[];
 }
 
 /** The signed-in user's own profile row. RLS (profiles_self_read) already scopes this. */
@@ -500,7 +507,7 @@ export function useMyProfile() {
       const { data, error } = await supabase.from('profiles').select('*').single();
       if (error) throw error;
       const row = data as {
-        first_name: string; last_name: string; city: string; trust: string; fav_club: string | null; position: string; level: string; gender: string; marketing_consent: boolean; is_admin: boolean; photo_path: string | null;
+        first_name: string; last_name: string; city: string; trust: string; fav_club: string | null; positions: string[]; position: string; level: string; gender: string; marketing_consent: boolean; is_admin: boolean; photo_path: string | null;
         matches_played: number; reliability: number | null; fair_play_avg: number | null; created_at: string;
       };
       return {
@@ -518,6 +525,7 @@ export function useMyProfile() {
         reliabilityPct: row.reliability == null ? null : Math.round(row.reliability * 100),
         fairPlayAvg: row.fair_play_avg,
         favClub: row.fav_club,
+        positions: row.positions ?? [],
         monthsSinceJoined: Math.max(0, Math.floor((Date.now() - new Date(row.created_at).getTime()) / (30 * 24 * 3600_000))),
       };
     },
@@ -886,5 +894,23 @@ export function usePublicNames(ids: string[]) {
       return new Map((data as { id: string; first_name: string; last_initial: string }[]).map((p) => [p.id, `${p.first_name} ${p.last_initial}`]));
     },
     enabled: key.length > 0,
+  });
+}
+
+// ---------------------------------------------------------------- player card (0033)
+export const CARD_ATTRS = ['pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical'] as const;
+export type CardAttr = (typeof CARD_ATTRS)[number];
+export interface PlayerCardData { overall: number; position: string | null; attrs: Record<CardAttr, number>; raters: number }
+
+/** The FIFA-style card: start from the signup level, moved by teammates' skill ratings. */
+export function usePlayerCard(userId: string | undefined) {
+  return useQuery({
+    queryKey: ['player-card', userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('player_card', { p_user: userId });
+      if (error) throw error;
+      return data as PlayerCardData | null;
+    },
+    enabled: !!userId,
   });
 }

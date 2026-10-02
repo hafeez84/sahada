@@ -53,7 +53,7 @@ export default function Settings() {
         style: 'destructive',
         onPress: async () => {
           const { error } = await supabase.rpc('delete_account');
-          if (error) { Alert.alert(tr.settings.deleteFailed); return; }
+          if (error) { Alert.alert(error.message.includes('has_upcoming_matches') ? tr.settings.deleteHasMatches : tr.settings.deleteFailed); return; }
           // The auth user is gone, so a server sign-out fails; clear the stored session locally.
           await supabase.auth.signOut({ scope: 'local' });
           router.replace('/welcome');

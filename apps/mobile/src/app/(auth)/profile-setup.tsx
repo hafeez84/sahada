@@ -18,7 +18,8 @@ export default function ProfileSetup() {
   const editing = edit === '1';
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
-  const [position, setPosition] = useState(2);
+  // Indices into POSITIONS, in the order picked; the first is the primary (shown on the card).
+  const [positions, setPositions] = useState<number[]>([2]);
   const [level, setLevel] = useState(1);
   const [gender, setGender] = useState(1);
   const [photo, setPhoto] = useState<string | null>(null);
@@ -30,13 +31,14 @@ export default function ProfileSetup() {
 
   useEffect(() => {
     if (!editing) return;
-    supabase.from('profiles').select('first_name, last_name, city, position, level, gender, photo_path').single().then(({ data }) => {
+    supabase.from('profiles').select('first_name, last_name, city, positions, level, gender, photo_path').single().then(({ data }) => {
       if (!data) return;
       if (data.photo_path) setPhoto(avatarUrl(data.photo_path));
       cityTouched.current = true;
       setName(`${data.first_name} ${data.last_name}`);
       setCity(data.city);
-      setPosition(Math.max(0, POSITIONS.indexOf(data.position)));
+      const picked = (data.positions as string[]).map((p) => POSITIONS.indexOf(p as (typeof POSITIONS)[number])).filter((i) => i >= 0);
+      if (picked.length) setPositions(picked);
       setLevel(Math.max(0, LEVELS.indexOf(data.level)));
       setGender(Math.max(0, GENDERS.indexOf(data.gender)));
     });
@@ -62,7 +64,9 @@ export default function ProfileSetup() {
   // "Mert Kaya" -> first "Mert", last "Kaya"; everything after the first space is the surname.
   const [firstName, ...rest] = name.trim().split(/\s+/);
   const lastName = rest.join(' ');
-  const valid = !!firstName && !!lastName;
+  const valid = !!firstName && !!lastName && positions.length > 0;
+  const togglePosition = (i: number) => setPositions((cur) => (cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i]));
+  const positionValues = positions.map((i) => POSITIONS[i]);
 
   const pickPhoto = async () => {
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.5, base64: true });
@@ -90,7 +94,7 @@ export default function ProfileSetup() {
     }
 
     if (editing) {
-      const fields = { first_name: firstName, last_name: lastName, city, position: POSITIONS[position], level: LEVELS[level], gender: GENDERS[gender] };
+      const fields = { first_name: firstName, last_name: lastName, city, positions: positionValues, level: LEVELS[level], gender: GENDERS[gender] };
       const { error: updError } = await supabase.from('profiles').update(photoPath ? { ...fields, photo_path: photoPath } : fields).eq('id', userId);
       setBusy(false);
       if (updError) { setError(tr.auth.profileSaveFailed); return; }
@@ -104,7 +108,7 @@ export default function ProfileSetup() {
       first_name: firstName,
       last_name: lastName,
       city,
-      position: POSITIONS[position],
+      positions: positionValues,
       level: LEVELS[level],
       gender: GENDERS[gender],
       photo_path: photoPath,
@@ -139,7 +143,8 @@ export default function ProfileSetup() {
         </Stack>
         <Stack gap={6}>
           <T v="label">{tr.auth.position}</T>
-          <ChipRow wrap>{tr.auth.positions.map((p, i) => <Chip key={p} label={p} selected={i === position} onPress={() => setPosition(i)} />)}</ChipRow>
+          <T v="small">{tr.auth.positionsHint}</T>
+          <ChipRow wrap>{tr.auth.positions.map((p, i) => <Chip key={p} label={p} selected={positions.includes(i)} onPress={() => togglePosition(i)} />)}</ChipRow>
         </Stack>
         <Stack gap={6}>
           <T v="label">{tr.auth.level}</T>

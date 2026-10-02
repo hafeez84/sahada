@@ -19,3 +19,4 @@ export * from './MatchCard';
 export * from './OtpInput';
 export * from './StepIndicator';
 export * from './GoalLoader';
+export * from './PlayerCard';

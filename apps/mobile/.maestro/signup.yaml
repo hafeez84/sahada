@@ -14,6 +14,7 @@ appId: app.sahada.mobile
 - extendedWaitUntil:
     visible: "Şehir: Malatya"
     timeout: 15000
+# Positions are multi-select (Orta saha is preselected): add Kaleci.
 - tapOn: "Kaleci"
 - runFlow: dismiss_banner.yaml
 - tapOn: "Devam"
@@ -25,5 +26,7 @@ appId: app.sahada.mobile
     visible: "Yakındaki maçlar"
     timeout: 20000
 - tapOn: "Profil"
-- assertVisible: "Test O."
-- assertVisible: "Kaleci · Malatya'da 0 aydır"
+- assertVisible: "Orta saha, Kaleci · Malatya'da 0 aydır"
+# FIFA-style card from the level picked at signup (Orta → 70s), before any teammate rates.
+- assertVisible: "Oyuncu kartı: Test O\\., genel \\d+, OS\\..*"
+- assertVisible: "Başlangıç kartı · seviyene göre"

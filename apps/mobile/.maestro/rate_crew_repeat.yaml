@@ -14,6 +14,9 @@ appId: app.sahada.mobile
 - tapOn: "Sahaya 4 yıldız"
 - tapOn: "Bilgiler doğruydu"
 - tapOn: "Burak Y. için 5 yıldız"
+# Optional skills move his player card.
+- tapOn: "Burak Y\\. · yeteneklerini puanla.*"
+- tapOn: "Burak Y\\., Pas: 5 / 5"
 - tapOn: "Puanları gönder"
 - extendedWaitUntil:
     visible: "Profil"
