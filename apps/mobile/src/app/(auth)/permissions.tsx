@@ -38,6 +38,11 @@ export default function Permissions() {
       const Notifications = await import('expo-notifications');
       const { status } = await Notifications.requestPermissionsAsync();
       setNotif(status === 'granted');
+      // The profile exists by now (this screen follows profile setup).
+      if (status === 'granted') {
+        const [{ registerDevice }, { registerPush }] = await Promise.all([import('@/lib/device'), import('@/lib/push')]);
+        await registerDevice().then(registerPush).catch(() => {});
+      }
     } catch {
       setNotif(false);
     }

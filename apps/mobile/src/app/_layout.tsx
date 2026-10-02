@@ -16,6 +16,7 @@ import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700
 import { colors, setScheme } from '@/theme/tokens';
 import { useAuthState } from '@/lib/auth';
 import { registerDevice } from '@/lib/device';
+import { registerPush, usePushTaps } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 
 SplashScreen.preventAutoHideAsync();
@@ -57,10 +58,12 @@ export default function RootLayout() {
     }
   }, [navReady, auth.status, segments, router]);
 
-  // Once per launch with a finished profile (register_device needs one).
+  // Once per launch with a finished profile (register_device needs one); the push token goes on
+  // that device row.
   useEffect(() => {
-    if (auth.status === 'ready') registerDevice().catch(() => {});
+    if (auth.status === 'ready') registerDevice().then(registerPush).catch(() => {});
   }, [auth.status]);
+  usePushTaps();
 
   if (!loaded && !error) return null;
 

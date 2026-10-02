@@ -304,18 +304,24 @@ const NOTIFICATION_KIND = {
   rate_prompt: 'rating',
   match_rescheduled: 'rescheduled',
   fav_match: 'favorite',
+  seat_left: 'spot',
+  match_soon: 'reminder',
+  checkin_open: 'reminder',
   account_hold: 'account',
   account_banned: 'account',
   account_cleared: 'account',
 } as const;
 
-const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (matchId: string) => string>> = {
+export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (matchId: string) => string>> = {
   match_confirmed: (id) => `/match/${id}`,
   booking_window: (id) => `/match/${id}/booking`,
   match_cancelled: (id) => `/match/${id}`,
   rate_prompt: (id) => `/match/${id}/rate`,
   match_rescheduled: (id) => `/match/${id}`,
   fav_match: (id) => `/match/${id}`,
+  seat_left: (id) => `/match/${id}`,
+  match_soon: (id) => `/match/${id}`,
+  checkin_open: (id) => `/match/${id}/checkin`,
 };
 
 function parseNotification(row: {
@@ -487,6 +493,9 @@ export interface MyProfile {
   favClub: string | null;
   /** Every position picked at signup, the primary first. */
   positions: string[];
+  /** Push for match reminders (1 h before, check-in open) / favorites (new match, 1 seat left). */
+  pushReminders: boolean;
+  pushNearby: boolean;
 }
 
 /** The signed-in user's own profile row. RLS (profiles_self_read) already scopes this. */
@@ -499,6 +508,7 @@ export function useMyProfile() {
       const row = data as {
         first_name: string; last_name: string; city: string; trust: string; fav_club: string | null; positions: string[]; position: string; level: string; gender: string; marketing_consent: boolean; is_admin: boolean; photo_path: string | null;
         matches_played: number; reliability: number | null; fair_play_avg: number | null; created_at: string;
+        push_reminders: boolean; push_nearby: boolean;
       };
       return {
         firstName: row.first_name,
@@ -516,6 +526,8 @@ export function useMyProfile() {
         fairPlayAvg: row.fair_play_avg,
         favClub: row.fav_club,
         positions: row.positions ?? [],
+        pushReminders: row.push_reminders,
+        pushNearby: row.push_nearby,
         monthsSinceJoined: Math.max(0, Math.floor((Date.now() - new Date(row.created_at).getTime()) / (30 * 24 * 3600_000))),
       };
     },
@@ -813,6 +825,21 @@ export function useToggleFavoriteCrew() {
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['fav-crews'] }),
+  });
+}
+
+/** Ayarlar → Bildirimler: the server skips those pushes (the in-app list still gets them). */
+export function useSetPushPrefs() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (prefs: { reminders?: boolean; nearby?: boolean }) => {
+      const userId = await myUserId();
+      const { error } = await supabase.from('profiles')
+        .update({ ...(prefs.reminders === undefined ? {} : { push_reminders: prefs.reminders }), ...(prefs.nearby === undefined ? {} : { push_nearby: prefs.nearby }) })
+        .eq('id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['my-profile'] }),
   });
 }
 

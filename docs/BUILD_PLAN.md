@@ -139,7 +139,7 @@ Read docs/SPEC.md §5.3, §5.4, §10 and screens (design/screens/*.png) BookingW
 1. Complete run_lifecycle() and run_lifecycle_for_match(match_id) per the state machine table in SPEC §5.3 (sketch exists in 0001_init.sql). Schedule run_lifecycle every 5 minutes with pg_cron (migration 0002). DONE.
 2. confirm_booking(match_id, booked_name) and organizer_cancel_match(match_id, reason) RPCs. DONE.
 3. BookingWindow screen with countdown to booking_deadline, tel: link to pitch phone, confirm form. DONE.
-4. Push notifications: register Expo push tokens in devices table; notifications table + Edge Function notify that sends via Expo push API; enqueue notifications from the lifecycle functions for every trigger in SPEC §10. Notifications screen with read state. Deep links from pushes open the right screen. TODO — the in-app Notifications screen reads real rows already (phase-5a), but nothing sends an actual push yet, and the two purely time-based triggers ("1 hour before", "1 seat left") aren't wired (they need a periodic scan, not a state transition — natural to build alongside real delivery so both are tested together). Needs a real device to verify, which ate a lot of this project's session time to get working at all — budget for that.
+4. Push notifications: register Expo push tokens in devices table; notifications table + Edge Function notify that sends via Expo push API; enqueue notifications from the lifecycle functions for every trigger in SPEC §10. Notifications screen with read state. Deep links from pushes open the right screen. DONE in code (0036, 2026-10-02): Expo push tokens on the devices row (`set_push_token`), sent from Postgres by pg_net on every notifications insert (no Edge Function needed), prefs on the profile, 1 h before / check-in open (cron) and 1 seat left (trigger). Real delivery needs the Apple Developer Program + EAS push key — see Open to-dos.
 5. MyMatches with Yaklaşan/Geçmiş and status chips. DONE.
 6. pgTAP tests covering EVERY row of the state machine table, using a fake clock (pass now() as a parameter to the lifecycle functions for testability). DONE — supabase/tests/lifecycle_test.sql, one assertion per row.
 Plan first.
@@ -301,6 +301,7 @@ Acceptance
 - FIFA-style player card on Profil from the signup level + teammates' optional skill ratings; multiple positions; KVKK box pre-ticked; OTP resend after 180 s, no voice call; organizers cancel upcoming matches before deleting the account (0033).
 
 ## Open to-dos
+- [ ] **Push on real phones** (code done, 0036). You: Apple Developer Program (individual) + free Expo account (`! npx eas-cli login`). Then: `eas init` (projectId in app.json), `eas credentials` (APNs key), `npx expo prebuild -p ios` (adds the push entitlement — only after enrollment, a free team can't sign it), apply 0036 to hosted, rebuild, install, test on Sup + iPhone eh.
 - [x] **OTP on Twilio Verify** (2026-10-02; Vonage's upgrade cost €200). Sign-in SMS through Supabase Auth → Twilio Verify, Turkish wording, Email/anonymous sign-ins off, SMS rate limit raised. The "Saha ekle" pitch-phone SMS was dropped instead of moved (0034/0035); Vonage keys deleted.
   - [ ] Delete the retired `pitch-phone-otp` stub (410) and its `TWILIO_*` Edge Function secrets from the dashboard.
 
