@@ -11,10 +11,11 @@ const REASONS = ['no_show', 'fake_match_fraud', 'asked_money_iban', 'abusive', '
 
 export default function ReportUser() {
   const router = useRouter();
-  const { userId } = useLocalSearchParams<{ userId: string }>();
+  // From match chat: matchId + the reported message, quoted into the details.
+  const { userId, matchId, quote } = useLocalSearchParams<{ userId: string; matchId?: string; quote?: string }>();
   const [name, setName] = useState('');
   const [reason, setReason] = useState(0);
-  const [details, setDetails] = useState('');
+  const [details, setDetails] = useState(quote ? `“${quote}”` : '');
   const [block, setBlock] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -25,12 +26,12 @@ export default function ReportUser() {
 
   const submit = async () => {
     setBusy(true);
-    const { error } = await supabase.rpc('report_user', { p_reported: userId, p_reason: REASONS[reason], p_details: details });
+    const { error } = await supabase.rpc('report_user', { p_reported: userId, p_reason: REASONS[reason], p_details: details, p_match_id: matchId ?? null });
     const blockError = !error && block
       ? (await supabase.from('blocks').upsert({ blocked_id: userId, blocker_id: (await supabase.auth.getUser()).data.user?.id }, { ignoreDuplicates: true })).error
       : null;
     setBusy(false);
-    if (error || blockError) { Alert.alert(tr.report.failed); return; }
+    if (error || blockError) { Alert.alert(error?.message.includes('report_limit') ? tr.report.limit : tr.report.failed); return; }
     Alert.alert(tr.report.sent);
     router.back();
   };

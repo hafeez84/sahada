@@ -38,6 +38,9 @@ export default function MatchChat() {
     });
   };
 
+  const report = (msg: ChatMessage) =>
+    router.push({ pathname: '/report/[userId]', params: { userId: msg.userId, matchId: m.id, quote: msg.body.slice(0, 300) } });
+
   const bubble = ({ item, index }: { item: ChatMessage; index: number }) => {
     const mine = item.userId === myId;
     // Newest first (inverted list): show the name only above the first of a run by the same person.
@@ -46,10 +49,17 @@ export default function MatchChat() {
     return (
       <View style={[styles.row, mine && { alignItems: 'flex-end' }]}>
         {showName ? <T v="smallBold" style={{ marginLeft: space.sm }}>{names?.get(item.userId) ?? tr.chat.leftPlayer}</T> : null}
-        <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
+        <Pressable
+          disabled={mine}
+          accessibilityRole="text"
+          accessibilityHint={mine ? undefined : tr.chat.reportHint}
+          onLongPress={() => report(item)}
+          accessibilityActions={mine ? undefined : [{ name: 'report', label: tr.report.submit }]}
+          onAccessibilityAction={() => report(item)}
+          style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
           <T v="body" color={mine ? colors.onAccent : colors.text}>{item.body}</T>
           <T v="small" color={mine ? colors.onAccent : colors.textMuted} style={{ fontSize: 11, alignSelf: 'flex-end' }}>{formatTime(item.createdAt)}</T>
-        </View>
+        </Pressable>
       </View>
     );
   };

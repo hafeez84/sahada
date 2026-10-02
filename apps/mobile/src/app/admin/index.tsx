@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Card, Header, Screen, Segmented, T } from '@/components';
+import { Button, Card, Header, Screen, Segmented, StatusChip, T } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useAdminAction, useAdminCoverage, useAdminQueue, useMyProfile } from '@/lib/queries';
@@ -25,6 +25,8 @@ function CallButtons({ numbers }: { numbers: [label: string, phone: string | nul
 }
 
 const REASON_INDEX = { closed: 0, wrong_location: 1, wrong_phone: 2, not_a_pitch: 3, duplicate: 4, other: 5 } as const;
+// Index-aligned with tr.report.reasons (same order as the report sheet).
+const USER_REASON_INDEX = { no_show: 0, fake_match_fraud: 1, asked_money_iban: 2, abusive: 3, other: 4 } as const;
 
 export default function Admin() {
   const router = useRouter();
@@ -38,13 +40,15 @@ export default function Admin() {
   const claims = queue?.claims ?? [];
   const pitches = queue?.pitches ?? [];
   const reports = queue?.reports ?? [];
+  const userReports = queue?.userReports ?? [];
+  const accounts = queue?.accounts ?? [];
   const busy = act.isPending;
   const row = { flexDirection: 'row', gap: space.sm } as const;
 
   return (
     <Screen style={{ gap: 14 }}>
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.admin.title} />
-      <Segmented items={[tr.admin.claims(claims.length), tr.admin.pitches(pitches.length), tr.admin.reports(reports.length), tr.admin.coverage]} value={tab} onChange={setTab} />
+      <Segmented items={[tr.admin.claims(claims.length), tr.admin.pitches(pitches.length), tr.admin.reports(reports.length + userReports.length), tr.admin.accounts(accounts.length), tr.admin.coverage]} value={tab} onChange={setTab} />
       {act.isError ? <T v="smallBold" color={colors.accent}>{tr.admin.failed}</T> : null}
 
       {tab === 0 ? (claims.length === 0 ? <T v="muted">{tr.admin.empty}</T> : claims.map((c) => (
@@ -74,7 +78,22 @@ export default function Admin() {
         </Card>
       ))) : null}
 
-      {tab === 2 ? (reports.length === 0 ? <T v="muted">{tr.admin.empty}</T> : reports.map((r) => (
+      {tab === 2 && reports.length + userReports.length === 0 ? <T v="muted">{tr.admin.empty}</T> : null}
+      {tab === 2 && userReports.length > 0 ? <T v="title">{tr.admin.userReportsTitle}</T> : null}
+      {tab === 2 ? userReports.map((r) => (
+        <Card key={r.id} style={{ gap: 6 }}>
+          <T v="bodyBold">{tr.admin.userReport(r.reporter, r.reported)}</T>
+          <T v="small">{tr.report.reasons[USER_REASON_INDEX[r.reason]]}{r.count > 1 ? ` · ${tr.admin.reportCount(r.count)}` : ''}</T>
+          {r.details ? <T v="small">“{r.details}”</T> : null}
+          <CallButtons numbers={[[tr.admin.callReported, r.reportedPhone]]} />
+          <View style={row}>
+            <Button small label={tr.admin.confirmReport} disabled={busy} onPress={() => act.mutate({ kind: 'userReport', reportId: r.id, action: 'actioned' })} style={{ flex: 1 }} />
+            <Button small variant="secondary" label={tr.admin.dismiss} disabled={busy} onPress={() => act.mutate({ kind: 'userReport', reportId: r.id, action: 'dismissed' })} style={{ flex: 1 }} />
+          </View>
+        </Card>
+      )) : null}
+      {tab === 2 && reports.length > 0 && userReports.length > 0 ? <T v="title">{tr.admin.pitchReportsTitle}</T> : null}
+      {tab === 2 ? (reports.length === 0 ? null : reports.map((r) => (
         <Card key={r.id} style={{ gap: 6 }}>
           <T v="bodyBold">{r.pitchName} · {r.city}</T>
           <T v="small">{tr.reportPitch.reasons[REASON_INDEX[r.reason]]}{r.count > 1 ? ` · ${tr.admin.reportCount(r.count)}` : ''}</T>
@@ -87,7 +106,23 @@ export default function Admin() {
         </Card>
       ))) : null}
 
-      {tab === 3 ? (
+      {tab === 3 ? (accounts.length === 0 ? <T v="muted">{tr.admin.empty}</T> : accounts.map((a) => (
+        <Card key={a.userId} style={{ gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <T v="bodyBold" style={{ flex: 1 }}>{a.name}</T>
+            <StatusChip tone="muted" icon={null} label={a.banned ? tr.admin.banned : tr.admin.onHold} />
+          </View>
+          <T v="smallBold" color={colors.accent}>{tr.admin.score(a.score)}</T>
+          {a.reasons.map((r) => <T key={r.rule} v="small">• {tr.admin.riskRules[r.rule] ?? r.rule} (+{r.points})</T>)}
+          <CallButtons numbers={[[tr.admin.callUser, a.phone]]} />
+          <View style={row}>
+            <Button small label={tr.admin.clearAccount} disabled={busy} onPress={() => act.mutate({ kind: 'account', userId: a.userId, action: 'clear' })} style={{ flex: 1 }} />
+            {a.banned ? null : <Button small variant="secondary" label={tr.admin.banAccount} disabled={busy} onPress={() => act.mutate({ kind: 'account', userId: a.userId, action: 'ban' })} style={{ flex: 1 }} />}
+          </View>
+        </Card>
+      ))) : null}
+
+      {tab === 4 ? (
         <View style={{ gap: 2 }}>
           <View style={{ flexDirection: 'row', paddingVertical: 6 }}>
             {tr.admin.coverageHead.map((h, i) => <T key={h} v="label" style={{ flex: i === 0 ? 2 : 1, textAlign: i === 0 ? 'left' : 'right' }}>{h}</T>)}

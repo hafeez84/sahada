@@ -190,7 +190,7 @@ On OrganizerManage each player row has "Nakit al / Nakit alındı". Header: "6/1
 
 Organizer limit (all levels): up to 10 open/booking/confirmed matches at once, and no two of an organizer's own matches may overlap in time (`organizer_time_conflict`). Enforced in `assert_organizer_slot()`.
 
-Recomputed by `run_lifecycle()` daily and after each played match. Downgrade automatically when conditions stop holding.
+Recomputed nightly (`run_trust_risk`, 03:00 Istanbul) and for the organizer and checked-in players when a match is played; also when a report about the user is filed or resolved. Downgrade automatically when conditions stop holding. Ruling: trusted_organizer also requires the verified conditions.
 
 ---
 
@@ -199,7 +199,7 @@ Recomputed by `run_lifecycle()` daily and after each played match. Downgrade aut
 Principle: the design removes most fraud (no user ever receives other users' money through the app). Detection handles the rest.
 
 ### 9.1 Event log
-Log to `events` (server-side, from RPCs/functions): signup, otp_fail, create_match, reserve, payment_init, payment_success, payment_fail, cancel, late_cancel, no_show, checkin_ok, checkin_reject, booking_timeout, organizer_cancel, rating, report, device_seen.
+Log to `events` (server-side, from RPCs/functions and triggers; check-in rejections return their reason instead of raising so the event persists): signup, otp_fail, create_match, reserve, payment_init, payment_success, payment_fail, cancel, late_cancel, no_show, checkin_ok, checkin_reject, booking_timeout, organizer_cancel, rating, report, device_seen.
 
 ### 9.2 Risk score rules (points, rolling windows)
 | Rule | Points |
@@ -215,14 +215,17 @@ Log to `events` (server-side, from RPCs/functions): signup, otp_fail, create_mat
 | Account age < 24 h and creates a match | +10 |
 | No-show rate > 30 % with ≥ 5 seats | +20 |
 
-- score ≥ 60 → `is_on_hold`: cannot create or reserve; appears in `admin_review_queue`.
-- score ≥ 100 → `is_banned` pending review; future matches cancelled + refunded.
+- score ≥ 60 → `is_on_hold`: cannot create or reserve; the user gets "Hesabın incelemede"; appears in Yönetim → Hesap.
+- score ≥ 100 → `is_banned` pending review; their upcoming matches are cancelled + refunded (no strike), their seats elsewhere refunded, no chat.
+- The score never lifts a hold by itself. An admin clears it (Yönetim → Hesap → "Askıyı kaldır"); only events after `risk_scores.cleared_at` count from then on. A device link counts again only if it appeared after the review.
+- Computed (`compute_risk`) when a relevant event is logged or a report about the user changes, and nightly. Card-testing / distinct-card rules wait for payments (Phase 4).
+- Reports from players are reviewed in Yönetim → Bildirim: "Doğru, işlem yap" (`actioned`) or "Yok say". A report can be filed from a chat message (long-press); the message is quoted.
 - Rating rings: if two users rate each other 5★ ≥ 3 times and < 2 other raters, their mutual ratings are excluded from averages.
 
 ### 9.3 Limits
 - Max 3 held seats per user at once. Max 5 payment attempts per hour.
 - OTP: 5 SMS per phone per day; 10 per IP per hour.
-- Reports: 10 per user per day.
+- Reports: 10 per user per day (player + pitch reports together).
 
 ### 9.4 Reports and blocks
 ReportUser sheet reasons: Maça gelmedi · Sahte maç veya dolandırıcılık · Para ya da IBAN istedi · Kaba veya tehditkâr davranış · Diğer. Optional text, optional block. Blocking hides each other's matches and prevents joining each other's matches.

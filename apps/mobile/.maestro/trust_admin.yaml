@@ -1,0 +1,55 @@
+# Trust & safety: a player reports a chat message asking for money; the admin confirms it, the
+# account goes on hold (+60), then the admin lifts the hold. Local seed, match 66666666-…-0001.
+# Burak's "IBAN" message is inserted by scripts/e2e.sh. env: STEP=report (as Can) | admin (as Emre)
+appId: app.sahada.mobile
+---
+- runFlow:
+    when:
+      true: ${STEP == 'report'}
+    commands:
+      - stopApp
+      - openLink: app.sahada.mobile://match/66666666-6666-4666-8666-000000000001
+      - extendedWaitUntil:
+          visible: "Maç detayı"
+          timeout: 60000
+      - runFlow: dismiss_banner.yaml
+      - scrollUntilVisible:
+          element: "Maç sohbeti"
+          direction: DOWN
+          centerElement: true
+      - tapOn: "Maç sohbeti"
+      - extendedWaitUntil:
+          visible: ".*IBAN.*"
+          timeout: 15000
+      - longPressOn: ".*IBAN.*"
+      - tapOn: "Para ya da IBAN istedi"
+      - tapOn: "Bildir"
+      - extendedWaitUntil:
+          visible: "Bildirimin alındı. Ekibimiz inceleyecek."
+          timeout: 10000
+      - tapOn: "OK"
+- runFlow:
+    when:
+      true: ${STEP == 'admin'}
+    commands:
+      - launchApp
+      - extendedWaitUntil:
+          visible: "Keşfet"
+          timeout: 60000
+      - runFlow: dismiss_banner.yaml
+      - tapOn: "Profil"
+      - tapOn: "Ayarlar"
+      - tapOn: "Yönetim"
+      - tapOn: "Bildirim .*"
+      - assertVisible: "Can Demir → Burak Yıldız"
+      - tapOn:
+          text: "Doğru, işlem yap"
+          below: "Can Demir → Burak Yıldız"
+      - tapOn: "Hesap 1"
+      - assertVisible: "Burak Yıldız"
+      - assertVisible: "Askıda"
+      - assertVisible: "• Doğrulanmış dolandırıcılık bildirimi \\(\\+60\\)"
+      - tapOn: "Askıyı kaldır"
+      - extendedWaitUntil:
+          visible: "Bekleyen bir şey yok."
+          timeout: 10000
