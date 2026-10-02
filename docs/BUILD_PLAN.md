@@ -301,7 +301,7 @@ Acceptance
 - FIFA-style player card on Profil from the signup level + teammates' optional skill ratings; multiple positions; KVKK box pre-ticked; OTP resend after 180 s, no voice call; organizers cancel upcoming matches before deleting the account (0033).
 
 ## Open to-dos
-- [ ] **Push on real phones** (code done, 0036). You: Apple Developer Program (individual) + free Expo account (`! npx eas-cli login`). Then: `eas init` (projectId in app.json), `eas credentials` (APNs key), `npx expo prebuild -p ios` (adds the push entitlement — only after enrollment, a free team can't sign it), apply 0036 to hosted, rebuild, install, test on Sup + iPhone eh.
+- [ ] **Push on real phones** (code done, 0036). You: Apple Developer Program (individual) + free Expo account (`! npx eas-cli login`). Then: `eas init` (projectId in app.json), `eas credentials` (APNs key), `npx expo prebuild -p ios` (adds the push entitlement — only after enrollment, a free team can't sign it), rebuild, install, test on Sup + iPhone eh. (0036 is already on hosted.)
 - [x] **OTP on Twilio Verify** (2026-10-02; Vonage's upgrade cost €200). Sign-in SMS through Supabase Auth → Twilio Verify, Turkish wording, Email/anonymous sign-ins off, SMS rate limit raised. The "Saha ekle" pitch-phone SMS was dropped instead of moved (0034/0035); Vonage keys deleted.
   - [ ] Delete the retired `pitch-phone-otp` stub (410) and its `TWILIO_*` Edge Function secrets from the dashboard.
 
