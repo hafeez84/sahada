@@ -7,6 +7,12 @@ select plan(21);
 \set onur  '11111111-1111-4111-8111-000000000004'
 \set kuzey '22222222-2222-4222-8222-000000000002'
 
+-- The e2e suite claims/approves Kuzey Park and reports pitches in the same local DB; start clean
+-- (all of this is rolled back at the end).
+delete from public.pitch_reports;
+delete from public.pitch_owners;
+update public.pitches set status = 'approved', field_labels = '{}', verified_at = null where id = :'kuzey';
+
 -- ---------------------------------------------------------------- profile guard
 insert into auth.users (id, aud, role, phone) values ('ffffffff-ffff-4fff-8fff-000000000001', 'authenticated', 'authenticated', '905329999999');
 set local role authenticated;

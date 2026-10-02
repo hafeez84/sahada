@@ -61,7 +61,9 @@ export default function CreateMatch() {
   if (pitch && pitch.id !== filledFor) {
     setFilledFor(pitch.id);
     const last = pitch.lastMatch;
-    if (last) {
+    // Public pitches are always free (create_match enforces it too).
+    if (pitch.isPublic) setFreePitch(true);
+    else if (last) {
       const i = FORMATS.indexOf(last.format);
       if (i >= 0) changeFormat(i);
       setFreePitch(last.pitchPriceKurus === 0);
@@ -105,7 +107,7 @@ export default function CreateMatch() {
             <Icon name="pin" size={20} color={colors.accent} />
             <View style={{ flex: 1, gap: 2 }}>
               <T v="bodyBold" style={{ fontSize: 16 }}>{pitch.name}</T>
-              <T v="small">{pitch.indoor ? tr.explore.indoor : tr.explore.outdoor} · {pitch.isPartner ? tr.match.autoBooking : tr.create.byPhoneLong}</T>
+              <T v="small">{pitch.indoor ? tr.explore.indoor : tr.explore.outdoor} · {pitch.isPublic ? tr.create.publicFree : pitch.isPartner ? tr.match.autoBooking : tr.create.byPhoneLong}</T>
             </View>
             <Icon name="chevron" size={18} color={colors.textMuted} />
           </Card>
@@ -160,7 +162,7 @@ export default function CreateMatch() {
             </View>
           </Pressable>
           <View style={{ paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-            <Switch label={tr.create.freePitch} value={freePitch} onValueChange={setFreePitch} />
+            {pitch.isPublic ? <T v="bodySemi" style={{ paddingVertical: 14 }}>{tr.create.publicFree}</T> : <Switch label={tr.create.freePitch} value={freePitch} onValueChange={setFreePitch} />}
           </View>
           <View style={{ paddingHorizontal: 14 }}>
             <Switch label={tr.create.womenOnly} value={women} onValueChange={setWomen} />

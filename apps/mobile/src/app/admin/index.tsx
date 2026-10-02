@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button, Card, Header, Screen, Segmented, StatusChip, T } from '@/components';
+import { LocationPicker } from '@/components/LocationPicker';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useAdminAction, useAdminCoverage, useAdminQueue, useMyProfile } from '@/lib/queries';
@@ -9,6 +10,9 @@ import { useAdminAction, useAdminCoverage, useAdminQueue, useMyProfile } from '@
 /** auth.users stores phones without '+'; pitches with it. */
 const e164 = (p: string) => (p.startsWith('+') ? p : `+${p}`);
 const call = (p: string) => Linking.openURL(`tel:${e164(p)}`);
+const openMap = (lat: number, lng: number, name: string) => Linking.openURL(Platform.OS === 'ios'
+  ? `https://maps.apple.com/?ll=${lat},${lng}&q=${encodeURIComponent(name)}`
+  : `geo:${lat},${lng}?q=${lat},${lng}(${encodeURIComponent(name)})`);
 
 /** One tappable call button per number, so admins can verify by phone before approving. */
 function CallButtons({ numbers }: { numbers: [label: string, phone: string | null][] }) {
@@ -67,7 +71,15 @@ export default function Admin() {
       {tab === 1 ? (pitches.length === 0 ? <T v="muted">{tr.admin.empty}</T> : pitches.map((p) => (
         <Card key={p.id} style={{ gap: 6 }}>
           <T v="bodyBold">{p.name}</T>
-          <T v="small">{[p.district, p.city, p.phoneVerified ? tr.admin.phoneVerifiedNote : null].filter(Boolean).join(' · ')}</T>
+          <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+            {p.isPublic ? <StatusChip tone="light" icon={null} label={tr.create.publicFree} /> : null}
+            <StatusChip tone="light" icon={null} label={p.indoor ? tr.explore.indoor : tr.explore.outdoor} />
+            {p.phoneVerified ? <StatusChip label={tr.admin.phoneVerifiedNote} /> : null}
+          </View>
+          <T v="small">{[p.district, p.city].filter(Boolean).join(' · ')}</T>
+          {p.address ? <T v="small">{p.address}</T> : null}
+          <LocationPicker readOnly height={140} value={{ lat: p.lat, lng: p.lng }} label={tr.admin.pinA11y(p.name)} />
+          <Button small variant="secondary" icon="map" label={tr.admin.openMap} onPress={() => openMap(p.lat, p.lng, p.name)} />
           {p.by ? <T v="small">{tr.admin.addedBy(p.by)}</T> : null}
           <CallButtons numbers={[[tr.admin.callPitch, p.phone], [tr.admin.callAdder, p.byPhone]]} />
           {p.nearby > 0 ? <T v="smallBold" color={colors.accent}>{tr.admin.nearby(p.nearby)}</T> : null}

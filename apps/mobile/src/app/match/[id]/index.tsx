@@ -51,6 +51,7 @@ export default function MatchDetail() {
             {m.fieldLabel ? <StatusChip tone="light" icon={null} label={m.fieldLabel} /> : null}
             <StatusChip tone="light" icon={null} label={m.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor} />
             {m.pitch.isPartner ? <StatusChip label={tr.match.autoBooking} /> : null}
+            {m.pitch.isPublic ? <StatusChip tone="light" icon={null} label={tr.create.publicFree} /> : null}
             {m.pitch.ratingCount ? <StatusChip tone="accent" icon={null} label={tr.match.pitchRating(m.pitch.ratingAvg!.toFixed(1).replace('.', ','), m.pitch.ratingCount)} /> : null}
             {m.pitch.verified === false ? <StatusChip tone="muted" icon={null} label={tr.create.unverified} /> : null}
           </View>

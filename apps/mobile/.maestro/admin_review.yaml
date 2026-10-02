@@ -14,7 +14,7 @@ appId: app.sahada.mobile
     when:
       true: ${STEP == 'claim'}
     commands:
-      - tapOn: "Talepler 1"
+      - tapOn: "Talep 1"
       - assertVisible: "Kuzey Park Halı Saha · Malatya"
       - assertVisible: "“Sahanın işletmecisiyim”"
       - tapOn: "Onayla"

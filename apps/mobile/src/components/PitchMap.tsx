@@ -5,19 +5,19 @@ import { colors, currentScheme, radii, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { MALATYA_CENTER, type LatLng } from '@/lib/location';
 import type { Pitch } from '@/lib/types';
+import { formatKm } from '@/lib/format';
 import { Button } from './Button';
 import { Icon } from './Icon';
+import { T } from './T';
 
 /**
- * Pitch picker's map: nearest pitch pre-selected, tap a pin to look, "Bu sahayı seç" to pick.
- * With a real GPS fix it shows me, a dashed line to the selected pitch, and frames both.
+ * Pitch picker's map: nearest pitch pre-selected, tap a pin to look, "Seç" to pick. The map gets
+ * the space; the selected pitch is a one-line strip under it. With a real GPS fix it shows me,
+ * a dashed line to the selected pitch, and frames both.
  */
-export function PitchMap({ pitches, loc, onPick, details }: {
-  pitches: Pitch[]; loc: LatLng; onPick: (p: Pitch) => void; details: (p: Pitch) => React.ReactNode;
-}) {
+export function PitchMap({ pitches, loc, onPick }: { pitches: Pitch[]; loc: LatLng; onPick: (p: Pitch) => void }) {
   const map = useRef<MapView>(null);
   const [selected, setSelected] = useState<string>();
-  const [cardH, setCardH] = useState(0);
   // Search/filters replace the list; fall back to the nearest result.
   const sel = pitches.find((p) => p.id === selected) ?? pitches[0];
   // useMyLocation hands back the MALATYA_CENTER object itself when there is no fix.
@@ -33,40 +33,46 @@ export function PitchMap({ pitches, loc, onPick, details }: {
   useEffect(frame, [sel?.id, me?.latitude, me?.longitude]);
 
   return (
-    <View style={styles.wrap}>
-      <MapView
-        ref={map}
-        key={`${loc.lat},${loc.lng}`}
-        style={StyleSheet.absoluteFill}
-        initialRegion={{ latitude: loc.lat, longitude: loc.lng, latitudeDelta: 0.06, longitudeDelta: 0.06 }}
-        userInterfaceStyle={currentScheme()}
-        onMapReady={frame}
-        showsPointsOfInterests={false}
-        // Centre pins in the part of the map the card doesn't cover.
-        mapPadding={{ top: 0, right: 0, bottom: cardH, left: 0 }}
-      >
-        {me && pin ? <Polyline coordinates={[me, pin]} strokeColor={colors.accent} strokeWidth={2} lineDashPattern={[6, 6]} /> : null}
-        {/* Our own "me" marker: it sits exactly where distances are measured from, unlike the OS dot. */}
-        {me ? (
-          <Marker coordinate={me} anchor={{ x: 0.5, y: 0.5 }} zIndex={2} tracksViewChanges={false}>
-            <View accessible accessibilityLabel={tr.create.youAreHere} style={styles.me} />
-          </Marker>
-        ) : null}
-        {pitches.map((p) => {
-          const on = p.id === sel?.id;
-          return (
-            <Marker key={p.id} coordinate={{ latitude: p.lat, longitude: p.lng }} onPress={() => setSelected(p.id)} accessibilityLabel={p.name} zIndex={on ? 1 : 0}>
-              <View accessible accessibilityRole="button" accessibilityLabel={p.name} accessibilityState={{ selected: on }} style={[styles.pin, on && styles.pinOn]}>
-                <Icon name="pin" size={on ? 20 : 16} color={on ? colors.onAccent : colors.accent} />
-              </View>
+    <View style={{ flex: 1, gap: space.sm }}>
+      <View style={styles.wrap}>
+        <MapView
+          ref={map}
+          key={`${loc.lat},${loc.lng}`}
+          style={StyleSheet.absoluteFill}
+          initialRegion={{ latitude: loc.lat, longitude: loc.lng, latitudeDelta: 0.06, longitudeDelta: 0.06 }}
+          userInterfaceStyle={currentScheme()}
+          onMapReady={frame}
+          showsPointsOfInterests={false}
+        >
+          {me && pin ? <Polyline coordinates={[me, pin]} strokeColor={colors.accent} strokeWidth={2} lineDashPattern={[6, 6]} /> : null}
+          {/* Our own "me" marker: it sits exactly where distances are measured from, unlike the OS dot. */}
+          {me ? (
+            <Marker coordinate={me} anchor={{ x: 0.5, y: 0.5 }} zIndex={2} tracksViewChanges={false}>
+              <View accessible accessibilityLabel={tr.create.youAreHere} style={styles.me} />
             </Marker>
-          );
-        })}
-      </MapView>
+          ) : null}
+          {pitches.map((p) => {
+            const on = p.id === sel?.id;
+            return (
+              <Marker key={p.id} coordinate={{ latitude: p.lat, longitude: p.lng }} onPress={() => setSelected(p.id)} accessibilityLabel={p.name} zIndex={on ? 1 : 0}>
+                <View accessible accessibilityRole="button" accessibilityLabel={p.name} accessibilityState={{ selected: on }} style={[styles.pin, on && styles.pinOn]}>
+                  <Icon name="pin" size={on ? 20 : 16} color={on ? colors.onAccent : colors.accent} />
+                </View>
+              </Marker>
+            );
+          })}
+        </MapView>
+      </View>
       {sel ? (
-        <View style={styles.card} onLayout={(e) => setCardH(e.nativeEvent.layout.height + space.md)}>
-          {details(sel)}
-          <Button small label={tr.create.choosePitch} onPress={() => onPick(sel)} />
+        <View style={styles.card}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T v="bodyBold" numberOfLines={1}>{sel.name}</T>
+            <T v="small" numberOfLines={1}>
+              {[formatKm(sel.distanceKm), sel.district || null, sel.isPublic ? tr.create.publicShort : sel.indoor ? tr.explore.indoorShort : tr.explore.outdoorShort,
+                sel.ratingCount ? `★ ${sel.ratingAvg!.toFixed(1).replace('.', ',')}` : null].filter(Boolean).join(' · ')}
+            </T>
+          </View>
+          <Button small label={tr.create.choose} accessibilityLabel={`${tr.create.choosePitch}: ${sel.name}`} onPress={() => onPick(sel)} />
         </View>
       ) : null}
     </View>
@@ -74,9 +80,9 @@ export function PitchMap({ pitches, loc, onPick, details }: {
 }
 
 const styles = themed(() => StyleSheet.create({
-  wrap: { flex: 1, minHeight: 360, borderRadius: radii.card, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.mapBg },
+  wrap: { flex: 1, minHeight: 320, borderRadius: radii.card, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.mapBg },
   pin: { width: 32, height: 32, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   pinOn: { width: 40, height: 40, backgroundColor: colors.accent, borderWidth: 3, borderColor: colors.text },
   me: { width: 20, height: 20, borderRadius: radii.pill, backgroundColor: colors.success, borderWidth: 3, borderColor: colors.text },
-  card: { position: 'absolute', left: space.md, right: space.md, bottom: space.md, padding: space.md, borderRadius: radii.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: space.md },
+  card: { flexDirection: 'row', alignItems: 'center', padding: space.md, borderRadius: radii.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: space.md },
 }));

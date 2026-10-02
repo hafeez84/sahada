@@ -17,9 +17,9 @@ const ratingText = (p: Pitch) => `★ ${p.ratingAvg!.toFixed(1).replace('.', ','
 // The card is one accessible element, so it has to say everything the badges show.
 const a11y = (p: Pitch) =>
   [p.name, p.district || null, formatKm(p.distanceKm), p.ratingCount ? ratingText(p) : null,
-   p.pending ? tr.create.pendingReview : !p.verified ? tr.create.unverified : null].filter(Boolean).join(', ');
+   p.isPublic ? tr.create.publicFree : null, !p.verified ? tr.create.unverified : null].filter(Boolean).join(', ');
 
-/** Icon + name, distance, rating and badges — shared by the list cards and the map's card. */
+/** Icon + name, distance, rating and badges for the list cards. */
 function PitchDetails({ p }: { p: Pitch }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
@@ -33,14 +33,13 @@ function PitchDetails({ p }: { p: Pitch }) {
         </T>
         {p.ratingCount ? <T v="smallBold" color={colors.accent}>{ratingText(p)}</T> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
-          {p.isPartner ? <StatusChip label={tr.match.autoBooking} /> : (
+          {p.isPublic ? <StatusChip tone="light" icon={null} label={tr.create.publicFree} /> : p.isPartner ? <StatusChip label={tr.match.autoBooking} /> : (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Icon name="phone" size={13} color={colors.textMuted} />
               <T v="small" style={{ fontSize: 12 }}>{tr.create.byPhone}</T>
             </View>
           )}
-          {p.pending ? <StatusChip tone="muted" icon={null} label={tr.create.pendingReview} />
-            : !p.verified ? <StatusChip tone="muted" icon={null} label={tr.create.unverified} /> : null}
+          {!p.verified ? <StatusChip tone="muted" icon={null} label={tr.create.unverified} /> : null}
         </View>
       </View>
     </View>
@@ -79,7 +78,7 @@ export function PitchPicker({ first, fav }: { first?: boolean; fav?: boolean }) 
         </View>
         <ChipRow wrap>{tr.create.pickChips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(i)} />)}</ChipRow>
         {!isLoading && pitches.length === 0 ? <T v="muted" style={{ textAlign: 'center', marginTop: space.lg }}>{tr.create.pickEmpty}</T> : null}
-        {view === 0 ? <PitchMap pitches={pitches} loc={loc} onPick={pick} details={(p) => <PitchDetails p={p} />} /> : pitches.map((p) => (
+        {view === 0 ? <PitchMap pitches={pitches} loc={loc} onPick={pick} /> : pitches.map((p) => (
           <Card key={p.id} onPress={() => pick(p)} accessibilityLabel={a11y(p)} style={{ paddingVertical: space.md }}>
             <PitchDetails p={p} />
           </Card>

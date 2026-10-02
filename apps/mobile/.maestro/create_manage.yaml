@@ -10,7 +10,7 @@ appId: app.sahada.mobile
 - runFlow: dismiss_banner.yaml
 - tapOn: "Maç oluştur"
 # The flow opens on the pitch map with the nearest pitch selected.
-- tapOn: "Bu sahayı seç"
+- tapOn: "Bu sahayı seç: .*"
 - assertVisible: "Maçı yayınla"
 # Date sheet
 - tapOn: "Tarih: .*"

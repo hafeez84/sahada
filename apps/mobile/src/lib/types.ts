@@ -26,8 +26,8 @@ export interface Pitch {
   address?: string | null;
   /** Approved or confirmed by someone; imported pitches start unverified ("doğrulanmamış"). */
   verified?: boolean;
-  /** Added by me with "Saha ekle", waiting for review — usable by me only. */
-  pending?: boolean;
+  /** "Halka açık saha": free public pitch, no phone, matches confirm without a booking step (0032). */
+  isPublic?: boolean;
   phoneVerified?: boolean;
   ratingAvg?: number | null;
   ratingCount?: number;
