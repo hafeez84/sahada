@@ -1,4 +1,4 @@
-import { formatSeat, inTR, maskPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR } from './format';
+import { formatSeat, inTR, maskPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR, pitchNameQuery } from './format';
 
 describe('formatTRY', () => {
   it('formats whole lira without decimals', () => {
@@ -85,5 +85,14 @@ describe('inTR', () => {
     expect(inTR('Elazığ')).toBe("Elazığ'da");
     expect(inTR('Tekirdağ')).toBe("Tekirdağ'da");
     expect(inTR('Kahramanmaraş')).toBe("Kahramanmaraş'ta");
+  });
+});
+
+describe('pitchNameQuery', () => {
+  it('keeps the distinctive words only', () => {
+    expect(pitchNameQuery('Yıldız Halı Saha')).toBe('yıldız');
+    expect(pitchNameQuery('KAYISI ARENA HALI SAHASI')).toBe('kayısı arena');
+    expect(pitchNameQuery('Kapalı Halı Saha ve Spor Tesisi')).toBe('');
+    expect(pitchNameQuery('Ab')).toBe('');
   });
 });

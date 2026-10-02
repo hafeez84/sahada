@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useDeferredValue, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Field, Header, Screen, StickyBottomBar, Switch, T } from '@/components';
+import { Button, Card, Field, Header, Screen, StickyBottomBar, Switch, T } from '@/components';
 import { LocationPicker } from '@/components/LocationPicker';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { useMyLocation, type LatLng } from '@/lib/location';
-import { useAddPitch, useClaimPitch, useMyProfile } from '@/lib/queries';
+import { MALATYA_CENTER, useMyLocation, type LatLng } from '@/lib/location';
+import { formatKm, pitchNameQuery } from '@/lib/format';
+import { setSelectedPitchId } from '@/lib/pitchSelection';
+import { useAddPitch, useClaimPitch, useMyProfile, usePitchSearch } from '@/lib/queries';
 import { toE164 } from '@/lib/supabase';
 
 /** "Cadde No, Mahalle, İlçe" from a reverse-geocode hit; empty parts dropped. */
@@ -34,15 +36,21 @@ export default function AddPitch() {
   const [indoor, setIndoor] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const at = pin ?? here;
+  // Already listed? Same distinctive name in my city, or anything within 150 m of the pin.
+  const nameQ = useDeferredValue(pitchNameQuery(name));
+  const { data: nearest = [] } = usePitchSearch(at);
+  const { data: byName = [] } = usePitchSearch(at, { q: nameQ || undefined });
+  const dups = [...(nameQ ? byName.slice(0, 3) : []), ...nearest.filter((p) => p.distanceKm <= 0.15)]
+    .filter((p, i, all) => all.findIndex((x) => x.id === p.id) === i).slice(0, 3);
   // People write landlines as 0422 …; the leading 0 is not part of the 10 digits.
   const phoneDigits = phone.replace(/\D/g, '').replace(/^0/, '');
   const e164 = phoneDigits.length === 10 ? `+${toE164(phoneDigits)}` : undefined;
   // Public pitches need no phone; others need one (admins call it before approving).
   const valid = name.trim().length >= 3 && (isPublic || !!e164) && !!profile;
 
-  // Moving the pin fills in the address (and district) unless the user typed their own.
-  const movePin = (next: LatLng) => {
-    setPin(next);
+  // The pin's spot fills in the address (and district) unless the user typed their own: where I
+  // stand when the screen opens (people often add the pitch they're at), then wherever it moves.
+  const fillAddress = (next: LatLng) =>
     Location.reverseGeocodeAsync({ latitude: next.lat, longitude: next.lng })
       .then(([a]) => {
         if (!a) return;
@@ -50,7 +58,10 @@ export default function AddPitch() {
         if (!district.trim() && (a.district || a.subregion)) setDistrict(a.district ?? a.subregion ?? '');
       })
       .catch(() => {});
-  };
+  const movePin = (next: LatLng) => { setPin(next); fillAddress(next); };
+  useEffect(() => {
+    if (!pin && here !== MALATYA_CENTER) fillAddress(here);
+  }, [here]); // eslint-disable-line react-hooks/exhaustive-deps -- once, when my position arrives
   const findAddress = async () => {
     setError(null);
     setFinding(true);
@@ -85,6 +96,27 @@ export default function AddPitch() {
         <Switch label={tr.create.publicToggle} value={isPublic} onValueChange={setIsPublic} />
         {isPublic ? <T v="small">{tr.create.publicNote}</T> : null}
         <Field sectionLabel label={tr.create.addName} placeholder={tr.create.addNamePlaceholder} value={name} onChangeText={setName} />
+        {dups.length ? (
+          <Card style={{ gap: space.sm, borderColor: colors.accent }}>
+            <T v="bodyBold">{tr.create.dupTitle}</T>
+            <T v="small">{owner === '1' ? tr.create.dupOwnerNote : tr.create.dupNote}</T>
+            {dups.map((p) => (
+              <View key={p.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+                <View style={{ flex: 1 }}>
+                  <T v="bodySemi">{p.name}</T>
+                  <T v="small">{[p.district, formatKm(p.distanceKm)].filter(Boolean).join(' · ')}</T>
+                </View>
+                {owner === '1' ? (
+                  <Button small variant="secondary" label={tr.create.dupClaim} accessibilityLabel={tr.create.dupClaimA11y(p.name)}
+                    onPress={() => router.replace(`/settings/claim?pitchId=${p.id}&name=${encodeURIComponent(p.name)}`)} />
+                ) : (
+                  <Button small variant="secondary" label={tr.create.dupPick} accessibilityLabel={tr.create.dupPickA11y(p.name)}
+                    onPress={() => { setSelectedPitchId(p.id); router.dismissTo('/create'); }} />
+                )}
+              </View>
+            ))}
+          </Card>
+        ) : null}
         <Field sectionLabel label={tr.create.addDistrict} placeholder={tr.create.addDistrictPlaceholder} value={district} onChangeText={setDistrict} />
 
         <T v="label">{tr.create.location}</T>
