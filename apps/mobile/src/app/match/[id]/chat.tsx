@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { FieldBackdrop, Header, Icon, Loading, T } from '@/components';
@@ -8,7 +10,7 @@ import { tr } from '@/i18n/tr';
 import { formatDayTime, formatTime } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
 import { useAuthState } from '@/lib/auth';
-import { useMatch, useMatchMessages, usePublicNames, useSendMessage, type ChatMessage } from '@/lib/queries';
+import { uploadChatPhoto, useChatPhotoUrls, useMatch, useMatchMessages, usePublicNames, useSendMessage, type ChatMessage } from '@/lib/queries';
 
 /** Match chat: everyone holding a seat plus the organizer (send_match_message / RLS decide). */
 export default function MatchChat() {
@@ -23,6 +25,9 @@ export default function MatchChat() {
   const send = useSendMessage();
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [viewing, setViewing] = useState<string | null>(null);
+  const { data: photoUrls } = useChatPhotoUrls(messages.flatMap((msg) => (msg.imagePath ? [msg.imagePath] : [])));
 
   if (!m) return <Loading />;
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
@@ -34,8 +39,27 @@ export default function MatchChat() {
     setError(null);
     send.mutate({ matchId: m.id, body }, {
       onSuccess: () => setText(''),
-      onError: (e: Error) => setError(tr.chat.errors[e.message as keyof typeof tr.chat.errors] ?? tr.chat.errors.generic),
+      onError: (e: Error) => setError(errorText(e)),
     });
+  };
+
+  const errorText = (e: Error) => tr.chat.errors[e.message as keyof typeof tr.chat.errors] ?? tr.chat.errors.generic;
+  // A photo goes out with whatever is typed as its caption.
+  const sendPhoto = async () => {
+    const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+    const asset = picked.canceled ? undefined : picked.assets[0];
+    if (!asset) return;
+    setError(null);
+    setUploading(true);
+    try {
+      const imagePath = await uploadChatPhoto(m.id, asset.uri, asset.width, asset.height);
+      await send.mutateAsync({ matchId: m.id, body, imagePath });
+      setText('');
+    } catch (e) {
+      setError(errorText(e as Error));
+    } finally {
+      setUploading(false);
+    }
   };
 
   const report = (msg: ChatMessage) =>
@@ -57,7 +81,12 @@ export default function MatchChat() {
           accessibilityActions={mine ? undefined : [{ name: 'report', label: tr.report.submit }]}
           onAccessibilityAction={() => report(item)}
           style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
-          <T v="body" color={mine ? colors.onAccent : colors.text}>{item.body}</T>
+          {item.imagePath ? (
+            <Pressable accessibilityRole="imagebutton" accessibilityLabel={tr.chat.photoOpen} onPress={() => setViewing(item.imagePath)}>
+              <Image source={photoUrls?.get(item.imagePath)} style={styles.photo} contentFit="cover" transition={150} accessibilityLabel={tr.chat.photo} />
+            </Pressable>
+          ) : null}
+          {item.body ? <T v="body" color={mine ? colors.onAccent : colors.text}>{item.body}</T> : null}
           <T v="small" color={mine ? colors.onAccent : colors.textMuted} style={{ fontSize: 11, alignSelf: 'flex-end' }}>{formatTime(item.createdAt)}</T>
         </Pressable>
       </View>
@@ -84,6 +113,10 @@ export default function MatchChat() {
         />
         {error ? <T v="smallBold" color={colors.accent} style={{ paddingHorizontal: sizes.screenPad }}>{error}</T> : null}
         <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr.chat.addPhoto} accessibilityState={{ disabled: uploading, busy: uploading }}
+            disabled={uploading} onPress={sendPhoto} style={styles.attach}>
+            {uploading ? <ActivityIndicator color={colors.accent} /> : <Icon name="image" size={22} color={colors.text} />}
+          </Pressable>
           <TextInput
             accessibilityLabel={tr.chat.placeholder}
             placeholder={tr.chat.placeholder}
@@ -102,6 +135,11 @@ export default function MatchChat() {
           </Pressable>
         </View>
       </KeyboardAvoidingView>
+      <Modal visible={!!viewing} transparent animationType="fade" onRequestClose={() => setViewing(null)}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.chat.photoClose} onPress={() => setViewing(null)} style={styles.viewer}>
+          <Image source={viewing ? photoUrls?.get(viewing) : undefined} style={StyleSheet.absoluteFill} contentFit="contain" />
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -113,5 +151,8 @@ const styles = themed(() => StyleSheet.create({
   theirs: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderBottomLeftRadius: radii.xs },
   bar: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, paddingHorizontal: sizes.screenPad, paddingTop: space.sm, backgroundColor: colors.tabBar, borderTopWidth: 1, borderTopColor: colors.divider },
   input: { flex: 1, minHeight: sizes.touch, maxHeight: 120, paddingHorizontal: space.md, paddingTop: 12, paddingBottom: 12, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, color: colors.text, fontFamily: fonts.body, fontSize: 15 },
+  photo: { width: 220, height: 220, borderRadius: radii.md, backgroundColor: colors.surface2 },
+  attach: { width: sizes.touch, height: sizes.touch, alignItems: 'center', justifyContent: 'center' },
+  viewer: { flex: 1, backgroundColor: colors.bg },
   send: { width: sizes.touch, height: sizes.touch, borderRadius: sizes.touch / 2, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
 }));
