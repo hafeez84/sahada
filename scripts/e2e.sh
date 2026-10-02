@@ -92,7 +92,28 @@ local)
   login 5320000001 123456
   run -e STEP=admin $F/trust_admin.yaml
   [ "$(sql "select (not p.is_on_hold)::text || '/' || (rs.cleared_at is not null)::text from profiles p join risk_scores rs on rs.user_id = p.id where p.id = '11111111-1111-4111-8111-000000000003';" | tr -d ' ')" = "true/true" ] || { echo 'hold not lifted'; exit 1; }
-  run -e MATCH_ID=66666666-6666-4666-8666-000000000002 $F/deeplink.yaml
+  # Deep links: by match id and by share code (sahada://m/CODE).
+  run -e LINK=app.sahada.mobile://match/66666666-6666-4666-8666-000000000002 $F/deeplink.yaml
+  code=$(sql "select share_code from matches where id = '66666666-6666-4666-8666-000000000002';" | tr -d ' ')
+  run -e LINK="app.sahada.mobile://m/$code" $F/deeplink.yaml
+  # Light theme: the system switches to light and the main tabs still render and work.
+  xcrun simctl ui booted appearance light
+  run $F/explore.yaml
+  xcrun simctl ui booted appearance dark
+  # Organizer loop (date/time/deadline pickers, overlap guard, manage, cancel) and profile/settings,
+  # as Selim with a match of his own tomorrow 18:00 to collide with.
+  sql "insert into matches (organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players, pitch_price_kurus, seat_price_kurus, service_fee_kurus, join_deadline) select '11111111-1111-4111-8111-000000000005', '22222222-2222-4222-8222-000000000001', t, t + interval '1 hour', '5v5', 10, 8, 200000, 20000, 0, t - interval '3 hours' from (select ((now() at time zone 'Europe/Istanbul')::date + 1 + time '18:00') at time zone 'Europe/Istanbul' as t) x;" >/dev/null
+  login 5320000005 123456
+  run -e TAKEN_TIME="18:00–19:00" $F/create_manage.yaml
+  run -e CITY=Malatya $F/profile_settings.yaml
+  # A public pitch added from Profil → Sahalarım: no phone, pinned on the map, claimed, pending.
+  run $F/add_public_pitch.yaml
+  [ "$(sql "select is_public::text || '/' || coalesce(phone, '-') || '/' || (address is not null)::text || '/' || status || '/' || (select o.status from pitch_owners o where o.pitch_id = p.id) from pitches p where name = 'Test Park Sahası';" | tr -d ' ')" = "true/-/true/pending/pending" ] || { echo 'public pitch not stored as pending, phoneless, with address and claim'; exit 1; }
+  # Admin: reject that claim and pitch, dismiss Mert's report about Burak, close an account on hold.
+  sql "update profiles set is_on_hold = true where id = '11111111-1111-4111-8111-000000000007';" >/dev/null
+  login 5320000001 123456
+  run -e STEP=reject $F/admin_review.yaml
+  [ "$(sql "select (select status from pitches where name = 'Test Park Sahası') || '/' || (select o.status from pitch_owners o join pitches p on p.id = o.pitch_id where p.name = 'Test Park Sahası') || '/' || (select status from reports where reporter_id = '11111111-1111-4111-8111-000000000002' and reported_id = '11111111-1111-4111-8111-000000000003') || '/' || (select is_banned::text from profiles where id = '11111111-1111-4111-8111-000000000007');" | tr -d ' ')" = "rejected/rejected/dismissed/true" ] || { echo 'admin rejections/ban not stored'; exit 1; }
   login 5320000099 123456
   run -e PHONE=5320000099 -e OTP=123456 $F/account.yaml
   ;;

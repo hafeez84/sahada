@@ -1,0 +1,41 @@
+# Profil → Sahalarım → Saha ekle: a "Halka açık saha" (no phone), placed by tapping the map; the
+# address fills in from the pin. It is claimed for me and waits for review. Signed in (Malatya).
+# Needs internet on the Mac: the address comes from Apple's geocoder.
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Profil"
+- scrollUntilVisible:
+    element: "Saha ekle"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Saha ekle"
+- tapOn: "Halka açık saha (ücretsiz)"
+- assertVisible: "Park ve belediye sahaları gibi.*"
+# Public pitches ask for no phone.
+- assertNotVisible: "Saha telefonu"
+- tapOn: "Örn. Yıldız Halı Saha"
+- inputText: "Test Park Sahası"
+- tapOn: "Saha ekle"
+# Tap the map: the pin moves there and the address is filled in from it.
+- tapOn:
+    point: "30%,72%"
+- scrollUntilVisible:
+    element: "Adresi haritada bul"
+    direction: DOWN
+- extendedWaitUntil:
+    visible: ".*(Sk|Cd|Mh|Bulvarı|Sokak|Caddesi).*"
+    timeout: 20000
+- tapOn: "İncelemeye gönder"
+- extendedWaitUntil:
+    visible: "Talebin alındı.*"
+    timeout: 15000
+- tapOn: "OK"
+- scrollUntilVisible:
+    element: "Test Park Sahası, İncelemede"
+    direction: DOWN
+    centerElement: true

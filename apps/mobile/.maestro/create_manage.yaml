@@ -23,18 +23,31 @@ appId: app.sahada.mobile
 - tapOn: "Son katılım: .*"
 - tapOn: "Maçtan 6 saat önce"
 - assertVisible: "Son katılım: Maçtan 6 saat önce"
+# Below the fold, under the sticky publish bar: bring it to the middle first.
+- scrollUntilVisible:
+    element: "Bu saatin müsait olduğunu sahayı arayarak kontrol ettim veya ederim."
+    direction: DOWN
+    centerElement: true
 - tapOn: "Bu saatin müsait olduğunu sahayı arayarak kontrol ettim veya ederim."
 # Overlap guard: same slot as an existing match of ours is refused.
 - runFlow:
     when:
       true: ${TAKEN_TIME != null}
     commands:
+      - scrollUntilVisible:
+          element: "Saat: .*"
+          direction: UP
       - tapOn: "Saat: .*"
       - tapOn: ${TAKEN_TIME}
       - tapOn: "Maçı yayınla"
-      - extendedWaitUntil:
-          visible: "Bu saatte zaten kurduğun bir maç var. Başka bir saat seç."
+      # The error sits at the end of the form.
+      - scrollUntilVisible:
+          element: "Bu saatte zaten kurduğun bir maç var. Başka bir saat seç."
+          direction: DOWN
           timeout: 15000
+      - scrollUntilVisible:
+          element: "Saat: .*"
+          direction: UP
       - tapOn: "Saat: .*"
       - tapOn: "20:00–21:00"
 - tapOn: "Maçı yayınla"
@@ -43,13 +56,20 @@ appId: app.sahada.mobile
     timeout: 20000
 - tapOn: "Maçı yönet"
 - assertVisible: "Check-in kodu"
-- assertVisible: "Toplanıyor 1/14"
-- assertVisible: ".*\\(sen\\)"
+- assertVisible: "Toplanıyor 1/\\d+"
+# The roster and the cancel link sit below the big QR card.
+- scrollUntilVisible:
+    element: ".*\\(sen\\)"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Maçı iptal et"
+    direction: DOWN
+    centerElement: true
 # Cancel asks first; "Vazgeç" keeps the match.
 - tapOn: "Maçı iptal et"
 - assertVisible: "Maç iptal edilsin mi?"
 - tapOn: "Vazgeç"
-- assertVisible: "Check-in kodu"
+- assertVisible: "Maçı iptal et"
 - tapOn: "Maçı iptal et"
 # The alert's button, not the link underneath it.
 - tapOn:

@@ -31,6 +31,15 @@ appId: app.sahada.mobile
 - extendedWaitUntil:
     visible: "Yeşil Vadi Ekibi"
     timeout: 15000
+# Favoriler: heart the new crew (its founder opening a match will notify me).
+- scrollUntilVisible:
+    element: "Yeşil Vadi Ekibi favorilere ekle"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Yeşil Vadi Ekibi favorilere ekle"
+- extendedWaitUntil:
+    visible: "Yeşil Vadi Ekibi favorilerde"
+    timeout: 10000
 # Repeat next week.
 - tapOn: "Maçlarım"
 - tapOn: "Geçmiş"
