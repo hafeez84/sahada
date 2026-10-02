@@ -1,5 +1,5 @@
 # Admin reviews owner claims and pitch reports; coverage tab. Local stack, signed in as an admin.
-# env: STEP = claim | report
+# env: STEP = claim | report | reject (reject a claim and a public pitch, dismiss a player report, ban an account)
 appId: app.sahada.mobile
 ---
 - launchApp
@@ -40,4 +40,39 @@ appId: app.sahada.mobile
       - tapOn: "Düzeltildi"
       - extendedWaitUntil:
           notVisible: "Telefon yanlış"
+          timeout: 10000
+- runFlow:
+    when:
+      true: ${STEP == 'reject'}
+    commands:
+      # The claim and the public pitch from add_public_pitch.yaml.
+      - tapOn: "Talep 1"
+      - assertVisible: "Test Park Sahası · Malatya"
+      - tapOn: "Reddet"
+      - extendedWaitUntil:
+          visible: "Bekleyen bir şey yok."
+          timeout: 10000
+      - tapOn: "Sahalar 1"
+      - assertVisible: "Test Park Sahası"
+      - assertVisible: "Halka açık · ücretsiz"
+      - assertVisible: "Haritada aç"
+      - tapOn: "Reddet"
+      - extendedWaitUntil:
+          visible: "Bekleyen bir şey yok."
+          timeout: 10000
+      # Mert's report about Burak (organizer_booking.yaml) turned out to be nothing.
+      - tapOn: "Bildirim .*"
+      - assertVisible: "Mert Kaya → Burak Yıldız"
+      - tapOn:
+          text: "Yok say"
+          below: "Mert Kaya → Burak Yıldız"
+      - extendedWaitUntil:
+          notVisible: "Mert Kaya → Burak Yıldız"
+          timeout: 10000
+      # An account on hold (put there by scripts/e2e.sh) gets closed.
+      - tapOn: "Hesap 1"
+      - assertVisible: "Kaan Arslan"
+      - tapOn: "Hesabı kapat"
+      - extendedWaitUntil:
+          visible: "Kapatıldı"
           timeout: 10000
