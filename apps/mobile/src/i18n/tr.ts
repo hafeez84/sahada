@@ -128,7 +128,8 @@ export const tr = {
   chat: {
     title: 'Maç sohbeti', open: 'Maç sohbeti', placeholder: 'Mesaj yaz', send: 'Gönder',
     empty: 'Henüz mesaj yok. İlk mesajı sen yaz.', you: 'Sen', leftPlayer: 'Ayrılan oyuncu',
-    errors: { rate_limited: 'Çok hızlı yazıyorsun. Biraz bekle.', match_cancelled: 'Maç iptal edildi, sohbet kapandı.', generic: 'Mesaj gönderilemedi. Tekrar dene.' },
+    reportHint: 'Bildirmek için basılı tut',
+    errors: { account_on_hold: 'Hesabın incelemede, şimdilik mesaj gönderemezsin.', rate_limited: 'Çok hızlı yazıyorsun. Biraz bekle.', match_cancelled: 'Maç iptal edildi, sohbet kapandı.', generic: 'Mesaj gönderilemedi. Tekrar dene.' },
   },
   crews: {
     title: 'Ekipler', newCrew: 'Yeni ekip', intro: 'Birlikte oynadığın kişileri ekip olarak kaydet, haftalık maçı tek dokunuşla kur.',
@@ -283,6 +284,16 @@ export const tr = {
     callA11y: (who: string, p: string) => `${who}: ${p}`,
     addedBy: (u: string) => `Ekleyen: ${u}`, nearby: (n: number) => `150 m içinde ${n} saha daha var — aynı saha olabilir`,
     reportCount: (n: number) => `${n} bildirim`, hidePitch: 'Sahayı gizle', fixed: 'Düzeltildi', dismiss: 'Yok say',
+    accounts: (n: number) => `Hesap ${n}`, onHold: 'Askıda', banned: 'Kapatıldı', score: (n: number) => `Risk puanı ${n}`,
+    clearAccount: 'Askıyı kaldır', banAccount: 'Hesabı kapat', callUser: 'Kullanıcıyı ara', callReported: 'Bildirileni ara',
+    confirmReport: 'Doğru, işlem yap', userReport: (by: string, about: string) => `${by} → ${about}`,
+    pitchReportsTitle: 'Saha bildirimleri', userReportsTitle: 'Oyuncu bildirimleri',
+    riskRules: {
+      booking_timeout: 'Sahayı zamanında ayırtmadı', organizer_cancel_confirmed: 'Onaylı maçı iptal etti',
+      reports: 'Farklı kişilerden 3+ bildirim', fraud_confirmed: 'Doğrulanmış dolandırıcılık bildirimi',
+      banned_device: 'Kapatılmış bir hesapla aynı cihaz', checkin_gps_rejects: 'Tekrarlanan konum reddi',
+      new_account_match: 'Yeni hesapla maç kurdu', no_show_rate: 'Maçlara gelmeme oranı yüksek',
+    } as Record<string, string>,
     coverageHead: ['Şehir', 'Saha', 'Onaylı', 'Tel.', 'Puan', 'Sahip', 'Maç'],
     coverageA11y: (c: { city: string; pitches: number; verified: number; withPhone: number; rated: number; owned: number; matches: number }) =>
       `${c.city}: ${c.pitches} saha, ${c.verified} onaylı, ${c.withPhone} telefonlu, ${c.rated} puanlı, ${c.owned} sahipli, ${c.matches} maç`,
@@ -308,5 +319,6 @@ export const tr = {
     reasons: ['Maça gelmedi', 'Sahte maç veya dolandırıcılık', 'Para ya da IBAN istedi', 'Kaba veya tehditkâr davranış', 'Diğer'],
     details: 'Ne oldu? (isteğe bağlı)', detailsPlaceholder: 'Kısaca anlat', block: 'Bu kullanıcıyı engelle', submit: 'Bildir',
     sent: 'Bildirimin alındı. Ekibimiz inceleyecek.', failed: 'Bildirim gönderilemedi. Tekrar dene.',
+    limit: 'Bugün çok fazla bildirim gönderdin. Yarın tekrar dene.',
   },
 } as const;

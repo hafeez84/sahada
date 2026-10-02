@@ -27,9 +27,10 @@ appId: app.sahada.mobile
     when:
       true: ${STEP == 'report'}
     commands:
-      - tapOn: "Bildirim 1"
+      # Player reports share this tab (trust_admin.yaml handles those).
+      - tapOn: "Bildirim .*"
       - assertVisible: "Telefon yanlış"
       - tapOn: "Düzeltildi"
       - extendedWaitUntil:
-          visible: "Bekleyen bir şey yok."
+          notVisible: "Telefon yanlış"
           timeout: 10000

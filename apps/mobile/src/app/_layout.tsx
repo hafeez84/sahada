@@ -15,6 +15,7 @@ import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
 import { colors, setScheme } from '@/theme/tokens';
 import { useAuthState } from '@/lib/auth';
+import { registerDevice } from '@/lib/device';
 import { supabase } from '@/lib/supabase';
 
 SplashScreen.preventAutoHideAsync();
@@ -55,6 +56,11 @@ export default function RootLayout() {
       supabase.auth.getSession().then(({ data }) => { if (!data.session) router.replace('/welcome'); });
     }
   }, [navReady, auth.status, segments, router]);
+
+  // Once per launch with a finished profile (register_device needs one).
+  useEffect(() => {
+    if (auth.status === 'ready') registerDevice().catch(() => {});
+  }, [auth.status]);
 
   if (!loaded && !error) return null;
 

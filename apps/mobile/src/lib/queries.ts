@@ -313,9 +313,12 @@ const NOTIFICATION_KIND = {
   rate_prompt: 'rating',
   match_rescheduled: 'rescheduled',
   fav_match: 'favorite',
+  account_hold: 'account',
+  account_banned: 'account',
+  account_cleared: 'account',
 } as const;
 
-const NOTIFICATION_HREF: Record<keyof typeof NOTIFICATION_KIND, (matchId: string) => string> = {
+const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (matchId: string) => string>> = {
   match_confirmed: (id) => `/match/${id}`,
   booking_window: (id) => `/match/${id}/booking`,
   match_cancelled: (id) => `/match/${id}`,
@@ -397,6 +400,8 @@ export function useCheckin() {
         p_match_id: input.matchId, p_code: input.code ?? null, p_lat: input.lat ?? null, p_lng: input.lng ?? null,
       });
       if (error) throw error;
+      // Rejections come back as the reason ('too_far' | 'invalid_code') so the server keeps a record.
+      if (data !== 'ok') throw new Error(data as string);
       return data as string;
     },
     onSuccess: (_data, input) => queryClient.invalidateQueries({ queryKey: ['match', input.matchId] }),
@@ -699,6 +704,8 @@ export interface AdminQueue {
   pitches: { id: string; name: string; city: string; district: string | null; phone: string | null; phoneVerified: boolean; by: string | null; byPhone: string | null; nearby: number; createdAt: string }[];
   claims: { pitchId: string; pitchName: string; city: string; pitchPhone: string | null; userId: string; user: string; userPhone: string | null; note: string | null; createdAt: string }[];
   reports: { id: string; pitchId: string; pitchName: string; city: string; reason: PitchReportReason; details: string | null; count: number; createdAt: string }[];
+  userReports: { id: string; reason: 'no_show' | 'fake_match_fraud' | 'asked_money_iban' | 'abusive' | 'other'; details: string | null; matchId: string | null; reportedId: string; reported: string; reportedPhone: string | null; reporter: string; count: number; createdAt: string }[];
+  accounts: { userId: string; name: string; banned: boolean; phone: string | null; score: number; reasons: { rule: string; points: number; count?: number }[] }[];
 }
 
 export function useAdminQueue() {
@@ -719,11 +726,15 @@ export function useAdminAction() {
     mutationFn: async (a:
       | { kind: 'pitch'; pitchId: string; approve: boolean }
       | { kind: 'claim'; pitchId: string; userId: string; approve: boolean }
-      | { kind: 'report'; reportId: string; action: 'hide_pitch' | 'resolved' | 'dismissed' }) => {
+      | { kind: 'report'; reportId: string; action: 'hide_pitch' | 'resolved' | 'dismissed' }
+      | { kind: 'userReport'; reportId: string; action: 'actioned' | 'dismissed' }
+      | { kind: 'account'; userId: string; action: 'clear' | 'ban' }) => {
       const { error } =
         a.kind === 'pitch' ? await supabase.rpc('admin_review_pitch', { p_pitch_id: a.pitchId, p_approve: a.approve })
         : a.kind === 'claim' ? await supabase.rpc('admin_review_claim', { p_pitch_id: a.pitchId, p_user_id: a.userId, p_approve: a.approve })
-        : await supabase.rpc('admin_resolve_pitch_report', { p_report_id: a.reportId, p_action: a.action });
+        : a.kind === 'report' ? await supabase.rpc('admin_resolve_pitch_report', { p_report_id: a.reportId, p_action: a.action })
+        : a.kind === 'userReport' ? await supabase.rpc('admin_resolve_user_report', { p_report_id: a.reportId, p_action: a.action })
+        : await supabase.rpc('admin_review_account', { p_user: a.userId, p_action: a.action });
       if (error) throw error;
     },
     onSuccess: () => {

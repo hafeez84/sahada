@@ -82,6 +82,15 @@ local)
   run -e STEP=send $F/favorites_chat.yaml
   login 5320000001 123456
   run -e STEP=read $F/favorites_chat.yaml
+  # Trust & safety: Burak asks for money in match 1's chat; Can reports it; Emre (admin) confirms,
+  # Burak goes on hold (+60), then Emre lifts it.
+  sql "insert into match_messages (match_id, user_id, body) values ('66666666-6666-4666-8666-000000000001', '11111111-1111-4111-8111-000000000003', 'Yer için önce bana IBAN''dan 200 TL gönder');" >/dev/null
+  login 5320000006 123456
+  run -e STEP=report $F/trust_admin.yaml
+  [ "$(sql "select count(*) from reports where reporter_id = '11111111-1111-4111-8111-000000000006' and reason = 'asked_money_iban' and match_id = '66666666-6666-4666-8666-000000000001' and details like '%IBAN%';" | tr -d ' ')" = 1 ] || { echo 'chat report not stored with match and quote'; exit 1; }
+  login 5320000001 123456
+  run -e STEP=admin $F/trust_admin.yaml
+  [ "$(sql "select (not p.is_on_hold)::text || '/' || (rs.cleared_at is not null)::text from profiles p join risk_scores rs on rs.user_id = p.id where p.id = '11111111-1111-4111-8111-000000000003';" | tr -d ' ')" = "true/true" ] || { echo 'hold not lifted'; exit 1; }
   run -e MATCH_ID=66666666-6666-4666-8666-000000000002 $F/deeplink.yaml
   login 5320000099 123456
   run -e PHONE=5320000099 -e OTP=123456 $F/account.yaml

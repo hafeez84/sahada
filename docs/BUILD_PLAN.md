@@ -191,9 +191,16 @@ Tests for each risk rule and for block effects.
 Plan first.
 ```
 
+Status (2026-10-02, `0030_trust_safety.sql`): DONE — events (signup, no_show, otp_fail, device_seen;
+check-in rejections now persist), `compute_risk` with hold/ban, `recompute_trust` (nightly + on played),
+device hashes (`register_device`, keychain install id), rating-ring exclusion, report limit, in-app
+review (Yönetim → Bildirim/Hesap, chat-message reports). Deferred with Phase 4: payment rules
+(card testing, distinct cards, payment attempts/hour, `payment_init`).
+Tests: `supabase/tests/trust_safety_test.sql` (27), e2e `trust_admin.yaml`.
+
 Acceptance
-- [ ] Simulated card-testing (5 failed payments in an hour) blocks payments for that user.
-- [ ] Reporting + blocking hides matches both ways.
+- [ ] Simulated card-testing (5 failed payments in an hour) blocks payments for that user. (Phase 4)
+- [x] Reporting + blocking hides matches both ways.
 
 ---
 
@@ -283,6 +290,14 @@ Acceptance
 - [ ] pgTAP: owner-only create path, per-field overlap, non-owner can't use `p_as_owner`.
 
 ---
+
+## Built outside the phases (2026-10-01/02)
+- Change match date/time from OrganizerManage (`reschedule_match`, 0023); players already in may leave free until the new join deadline.
+- Create flow starts on a pitch map with my location; picked pitch pre-fills format and price (0022).
+- Floating liquid-glass tab bar; Favoriler tab (club, favorite pitches/crews, ≤ 1 notification per hour; 0026).
+- Match group chat for seat holders + organizer, live (0026/0027).
+- "Saha ekle" needs the pitch phone verified by SMS (`pitch-phone-otp`, Vonage Verify; 0024/0025/0029); Sahalarım moved to Profil.
+- Yönetim: call buttons for claimants, pitch phones and adders; sign-in OTP gate hardened (0028).
 
 ## Later (not v1)
 Owner web panel (partner pitches publish slots) · pay pitch fee in app (iyzico marketplace, pitch as sub-merchant, release after check-in) · hire-a-goalkeeper marketplace · waitlist · in-app chat · lunch/coffee groups · more cities.

@@ -84,6 +84,7 @@ export default function OrganizerManage() {
               {p.status === 'checked_in' ? <StatusChip label={tr.manage.arrived} /> : <T v="small">{tr.manage.waiting}</T>}
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={`${publicName(p.person.firstName, p.person.lastName)}: ${took ? tr.manage.cashTaken : tr.manage.takeCash}`}
                 accessibilityState={{ selected: took }}
                 disabled={!p.id}
                 onPress={() => p.id && setCashCollected.mutate({ participantId: p.id, matchId: m.id, value: !took })}
