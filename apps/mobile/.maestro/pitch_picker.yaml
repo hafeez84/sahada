@@ -35,7 +35,7 @@ appId: app.sahada.mobile
     timeout: 15000
 - tapOn: "Ayyıldız Kapalı Halı Saha.*"
 - assertVisible: "Saha: Ayyıldız Kapalı Halı Saha"
-# Add a pitch that is not listed; it comes back selected and "İncelemede".
+# Add a pitch that is not listed: it goes to review and stays hidden, even from me, until approved.
 - tapOn: "Saha: .*"
 - tapOn: "Saha ekle"
 - tapOn: "Örn. Yıldız Halı Saha"
@@ -47,7 +47,7 @@ appId: app.sahada.mobile
 - inputText: "04223334455"
 - tapOn: "Saha ekle"
 - assertVisible:
-    text: "Ekle ve seç"
+    text: "İncelemeye gönder"
     enabled: false
 - tapOn: "Doğrulama kodu gönder"
 - extendedWaitUntil:
@@ -59,7 +59,15 @@ appId: app.sahada.mobile
 - extendedWaitUntil:
     visible: "Saha telefonu doğrulandı"
     timeout: 15000
-- tapOn: "Ekle ve seç"
+- tapOn: "İncelemeye gönder"
 - extendedWaitUntil:
-    visible: "Saha: Test Kapalı Halı Saha"
+    visible: "Sahan incelemeye gönderildi.*"
     timeout: 20000
+- tapOn: "OK"
+# Back in the picker; the new pitch is not listed.
+- tapOn: "Liste"
+- tapOn: "Saha adı veya semt"
+- inputText: "Test Kapalı"
+- extendedWaitUntil:
+    visible: "Bu aramayla eşleşen saha yok.*"
+    timeout: 15000

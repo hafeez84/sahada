@@ -21,6 +21,13 @@ appId: app.sahada.mobile
       - extendedWaitUntil:
           visible: "Bekleyen bir şey yok."
           timeout: 10000
+      # The pitch added in pitch_picker.yaml waits here, hidden from everyone until approved.
+      - tapOn: "Sahalar 1"
+      - assertVisible: "Test Kapalı Halı Saha"
+      - tapOn: "Onayla"
+      - extendedWaitUntil:
+          visible: "Bekleyen bir şey yok."
+          timeout: 10000
       - tapOn: "Kapsam"
       - assertVisible: "Malatya: .* saha, .* sahipli, .*"
 - runFlow:

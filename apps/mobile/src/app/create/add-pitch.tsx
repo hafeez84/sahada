@@ -6,7 +6,6 @@ import { Button, Field, Header, InfoRow, OtpInput, Screen, StickyBottomBar, Swit
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useAddPitch, useClaimPitch, useMyProfile, usePitchPhoneOtp } from '@/lib/queries';
-import { setSelectedPitchId } from '@/lib/pitchSelection';
 import { toE164 } from '@/lib/supabase';
 
 type OtpErr = keyof typeof tr.create.otpErrors;
@@ -64,7 +63,8 @@ export default function AddPitch() {
       { name, district, phone: e164, indoor, lat: pos.coords.latitude, lng: pos.coords.longitude },
       {
         onSuccess: (id) => {
-          if (owner !== '1') { setSelectedPitchId(id); router.dismissTo('/create'); return; }
+          // Hidden from everyone, the adder too, until an admin approves it (0031).
+          if (owner !== '1') { Alert.alert(tr.create.addSent); router.back(); return; }
           claim.mutate({ pitchId: id, note: tr.owner.addedByMe }, {
             onSuccess: () => { Alert.alert(tr.owner.claimSent); router.back(); },
             onError: () => setError(tr.owner.claimFailed),
