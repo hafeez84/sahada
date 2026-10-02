@@ -9,11 +9,15 @@ const KEY = 'install-id';
  * A random id lives in the keychain (survives reinstalls on iOS); the server keeps only its hash.
  */
 export async function registerDevice() {
+  await supabase.rpc('register_device', { p_install_id: await installId(), p_platform: Platform.OS });
+}
+
+/** A stable random label for this install (not a secret), kept in the keychain. */
+export async function installId() {
   let id = await SecureStore.getItemAsync(KEY).catch(() => null);
   if (!id) {
-    // Not a secret, just a stable random label for this install.
     id = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
     await SecureStore.setItemAsync(KEY, id).catch(() => {});
   }
-  await supabase.rpc('register_device', { p_install_id: id, p_platform: Platform.OS });
+  return id;
 }

@@ -5,9 +5,9 @@ import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { supabase } from '@/lib/supabase';
 import { useAuthState } from '@/lib/auth';
-import { useMyProfile } from '@/lib/queries';
+import { useMyProfile, useSetPushPrefs } from '@/lib/queries';
 import { maskPhone } from '@/lib/format';
-import { useNotifPrefs } from '@/lib/notifPrefs';
+import { clearPush } from '@/lib/push';
 
 function Row({ icon, label, value, valueColor, href, onPress, danger, last }: { icon: IconName; label: string; value?: string; valueColor?: string; href?: Href; onPress?: () => void; danger?: boolean; last?: boolean }) {
   const router = useRouter();
@@ -37,6 +37,7 @@ export default function Settings() {
   const phone = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.phone : undefined;
 
   const signOut = async () => {
+    await clearPush().catch(() => {});
     // A failed server sign-out (offline, expired) must still drop the stored session.
     const { error } = await supabase.auth.signOut();
     if (error) await supabase.auth.signOut({ scope: 'local' });
@@ -60,7 +61,7 @@ export default function Settings() {
         },
       },
     ]);
-  const [prefs, setPrefs] = useNotifPrefs();
+  const setPushPrefs = useSetPushPrefs();
   return (
     <Screen style={{ gap: 14 }}>
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.settings.title} />
@@ -73,8 +74,8 @@ export default function Settings() {
       <View style={{ gap: 6 }}>
         <T v="label">{tr.settings.notifications}</T>
         <View style={{ paddingHorizontal: 14, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
-          <Switch label={tr.settings.reminders} value={prefs.reminders} onValueChange={(v) => setPrefs({ reminders: v })} />
-          <Switch label={tr.settings.nearby} value={prefs.nearby} onValueChange={(v) => setPrefs({ nearby: v })} />
+          <Switch label={tr.settings.reminders} value={profile?.pushReminders ?? true} onValueChange={(v) => setPushPrefs.mutate({ reminders: v })} />
+          <Switch label={tr.settings.nearby} value={profile?.pushNearby ?? true} onValueChange={(v) => setPushPrefs.mutate({ nearby: v })} />
         </View>
       </View>
       <Group title={tr.settings.legal}>

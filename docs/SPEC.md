@@ -253,6 +253,14 @@ ReportUser sheet reasons: Maça gelmedi · Sahte maç veya dolandırıcılık ·
 | added to crew | user | "{name} seni ekibe ekledi" |
 | new match at a favorite pitch / by a favorite crew's owner | user (max 1 per hour) | "Favorilerinde yeni maç · {pitch} · {dd.mm hh:mm}" |
 
+Delivery (0036): every row also goes to the user's phones through the Expo push service (pg_net,
+sent after commit; tapping opens the same screen as the in-app row). Ayarlar → Bildirimler:
+"Maç hatırlatmaları" off skips the pushes for 1 h before / check-in open, "Yakındaki yeni maçlar"
+off skips favorites + 1 seat left; the in-app list always gets the row. 1 h before, check-in open
+(`checkin_open_minutes_before`) and 1 seat left are sent once per match; reminders run every
+5 min (pg_cron `sahada-reminders`). "1 seat left" goes to the favorites audience (favorite pitch
+or favorite crew's owner), not to people already in the match. Refund-done waits on payments.
+
 ---
 
 ## 11. Screens (see `design/screens/*.png` and `design/html/*.html`)
