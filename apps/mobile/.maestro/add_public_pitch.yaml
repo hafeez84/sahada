@@ -1,4 +1,4 @@
-# Profil → Sahalarım → Saha ekle: a "Halka açık saha" (no phone), placed by tapping the map; the
+# Profil → Sahalarım → Saha ekle: a "Halka açık saha" (no phone), pinned where I stand; the
 # address fills in from the pin. It is claimed for me and waits for review. Signed in (Malatya).
 # Needs internet on the Mac: the address comes from Apple's geocoder.
 appId: app.sahada.mobile
@@ -14,6 +14,27 @@ appId: app.sahada.mobile
     direction: DOWN
     centerElement: true
 - tapOn: "Saha ekle"
+# Already listed? A listed name offers the ownership claim instead of a duplicate.
+- tapOn: "Örn. Yıldız Halı Saha"
+- inputText: "Kayısı"
+- tapOn: "Saha ekle"
+- extendedWaitUntil:
+    visible: "Kayısı Arena Halı Saha: sahipliğini talep et"
+    timeout: 15000
+- tapOn: "Kayısı Arena Halı Saha: sahipliğini talep et"
+- extendedWaitUntil:
+    visible: "Sahanı talep et"
+    timeout: 10000
+# The claim form opens with that pitch picked.
+- assertVisible:
+    text: "Talep gönder"
+    enabled: true
+- tapOn: "Geri"
+- scrollUntilVisible:
+    element: "Saha ekle"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Saha ekle"
 - tapOn: "Halka açık saha (ücretsiz)"
 - assertVisible: "Park ve belediye sahaları gibi.*"
 # Public pitches ask for no phone.
@@ -21,9 +42,7 @@ appId: app.sahada.mobile
 - tapOn: "Örn. Yıldız Halı Saha"
 - inputText: "Test Park Sahası"
 - tapOn: "Saha ekle"
-# Tap the map: the pin moves there and the address is filled in from it.
-- tapOn:
-    point: "30%,72%"
+# The pin starts where I stand; its address is filled in from it.
 - scrollUntilVisible:
     element: "Adresi haritada bul"
     direction: DOWN

@@ -35,14 +35,27 @@ appId: app.sahada.mobile
     timeout: 15000
 - tapOn: "Ayyıldız Kapalı Halı Saha.*"
 - assertVisible: "Saha: Ayyıldız Kapalı Halı Saha"
+# "Saha ekle" for a pitch that is already listed: the suggestion picks it for the match instead.
+- tapOn: "Saha: .*"
+- tapOn: "Saha ekle"
+- tapOn: "Örn. Yıldız Halı Saha"
+- inputText: "Kayısı"
+- tapOn: "Kayısı Arena Halı Saha: bu sahayı seç"
+- extendedWaitUntil:
+    visible: "Saha: Kayısı Arena Halı Saha"
+    timeout: 10000
 # Add a pitch that is not listed: it goes to review and stays hidden, even from me, until approved.
 - tapOn: "Saha: .*"
 - tapOn: "Saha ekle"
 - tapOn: "Örn. Yıldız Halı Saha"
 - inputText: "Test Kapalı Halı Saha"
-- tapOn: "Örn. Battalgazi"
-- inputText: "Yeşilyurt"
-# The pin starts at my location (the map is checked by hand: simulators have no real GPS/geocoder).
+# A listed pitch right where I stand is offered instead of a duplicate (not taken here).
+- extendedWaitUntil:
+    visible: "Kayısı Arena Halı Saha: bu sahayı seç"
+    timeout: 15000
+# Close the keyboard (tap plain text): the card pushes the form below it. Semt and the address
+# fill in from the pin (where I stand).
+- tapOn: "Bu saha zaten listede olabilir"
 # The pitch's phone is required (no SMS code: admins call it before approving).
 - scrollUntilVisible:
     element: "5XX XXX XX XX"

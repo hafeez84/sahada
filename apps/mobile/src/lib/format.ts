@@ -113,3 +113,13 @@ export const maskPhone = (e164: string) => {
 /** "Mert K." */
 export const publicName = (first: string, last: string) => `${first} ${upperTR(last.charAt(0))}.`;
 export const initials = (first: string, last: string) => upperTR(`${first.charAt(0)}${last.charAt(0)}`);
+
+// Words every halı saha name has; matching on them would suggest every pitch in the city.
+const GENERIC_PITCH_WORDS = new Set(['halı', 'hali', 'saha', 'sahası', 'sahasi', 'sahaları', 'sahalari', 'sahalar',
+  'spor', 'tesis', 'tesisi', 'tesisleri', 'futbol', 'kapalı', 'kapali', 'açık', 'acik', 'merkezi', 'kompleksi', 've']);
+
+/** The distinctive part of a pitch name for duplicate search ("Yıldız Halı Saha" → "yıldız"); '' if too short. */
+export function pitchNameQuery(name: string): string {
+  const q = name.toLocaleLowerCase('tr').split(/[^\p{L}\p{N}]+/u).filter((w) => w && !GENERIC_PITCH_WORDS.has(w)).join(' ');
+  return q.length >= 3 ? q : '';
+}
