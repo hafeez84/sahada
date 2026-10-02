@@ -10,7 +10,7 @@ appId: app.sahada.mobile
 - tapOn: "Maç oluştur"
 # Opens on the map with the nearest pitch selected; the list has the same search.
 - assertVisible: "Saha seç"
-- assertVisible: "Bu sahayı seç"
+- assertVisible: "Bu sahayı seç: .*"
 - tapOn: "Liste"
 # Search narrows the list; imported pitches carry the "Doğrulanmamış" badge.
 - tapOn: "Saha adı veya semt"
@@ -42,13 +42,22 @@ appId: app.sahada.mobile
 - inputText: "Test Kapalı Halı Saha"
 - tapOn: "Örn. Battalgazi"
 - inputText: "Yeşilyurt"
+# The pin starts at my location (the map is checked by hand: simulators have no real GPS/geocoder).
 # The pitch's phone is required and verified by SMS code (local stack: fixed code 123456).
+- scrollUntilVisible:
+    element: "5XX XXX XX XX"
+    direction: DOWN
+    centerElement: true
 - tapOn: "5XX XXX XX XX"
 - inputText: "04223334455"
-- tapOn: "Saha ekle"
+- tapOn: "Saha telefonu"
 - assertVisible:
     text: "İncelemeye gönder"
     enabled: false
+- scrollUntilVisible:
+    element: "Doğrulama kodu gönder"
+    direction: DOWN
+    centerElement: true
 - tapOn: "Doğrulama kodu gönder"
 - extendedWaitUntil:
     visible: "Kod, sahanın telefonuna SMS ile gitti.*"

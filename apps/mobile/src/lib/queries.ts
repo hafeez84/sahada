@@ -150,13 +150,14 @@ export function usePitchPhoneOtp() {
   });
 }
 
-/** "Saha ekle": add_pitch (0024) accepts only a phone verified by usePitchPhoneOtp in the last 30 min. */
+/** "Saha ekle": add_pitch (0032) needs a phone verified by usePitchPhoneOtp in the last 30 min, unless the pitch is public. */
 export function useAddPitch() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { name: string; district: string; phone: string; indoor: boolean; lat: number; lng: number }) => {
+    mutationFn: async (input: { name: string; district: string; address: string; phone: string; indoor: boolean; isPublic: boolean; lat: number; lng: number }) => {
       const { data, error } = await supabase.rpc('add_pitch', {
-        p_name: input.name, p_district: input.district, p_phone: input.phone, p_indoor: input.indoor, p_lat: input.lat, p_lng: input.lng,
+        p_name: input.name, p_district: input.district, p_address: input.address, p_phone: input.phone || null,
+        p_indoor: input.indoor, p_is_public: input.isPublic, p_lat: input.lat, p_lng: input.lng,
       });
       if (error) throw error;
       return data as string;
@@ -701,7 +702,7 @@ export function useReportPitch() {
 }
 
 export interface AdminQueue {
-  pitches: { id: string; name: string; city: string; district: string | null; phone: string | null; phoneVerified: boolean; by: string | null; byPhone: string | null; nearby: number; createdAt: string }[];
+  pitches: { id: string; name: string; city: string; district: string | null; address: string | null; indoor: boolean; isPublic: boolean; lat: number; lng: number; phone: string | null; phoneVerified: boolean; by: string | null; byPhone: string | null; nearby: number; createdAt: string }[];
   claims: { pitchId: string; pitchName: string; city: string; pitchPhone: string | null; userId: string; user: string; userPhone: string | null; note: string | null; createdAt: string }[];
   reports: { id: string; pitchId: string; pitchName: string; city: string; reason: PitchReportReason; details: string | null; count: number; createdAt: string }[];
   userReports: { id: string; reason: 'no_show' | 'fake_match_fraud' | 'asked_money_iban' | 'abusive' | 'other'; details: string | null; matchId: string | null; reportedId: string; reported: string; reportedPhone: string | null; reporter: string; count: number; createdAt: string }[];

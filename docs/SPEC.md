@@ -49,7 +49,9 @@ Screens: Splash → Welcome → PhoneEntry → OtpVerify → ProfileSetup → Pe
 
 - Pitch record: name, city, district, address, lat/lng, phone, indoor/outdoor, pitch count, `is_partner`, status (pending/approved/rejected).
 - Users can add a missing pitch from PitchPicker (or Profil → Sahalarım, which also claims it). New pitches are `pending` and hidden from everyone — the person who added it too — until an admin approves them in Yönetim → Sahalar; only then can matches be created there. Rejected pitches (and pitches hidden after a report) stay hidden for good, also from the creator's Sahalarım. (0031)
-- Adding a pitch requires its phone, verified by an SMS code sent to that number (Edge Function `pitch-phone-otp`, Vonage Verify — same account as sign-in SMS; max 5 codes per user per day, a code lives 15 min). `add_pitch` accepts only a phone the user verified in the last 30 minutes, once. The pitch is stored with `phone_verified_at`.
+- Adding a pitch: name, district, full address and the location — the user taps the map / drags the pin (starts at their position; the address fills in from the pin) or types the address and finds it on the map. Reviewers see address, pin (mini map + "Haritada aç"), indoor/outdoor, public flag, phone status and who added it. (0032)
+- "Halka açık saha" (public pitch, e.g. parks/municipal fields): no phone needed; matches there are always free (`create_match` sets the price to 0) and confirm at the threshold without the booking step, like partner pitches.
+- Adding a non-public pitch requires its phone, verified by an SMS code sent to that number (Edge Function `pitch-phone-otp`, Vonage Verify — same account as sign-in SMS; max 5 codes per user per day, a code lives 15 min). `add_pitch` accepts only a phone the user verified in the last 30 minutes, once. The pitch is stored with `phone_verified_at`.
 - Seed data: we enter Malatya pitches manually (name, phone, location). Do not scrape Google Maps data into the DB (terms of service).
 
 ---
@@ -80,7 +82,7 @@ States: `open → booking → confirmed → played` plus `cancelled`, `disputed`
 
 | From | Event | To | Side effects |
 |---|---|---|---|
-| open | reserved count ≥ min_players, pitch **is partner** | confirmed | notify all "Maç onaylandı" |
+| open | reserved count ≥ min_players, pitch **is partner** (or public, or owner-hosted) | confirmed | notify all "Maç onaylandı" |
 | open | reserved count ≥ min_players, pitch **not partner** | booking | `booking_deadline = least(now()+120 min, starts_at − 60 min)`; notify organizer "Rezervasyon zamanı" |
 | booking | organizer `confirm_booking(name)` | confirmed | store `booked_under_name`; notify all |
 | booking | now > booking_deadline | cancelled | refund all service fees; organizer strike (+30 risk) |

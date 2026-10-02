@@ -14,6 +14,10 @@ select plan(27);
 \set kayisi '22222222-2222-4222-8222-000000000001'
 
 update public.profiles set is_admin = true where id = :'admin';
+-- The e2e suite leaves events, ratings and reports in the same local DB; start clean (rolled back).
+delete from public.events; delete from public.ratings; delete from public.reports;
+delete from public.devices; delete from public.risk_scores;
+update public.profiles set is_on_hold = false, is_banned = false;
 
 -- ---------------------------------------------------------------- grants
 select ok(not has_function_privilege('authenticated', 'public.compute_risk(uuid)', 'execute'), 'risk scoring is internal');
