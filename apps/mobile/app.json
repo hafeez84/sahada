@@ -22,7 +22,10 @@
         "backgroundColor": "#17171B",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "output": "static",
@@ -56,6 +59,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "1ce461d5-6ca9-4354-8bb0-b76d55309c1c"
+      }
+    },
+    "owner": "h.qasemy"
   }
 }
