@@ -94,12 +94,13 @@ export default function OrganizerManage() {
                 accessibilityState={{ selected: took }}
                 disabled={!p.id}
                 onPress={() => p.id && setCashCollected.mutate({ participantId: p.id, matchId: m.id, value: !took })}
+                hitSlop={6}
                 style={{ height: 32, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: took ? colors.success : colors.borderStrong, justifyContent: 'center' }}
               >
                 <T v="smallBold" color={took ? colors.success : colors.text} style={{ fontSize: 12 }}>{took ? tr.manage.cashTaken : tr.manage.takeCash}</T>
               </Pressable>
               {!p.isOrganizer && p.status !== 'checked_in' ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={tr.manage.options(name)} hitSlop={8} onPress={() => router.push(`/report/${p.person.id}`)}>
+                <Pressable accessibilityRole="button" accessibilityLabel={tr.manage.options(name)} hitSlop={13} onPress={() => router.push(`/report/${p.person.id}`)}>
                   <Icon name="more" size={18} color={colors.textMuted} />
                 </Pressable>
               ) : null}

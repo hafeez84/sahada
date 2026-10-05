@@ -16,7 +16,7 @@ export function Avatar({ text, size = sizes.avatarMd, tone = 0, ring, empty, emp
   const bg = tone === 'accent' ? colors.accent : tone % 2 === 0 ? colors.avatarA : colors.avatarB;
   return (
     <View style={[styles.base, { width: size, height: size, borderRadius: size / 2, backgroundColor: bg }, ring ? { borderWidth: 2, borderColor: ring } : null]}>
-      <T v="smallBold" color={tone === 'accent' ? colors.onAccent : colors.text} style={{ fontSize: Math.max(11, Math.round(size / 3)) }}>{text}</T>
+      <T v="smallBold" maxFontSizeMultiplier={1} color={tone === 'accent' ? colors.onAccent : colors.text} style={{ fontSize: Math.max(11, Math.round(size / 3)) }}>{text}</T>
     </View>
   );
 }

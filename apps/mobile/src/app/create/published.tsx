@@ -32,7 +32,7 @@ export default function MatchPublished() {
       <T v="muted">{tr.create.shareTip}</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, paddingLeft: 14, paddingRight: 8, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
         <T v="bodySemi" style={{ flex: 1 }}>{link}</T>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr.create.copyA11y} onPress={async () => { await Clipboard.setStringAsync(`https://${link}`); setCopied(true); }}
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.create.copyA11y} onPress={async () => { await Clipboard.setStringAsync(`https://${link}`); setCopied(true); }} hitSlop={3}
           style={{ height: 38, paddingHorizontal: 12, borderRadius: radii.sm, backgroundColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name={copied ? 'check' : 'copy'} size={16} />
           <T v="smallBold" style={{ fontSize: 14 }}>{copied ? tr.create.copied : tr.common.copy}</T>
