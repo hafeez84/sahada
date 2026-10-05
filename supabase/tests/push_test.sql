@@ -36,7 +36,7 @@ select isnt((select sent_at from public.notifications where user_id = :'mert' an
 update public.profiles set push_reminders = false where id = :'mert';
 select public.notify(:'mert', 'match_soon', 'Maçına 1 saat kaldı', '-');
 select is((select count(*)::int from net.http_request_queue where id > (select id from q0)), 1, 'reminders off: no push for a reminder…');
-select is((select count(*)::int from public.notifications where user_id = :'mert' and type = 'match_soon'), 1, '…but it is in the in-app list');
+select is((select count(*)::int from public.notifications where user_id = :'mert' and type = 'match_soon' and created_at = now()), 1, '…but it is in the in-app list');
 update public.profiles set push_reminders = true where id = :'mert';
 
 -- ---------------------------------------------------------------- reminders

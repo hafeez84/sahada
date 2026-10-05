@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Card, Header, Screen, Segmented, StatusChip, T } from '@/components';
+import { Button, Card, Chip, ChipRow, Header, Screen, StatusChip, T } from '@/components';
 import { LocationPicker } from '@/components/LocationPicker';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { useAdminAction, useAdminCoverage, useAdminQueue, useMyProfile } from '@/lib/queries';
+import { useAdminAction, useAdminCoverage, useAdminMetrics, useAdminQueue, useMyProfile } from '@/lib/queries';
 
 /** auth.users stores phones without '+'; pitches with it. */
 const e164 = (p: string) => (p.startsWith('+') ? p : `+${p}`);
@@ -37,8 +37,9 @@ export default function Admin() {
   const { data: profile } = useMyProfile();
   const { data: queue } = useAdminQueue();
   const { data: coverage = [] } = useAdminCoverage();
-  const act = useAdminAction();
   const [tab, setTab] = useState(0);
+  const { data: metrics } = useAdminMetrics(tab === 5);
+  const act = useAdminAction();
   if (!profile?.isAdmin) return null;
 
   const claims = queue?.claims ?? [];
@@ -52,7 +53,11 @@ export default function Admin() {
   return (
     <Screen style={{ gap: 14 }}>
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.admin.title} />
-      <Segmented items={[tr.admin.claims(claims.length), tr.admin.pitches(pitches.length), tr.admin.reports(reports.length + userReports.length), tr.admin.accounts(accounts.length), tr.admin.coverage]} value={tab} onChange={setTab} />
+      {/* Six tabs don't fit a segmented control: wrapping chips keep the counts readable. */}
+      <ChipRow wrap>
+        {[tr.admin.claims(claims.length), tr.admin.pitches(pitches.length), tr.admin.reports(reports.length + userReports.length), tr.admin.accounts(accounts.length), tr.admin.coverage, tr.admin.metrics]
+          .map((label, i) => <Chip key={label} label={label} selected={tab === i} onPress={() => setTab(i)} />)}
+      </ChipRow>
       {act.isError ? <T v="smallBold" color={colors.accent}>{tr.admin.failed}</T> : null}
 
       {tab === 0 ? (claims.length === 0 ? <T v="muted">{tr.admin.empty}</T> : claims.map((c) => (
@@ -143,6 +148,35 @@ export default function Admin() {
             <View key={c.city} accessibilityLabel={tr.admin.coverageA11y(c)} style={{ flexDirection: 'row', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
               {[c.city, c.pitches, c.verified, c.withPhone, c.rated, c.owned, c.matches].map((v, i) => (
                 <T key={i} v={i === 0 ? 'bodySemi' : 'small'} style={{ flex: i === 0 ? 2 : 1, textAlign: i === 0 ? 'left' : 'right' }}>{String(v)}</T>
+              ))}
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {tab === 5 && metrics ? (
+        <View style={{ gap: space.sm }}>
+          <T v="small">{tr.admin.metricsIntro(metrics.days, metrics.matchesEnded)}</T>
+          {([
+            [tr.admin.metricConfirm, tr.admin.pct(metrics.confirmation), tr.admin.metricConfirmGoal],
+            [tr.admin.metricRepeat, tr.admin.pct(metrics.repeat14), tr.admin.metricRepeatGoal],
+            [tr.admin.metricNoShow, tr.admin.pct(metrics.noShow), tr.admin.metricNoShowGoal],
+            [tr.admin.metricTimeouts, String(metrics.bookingTimeouts), tr.admin.metricTimeoutsNote],
+          ] as const).map(([label, value, note]) => (
+            <Card key={label} accessibilityLabel={`${label}: ${value}, ${note}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <T v="bodySemi">{label}</T>
+                <T v="small">{note}</T>
+              </View>
+              <T v="priceLg">{value}</T>
+            </Card>
+          ))}
+          <View style={{ flexDirection: 'row', paddingVertical: 6 }}>
+            {tr.admin.weeksHead.map((h, i) => <T key={h} v="label" style={{ flex: 1, textAlign: i === 0 ? 'left' : 'right' }}>{h}</T>)}
+          </View>
+          {metrics.weeks.map((w) => (
+            <View key={w.week} style={{ flexDirection: 'row', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
+              {[w.week, w.signups, w.matches, w.checkins].map((v, i) => (
+                <T key={i} v={i === 0 ? 'bodySemi' : 'small'} style={{ flex: 1, textAlign: i === 0 ? 'left' : 'right' }}>{String(v)}</T>
               ))}
             </View>
           ))}

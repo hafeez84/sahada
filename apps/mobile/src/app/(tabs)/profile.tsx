@@ -12,7 +12,7 @@ import { avatarUrl } from '@/lib/supabase';
 
 export default function Profile() {
   const router = useRouter();
-  const { data: profile } = useMyProfile();
+  const { data: profile, isError, refetch } = useMyProfile();
   const { data: crews = [] } = useMyCrews();
   const auth = useAuthState();
   const { data: card } = usePlayerCard(auth.status === 'ready' ? auth.session.user.id : undefined);
@@ -27,7 +27,7 @@ export default function Profile() {
     </View>
   );
 
-  if (!profile) return <Loading />;
+  if (!profile) return <Loading error={isError} onRetry={refetch} />;
   const positionsText = profile.positions
     .map((p) => tr.auth.positions[POSITIONS.indexOf(p as (typeof POSITIONS)[number])])
     .filter(Boolean).join(', ');

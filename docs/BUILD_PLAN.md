@@ -301,7 +301,17 @@ Acceptance
 - FIFA-style player card on Profil from the signup level + teammates' optional skill ratings; multiple positions; KVKK box pre-ticked; OTP resend after 180 s, no voice call; organizers cancel upcoming matches before deleting the account (0033).
 
 ## Open to-dos
-- [ ] **Push on real phones** (code done, 0036). You: Apple Developer Program (individual) + free Expo account (`! npx eas-cli login`). Then: `eas init` (projectId in app.json), `eas credentials` (APNs key), `npx expo prebuild -p ios` (adds the push entitlement — only after enrollment, a free team can't sign it), rebuild, install, test on Sup + iPhone eh. (0036 is already on hosted.)
+- [ ] **Push on real phones** (code done, 0036 on hosted; EAS project `@h.qasemy/sahada` linked 2026-10-03).
+  - [ ] You: Apple Developer Program (individual) approved.
+  - [ ] You: `! npx eas-cli credentials -p ios` → production → Push Notifications → set up a new key (Apple ID login + 2FA).
+  - [ ] Me: `npx expo prebuild -p ios` (adds the push entitlement; not before enrollment, a free team can't sign it), rebuild, install on Sup + iPhone eh, send a test push.
+- [ ] **Phase 8 accounts (you)** — plan approved 2026-10-03.
+  - [ ] Sentry account (EU, de.sentry.io), React Native project → send the DSN; create an auth token and store it yourself with `! npx eas-cli env:create` (secret, never in chat/git).
+  - [ ] Google Play Console ($25) → create the app.
+  - [ ] Google Cloud: Maps SDK for Android API key (restricted to app.sahada.mobile + signing cert).
+  - [ ] Firebase project for Android push (FCM): google-services.json + V1 service account key via `eas credentials -p android`.
+  - [ ] App Store Connect app record (after the Apple enrollment).
+  - [ ] Supabase Auth → test phone number with a fixed OTP for App Store / Play reviewers.
 - [x] **OTP on Twilio Verify** (2026-10-02; Vonage's upgrade cost €200). Sign-in SMS through Supabase Auth → Twilio Verify, Turkish wording, Email/anonymous sign-ins off, SMS rate limit raised. The "Saha ekle" pitch-phone SMS was dropped instead of moved (0034/0035); Vonage keys deleted.
   - [ ] Delete the retired `pitch-phone-otp` stub (410) and its `TWILIO_*` Edge Function secrets from the dashboard.
 

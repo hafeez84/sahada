@@ -12,7 +12,7 @@ export default function EditOwnedPitch() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const loc = useMyLocation();
-  const { data: pitch } = usePitch(id, loc);
+  const { data: pitch, isError, refetch } = usePitch(id, loc);
   const update = useUpdateOwnedPitch();
   const [phone, setPhone] = useState('');
   const [count, setCount] = useState(1);
@@ -30,7 +30,7 @@ export default function EditOwnedPitch() {
     setAddress(pitch.address ?? '');
   }, [pitch]);
 
-  if (!pitch) return <Loading />;
+  if (!pitch) return <Loading error={isError} onRetry={refetch} />;
 
   const digits = phone.replace(/\D/g, '');
   // Empty name boxes fall back to "Saha N"; all-empty means "use the default names".

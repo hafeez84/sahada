@@ -13,7 +13,7 @@ export default function CancelSeat() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const loc = useMyLocation();
   const auth = useAuthState();
-  const { data: m } = useMatch(id, loc);
+  const { data: m, isError, refetch } = useMatch(id, loc);
   const [reason, setReason] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -22,7 +22,7 @@ export default function CancelSeat() {
   const { data: preview } = usePreviewCancel(participantId);
   const cancelSeat = useCancelSeat();
 
-  if (!m) return <Loading />;
+  if (!m) return <Loading error={isError} onRetry={refetch} />;
 
   const confirm = () => {
     if (!participantId) return;

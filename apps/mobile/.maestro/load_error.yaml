@@ -1,0 +1,22 @@
+# A screen whose data can't load shows "Yüklenemedi" with a retry instead of spinning forever.
+# Local stack; scripts/e2e.sh stops the API gateway for STEP=down and starts it before STEP=up.
+appId: app.sahada.mobile
+---
+- runFlow:
+    when:
+      true: ${STEP == 'down'}
+    commands:
+      - stopApp
+      - openLink: app.sahada.mobile://match/66666666-6666-4666-8666-000000000002
+      - extendedWaitUntil:
+          visible: "Yüklenemedi"
+          timeout: 60000
+      - assertVisible: "Bağlantını kontrol edip tekrar dene."
+- runFlow:
+    when:
+      true: ${STEP == 'up'}
+    commands:
+      - tapOn: "Tekrar dene"
+      - extendedWaitUntil:
+          visible: "Maç detayı"
+          timeout: 30000

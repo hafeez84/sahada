@@ -23,9 +23,11 @@ export const LEGAL_DOCS: Record<LegalDoc, { title: string; body: string }> = {
   <li><b>Kimlik ve iletişim:</b> ad, soyad, cep telefonu numarası.</li>
   <li><b>Profil:</b> şehir, mevki, seviye, cinsiyet (yalnızca kadın maçlarına katılım kontrolü için), isteğe bağlı profil fotoğrafı.</li>
   <li><b>Konum:</b> yakındaki maçları göstermek ve sahada check-in yapmak için cihaz konumu. Konumun diğer oyunculara gösterilmez ve sürekli takip edilmez.</li>
-  <li><b>Maç ve katılım:</b> kurduğun ve katıldığın maçlar, check-in kayıtları, iptaller, katılım oranı, oyuncuların verdiği fair-play puanları, ekip üyelikleri.</li>
+  <li><b>Maç ve katılım:</b> kurduğun ve katıldığın maçlar, check-in kayıtları, iptaller, katılım oranı, oyuncuların verdiği fair-play ve yetenek puanları (oyuncu kartı), ekip üyelikleri, favori sahaların ve ekiplerin.</li>
+  <li><b>Maç sohbeti:</b> maç sohbetine yazdığın mesajlar ve gönderdiğin fotoğraflar. Fotoğraflar küçültülerek saklanır ve yalnızca o maçın sohbetindeki kişilere gösterilir.</li>
   <li><b>Güvenlik:</b> şikâyet ve engelleme kayıtları, giriş denemeleri, hesap güvenliği için tutulan işlem kayıtları.</li>
-  <li><b>Cihaz:</b> bildirim gönderebilmek için cihaz bildirim anahtarı, uygulama sürümü.</li>
+  <li><b>Cihaz:</b> bildirim gönderebilmek için cihaz bildirim anahtarı, uygulama sürümü ve kötüye kullanımı önlemek için cihaza özel rastgele bir kimliğin şifrelenmiş (geri çevrilemez) hâli.</li>
+  <li><b>Hata kayıtları:</b> uygulama çöktüğünde veya hata verdiğinde teknik hata bilgisi (cihaz modeli, işletim sistemi, hata ayrıntısı). Adın veya telefon numaran bu kayıtlara eklenmez.</li>
 </ul>
 
 <h2>3. İşleme amaçları ve hukuki sebepler</h2>
@@ -38,8 +40,9 @@ export const LEGAL_DOCS: Record<LegalDoc, { title: string; body: string }> = {
 
 <h2>4. Kimlerle paylaşılır</h2>
 <ul>
-  <li><b>Diğer oyuncular:</b> adın ve soyadının baş harfi (“Mert K.”), mevki, seviye, katılım oranı ve fair-play puanı. Telefon numaran hiçbir oyuncuya gösterilmez.</li>
-  <li><b>Hizmet sağlayıcılar:</b> veritabanı ve sunucu hizmeti (Supabase, AB veri merkezi), SMS doğrulama sağlayıcısı, bildirim altyapısı (Apple, Google, Expo).</li>
+  <li><b>Diğer oyuncular:</b> adın ve soyadının baş harfi (“Mert K.”), mevki, seviye, oyuncu kartın, katılım oranı ve fair-play puanı. Telefon numaran diğer oyunculara gösterilmez.</li>
+  <li><b>Maçın organizatörü:</b> bir maçta yer tuttuğunda, o maçın organizatörü seni arayabilmek için telefon numaranı görür (ör. maç saatinde gelmediğinde). Maçtan ayrıldığında numaran organizatöre artık gösterilmez.</li>
+  <li><b>Hizmet sağlayıcılar:</b> veritabanı, dosya ve sunucu hizmeti (Supabase, AB veri merkezi), SMS doğrulama sağlayıcısı (Twilio), bildirim altyapısı (Apple, Google, Expo), hata kayıt hizmeti (Sentry, AB veri merkezi).</li>
   <li><b>Yetkili kurumlar:</b> kanunen zorunlu hâllerde.</li>
 </ul>
 <p>Bu sağlayıcıların bir kısmı yurt dışında bulunduğundan veriler KVKK m.9 kapsamında yurt dışına aktarılır; aktarım, Kurul’un yayımladığı standart sözleşmeler ile yapılır. [Standart sözleşme bildirim tarihleri eklenecek.]</p>

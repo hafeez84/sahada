@@ -14,7 +14,7 @@ export default function RateMatch() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const loc = useMyLocation();
   const auth = useAuthState();
-  const { data: m } = useMatch(id, loc);
+  const { data: m, isError, refetch } = useMatch(id, loc);
   const submitRatings = useSubmitRatings();
   const repeatMatch = useRepeatMatch();
   const createCrew = useCreateCrewFromMatch();
@@ -28,7 +28,7 @@ export default function RateMatch() {
   const [pitchStars, setPitchStars] = useState(0);
   const [infoOk, setInfoOk] = useState<boolean | undefined>(undefined);
 
-  if (!m) return <Loading />;
+  if (!m) return <Loading error={isError} onRetry={refetch} />;
 
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const mates = m.participants.filter((p) => p.person.id !== myId);

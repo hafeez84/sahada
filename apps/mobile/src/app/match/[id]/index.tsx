@@ -15,13 +15,13 @@ export default function MatchDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const loc = useMyLocation();
   const auth = useAuthState();
-  const { data: m } = useMatch(id, loc);
+  const { data: m, isError, refetch } = useMatch(id, loc);
   const { data: favs = [] } = useFavoritePitches(loc);
   const toggleFav = useToggleFavoritePitch();
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
 
-  if (!m) return <Loading />;
+  if (!m) return <Loading error={isError} onRetry={refetch} />;
 
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const count = confirmedCount(m);

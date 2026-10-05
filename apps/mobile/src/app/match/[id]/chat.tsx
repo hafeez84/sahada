@@ -19,7 +19,7 @@ export default function MatchChat() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const loc = useMyLocation();
   const auth = useAuthState();
-  const { data: m } = useMatch(id, loc);
+  const { data: m, isError, refetch } = useMatch(id, loc);
   const { data: messages = [] } = useMatchMessages(id);
   const { data: names } = usePublicNames(messages.map((msg) => msg.userId));
   const send = useSendMessage();
@@ -29,7 +29,7 @@ export default function MatchChat() {
   const [viewing, setViewing] = useState<string | null>(null);
   const { data: photoUrls } = useChatPhotoUrls(messages.flatMap((msg) => (msg.imagePath ? [msg.imagePath] : [])));
 
-  if (!m) return <Loading />;
+  if (!m) return <Loading error={isError} onRetry={refetch} />;
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const body = text.trim();
   const newestFirst = [...messages].reverse();

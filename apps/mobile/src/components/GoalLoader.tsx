@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
 import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
-import { colors } from '@/theme/tokens';
+import { useRouter } from 'expo-router';
+import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { Button } from './Button';
+import { Icon } from './Icon';
+import { T } from './T';
 
 const W = 220;
 const H = 150;
@@ -81,11 +85,32 @@ export function GoalLoader({ size = 1 }: { size?: number }) {
 }
 
 /** Full-screen placeholder while a screen's data loads. */
-export function Loading() {
+/**
+ * Full-screen wait. When the load failed (`error`, e.g. server down or offline for too long) it
+ * offers a retry instead of spinning forever.
+ */
+export function Loading({ error, onRetry }: { error?: boolean; onRetry?: () => unknown } = {}) {
+  if (error) return <ErrorState onRetry={onRetry} full />;
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={tr.common.loading}
       style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
       <GoalLoader size={0.8} />
+    </View>
+  );
+}
+
+/** "Yüklenemedi · Tekrar dene" — in place of a list, or full screen (with a way back). */
+export function ErrorState({ onRetry, full }: { onRetry?: () => unknown; full?: boolean }) {
+  const router = useRouter();
+  return (
+    <View style={[{ alignItems: 'center', gap: space.sm, padding: space.xl }, full && { flex: 1, justifyContent: 'center', backgroundColor: colors.bg }]}>
+      <Icon name="info" size={28} color={colors.textMuted} />
+      <T v="title">{tr.common.loadFailed}</T>
+      <T v="muted" style={{ textAlign: 'center' }}>{tr.common.loadFailedBody}</T>
+      {onRetry ? <Button small label={tr.common.retry} onPress={() => onRetry()} style={{ marginTop: space.sm }} /> : null}
+      {/* Opened from a link there is nothing to go back to: leave to the home screen. */}
+      {full ? <Button small variant="ghost" label={router.canGoBack() ? tr.common.back : tr.common.close}
+        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
     </View>
   );
 }

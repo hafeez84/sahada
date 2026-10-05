@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import { Header, Icon, Screen, T, type IconName } from '@/components';
+import { ErrorState, Header, Icon, Screen, T, type IconName } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useMarkNotificationsRead, useNotifications } from '@/lib/queries';
@@ -22,8 +22,10 @@ const KIND: Record<NotificationItem['kind'], { icon: IconName; color: string; fi
 
 export default function Notifications() {
   const router = useRouter();
-  const { data: notifications = [] } = useNotifications();
+  const { data: notifications = [], isError, isSuccess, refetch } = useNotifications();
   const markAllRead = useMarkNotificationsRead();
+  const today = notifications.filter((n) => n.section === 'today');
+  const week = notifications.filter((n) => n.section === 'week');
   const row = (n: NotificationItem) => {
     const k = KIND[n.kind];
     return (
@@ -45,10 +47,12 @@ export default function Notifications() {
     <Screen style={{ gap: 6 }}>
       <Header onBack={() => router.back()} backLabel={tr.common.back} right={<T v="smallBold" color={colors.accent} accessibilityRole="button" onPress={() => markAllRead.mutate()} style={{ paddingRight: space.sm }}>{tr.notifications.markAll}</T>} />
       <T v="h1" style={{ marginVertical: space.sm }}>{tr.notifications.title}</T>
-      <T v="label">{tr.notifications.today}</T>
-      {notifications.filter((n) => n.section === 'today').map(row)}
-      <T v="label" style={{ marginTop: space.sm }}>{tr.notifications.thisWeek}</T>
-      {notifications.filter((n) => n.section === 'week').map(row)}
+      {today.length ? <T v="label">{tr.notifications.today}</T> : null}
+      {today.map(row)}
+      {week.length ? <T v="label" style={{ marginTop: space.sm }}>{tr.notifications.thisWeek}</T> : null}
+      {week.map(row)}
+      {isError && !notifications.length ? <ErrorState onRetry={refetch} /> : null}
+      {isSuccess && !notifications.length ? <T v="muted" style={{ textAlign: 'center', marginTop: space.lg }}>{tr.notifications.empty}</T> : null}
     </Screen>
   );
 }
