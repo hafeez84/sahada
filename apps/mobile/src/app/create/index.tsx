@@ -32,7 +32,7 @@ export default function CreateMatch() {
   const router = useRouter();
   const loc = useMyLocation();
   const selectedPitchId = useSelectedPitchId();
-  const { data: pitch } = usePitch(selectedPitchId, loc);
+  const { data: pitch, isError, refetch } = usePitch(selectedPitchId, loc);
   const [fmt, setFmt] = useState(2);
   const [threshold, setThreshold] = useState(12);
   const [price, setPrice] = useState('2800');
@@ -95,7 +95,7 @@ export default function CreateMatch() {
   };
 
   if (!selectedPitchId) return <PitchPicker first />;
-  if (!pitch) return <Loading />;
+  if (!pitch) return <Loading error={isError} onRetry={refetch} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

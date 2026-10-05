@@ -7,9 +7,9 @@ import { useMyProfile, useSetMarketingConsent } from '@/lib/queries';
 
 export default function Consent() {
   const router = useRouter();
-  const { data: profile } = useMyProfile();
+  const { data: profile, isError, refetch } = useMyProfile();
   const setConsent = useSetMarketingConsent();
-  if (!profile) return <Loading />;
+  if (!profile) return <Loading error={isError} onRetry={refetch} />;
   const on = setConsent.isPending ? !!setConsent.variables : profile.marketingConsent;
   return (
     <Screen style={{ gap: 14 }}>

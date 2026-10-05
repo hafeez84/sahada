@@ -14,7 +14,7 @@ export default function BookingWindow() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const loc = useMyLocation();
-  const { data: m } = useMatch(id, loc);
+  const { data: m, isError, refetch } = useMatch(id, loc);
   const confirmBooking = useConfirmBooking();
   const [name, setName] = useState('');
   const [now, setNow] = useState(Date.now());
@@ -24,7 +24,7 @@ export default function BookingWindow() {
   const suggestPhone = useSuggestPitchPhone();
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
 
-  if (!m) return <Loading />;
+  if (!m) return <Loading error={isError} onRetry={refetch} />;
 
   const deadline = m.bookingDeadline ?? new Date(now);
   const short = m.pitch.name.replace(' Halı Saha', '');

@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
-import { LogBox, useColorScheme } from 'react-native';
+import { LogBox, useColorScheme, View } from 'react-native';
+import NetInfo, { useNetInfo } from '@react-native-community/netinfo';
 import { Stack, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 // Per-weight imports keep unused font files out of the bundle.
 import { Barlow_400Regular } from '@expo-google-fonts/barlow/400Regular';
 import { Barlow_500Medium } from '@expo-google-fonts/barlow/500Medium';
@@ -13,7 +14,9 @@ import { Barlow_600SemiBold } from '@expo-google-fonts/barlow/600SemiBold';
 import { Barlow_700Bold } from '@expo-google-fonts/barlow/700Bold';
 import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
-import { colors, setScheme } from '@/theme/tokens';
+import { T } from '@/components';
+import { colors, setScheme, space } from '@/theme/tokens';
+import { tr } from '@/i18n/tr';
 import { useAuthState } from '@/lib/auth';
 import { registerDevice } from '@/lib/device';
 import { registerPush, usePushTaps } from '@/lib/push';
@@ -26,6 +29,21 @@ LogBox.ignoreLogs(['Sending `onAnimatedValueUpdate` with no listeners registered
 const sheet = { presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } } as const;
 
 const queryClient = new QueryClient();
+// Offline, queries pause instead of failing, and refetch once the connection is back.
+onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((s) => setOnline(s.isConnected !== false)));
+
+/** A thin strip under the status bar on every screen while there's no connection. */
+function OfflineBanner() {
+  const { isConnected } = useNetInfo();
+  const insets = useSafeAreaInsets();
+  if (isConnected !== false) return null;
+  return (
+    <View pointerEvents="none" accessibilityLiveRegion="polite"
+      style={{ position: 'absolute', top: insets.top, left: 0, right: 0, paddingVertical: space.xs, alignItems: 'center', backgroundColor: colors.accent }}>
+      <T v="smallBold" color={colors.onAccent}>{tr.common.offline}</T>
+    </View>
+  );
+}
 
 export default function RootLayout() {
   // Opt out of React Compiler memoization: setScheme() below is a deliberate render-time side effect.
@@ -81,6 +99,7 @@ export default function RootLayout() {
           <Stack.Screen name="report-pitch/[pitchId]" options={sheet} />
           <Stack.Screen name="payment/success" options={{ animation: 'fade', gestureEnabled: false }} />
         </Stack>
+        <OfflineBanner />
       </SafeAreaProvider>
     </QueryClientProvider>
   );

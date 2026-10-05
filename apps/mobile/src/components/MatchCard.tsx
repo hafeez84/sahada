@@ -75,3 +75,16 @@ const styles = themed(() => StyleSheet.create({
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   join: { height: 36, paddingHorizontal: 18, borderRadius: radii.sm, backgroundColor: colors.accent, justifyContent: 'center' },
 }));
+
+/** Placeholder with a match card's shape while the first list loads. */
+export function MatchCardSkeleton() {
+  const bar = (width: number | `${number}%`, height = 14) => <View style={{ width, height, borderRadius: radii.xs, backgroundColor: colors.surface2 }} />;
+  return (
+    <Card accessibilityLabel={tr.common.loading} style={{ gap: space.md }}>
+      {bar(110, 26)}
+      {bar('70%')}
+      {bar('45%')}
+      {bar('100%', 8)}
+    </Card>
+  );
+}

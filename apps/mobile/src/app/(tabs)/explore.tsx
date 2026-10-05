@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Chip, ChipRow, Icon, IconButton, MatchCard, Screen, SearchInput, T } from '@/components';
+import { Chip, ChipRow, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, Screen, SearchInput, T } from '@/components';
 import { colors, radii, space, themed, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { confirmedCount } from '@/lib/mock';
@@ -26,7 +26,7 @@ export default function Explore() {
   const loc = useMyLocation();
   const { data: profile } = useMyProfile();
   const filters = useExploreFilters();
-  const { data: all = [] } = useMatches(loc, { ...filters, ...quickFilter(chip) });
+  const { data: all = [], isError, isPending, refetch } = useMatches(loc, { ...filters, ...quickFilter(chip) });
   const matches = all.filter((m) => foldTR(`${m.pitch.name} ${m.pitch.district} ${formatDayTime(m.startsAt)}`).includes(foldTR(q)));
   const almost = matches.filter((m) => m.status === 'open' && m.minPlayers - confirmedCount(m) <= 1);
   const rest = matches.filter((m) => !almost.includes(m));
@@ -53,7 +53,7 @@ export default function Explore() {
         {tr.explore.chips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(chip === i ? -1 : i)} />)}
         <Chip label={tr.common.filter} icon="filter" onPress={() => router.push('/filters')} />
       </ChipRow>
-      {matches.length === 0 ? <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.explore.empty}</T> : null}
+      {isPending ? [0, 1, 2].map((i) => <MatchCardSkeleton key={i} />) : matches.length === 0 ? (isError ? <ErrorState onRetry={refetch} /> : <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.explore.empty}</T>) : null}
       {almost.length > 0 ? <T v="label" style={{ marginTop: space.xs }}>{tr.explore.almostFull}</T> : null}
       {almost.map((m) => <MatchCard key={m.id} match={m} onPress={() => router.push(`/match/${m.id}`)} />)}
       {rest.length > 0 ? <T v="label" style={{ marginTop: space.xs }}>{tr.explore.thisWeek}</T> : null}

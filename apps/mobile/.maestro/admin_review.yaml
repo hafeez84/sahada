@@ -30,6 +30,11 @@ appId: app.sahada.mobile
           timeout: 10000
       - tapOn: "Kapsam"
       - assertVisible: "Malatya: .* saha, .* sahipli, .*"
+      # Pilot numbers (0038).
+      - tapOn: "Metrik"
+      - extendedWaitUntil:
+          visible: "Onaylanan maç: .*"
+          timeout: 10000
 - runFlow:
     when:
       true: ${STEP == 'report'}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Card, Icon, Screen, Segmented, StatusChip, T } from '@/components';
+import { Card, ErrorState, Icon, MatchCardSkeleton, Screen, Segmented, StatusChip, T } from '@/components';
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatTRY } from '@/lib/format';
@@ -21,7 +21,7 @@ export default function MyMatches() {
   const auth = useAuthState();
   const [tab, setTab] = useState(0);
   const upcoming = tab === 0;
-  const { data: myMatches = [] } = useMyMatches(loc, upcoming);
+  const { data: myMatches = [], isError, isPending, refetch } = useMyMatches(loc, upcoming);
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const short = (n: string) => n.replace(' Halı Saha', '');
 
@@ -84,7 +84,7 @@ export default function MyMatches() {
     <Screen bottomSpace={sizes.tabBar} style={{ gap: 12 }}>
       <T v="h1" style={{ marginTop: space.md }}>{tr.myMatches.title}</T>
       <Segmented items={[tr.myMatches.upcoming, tr.myMatches.past]} value={tab} onChange={setTab} />
-      {myMatches.length === 0 ? (
+      {isPending ? [0, 1].map((i) => <MatchCardSkeleton key={i} />) : myMatches.length === 0 && isError ? <ErrorState onRetry={refetch} /> : myMatches.length === 0 ? (
         <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{upcoming ? tr.myMatches.emptyUpcoming : tr.myMatches.emptyPast}</T>
       ) : upcoming ? (
         myMatches.map(upcomingCard)

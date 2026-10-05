@@ -13,12 +13,12 @@ export default function Checkout() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const loc = useMyLocation();
-  const { data: m } = useMatch(id, loc);
+  const { data: m, isError, refetch } = useMatch(id, loc);
   const reserveSeat = useReserveSeat();
   const [legal, setLegal] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!m) return <Loading />;
+  if (!m) return <Loading error={isError} onRetry={refetch} />;
 
   const confirm = () => {
     setError(null);

@@ -2,6 +2,7 @@
 export const tr = {
   brand: { name: 'SAHADA', tagline: 'Maçını bul. Ekibini kur.' },
   common: {
+    offline: 'İnternet bağlantısı yok', loadFailed: 'Yüklenemedi', loadFailedBody: 'Bağlantını kontrol edip tekrar dene.', retry: 'Tekrar dene',
     back: 'Geri', close: 'Kapat', save: 'Kaydet', loading: 'Yükleniyor', cancel: 'Vazgeç', continue: 'Devam', share: 'Paylaş', change: 'Değiştir',
     serviceFee: 'hizmet', serviceFeeLong: 'Hizmet bedeli', players: 'oyuncu', empty: 'Boş', others: 'diğer',
     receipt: 'Makbuz', notNow: 'Şimdi değil', copy: 'Kopyala', settings: 'Ayarlar', notifications: 'Bildirimler',
@@ -113,7 +114,7 @@ export const tr = {
     emptyPast: 'Henüz oynanmış maçın yok.',
   },
   notifications: {
-    title: 'Bildirimler', markAll: 'Tümünü okundu say', today: 'Bugün', thisWeek: 'Bu hafta',
+    title: 'Bildirimler', markAll: 'Tümünü okundu say', today: 'Bugün', thisWeek: 'Bu hafta', empty: 'Henüz bildirim yok.',
   },
   favorites: {
     title: 'Favoriler',
@@ -285,7 +286,7 @@ export const tr = {
     },
   },
   admin: {
-    title: 'Yönetim', claims: (n: number) => `Talep ${n}`, pitches: (n: number) => `Sahalar ${n}`, reports: (n: number) => `Bildirim ${n}`, coverage: 'Kapsam',
+    title: 'Yönetim', claims: (n: number) => `Talep ${n}`, pitches: (n: number) => `Sahalar ${n}`, reports: (n: number) => `Bildirim ${n}`, coverage: 'Kapsam', metrics: 'Metrik',
     empty: 'Bekleyen bir şey yok.', approve: 'Onayla', reject: 'Reddet', failed: 'İşlem yapılamadı. Tekrar dene.',
     claimBy: (u: string) => `Talep eden: ${u}`,
     openMap: 'Haritada aç', pinA11y: (n: string) => `${n} konumu`,
@@ -304,6 +305,13 @@ export const tr = {
       new_account_match: 'Yeni hesapla maç kurdu', no_show_rate: 'Maçlara gelmeme oranı yüksek',
     } as Record<string, string>,
     coverageHead: ['Şehir', 'Saha', 'Onaylı', 'Tel.', 'Puan', 'Sahip', 'Maç'],
+    metricsIntro: (d: number, n: number) => `Son ${d} gün · ${n} maç başladı`,
+    metricConfirm: 'Onaylanan maç', metricConfirmGoal: 'hedef > %60',
+    metricRepeat: '14 günde tekrar oynayan', metricRepeatGoal: 'hedef > %40',
+    metricNoShow: 'Gelmeyen oyuncu', metricNoShowGoal: 'hedef < %10',
+    metricTimeouts: 'Kaçırılan rezervasyon', metricTimeoutsNote: 'organizatör sahayı zamanında ayırtmadı',
+    weeksHead: ['Hafta', 'Kayıt', 'Maç', 'Check-in'],
+    pct: (n: number | null) => (n == null ? '—' : `%${n}`),
     coverageA11y: (c: { city: string; pitches: number; verified: number; withPhone: number; rated: number; owned: number; matches: number }) =>
       `${c.city}: ${c.pitches} saha, ${c.verified} onaylı, ${c.withPhone} telefonlu, ${c.rated} puanlı, ${c.owned} sahipli, ${c.matches} maç`,
   },

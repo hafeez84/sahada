@@ -1,7 +1,7 @@
 import { useDeferredValue, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Chip, ChipRow, Header, Icon, Screen, SearchInput, Segmented, StatusChip, StickyBottomBar, T } from '@/components';
+import { Button, Card, Chip, ChipRow, ErrorState, Header, Icon, Screen, SearchInput, Segmented, StatusChip, StickyBottomBar, T } from '@/components';
 import { PitchMap } from '@/components/PitchMap';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
@@ -59,7 +59,7 @@ export function PitchPicker({ first, fav }: { first?: boolean; fav?: boolean }) 
   const [q, setQ] = useState('');
   const query = useDeferredValue(q);
   const loc = useMyLocation();
-  const { data: pitches = [], isLoading } = usePitchSearch(loc, { q: query, partnerOnly: chip === 1, indoorOnly: chip === 2 });
+  const { data: pitches = [], isLoading, isError, refetch } = usePitchSearch(loc, { q: query, partnerOnly: chip === 1, indoorOnly: chip === 2 });
   const toggleFavorite = useToggleFavoritePitch();
   const pick = (p: Pitch) => {
     if (fav) { toggleFavorite.mutate({ pitchId: p.id, on: true }); router.back(); return; }
@@ -77,7 +77,8 @@ export function PitchPicker({ first, fav }: { first?: boolean; fav?: boolean }) 
           <SearchInput label={tr.create.pickSearch} placeholder={tr.create.pickSearch} value={q} onChangeText={setQ} left={<Icon name="search" size={18} color={colors.textMuted} />} />
         </View>
         <ChipRow wrap>{tr.create.pickChips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(i)} />)}</ChipRow>
-        {!isLoading && pitches.length === 0 ? <T v="muted" style={{ textAlign: 'center', marginTop: space.lg }}>{tr.create.pickEmpty}</T> : null}
+        {isError && pitches.length === 0 ? <ErrorState onRetry={refetch} /> : null}
+        {!isLoading && !isError && pitches.length === 0 ? <T v="muted" style={{ textAlign: 'center', marginTop: space.lg }}>{tr.create.pickEmpty}</T> : null}
         {view === 0 ? <PitchMap pitches={pitches} loc={loc} onPick={pick} /> : pitches.map((p) => (
           <Card key={p.id} onPress={() => pick(p)} accessibilityLabel={a11y(p)} style={{ paddingVertical: space.md }}>
             <PitchDetails p={p} />

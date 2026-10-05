@@ -14,9 +14,9 @@ export default function MatchPublished() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const loc = useMyLocation();
-  const { data: m } = useMatch(id, loc);
+  const { data: m, isError, refetch } = useMatch(id, loc);
   const [copied, setCopied] = useState(false);
-  if (!m) return <Loading />;
+  if (!m) return <Loading error={isError} onRetry={refetch} />;
   const count = confirmedCount(m);
   const link = `sahada.app/m/${m.shareCode}`;
   return (

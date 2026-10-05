@@ -51,6 +51,11 @@ local)
   # itself, and a signed-out link is sent to Welcome.
   login 5320000001 123456
   run $F/explore.yaml
+  # Server unreachable: the match screen offers a retry, which works once it is back.
+  docker stop supabase_kong_sahada >/dev/null
+  run -e STEP=down $F/load_error.yaml || { docker start supabase_kong_sahada >/dev/null; exit 1; }
+  docker start supabase_kong_sahada >/dev/null; sleep 3
+  run -e STEP=up $F/load_error.yaml
   # Imported (unverified) pitches as scripts/import_pitches.py would write them; fixtures keep this offline.
   sql "select public.import_pitch_batch('[
     {\"source\":\"overture\",\"source_ref\":\"e2e-1\",\"name\":\"Ayyıldız Kapalı Halı Saha\",\"city\":\"Malatya\",\"district\":\"Battalgazi\",\"lat\":38.37,\"lng\":38.33,\"indoor\":true,\"confidence\":1},

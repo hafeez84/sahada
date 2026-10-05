@@ -13,7 +13,8 @@
       "bundleIdentifier": "app.sahada.mobile",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Yakındaki maçları göstermek ve sahada check-in yapmak için konumunu kullanırız.",
-        "NSCameraUsageDescription": "Sahada check-in kodunu okutmak için kamerayı kullanırız."
+        "NSCameraUsageDescription": "Sahada check-in kodunu okutmak için kamerayı kullanırız.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -46,6 +47,14 @@
         }
       ],
       "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Profil fotoğrafını seçmek ve maç sohbetine fotoğraf göndermek için galerine erişiriz.",
+          "cameraPermission": "Sahada check-in kodunu okutmak için kamerayı kullanırız.",
+          "microphonePermission": false
+        }
+      ],
       "expo-notifications",
       [
         "expo-camera",

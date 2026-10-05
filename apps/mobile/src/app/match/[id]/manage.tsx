@@ -18,7 +18,7 @@ export default function OrganizerManage() {
   const { id, changeTime } = useLocalSearchParams<{ id: string; changeTime?: string }>();
   const loc = useMyLocation();
   const auth = useAuthState();
-  const { data: m } = useMatch(id, loc);
+  const { data: m, isError, refetch } = useMatch(id, loc);
   const { data: checkinCode } = useCheckinCode(id);
   // Only the organizer gets these (match_phones, 0037): call a player who is late or missing.
   const { data: phones } = useMatchPhones(id, true);
@@ -29,7 +29,7 @@ export default function OrganizerManage() {
   const { width, height } = useWindowDimensions();
   const [timeSheet, setTimeSheet] = useState(changeTime === '1');
 
-  if (!m) return <Loading />;
+  if (!m) return <Loading error={isError} onRetry={refetch} />;
 
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const secsLeft = checkinCode ? Math.max(0, Math.round((checkinCode.expiresAt.getTime() - now) / 1000)) : 60;

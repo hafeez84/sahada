@@ -768,6 +768,27 @@ export function useAdminCoverage() {
   });
 }
 
+export interface AdminMetrics {
+  days: number; matchesEnded: number;
+  /** Percentages, null until there is data. */
+  confirmation: number | null; repeat14: number | null; noShow: number | null;
+  bookingTimeouts: number;
+  weeks: { week: string; signups: number; matches: number; checkins: number }[];
+}
+
+/** Pilot kill/continue numbers (admin_metrics, 0038). */
+export function useAdminMetrics(enabled: boolean) {
+  return useQuery({
+    queryKey: ['admin-metrics'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('admin_metrics', { p_days: 42 });
+      if (error) throw error;
+      return data as AdminMetrics;
+    },
+    enabled,
+  });
+}
+
 // ---------------------------------------------------------------- favorites (0026)
 const myUserId = async () => (await supabase.auth.getSession()).data.session?.user.id;
 
