@@ -80,7 +80,7 @@ export default function RateMatch() {
           <T v="bodyBold">{tr.rate.pitchTitle(m.pitch.name.replace(' Halı Saha', ''))}</T>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {[1, 2, 3, 4, 5].map((n) => (
-              <Pressable key={n} accessibilityRole="button" accessibilityLabel={tr.rate.pitchStarA11y(n)} hitSlop={4} onPress={() => setPitchStars(n)}>
+              <Pressable key={n} accessibilityRole="button" accessibilityLabel={tr.rate.pitchStarA11y(n)} hitSlop={{ top: 9, bottom: 9, left: 3, right: 3 }} onPress={() => setPitchStars(n)}>
                 <Icon name="star" size={26} filled color={n <= pitchStars ? colors.accent : colors.borderStrong} />
               </Pressable>
             ))}
@@ -106,7 +106,7 @@ export default function RateMatch() {
                 ) : (
                   <View style={{ flexDirection: 'row', gap: 3 }}>
                     {[1, 2, 3, 4, 5].map((n) => (
-                      <Pressable key={n} accessibilityRole="button" accessibilityLabel={tr.rate.starA11y(name, n)} hitSlop={4} onPress={() => setStars((s) => ({ ...s, [pid]: n }))}>
+                      <Pressable key={n} accessibilityRole="button" accessibilityLabel={tr.rate.starA11y(name, n)} hitSlop={{ top: 12, bottom: 12, left: 1, right: 1 }} onPress={() => setStars((s) => ({ ...s, [pid]: n }))}>
                         <Icon name="star" size={20} filled color={n <= (stars[pid] ?? 0) ? colors.accent : colors.borderStrong} />
                       </Pressable>
                     ))}
@@ -118,6 +118,7 @@ export default function RateMatch() {
                 accessibilityState={{ selected: absent }}
                 disabled={wasAbsent}
                 onPress={() => setNoShow((s) => ({ ...s, [pid]: !s[pid] }))}
+                hitSlop={6}
                 style={{ height: 32, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: absent ? colors.accent : colors.success, flexDirection: 'row', alignItems: 'center', gap: 4 }}
               >
                 {!absent ? <Icon name="check" size={13} color={colors.success} strokeWidth={2.5} /> : null}
@@ -133,7 +134,7 @@ export default function RateMatch() {
                       const on = n <= (skills[pid]?.[a] ?? 0);
                       return (
                         <Pressable key={n} accessibilityRole="button" accessibilityLabel={tr.rate.skillA11y(name, tr.card.attrNames[a], n)}
-                          accessibilityState={{ selected: skills[pid]?.[a] === n }} hitSlop={6}
+                          accessibilityState={{ selected: skills[pid]?.[a] === n }} hitSlop={{ top: 6, bottom: 6 }}
                           onPress={() => setSkills((s) => ({ ...s, [pid]: { ...s[pid], [a]: n } }))}
                           style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
                           <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: on ? colors.accent : 'transparent', borderWidth: 2, borderColor: on ? colors.accent : colors.borderStrong }} />

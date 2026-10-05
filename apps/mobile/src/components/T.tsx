@@ -1,4 +1,4 @@
-import { StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, type TextProps, type TextStyle } from 'react-native';
 import { type as typeStyles, type TypeVariant } from '@/theme/tokens';
 import { upperTR } from '@/lib/format';
 
@@ -7,11 +7,21 @@ import { upperTR } from '@/lib/format';
 const upperChildren = (node: React.ReactNode): React.ReactNode =>
   typeof node === 'string' ? upperTR(node) : Array.isArray(node) ? node.map(upperChildren) : node;
 
+// Dynamic Type goes up to ~3.6×; uncapped, display headings break mid-word and fixed-height
+// controls clip. Scale font size and line height together here, capped per variant
+// (maxFontSizeMultiplier overrides the cap).
+const MAX_SCALE: Partial<Record<TypeVariant, number>> = {
+  hero: 1.15, h1: 1.15, h1Sm: 1.15, cardTime: 1.15, bigNumber: 1.15, countdown: 1.15, price: 1.15, priceLg: 1.15,
+  tab: 1.15, chip: 1.2, button: 1.2, label: 1.3,
+};
+
 export function T({ v = 'body', color, style, children, ...rest }: TextProps & { v?: TypeVariant; color?: string }) {
   const flat: TextStyle = StyleSheet.flatten([typeStyles[v], style]);
   const upper = flat.textTransform === 'uppercase';
+  const k = Math.min(useWindowDimensions().fontScale, rest.maxFontSizeMultiplier ?? MAX_SCALE[v] ?? 1.4);
+  const scaled = { fontSize: flat.fontSize && flat.fontSize * k, lineHeight: flat.lineHeight && flat.lineHeight * k };
   return (
-    <Text {...rest} style={[typeStyles[v], color ? { color } : null, style, upper ? { textTransform: 'none' } : null]}>
+    <Text {...rest} allowFontScaling={false} style={[typeStyles[v], color ? { color } : null, style, scaled, upper ? { textTransform: 'none' } : null]}>
       {upper ? upperChildren(children) : children}
     </Text>
   );
