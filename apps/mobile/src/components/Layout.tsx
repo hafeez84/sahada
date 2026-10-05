@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Keyboard, Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Dimensions, Keyboard, Platform, ScrollView, StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { colors, sizes, space, themed } from '@/theme/tokens';
@@ -18,12 +18,22 @@ export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomS
   // so the ScrollView can scroll a focused field out from under the keyboard.
   const keyboardSpace = Platform.OS === 'android' && keyboard > 0 ? keyboard + insets.bottom : 0;
   // flexGrow lets a <Spacer /> push trailing content to the bottom, as the designs' `flex-grow: 1` does.
+  // ...and nothing scrolls the focused field above the keyboard (worst with autoFocus), so do it here.
+  const scrollRef = useRef<ScrollView>(null);
+  useEffect(() => {
+    const input = keyboardSpace ? TextInput.State.currentlyFocusedInput() : null;
+    // getInnerViewRef exists at runtime (ScrollView.js) but is missing from RN's .d.ts.
+    const content = (scrollRef.current as unknown as { getInnerViewRef(): View | null } | null)?.getInnerViewRef();
+    // Fails (silently) on screens further back in the stack, whose content doesn't hold the field.
+    if (input && content) requestAnimationFrame(() => input.measureLayout(content, (_x, y) =>
+      scrollRef.current?.scrollTo({ y: Math.max(0, y - Dimensions.get('window').height / 3) }), () => {}));
+  }, [keyboardSpace]);
   const inner = [{ flexGrow: 1, paddingTop: insets.top + space.sm, paddingHorizontal: pad, paddingBottom: bottomSpace + insets.bottom + space.xl + keyboardSpace, gap: space.lg }, style];
   return (
     <View style={styles.root}>
       <View style={StyleSheet.absoluteFill}>{background ?? <FieldBackdrop />}</View>
       {scroll ? (
-        <ScrollView contentContainerStyle={inner} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>{children}</ScrollView>
+        <ScrollView ref={scrollRef} contentContainerStyle={inner} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>{children}</ScrollView>
       ) : (
         <View style={[{ flex: 1 }, inner]}>{children}</View>
       )}

@@ -9,21 +9,29 @@
 #            scripts/e2e.sh hosted <10-digit phone> <otp> [busy slot, e.g. "14:00–15:00"] [city]
 #            # login, explore, create→manage→cancel, profile/settings. Uses a real account; the
 #            # match it creates is cancelled again and the city is restored.
+#   Android: E2E_ANDROID=emulator-5554 scripts/e2e.sh local   (booted emulator, app installed with
+#            npx expo run:android; the app maps 127.0.0.1 to the emulator's 10.0.2.2 itself)
 set -euo pipefail
 cd "$(dirname "$0")/../apps/mobile"
 M=${MAESTRO:-$HOME/.maestro/bin/maestro}
 F=.maestro
 sql() { docker exec supabase_db_sahada psql -U postgres -q -t -c "$1"; }
-login() { xcrun simctl keychain booted reset; "$M" test -e PHONE="$1" -e OTP="$2" $F/login.yaml; }
-run() { "$M" test "$@"; }
+DEV=${E2E_ANDROID:-}
+# iOS keeps the keychain (our session) across clearState; Android's clearState wipes it already.
+keyreset() { [ -n "$DEV" ] || xcrun simctl keychain booted reset; }
+loc() { if [ -n "$DEV" ]; then adb -s "$DEV" emu geo fix "$2" "$1" >/dev/null; else xcrun simctl location booted set "$1,$2"; fi; }
+appearance() { if [ -n "$DEV" ]; then adb -s "$DEV" shell cmd uimode night "$([ "$1" = dark ] && echo yes || echo no)" >/dev/null; else xcrun simctl ui booted appearance "$1"; fi; }
+login() { keyreset; run -e PHONE="$1" -e OTP="$2" $F/login.yaml; }
+run() { "$M" ${DEV:+--device "$DEV"} test "$@"; }
+[ -z "$DEV" ] || PATH=$PATH:$HOME/Library/Android/sdk/platform-tools
 
-xcrun simctl location booted set 38.3552,38.3095   # central Malatya
+loc 38.3552 38.3095   # central Malatya
 
 case "${1:-}" in
 local)
   (cd ../.. && supabase db reset)
   # New player: sign-up with GPS city, join + leave a seeded match.
-  xcrun simctl keychain booted reset
+  keyreset
   run -e PHONE=5320000099 -e OTP=123456 $F/signup.yaml
   [ "$(sql "select positions::text from profiles p join auth.users u on u.id = p.id where u.phone = '905320000099';" | tr -d ' ')" = "{midfielder,goalkeeper}" ] || { echo 'positions not saved'; exit 1; }
   run $F/join_leave.yaml
@@ -34,12 +42,15 @@ local)
   # Match day: starts in 15 min. Mert types the current rotating code; Burak checks in by GPS.
   M5=66666666-6666-4666-8666-000000000005
   sql "update matches set starts_at=now()+interval '15 min', ends_at=now()+interval '75 min', join_deadline=now()-interval '1 min' where id='$M5';"
-  code=$(sql "select public.checkin_code_for('$M5', floor(extract(epoch from now())/60)::bigint);" | tr -d ' ')
+  # A code is accepted in its own minute and the next. The emulator flow takes ~2.5 min, so there it
+  # gets the next minute's code at a minute boundary: valid from 1 to 3 minutes from now.
+  [ -z "$DEV" ] || sleep $((60 - 10#$(date +%S)))
+  code=$(sql "select public.checkin_code_for('$M5', floor(extract(epoch from now())/60)::bigint + $([ -n "$DEV" ] && echo 1 || echo 0));" | tr -d ' ')
   run -e CODE="$code" $F/checkin_code.yaml
   login 5320000003 123456
-  xcrun simctl location booted set 38.3401,38.3301
+  loc 38.3401 38.3301
   run $F/checkin_gps.yaml
-  xcrun simctl location booted set 38.3552,38.3095
+  loc 38.3552 38.3095
   # After the match: rate, crew, repeat.
   sql "update matches set starts_at=now()-interval '2 hours', ends_at=now()-interval '1 hour', join_deadline=now()-interval '3 hours', status='played' where id='$M5';"
   login 5320000002 123456
@@ -104,9 +115,9 @@ local)
   code=$(sql "select share_code from matches where id = '66666666-6666-4666-8666-000000000002';" | tr -d ' ')
   run -e LINK="app.sahada.mobile://m/$code" $F/deeplink.yaml
   # Light theme: the system switches to light and the main tabs still render and work.
-  xcrun simctl ui booted appearance light
+  appearance light
   run $F/explore.yaml
-  xcrun simctl ui booted appearance dark
+  appearance dark
   # Organizer loop (date/time/deadline pickers, overlap guard, manage, cancel) and profile/settings,
   # as Selim with a match of his own tomorrow 18:00 to collide with.
   sql "insert into matches (organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players, pitch_price_kurus, seat_price_kurus, service_fee_kurus, join_deadline) select '11111111-1111-4111-8111-000000000005', '22222222-2222-4222-8222-000000000001', t, t + interval '1 hour', '5v5', 10, 8, 200000, 20000, 0, t - interval '3 hours' from (select ((now() at time zone 'Europe/Istanbul')::date + 1 + time '18:00') at time zone 'Europe/Istanbul' as t) x;" >/dev/null

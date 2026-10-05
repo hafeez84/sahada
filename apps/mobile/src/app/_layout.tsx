@@ -23,8 +23,12 @@ import { registerPush, usePushTaps } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 
 SplashScreen.preventAutoHideAsync();
-// Harmless RN dev notice from native-driver animations; its banner covers the sticky bottom buttons.
-LogBox.ignoreLogs(['Sending `onAnimatedValueUpdate` with no listeners registered.']);
+// Harmless dev notices whose banner covers the sticky bottom buttons: native-driver animations, and
+// expo-router's useLinking resolving the initial URL before the root mounts (Android cold start).
+LogBox.ignoreLogs([
+  'Sending `onAnimatedValueUpdate` with no listeners registered.',
+  "Can't perform a React state update on a component that hasn't mounted yet",
+]);
 
 const sheet = { presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } } as const;
 

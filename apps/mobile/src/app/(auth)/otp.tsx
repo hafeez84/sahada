@@ -39,7 +39,7 @@ export default function OtpVerify() {
     const gate = await supabase.rpc('otp_can_send', { p_phone: e164 });
     const sent = gate.error ? null : await supabase.auth.signInWithOtp({ phone: e164 });
     setResending(false);
-    if (gate.error) { setError(gate.error.message.includes('otp_locked_out') ? tr.auth.otpLockedOut : tr.auth.otpDailyCap); return; }
+    if (gate.error) { setError(gate.error.message.includes('otp_locked_out') ? tr.auth.otpLockedOut : gate.error.message.includes('otp_daily_cap') ? tr.auth.otpDailyCap : tr.auth.otpSendFailed); return; }
     if (sent?.error) { setError(tr.auth.otpSendFailed); return; }
     setCode('');
     setLeft(RESEND_AFTER);
