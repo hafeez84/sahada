@@ -1,8 +1,11 @@
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+// The Android emulator reaches the Mac's localhost (local Supabase) as 10.0.2.2.
+const url = __DEV__ && Platform.OS === 'android'
+  ? process.env.EXPO_PUBLIC_SUPABASE_URL?.replace('//127.0.0.1', '//10.0.2.2')
+  : process.env.EXPO_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 if (!url || !anonKey) {

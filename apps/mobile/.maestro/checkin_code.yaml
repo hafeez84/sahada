@@ -13,15 +13,20 @@ appId: app.sahada.mobile
 - assertVisible: "Kodu okut"
 - tapOn: "Kodu elle gir"
 - tapOn: "8 haneli kod"
-# The keyboard covers "Gönder"; its return key submits.
-- inputText: "00000000"
-- pressKey: Enter
-- extendedWaitUntil:
-    visible: "Kod geçersiz."
-    timeout: 15000
-# Enter submitted and blurred the field; focus it again before replacing the code.
-- tapOn: "Check-in kodu"
-- eraseText: 8
+# A wrong code first (iOS only: typing on the Android emulator takes over a minute per step and the
+# code below must still be valid when it lands). The keyboard covers "Gönder"; its return key submits.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - inputText: "00000000"
+      - pressKey: Enter
+      - extendedWaitUntil:
+          visible: "Kod geçersiz."
+          timeout: 15000
+      # Enter submitted and blurred the field; focus it again before replacing the code.
+      - tapOn: "Check-in kodu"
+      - eraseText: 8
 - inputText: ${CODE}
 - pressKey: Enter
 - extendedWaitUntil:

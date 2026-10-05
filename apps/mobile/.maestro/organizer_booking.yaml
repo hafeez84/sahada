@@ -21,7 +21,7 @@ appId: app.sahada.mobile
     timeout: 10000
 - tapOn: "Örn. Emre Aydın"
 - inputText: "Mert Kaya"
-- tapOn: "Rezervasyon için kalan süre"
+- hideKeyboard
 - tapOn: "Rezervasyonu yaptım"
 # Confirmed booking lands on Manage with the live check-in code.
 - extendedWaitUntil:

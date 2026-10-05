@@ -25,7 +25,7 @@ export default function PhoneEntry() {
     const gate = await supabase.rpc('otp_can_send', { p_phone: e164 });
     if (gate.error) {
       setBusy(false);
-      setError(gate.error.message.includes('otp_locked_out') ? tr.auth.otpLockedOut : tr.auth.otpDailyCap);
+      setError(gate.error.message.includes('otp_locked_out') ? tr.auth.otpLockedOut : gate.error.message.includes('otp_daily_cap') ? tr.auth.otpDailyCap : tr.auth.otpSendFailed);
       return;
     }
     const { error: sendError } = await supabase.auth.signInWithOtp({ phone: e164 });

@@ -220,7 +220,7 @@ Plan first.
 
 Acceptance / launch checklist
 - [ ] Pilot: 2–3 partner pitches, first 10 matches hosted by you.
-- [ ] Metrics dashboard (SQL or PostHog): confirmation rate, 14-day repeat rate, no-show rate, refunds, organizer booking timeouts.
+- [x] Metrics dashboard (SQL or PostHog): confirmation rate, 14-day repeat rate, no-show rate, refunds, organizer booking timeouts. (Yönetim → Metrik, `admin_metrics` 0038; refunds come with Phase 4.)
 - [ ] Kill/continue review after 6 weeks (targets: >60 % confirmation, >40 % repeat, <10 % no-show).
 
 ---
@@ -305,6 +305,10 @@ Acceptance
   - [ ] You: Apple Developer Program (individual) approved.
   - [ ] You: `! npx eas-cli credentials -p ios` → production → Push Notifications → set up a new key (Apple ID login + 2FA).
   - [ ] Me: `npx expo prebuild -p ios` (adds the push entitlement; not before enrollment, a free team can't sign it), rebuild, install on Sup + iPhone eh, send a test push.
+- [ ] **Android pass (me)** — app builds and runs on the emulator (`sahada_pixel7`, `E2E_ANDROID=emulator-5554 scripts/e2e.sh local`). Passing on Android: signup, join_leave, login, organizer_booking, settings_legal, checkin_code.
+  - [ ] checkin_gps onward: the emulator ignores `adb emu geo fix` until an app asks; switch e2e location to Maestro `setLocation`, then finish the suite.
+  - [ ] Re-run the iOS suite after the Android changes (keyboard scroll in `Screen` is Android-only; flow tweaks in organizer_booking/checkin_code).
+  - [ ] Maps on Android need the Google Maps key (below).
 - [ ] **Phase 8 accounts (you)** — plan approved 2026-10-03.
   - [ ] Sentry account (EU, de.sentry.io), React Native project → send the DSN; create an auth token and store it yourself with `! npx eas-cli env:create` (secret, never in chat/git).
   - [ ] Google Play Console ($25) → create the app.
