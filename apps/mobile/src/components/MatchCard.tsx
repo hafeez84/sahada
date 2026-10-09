@@ -25,14 +25,16 @@ export function MatchCard({ match, onPress, compact }: { match: Match; onPress?:
   const need = Math.max(0, match.minPlayers - count);
   const shortName = match.pitch.name.replace(' Halı Saha', '');
   const title = match.womenOnly ? `${shortName} · ${tr.explore.womenOnly}` : `${shortName} · ${FORMAT_LABEL[match.format]}`;
+  // Private matches never show in Keşfet, only in Maçlarım and via their link: say so on the card.
+  const fullTitle = match.isPrivate ? `${title} · ${tr.create.privateMatch}` : title;
   const meta = [tr.explore.closes(formatDeadline(match.joinDeadline)), formatKm(match.pitch.distanceKm), match.pitch.isPartner ? tr.explore.partner : match.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor].join(' · ');
 
   return (
-    <Card onPress={onPress} accessibilityLabel={`${formatDayTime(match.startsAt)}, ${title}`} style={{ gap: space.md }}>
+    <Card onPress={onPress} accessibilityLabel={`${formatDayTime(match.startsAt)}, ${fullTitle}`} style={{ gap: space.md }}>
       <View style={styles.top}>
         <View style={{ flex: 1, gap: 3 }}>
           <T v="cardTime">{formatDayTime(match.startsAt)}</T>
-          <T v="title" style={{ fontSize: 16 }}>{title}</T>
+          <T v="title" style={{ fontSize: 16 }}>{fullTitle}</T>
           {!compact ? (
             <View style={styles.meta}>
               <Icon name="clock" size={13} color={colors.textMuted} />

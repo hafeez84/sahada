@@ -4,7 +4,7 @@ import { Button, Card, Icon, IconButton, PlayerCard, Screen, StatusChip, T, Load
 import { colors, radii, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { inTR, initials, publicName } from '@/lib/format';
-import { useMyCrews, useMyPitches, useMyProfile, usePlayerCard } from '@/lib/queries';
+import { useMyCrews, useMyPitches, useMyProfile, usePlayerCard, usePublicProfile } from '@/lib/queries';
 import { useAuthState } from '@/lib/auth';
 import { useMyLocation } from '@/lib/location';
 import { POSITIONS } from '@/lib/profileOptions';
@@ -16,6 +16,8 @@ export default function Profile() {
   const { data: crews = [] } = useMyCrews();
   const auth = useAuthState();
   const { data: card } = usePlayerCard(auth.status === 'ready' ? auth.session.user.id : undefined);
+  // Organized and MVP counts come from the same view other players get of me (public_profile).
+  const { data: pub } = usePublicProfile(auth.status === 'ready' ? auth.session.user.id : undefined);
   const { width } = useWindowDimensions();
   const stat = (value: string, label: string, star?: boolean) => (
     <View style={{ flex: 1, padding: space.md, borderRadius: radii.md, backgroundColor: colors.surface2, gap: 2 }}>
@@ -64,6 +66,12 @@ export default function Profile() {
           {stat(profile.reliabilityPct == null ? 'Yeni' : `%${profile.reliabilityPct}`, tr.profile.attendance)}
           {stat(profile.fairPlayAvg == null ? 'Yeni' : profile.fairPlayAvg.toFixed(1).replace('.', ','), tr.profile.fairPlay, profile.fairPlayAvg != null)}
         </View>
+        {pub ? (
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
+            {stat(String(pub.organizedCount), tr.player.organized)}
+            {stat(String(pub.mvpCount), tr.player.mvp)}
+          </View>
+        ) : null}
       </Card>
       {crews.length > 0 ? <View style={{ gap: 10 }}>
         <T v="title">{tr.profile.yourCrews}</T>

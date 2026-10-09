@@ -21,6 +21,8 @@ appId: app.sahada.mobile
 # Positions are multi-select (Orta saha is preselected): add Kaleci.
 - tapOn: "Kaleci"
 - runFlow: dismiss_banner.yaml
+# The year sheet closes with an animation; a tap during it is lost.
+- waitForAnimationToEnd
 - tapOn: "Devam"
 - extendedWaitUntil:
     visible: "Son bir adım"
