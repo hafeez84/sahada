@@ -1,5 +1,9 @@
 # Store submission notes
 
+Listing texts, screenshots and graphics: `store/` (`store/listing-tr.md` has every field to paste;
+`python3 store/make_screenshots.py` rebuilds the images from `store/raw/`; `python3 store/check_listing.py`
+checks the character limits).
+
 Answers for the App Store privacy "nutrition label" and the Google Play data-safety form, based
 on what the app actually collects (SPEC, migrations, `src/legal/docs.ts`). Re-check when a
 feature adds data (payments in Phase 4 will add purchase history).

@@ -30,7 +30,7 @@ appId: app.sahada.mobile
 - assertVisible: "Onaylandı"
 # Cash toggle for one player. The QR card and chat button push the roster below the fold.
 - scrollUntilVisible:
-    element: "Burak Y."
+    element: "Burak Y.: Nakit al"
     direction: DOWN
     centerElement: true
 - tapOn: "Burak Y.: Nakit al"

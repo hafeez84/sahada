@@ -76,7 +76,7 @@ appId: app.sahada.mobile
 - assertVisible: "Toplanıyor 1/\\d+"
 # The roster and the cancel link sit below the big QR card.
 - scrollUntilVisible:
-    element: ".*\\(sen\\)"
+    element: ".*\\(sen\\).*"
     direction: DOWN
 - scrollUntilVisible:
     element: "Maçı iptal et"
