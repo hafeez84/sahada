@@ -42,10 +42,12 @@ with seed(id, phone, first_name, last_name, position, level, gender, trust, matc
 )
 insert into public.profiles (
   id, first_name, last_name, city, position, level, gender, trust,
-  reliability, matches_played, fair_play_avg, kvkk_accepted_at, marketing_consent
+  reliability, matches_played, fair_play_avg, kvkk_accepted_at, marketing_consent, birth_year
 )
 select s.id, s.first_name, s.last_name, 'Malatya', s.position, s.level, s.gender, s.trust,
-       s.reliability, s.matches_played, s.fair_play_avg, now(), false
+       s.reliability, s.matches_played, s.fair_play_avg, now(), false,
+       -- ages 21–35, fixed per player
+       extract(year from now())::int - (21 + abs(hashtext(s.id::text)) % 15)
 from seed s;
 
 -- ---------------------------------------------------------------- pitches

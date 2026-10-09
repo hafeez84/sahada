@@ -11,7 +11,9 @@ appId: app.sahada.mobile
 - tapOn: "Maç oluştur"
 # The flow opens on the pitch map with the nearest pitch selected.
 - tapOn: "Bu sahayı seç: .*"
-- assertVisible: "Maçı yayınla"
+# Three steps: Saha → Detaylar → Özet.
+- assertVisible: "1. Saha"
+- tapOn: "Devam"
 # Date sheet
 - tapOn: "Tarih: .*"
 - tapOn: "Yarın"
@@ -19,11 +21,23 @@ appId: app.sahada.mobile
 - tapOn: "Saat: .*"
 - tapOn: "20:00–21:00"
 - assertVisible: "Saat: 20:00–21:00"
+# Duration changes the end time.
+- tapOn: "90 dk"
+- assertVisible: "Saat: 20:00–21:30"
+- tapOn: "60 dk"
 # Deadline sheet
+- scrollUntilVisible:
+    element: "Son katılım: .*"
+    direction: DOWN
+    centerElement: true
 - tapOn: "Son katılım: .*"
 - tapOn: "Maçtan 6 saat önce"
 - assertVisible: "Son katılım: Maçtan 6 saat önce"
-# Below the fold, under the sticky publish bar: bring it to the middle first.
+- tapOn: "Devam"
+- assertVisible: "Maç özeti"
+- tapOn: "Örn. 10 dk önce gelin, top sahada. Siyah ve beyaz forma getirin."
+- inputText: "Topu getirin"
+- hideKeyboard
 - scrollUntilVisible:
     element: "Bu saatin müsait olduğunu sahayı arayarak kontrol ettim veya ederim."
     direction: DOWN
@@ -35,21 +49,24 @@ appId: app.sahada.mobile
       true: ${TAKEN_TIME != null}
     commands:
       - scrollUntilVisible:
-          element: "Saat: .*"
+          element: "2. Detaylar"
           direction: UP
+      - tapOn: "2. Detaylar"
       - tapOn: "Saat: .*"
       - tapOn: ${TAKEN_TIME}
+      - tapOn: "3. Özet"
       - tapOn: "Maçı yayınla"
-      # The error sits at the end of the form.
       - scrollUntilVisible:
           element: "Bu saatte zaten kurduğun bir maç var. Başka bir saat seç."
           direction: DOWN
           timeout: 15000
       - scrollUntilVisible:
-          element: "Saat: .*"
+          element: "2. Detaylar"
           direction: UP
+      - tapOn: "2. Detaylar"
       - tapOn: "Saat: .*"
       - tapOn: "20:00–21:00"
+      - tapOn: "3. Özet"
 - tapOn: "Maçı yayınla"
 - extendedWaitUntil:
     visible: "Maçı yönet"

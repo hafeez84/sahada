@@ -23,6 +23,8 @@ export default function RateMatch() {
   // Optional skill ratings (1–5) per teammate; they move that player's card.
   const [skills, setSkills] = useState<Record<string, Partial<Record<string, number>>>>({});
   const [skillsOpen, setSkillsOpen] = useState<string | null>(null);
+  // "Maçın oyuncusu": one vote, for someone who came (0040).
+  const [mvp, setMvp] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const ratePitch = useRatePitch();
   const [pitchStars, setPitchStars] = useState(0);
@@ -40,7 +42,7 @@ export default function RateMatch() {
       .map((p) => ({ rateeId: p.person.id, fairPlay: noShow[p.person.id] ? undefined : stars[p.person.id], showedUp: p.status === 'checked_in' && !noShow[p.person.id],
         skills: noShow[p.person.id] ? undefined : skills[p.person.id] }));
     submitRatings.mutate(
-      { matchId: m.id, ratings },
+      { matchId: m.id, ratings, mvp: mvp && !noShow[mvp] ? mvp : undefined },
       {
         // The pitch rating is optional and must not block the teammate ratings that already saved.
         onSuccess: () => (pitchStars
@@ -150,6 +152,19 @@ export default function RateMatch() {
             </Card>
           );
         })}
+        <Card style={{ gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Icon name="star" size={18} color={colors.accent} filled />
+            <T v="bodyBold">{tr.rate.mvpTitle}</T>
+          </View>
+          <T v="small">{tr.rate.mvpNote}</T>
+          <ChipRow wrap>
+            {mates.filter((p) => p.status === 'checked_in' && !noShow[p.person.id]).map((p) => (
+              <Chip key={p.person.id} label={publicName(p.person.firstName, p.person.lastName)} selected={mvp === p.person.id}
+                onPress={() => setMvp((cur) => (cur === p.person.id ? null : p.person.id))} />
+            ))}
+          </ChipRow>
+        </Card>
         <Card highlight>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={{ width: 40, height: 40, borderRadius: radii.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>

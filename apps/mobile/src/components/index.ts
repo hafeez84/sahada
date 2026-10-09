@@ -20,3 +20,4 @@ export * from './OtpInput';
 export * from './StepIndicator';
 export * from './GoalLoader';
 export * from './PlayerCard';
+export * from './TeamRoster';

@@ -167,6 +167,9 @@ export interface CreateMatchInput {
   /** Owner hosting at their own pitch: no seat for them, `fieldLabel` books one field. */
   asOwner?: boolean;
   fieldLabel?: string;
+  durationMinutes?: 60 | 90 | 120;
+  isPrivate?: boolean;
+  note?: string;
 }
 
 export function useCreateMatch() {
@@ -183,6 +186,9 @@ export function useCreateMatch() {
         p_women_only: input.womenOnly ?? false,
         p_as_owner: input.asOwner ?? false,
         p_field_label: input.asOwner ? input.fieldLabel ?? null : null,
+        p_duration_minutes: input.durationMinutes ?? 60,
+        p_is_private: input.isPrivate ?? false,
+        p_note: input.note || null,
       });
       if (error) throw error;
       return data as string;
@@ -195,15 +201,28 @@ export function useCreateMatch() {
 export function useReserveSeat() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (matchId: string) => {
-      const { data, error } = await supabase.rpc('reserve_seat', { p_match_id: matchId });
+    // team: the side the player tapped; omitted → the server picks the emptier side.
+    mutationFn: async ({ matchId, team }: { matchId: string; team?: 1 | 2 }) => {
+      const { data, error } = await supabase.rpc('reserve_seat', { p_match_id: matchId, p_team: team ?? null });
       if (error) throw error;
       return data as string;
     },
-    onSuccess: (_data, matchId) => {
+    onSuccess: (_data, { matchId }) => {
       queryClient.invalidateQueries({ queryKey: ['match', matchId] });
       queryClient.invalidateQueries({ queryKey: ['matches'] });
     },
+  });
+}
+
+/** Switch a seat to the other side: your own, or anyone's if you organize (set_team, 0039). */
+export function useSetTeam() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ participantId, team }: { participantId: string; matchId: string; team: 1 | 2 }) => {
+      const { error } = await supabase.rpc('set_team', { p_participant_id: participantId, p_team: team });
+      if (error) throw error;
+    },
+    onSuccess: (_data, { matchId }) => queryClient.invalidateQueries({ queryKey: ['match', matchId] }),
   });
 }
 
@@ -429,9 +448,10 @@ export interface RatingInput {
 export function useSubmitRatings() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { matchId: string; ratings: RatingInput[] }) => {
+    // mvp: the player voted "Maçın oyuncusu" (0040), optional.
+    mutationFn: async (input: { matchId: string; ratings: RatingInput[]; mvp?: string }) => {
       const payload = input.ratings.map((r) => ({ ratee_id: r.rateeId, fair_play: r.fairPlay ?? null, showed_up: r.showedUp, skills: r.skills ?? {} }));
-      const { error } = await supabase.rpc('submit_ratings', { p_match_id: input.matchId, p_ratings: payload });
+      const { error } = await supabase.rpc('submit_ratings', { p_match_id: input.matchId, p_ratings: payload, p_mvp: input.mvp ?? null });
       if (error) throw error;
     },
     onSuccess: (_data, input) => {
@@ -985,6 +1005,25 @@ export function usePublicNames(ids: string[]) {
 export const CARD_ATTRS = ['pace', 'shooting', 'passing', 'dribbling', 'defending', 'physical'] as const;
 export type CardAttr = (typeof CARD_ATTRS)[number];
 export interface PlayerCardData { overall: number; position: string | null; attrs: Record<CardAttr, number>; raters: number }
+
+/** Another player's profile as anyone may see it (public_profile, 0040): short name, age, card, counters. */
+export interface PublicProfile {
+  id: string; firstName: string; lastName: string; age: number | null; positions: string[]; city: string;
+  photoPath: string | null; joinedAt: string; verified: boolean; matchesPlayed: number; organizedCount: number;
+  mvpCount: number; fairPlayAvg: number | null; card: PlayerCardData | null;
+}
+
+export function usePublicProfile(userId: string | undefined) {
+  return useQuery({
+    queryKey: ['public-profile', userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('public_profile', { p_user: userId });
+      if (error) throw error;
+      return data as PublicProfile | null;
+    },
+    enabled: !!userId,
+  });
+}
 
 /** The FIFA-style card: start from the signup level, moved by teammates' skill ratings. */
 export function usePlayerCard(userId: string | undefined) {

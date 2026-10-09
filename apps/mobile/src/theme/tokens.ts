@@ -16,6 +16,9 @@ const dark = {
   cardSilverA: '#EEF0F2', cardSilverB: '#9DA4AC',
   cardBronzeA: '#EBB383', cardBronzeB: '#97582B',
   cardInk: '#22190A', cardInkMuted: '#4A3B1E',
+  // Two sides on the match page (koyu / açık forma), same in both themes; contrast ≥ 4.5:1 on each.
+  jerseyDark: '#1B1B20', onJerseyDark: '#F4F3F0', onJerseyDarkMuted: '#A3A2A8',
+  jerseyLight: '#ECEAE5', onJerseyLight: '#17171B', onJerseyLightMuted: '#55545A',
   border: '#2A2A31',
   borderStrong: '#3A3A42',
   radioOff: '#4A4A52',
@@ -64,6 +67,9 @@ const light: typeof dark = {
   cardSilverA: '#EEF0F2', cardSilverB: '#9DA4AC',
   cardBronzeA: '#EBB383', cardBronzeB: '#97582B',
   cardInk: '#22190A', cardInkMuted: '#4A3B1E',
+  // Two sides on the match page (koyu / açık forma), same in both themes; contrast ≥ 4.5:1 on each.
+  jerseyDark: '#1B1B20', onJerseyDark: '#F4F3F0', onJerseyDarkMuted: '#A3A2A8',
+  jerseyLight: '#ECEAE5', onJerseyLight: '#17171B', onJerseyLightMuted: '#55545A',
   border: '#E4E1DB',
   borderStrong: '#CBC7BF',
   radioOff: '#A9A59C',

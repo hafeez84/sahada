@@ -11,7 +11,7 @@ import { useMatch, useReserveSeat } from '@/lib/queries';
 
 export default function Checkout() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, team } = useLocalSearchParams<{ id: string; team?: string }>();
   const loc = useMyLocation();
   const { data: m, isError, refetch } = useMatch(id, loc);
   const reserveSeat = useReserveSeat();
@@ -22,7 +22,7 @@ export default function Checkout() {
 
   const confirm = () => {
     setError(null);
-    reserveSeat.mutate(m.id, {
+    reserveSeat.mutate({ matchId: m.id, team: team === '1' ? 1 : team === '2' ? 2 : undefined }, {
       onSuccess: () => router.back(),
       onError: (err: Error) => {
         const key = err.message as keyof typeof tr.checkout.errors;
