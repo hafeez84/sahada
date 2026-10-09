@@ -34,22 +34,18 @@ appId: app.sahada.mobile
     visible: "Kuzey Park Halı Saha.*"
     timeout: 15000
 - tapOn: "Kuzey Park Halı Saha.*"
+# Step 1 (Saha): host as owner on field B.
+- tapOn: "Saha sahibi olarak kur"
+- assertVisible: "Saha sahibi olarak maça dahil olmazsın.*"
+- tapOn: "B"
+- tapOn: "Devam"
+# Step 2 (Detaylar)
 - tapOn: "Tarih: .*"
 - tapOn: "Yarın"
 - tapOn: "Saat: .*"
 - tapOn: "22:00–23:00"
-- scrollUntilVisible:
-    element: "Saha sahibi olarak kur"
-    direction: DOWN
-    centerElement: true
-- tapOn: "Saha sahibi olarak kur"
-- assertVisible: "Saha sahibi olarak maça dahil olmazsın.*"
-# The chips sit low on the screen; centre them so the tap is not taken by the sticky publish bar.
-- scrollUntilVisible:
-    element: "B"
-    direction: DOWN
-    centerElement: true
-- tapOn: "B"
+- tapOn: "Devam"
+# Step 3 (Özet): owners publish without the booking confirmation.
 - tapOn: "Maçı yayınla"
 - extendedWaitUntil:
     visible: "Maçı yönet"

@@ -13,7 +13,7 @@ feature adds data (payments in Phase 4 will add purchase history).
 | Photos (profile, chat) | User Content → Photos or Videos | Photos and videos → Photos | Profile picture, match chat photos | Yes | No |
 | Chat messages | User Content → Other User Content | Messages → Other in-app messages | Match group chat | Yes | No |
 | Precise location | Location → Precise Location | Location → Approximate + Precise | Nearby matches, distance, GPS check-in (not stored as a trail) | Yes | No |
-| Gender, position, level, city | User Content → Other User Content | Personal info → Other info | Women-only matches, player card | Yes | No |
+| Birth year (age shown), gender, position, level, city | User Content → Other User Content | Personal info → Other info | Women-only matches, player card | Yes | No |
 | Match history, ratings, reliability | Usage Data → Product Interaction | App activity → Other user-generated content | Core features, trust & safety | Yes | No |
 | Device ID (hashed install id) | Identifiers → Device ID | Device or other IDs | Abuse prevention (§9.3) | Yes | No |
 | Push token | Identifiers → Device ID | Device or other IDs | Notifications | Yes | No |

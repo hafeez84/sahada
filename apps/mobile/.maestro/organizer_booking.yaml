@@ -39,6 +39,9 @@ appId: app.sahada.mobile
     timeout: 10000
 # Report a player from their row.
 - tapOn: "Burak Y. için seçenekler"
+# The row menu: move to the other team, or report.
+- assertVisible: ".*forma takımına geç"
+- tapOn: "Bildir"
 - assertVisible: "Burak Y.'yı bildir"
 - tapOn: "Maça gelmedi"
 - tapOn: "Bu kullanıcıyı engelle"

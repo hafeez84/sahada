@@ -17,8 +17,8 @@ update public.pitches set status = 'approved', field_labels = '{}', verified_at 
 insert into auth.users (id, aud, role, phone) values ('ffffffff-ffff-4fff-8fff-000000000001', 'authenticated', 'authenticated', '905329999999');
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"ffffffff-ffff-4fff-8fff-000000000001","role":"authenticated"}';
-insert into public.profiles (id, first_name, last_name, kvkk_accepted_at, trust, is_admin, matches_played, positions)
-values ('ffffffff-ffff-4fff-8fff-000000000001', 'Sahte', 'Admin', now(), 'trusted_organizer', true, 99, '{forward}');
+insert into public.profiles (id, first_name, last_name, kvkk_accepted_at, trust, is_admin, matches_played, positions, birth_year)
+values ('ffffffff-ffff-4fff-8fff-000000000001', 'Sahte', 'Admin', now(), 'trusted_organizer', true, 99, '{forward}', 1995);
 reset role; reset request.jwt.claims;
 select is((select (trust, is_admin, matches_played)::text from public.profiles where id = 'ffffffff-ffff-4fff-8fff-000000000001'),
   '(new,f,0)', 'a new profile cannot give itself trust, admin or stats');

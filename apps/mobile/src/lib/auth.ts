@@ -26,11 +26,12 @@ export function useAuthState(): AuthState {
       }
       const { data } = await supabase
         .from('profiles')
-        .select('id')
+        .select('id, birth_year')
         .eq('id', session.user.id)
         .is('deleted_at', null)
         .maybeSingle();
-      if (active) setState({ status: data ? 'ready' : 'needsProfile', session });
+      // No birth year yet (profiles from before 0039): back to profile setup once to add it.
+      if (active) setState({ status: data?.birth_year != null ? 'ready' : 'needsProfile', session });
     };
 
     supabase.auth.getSession().then(({ data }) => resolve(data.session));

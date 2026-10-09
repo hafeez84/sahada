@@ -3,13 +3,13 @@ import { Alert, Linking, Pressable, ScrollView, useWindowDimensions, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Avatar, Button, Card, Chip, ChipRow, Header, Icon, IconButton, ProgressBar, Screen, Sheet, StatusChip, T, Loading } from '@/components';
+import { Avatar, Button, Card, Chip, ChipRow, Header, Icon, IconButton, ProgressBar, Screen, Sheet, StatusChip, T, Loading, playerMeta } from '@/components';
 import { confirmedCount } from '@/lib/mock';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayLabel, formatDayTime, formatLongDate, formatTRY, initials, istanbulDateAt, publicName, timeRange } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { useCheckinCode, useMatch, useMatchPhones, useOrganizerCancelMatch, useRescheduleMatch, useSetCashCollected } from '@/lib/queries';
+import { useCheckinCode, useMatch, useMatchPhones, useOrganizerCancelMatch, useRescheduleMatch, useSetCashCollected, useSetTeam } from '@/lib/queries';
 import { useAuthState } from '@/lib/auth';
 
 export default function OrganizerManage() {
@@ -23,6 +23,7 @@ export default function OrganizerManage() {
   // Only the organizer gets these (match_phones, 0037): call a player who is late or missing.
   const { data: phones } = useMatchPhones(id, true);
   const setCashCollected = useSetCashCollected();
+  const setTeam = useSetTeam();
   const organizerCancelMatch = useOrganizerCancelMatch();
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
@@ -77,12 +78,23 @@ export default function OrganizerManage() {
       ) : null}
       <View>
         {players.map((p, i) => {
+          const meta = playerMeta(p.person);
           const name = `${publicName(p.person.firstName, p.person.lastName)}${p.person.id === myId ? ` ${tr.manage.you}` : ''}`;
+          const other = p.team === 2 ? 1 : 2;
+          // Row menu: move to the other side, or report (blocking lives on the report screen).
+          const openMenu = () => Alert.alert(name, undefined, [
+            ...(p.id ? [{ text: tr.match.switchTeam(tr.match.teams[other - 1]), onPress: () => setTeam.mutate({ participantId: p.id!, matchId: m.id, team: other }) }] : []),
+            { text: tr.manage.report, onPress: () => router.push(`/report/${p.person.id}`) },
+            { text: tr.common.cancel, style: 'cancel' as const },
+          ]);
           const took = !!p.cashCollected;
           return (
             <View key={p.person.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
               <Avatar text={initials(p.person.firstName, p.person.lastName)} size={34} tone={i} />
-              <T v="bodySemi" style={{ flex: 1 }} numberOfLines={1}>{name}</T>
+              <Pressable style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={tr.player.openA11y(name)} onPress={() => router.push(`/player/${p.person.id}`)}>
+                <T v="bodySemi" numberOfLines={1}>{name}</T>
+                <T v="small" style={{ fontSize: 12 }} numberOfLines={1}>{[tr.match.teams[(p.team ?? 1) - 1], meta].filter(Boolean).join(' · ')}</T>
+              </Pressable>
               {p.status === 'checked_in' ? <StatusChip label={tr.manage.arrived} /> : <T v="small">{tr.manage.waiting}</T>}
               {phones?.[p.person.id] ? (
                 <IconButton icon="phone" label={tr.manage.callA11y(publicName(p.person.firstName, p.person.lastName))}
@@ -100,7 +112,7 @@ export default function OrganizerManage() {
                 <T v="smallBold" color={took ? colors.success : colors.text} style={{ fontSize: 12 }}>{took ? tr.manage.cashTaken : tr.manage.takeCash}</T>
               </Pressable>
               {!p.isOrganizer && p.status !== 'checked_in' ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={tr.manage.options(name)} hitSlop={13} onPress={() => router.push(`/report/${p.person.id}`)}>
+                <Pressable accessibilityRole="button" accessibilityLabel={tr.manage.options(name)} hitSlop={13} onPress={openMenu}>
                   <Icon name="more" size={18} color={colors.textMuted} />
                 </Pressable>
               ) : null}

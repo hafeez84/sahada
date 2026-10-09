@@ -21,9 +21,9 @@ export const LEGAL_DOCS: Record<LegalDoc, { title: string; body: string }> = {
 <h2>2. İşlenen kişisel veriler</h2>
 <ul>
   <li><b>Kimlik ve iletişim:</b> ad, soyad, cep telefonu numarası.</li>
-  <li><b>Profil:</b> şehir, mevki, seviye, cinsiyet (yalnızca kadın maçlarına katılım kontrolü için), isteğe bağlı profil fotoğrafı.</li>
+  <li><b>Profil:</b> doğum yılı (yaş sınırı ve diğer oyunculara yaşının gösterilmesi için; yılın kendisi gösterilmez), şehir, mevki, seviye, cinsiyet (yalnızca kadın maçlarına katılım kontrolü için), isteğe bağlı profil fotoğrafı.</li>
   <li><b>Konum:</b> yakındaki maçları göstermek ve sahada check-in yapmak için cihaz konumu. Konumun diğer oyunculara gösterilmez ve sürekli takip edilmez.</li>
-  <li><b>Maç ve katılım:</b> kurduğun ve katıldığın maçlar, check-in kayıtları, iptaller, katılım oranı, oyuncuların verdiği fair-play ve yetenek puanları (oyuncu kartı), ekip üyelikleri, favori sahaların ve ekiplerin.</li>
+  <li><b>Maç ve katılım:</b> kurduğun ve katıldığın maçlar, check-in kayıtları, iptaller, katılım oranı, oyuncuların verdiği fair-play ve yetenek puanları (oyuncu kartı), "maçın oyuncusu" oyları, maçta seçtiğin takım, ekip üyelikleri, favori sahaların ve ekiplerin. Diğer oyuncular profilinde adını ve soyadının baş harfini, yaşını, mevkini, şehrini, katılım tarihini, oyuncu kartını ve maç sayılarını görebilir.</li>
   <li><b>Maç sohbeti:</b> maç sohbetine yazdığın mesajlar ve gönderdiğin fotoğraflar. Fotoğraflar küçültülerek saklanır ve yalnızca o maçın sohbetindeki kişilere gösterilir.</li>
   <li><b>Güvenlik:</b> şikâyet ve engelleme kayıtları, giriş denemeleri, hesap güvenliği için tutulan işlem kayıtları.</li>
   <li><b>Cihaz:</b> bildirim gönderebilmek için cihaz bildirim anahtarı, uygulama sürümü ve kötüye kullanımı önlemek için cihaza özel rastgele bir kimliğin şifrelenmiş (geri çevrilemez) hâli.</li>

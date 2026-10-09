@@ -23,7 +23,9 @@ export const istanbulDateAt = (dayOffset: number, hour: number, now: Date = new 
   new Date((istDayNumber(now) + dayOffset) * DAY_MS + hour * 3600e3 - ISTANBUL_OFFSET_MS);
 
 /** One-hour slot label: "21:00–22:00". */
-export const timeRange = (h: number) => `${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00`;
+const hhmm = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+/** "21:00–22:30" for a match starting at hour h lasting `minutes`. */
+export const timeRange = (h: number, minutes = 60) => `${hhmm(h * 60)}–${hhmm(h * 60 + minutes)}`;
 
 export function formatTime(d: Date): string {
   const x = ist(d);
@@ -55,6 +57,8 @@ export const formatDeadline = (d: Date, now: Date = new Date()) => {
 };
 
 /** "Perşembe, 1 Ekim" */
+/** "Ekim 2026" — when someone joined. */
+export const formatMonthYear = (d: Date) => `${MONTHS[ist(d).getUTCMonth()]} ${ist(d).getUTCFullYear()}`;
 export const formatLongDate = (d: Date) => `${WEEKDAYS[ist(d).getUTCDay()]}, ${formatDate(d)}`;
 
 /** "Perşembe 1 Ekim, 21:00" — no comma after the weekday, unlike formatLongDate. */

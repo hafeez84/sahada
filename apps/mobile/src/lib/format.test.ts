@@ -1,4 +1,4 @@
-import { formatSeat, inTR, maskPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR, pitchNameQuery } from './format';
+import { formatSeat, inTR, maskPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR, pitchNameQuery, timeRange, formatMonthYear } from './format';
 
 describe('formatTRY', () => {
   it('formats whole lira without decimals', () => {
@@ -94,5 +94,19 @@ describe('pitchNameQuery', () => {
     expect(pitchNameQuery('KAYISI ARENA HALI SAHASI')).toBe('kayısı arena');
     expect(pitchNameQuery('Kapalı Halı Saha ve Spor Tesisi')).toBe('');
     expect(pitchNameQuery('Ab')).toBe('');
+  });
+});
+
+describe('timeRange', () => {
+  it('spans the chosen duration, past midnight too', () => {
+    expect(timeRange(21)).toBe('21:00–22:00');
+    expect(timeRange(21, 90)).toBe('21:00–22:30');
+    expect(timeRange(23, 120)).toBe('23:00–01:00');
+  });
+});
+
+describe('formatMonthYear', () => {
+  it('uses Istanbul time', () => {
+    expect(formatMonthYear(new Date('2026-10-31T22:30:00Z'))).toBe('Kasım 2026');
   });
 });

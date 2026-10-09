@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Card, Checkbox, Chip, ChipRow, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StatusChip, StickyBottomBar, Switch, T, Loading } from '@/components';
+import { Button, Card, Checkbox, Chip, ChipRow, Field, Header, Icon, IconButton, InfoRow, Screen, Sheet, Stack, StatusChip, StickyBottomBar, Switch, T, Loading } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, timeRange, type MatchFormat } from '@/lib/format';
@@ -27,6 +27,17 @@ const DAYS = Array.from({ length: 14 }, (_, i) => i);
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 8);
 // Must match create_match's allowed p_deadline_hours.
 const DEADLINES = [1, 3, 6, 24] as const;
+// Must match create_match's allowed p_duration_minutes (0039).
+const DURATIONS = [60, 90, 120] as const;
+
+function SummaryRow({ label, value, accent, last }: { label: string; value: string; accent?: boolean; last?: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.border }}>
+      <T v="small">{label}</T>
+      <T v="bodySemi" color={accent ? colors.accent : colors.text} style={{ flexShrink: 1, textAlign: 'right' }}>{value}</T>
+    </View>
+  );
+}
 
 export default function CreateMatch() {
   const router = useRouter();
@@ -45,6 +56,10 @@ export default function CreateMatch() {
   const [hour, setHour] = useState(21);
   const [deadlineH, setDeadlineH] = useState<(typeof DEADLINES)[number]>(3);
   const [picker, setPicker] = useState<'date' | 'time' | 'deadline' | null>(null);
+  const [step, setStep] = useState(0);
+  const [duration, setDuration] = useState<(typeof DURATIONS)[number]>(60);
+  const [isPrivate, setIsPrivate] = useState(false);
+  const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const cap = FORMAT_CAPACITY[FORMATS[fmt]];
@@ -82,7 +97,8 @@ export default function CreateMatch() {
     setError(null);
     setBusy(true);
     createMatch.mutate(
-      { pitchId: pitch.id, startsAt: date, format: FORMATS[fmt], pitchPriceKurus: priceKurus, minPlayers: threshold, deadlineHours: deadlineH, womenOnly: women, asOwner, fieldLabel: asOwner ? pickedField : undefined },
+      { pitchId: pitch.id, startsAt: date, format: FORMATS[fmt], pitchPriceKurus: priceKurus, minPlayers: threshold, deadlineHours: deadlineH, womenOnly: women, asOwner, fieldLabel: asOwner ? pickedField : undefined,
+        durationMinutes: duration, isPrivate, note: note.trim() },
       {
         onSuccess: (id) => router.replace(`/create/published?id=${id}`),
         onError: (err: Error) => {
@@ -97,102 +113,157 @@ export default function CreateMatch() {
   if (!selectedPitchId) return <PitchPicker first />;
   if (!pitch) return <Loading error={isError} onRetry={refetch} />;
 
+  const durationLabel = tr.create.durationValue(duration);
+  const seatLabel = freePitch ? tr.create.freePitchSeat : tr.create.perPerson(formatTRY(Number.isFinite(priceKurus) ? seatPriceKurus(priceKurus, cap) : 0));
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen bottomSpace={130} style={{ gap: 14 }}>
         <Header onBack={() => router.back()} backIcon="x" backLabel={tr.common.close} title={tr.create.title} bigTitle right={<View style={{ paddingRight: space.sm }}><StatusChip label={tr.create.free} icon={null} /></View>} />
-        <Stack gap={6}>
-          <T v="label">{tr.create.pitch}</T>
-          <Card onPress={() => router.push('/create/pitch')} accessibilityLabel={`${tr.create.pitch}: ${pitch.name}`} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md, borderRadius: radii.lg }}>
-            <Icon name="pin" size={20} color={colors.accent} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <T v="bodyBold" style={{ fontSize: 16 }}>{pitch.name}</T>
-              <T v="small">{pitch.indoor ? tr.explore.indoor : tr.explore.outdoor} · {pitch.isPublic ? tr.create.publicFree : pitch.isPartner ? tr.match.autoBooking : tr.create.byPhoneLong}</T>
-            </View>
-            <Icon name="chevron" size={18} color={colors.textMuted} />
-          </Card>
-          {pitch.iOwn ? null : pitch.claimPending ? <T v="small">{tr.owner.claimPendingNote}</T> : (
-            <T v="small" color={colors.textMuted} style={{ textDecorationLine: 'underline' }} accessibilityRole="link"
-              onPress={() => router.push({ pathname: '/settings/claim', params: { pitchId: pitch.id, name: pitch.name } })}>{tr.owner.ownThis}</T>
-          )}
-        </Stack>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <PickerButton label={tr.create.date} value={formatLongDate(date)} onPress={() => setPicker('date')} />
-          <PickerButton label={tr.create.time} value={timeRange(hour)} onPress={() => setPicker('time')} />
-        </View>
-        <Stack gap={6}>
-          <T v="label">{tr.create.format}</T>
-          <Segmented items={FORMATS.map((f) => FORMAT_LABEL[f])} value={fmt} onChange={changeFormat} />
-        </Stack>
-        <Card style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderRadius: radii.lg }}>
-          <View style={{ gap: 2 }}>
-            <T v="small">{tr.create.hourly}</T>
-            {freePitch ? <T v="bodyBold" style={{ fontSize: 18 }}>{tr.create.freePitchValue}</T> : (
-            <TextInput
-              accessibilityLabel={tr.create.hourly}
-              value={price}
-              onChangeText={setPrice}
-              keyboardType="number-pad"
-              placeholder="2800"
-              placeholderTextColor={colors.textMuted}
-              selectionColor={colors.accent}
-              style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: colors.text, padding: 0, minWidth: 80 }}
-            />
-            )}
-          </View>
-          <View style={{ alignItems: 'flex-end', gap: 2 }}>
-            <T v="price" color={colors.accent}>{freePitch ? tr.create.freePitchSeat : tr.create.perPerson(formatTRY(Number.isFinite(priceKurus) ? seatPriceKurus(priceKurus, cap) : 0))}</T>
-            <T v="small" style={{ fontSize: 12 }}>{tr.create.cashNote}</T>
-          </View>
-        </Card>
-        <Card style={{ padding: 0, gap: 0, borderRadius: radii.lg }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-            <T v="bodySemi">{tr.create.threshold}</T>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <IconButton icon="minus" label={tr.create.decrease} size={36} onPress={() => setThreshold((t) => Math.max(6, t - 1))} />
-              <T style={{ fontFamily: fonts.display, fontSize: 22, color: colors.text, minWidth: 24, textAlign: 'center' }}>{threshold}</T>
-              <IconButton icon="plus" label={tr.create.increase} size={36} onPress={() => setThreshold((t) => Math.min(cap, t + 1))} />
-            </View>
-          </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={`${tr.create.deadline}: ${tr.create.deadlineValue(deadlineH)}`} onPress={() => setPicker('deadline')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, height: 52, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-            <T v="bodySemi">{tr.create.deadline}</T>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <T v="muted">{tr.create.deadlineValue(deadlineH)}</T>
-              <Icon name="chevron" size={16} color={colors.textMuted} />
-            </View>
-          </Pressable>
-          <View style={{ paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-            {pitch.isPublic ? <T v="bodySemi" style={{ paddingVertical: 14 }}>{tr.create.publicFree}</T> : <Switch label={tr.create.freePitch} value={freePitch} onValueChange={setFreePitch} />}
-          </View>
-          <View style={{ paddingHorizontal: 14 }}>
-            <Switch label={tr.create.womenOnly} value={women} onValueChange={setWomen} />
-          </View>
-        </Card>
-        {pitch.iOwn ? (
-          <Card style={{ gap: space.md, borderRadius: radii.lg }}>
-            <Checkbox checked={ownerMode} onChange={setOwnerMode} accessibilityLabel={tr.create.asOwner}>
-              <T v="bodySemi">{tr.create.asOwner}</T>
-            </Checkbox>
-            {asOwner ? (
-              <>
-                <T v="small">{tr.create.asOwnerNote}</T>
-                <T v="label">{tr.create.whichField}</T>
-                <ChipRow wrap>{fields.map((f) => <Chip key={f} label={f} selected={f === pickedField} onPress={() => setField(f)} />)}</ChipRow>
-              </>
+        {/* Steps as tabs, like the sample: every field has a default, so any step can be opened. */}
+        <ChipRow>
+          {tr.create.steps.map((label, i) => <Chip key={label} label={`${i + 1}. ${label}`} selected={i === step} onPress={() => setStep(i)} />)}
+        </ChipRow>
+
+        {step === 0 ? (
+          <>
+            <Stack gap={6}>
+              <T v="label">{tr.create.pitch}</T>
+              <Card onPress={() => router.push('/create/pitch')} accessibilityLabel={`${tr.create.pitch}: ${pitch.name}`} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md, borderRadius: radii.lg }}>
+                <Icon name="pin" size={20} color={colors.accent} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <T v="bodyBold" style={{ fontSize: 16 }}>{pitch.name}</T>
+                  <T v="small">{pitch.indoor ? tr.explore.indoor : tr.explore.outdoor} · {pitch.isPublic ? tr.create.publicFree : pitch.isPartner ? tr.match.autoBooking : tr.create.byPhoneLong}</T>
+                </View>
+                <Icon name="chevron" size={18} color={colors.textMuted} />
+              </Card>
+              {pitch.iOwn ? null : pitch.claimPending ? <T v="small">{tr.owner.claimPendingNote}</T> : (
+                <T v="small" color={colors.textMuted} style={{ textDecorationLine: 'underline' }} accessibilityRole="link"
+                  onPress={() => router.push({ pathname: '/settings/claim', params: { pitchId: pitch.id, name: pitch.name } })}>{tr.owner.ownThis}</T>
+              )}
+            </Stack>
+            {pitch.iOwn ? (
+              <Card style={{ gap: space.md, borderRadius: radii.lg }}>
+                <Checkbox checked={ownerMode} onChange={setOwnerMode} accessibilityLabel={tr.create.asOwner}>
+                  <T v="bodySemi">{tr.create.asOwner}</T>
+                </Checkbox>
+                {asOwner ? (
+                  <>
+                    <T v="small">{tr.create.asOwnerNote}</T>
+                    <T v="label">{tr.create.whichField}</T>
+                    <ChipRow wrap>{fields.map((f) => <Chip key={f} label={f} selected={f === pickedField} onPress={() => setField(f)} />)}</ChipRow>
+                  </>
+                ) : null}
+              </Card>
             ) : null}
-          </Card>
+          </>
         ) : null}
-        {!asOwner ? (
-          <Checkbox checked={checked} onChange={setChecked} accessibilityLabel={tr.create.checkedPitch}>
-            <T v="body" style={{ fontSize: 14, lineHeight: 20 }}>{tr.create.checkedPitch}</T>
-          </Checkbox>
+
+        {step === 1 ? (
+          <>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <PickerButton label={tr.create.date} value={formatLongDate(date)} onPress={() => setPicker('date')} />
+              <PickerButton label={tr.create.time} value={timeRange(hour, duration)} onPress={() => setPicker('time')} />
+            </View>
+            <Stack gap={6}>
+              <T v="label">{tr.create.duration}</T>
+              <ChipRow wrap>{DURATIONS.map((d) => <Chip key={d} label={tr.create.durationValue(d)} selected={d === duration} onPress={() => setDuration(d)} />)}</ChipRow>
+            </Stack>
+            <Stack gap={6}>
+              <T v="label">{tr.create.format}</T>
+              <ChipRow wrap>{FORMATS.map((f, i) => <Chip key={f} label={FORMAT_LABEL[f]} selected={i === fmt} onPress={() => changeFormat(i)} />)}</ChipRow>
+            </Stack>
+            <Card style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderRadius: radii.lg }}>
+              <View style={{ gap: 2 }}>
+                <T v="small">{tr.create.hourly}</T>
+                {freePitch ? <T v="bodyBold" style={{ fontSize: 18 }}>{tr.create.freePitchValue}</T> : (
+                <TextInput
+                  accessibilityLabel={tr.create.hourly}
+                  value={price}
+                  onChangeText={setPrice}
+                  keyboardType="number-pad"
+                  placeholder="2800"
+                  placeholderTextColor={colors.textMuted}
+                  selectionColor={colors.accent}
+                  style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: colors.text, padding: 0, minWidth: 80 }}
+                />
+                )}
+              </View>
+              <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                <T v="price" color={colors.accent}>{seatLabel}</T>
+                <T v="small" style={{ fontSize: 12 }}>{tr.create.cashNote}</T>
+              </View>
+            </Card>
+            <Stack gap={6}>
+              <T v="label">{tr.create.visibility}</T>
+              <ChipRow wrap>
+                <Chip label={tr.create.publicMatch} icon="users" selected={!isPrivate} onPress={() => setIsPrivate(false)} />
+                <Chip label={tr.create.privateMatch} icon="lock" selected={isPrivate} onPress={() => setIsPrivate(true)} />
+              </ChipRow>
+              {isPrivate ? <T v="small">{tr.create.privateNote}</T> : null}
+            </Stack>
+            <Card style={{ padding: 0, gap: 0, borderRadius: radii.lg }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                <T v="bodySemi">{tr.create.threshold}</T>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <IconButton icon="minus" label={tr.create.decrease} size={36} onPress={() => setThreshold((t) => Math.max(6, t - 1))} />
+                  <T style={{ fontFamily: fonts.display, fontSize: 22, color: colors.text, minWidth: 24, textAlign: 'center' }}>{threshold}</T>
+                  <IconButton icon="plus" label={tr.create.increase} size={36} onPress={() => setThreshold((t) => Math.min(cap, t + 1))} />
+                </View>
+              </View>
+              <Pressable accessibilityRole="button" accessibilityLabel={`${tr.create.deadline}: ${tr.create.deadlineValue(deadlineH)}`} onPress={() => setPicker('deadline')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, height: 52, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                <T v="bodySemi">{tr.create.deadline}</T>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <T v="muted">{tr.create.deadlineValue(deadlineH)}</T>
+                  <Icon name="chevron" size={16} color={colors.textMuted} />
+                </View>
+              </Pressable>
+              <View style={{ paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                {pitch.isPublic ? <T v="bodySemi" style={{ paddingVertical: 14 }}>{tr.create.publicFree}</T> : <Switch label={tr.create.freePitch} value={freePitch} onValueChange={setFreePitch} />}
+              </View>
+              <View style={{ paddingHorizontal: 14 }}>
+                <Switch label={tr.create.womenOnly} value={women} onValueChange={setWomen} />
+              </View>
+            </Card>
+          </>
         ) : null}
-        {!timeOk ? <T v="smallBold" color={colors.accent}>{tr.create.errors.starts_too_soon}</T> : null}
-        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+
+        {step === 2 ? (
+          <>
+            <Field sectionLabel label={tr.create.note} value={note} onChangeText={setNote} placeholder={tr.create.notePlaceholder}
+              multiline maxLength={500} style={{ height: 110, paddingTop: 12, textAlignVertical: 'top' }} />
+            <Stack gap={6}>
+              <T v="label">{tr.create.summaryTitle}</T>
+              <Card style={{ padding: 0, gap: 0, borderRadius: radii.lg }}>
+                <SummaryRow label={tr.create.pitch} value={pitch.name} />
+                <SummaryRow label={tr.create.when} value={`${formatLongDate(date)} · ${timeRange(hour, duration)}`} />
+                <SummaryRow label={tr.create.format} value={`${FORMAT_LABEL[FORMATS[fmt]]} · ${durationLabel}`} />
+                <SummaryRow label={tr.create.costTitle} value={seatLabel} accent />
+                <SummaryRow label={tr.create.deadline} value={tr.create.deadlineValue(deadlineH)} />
+                <SummaryRow label={tr.create.visibility} value={isPrivate ? tr.create.privateMatch : tr.create.publicMatch} last />
+              </Card>
+            </Stack>
+            {!asOwner ? (
+              <Card highlight style={{ gap: space.sm, borderRadius: radii.lg }}>
+                <T v="bodyBold" color={colors.accent}>{tr.create.confirmTitle}</T>
+                <Checkbox checked={checked} onChange={setChecked} accessibilityLabel={tr.create.checkedPitch}>
+                  <T v="body" style={{ fontSize: 14, lineHeight: 20 }}>{tr.create.checkedPitch}</T>
+                </Checkbox>
+              </Card>
+            ) : null}
+            <InfoRow icon="check" color={colors.success}><T v="small">{tr.match.confirmsAt(threshold)}</T></InfoRow>
+            {!timeOk ? <T v="smallBold" color={colors.accent}>{tr.create.errors.starts_too_soon}</T> : null}
+            {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+          </>
+        ) : null}
       </Screen>
       <StickyBottomBar>
-        <Button label={tr.create.publish} disabled={!canPublish} loading={busy} onPress={publish} />
-        <T v="small" style={{ textAlign: 'center', fontSize: 12 }}>{tr.create.publishNote}</T>
+        {step < 2 ? <Button label={tr.create.next} onPress={() => setStep(step + 1)} /> : (
+          <>
+            <Button label={tr.create.publish} disabled={!canPublish} loading={busy} onPress={publish} />
+            <T v="small" style={{ textAlign: 'center', fontSize: 12 }}>{tr.create.publishNote}</T>
+          </>
+        )}
       </StickyBottomBar>
       {picker ? (
         <Sheet onClose={() => setPicker(null)} label={tr.common.close} top={picker === 'deadline' ? 420 : 220}>
@@ -207,7 +278,7 @@ export default function CreateMatch() {
                   return <Chip key={d} label={d < 2 ? formatDayLabel(at) : formatLongDate(at)} selected={d === day} onPress={() => { setDay(d); setPicker(null); }} />;
                 })
               : picker === 'time'
-                ? HOURS.filter((h) => startsOk(day, h)).map((h) => <Chip key={h} label={timeRange(h)} selected={h === hour} onPress={() => { setHour(h); setPicker(null); }} />)
+                ? HOURS.filter((h) => startsOk(day, h)).map((h) => <Chip key={h} label={timeRange(h, duration)} selected={h === hour} onPress={() => { setHour(h); setPicker(null); }} />)
                 : DEADLINES.map((h) => <Chip key={h} label={tr.create.deadlineValue(h)} selected={h === deadlineH} onPress={() => { setDeadlineH(h); setPicker(null); }} />)}
           </ChipRow>
         </Sheet>

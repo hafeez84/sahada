@@ -11,6 +11,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { CITIES, foldTR, provinceFrom } from '@/lib/cities';
 import { GENDERS, LEVELS, POSITIONS } from '@/lib/profileOptions';
 
+// 16+ (SPEC §3); the server checks the same range (0039 check_birth_year).
+const THIS_YEAR = new Date().getFullYear();
+const BIRTH_YEARS = Array.from({ length: 55 }, (_, i) => THIS_YEAR - 16 - i);
+
 export default function ProfileSetup() {
   const router = useRouter();
   const { marketing, edit } = useLocalSearchParams<{ marketing?: string; edit?: string }>();
@@ -28,11 +32,18 @@ export default function ProfileSetup() {
   const cityTouched = useRef(false);
   const [cityOpen, setCityOpen] = useState(false);
   const [citySearch, setCitySearch] = useState('');
+  const [birthYear, setBirthYear] = useState<number | null>(null);
+  const [yearOpen, setYearOpen] = useState(false);
+  // A profile from before birth years were asked (0039) lands here once; it is updated, not inserted.
+  const [existing, setExisting] = useState(false);
 
   useEffect(() => {
-    if (!editing) return;
-    supabase.from('profiles').select('first_name, last_name, city, positions, level, gender, photo_path').single().then(({ data }) => {
+    supabase.auth.getSession().then(({ data: { session } }) => session && supabase.from('profiles')
+      .select('first_name, last_name, city, positions, level, gender, photo_path, birth_year').eq('id', session.user.id).maybeSingle()
+      .then(({ data }) => {
       if (!data) return;
+      setExisting(true);
+      setBirthYear(data.birth_year);
       if (data.photo_path) setPhoto(avatarUrl(data.photo_path));
       cityTouched.current = true;
       setName(`${data.first_name} ${data.last_name}`);
@@ -41,8 +52,8 @@ export default function ProfileSetup() {
       if (picked.length) setPositions(picked);
       setLevel(Math.max(0, LEVELS.indexOf(data.level)));
       setGender(Math.max(0, GENDERS.indexOf(data.gender)));
-    });
-  }, [editing]);
+    }));
+  }, []);
 
   // Prefill from GPS; Malatya stays if permission is denied or the place isn't a known province.
   useEffect(() => {
@@ -64,7 +75,7 @@ export default function ProfileSetup() {
   // "Mert Kaya" -> first "Mert", last "Kaya"; everything after the first space is the surname.
   const [firstName, ...rest] = name.trim().split(/\s+/);
   const lastName = rest.join(' ');
-  const valid = !!firstName && !!lastName && positions.length > 0;
+  const valid = !!firstName && !!lastName && positions.length > 0 && birthYear != null;
   const togglePosition = (i: number) => setPositions((cur) => (cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i]));
   const positionValues = positions.map((i) => POSITIONS[i]);
 
@@ -93,13 +104,14 @@ export default function ProfileSetup() {
       photoPath = path;
     }
 
-    if (editing) {
-      const fields = { first_name: firstName, last_name: lastName, city, positions: positionValues, level: LEVELS[level], gender: GENDERS[gender] };
+    if (editing || existing) {
+      const fields = { first_name: firstName, last_name: lastName, city, positions: positionValues, level: LEVELS[level], gender: GENDERS[gender], birth_year: birthYear };
       const { error: updError } = await supabase.from('profiles').update(photoPath ? { ...fields, photo_path: photoPath } : fields).eq('id', userId);
       setBusy(false);
       if (updError) { setError(tr.auth.profileSaveFailed); return; }
       queryClient.invalidateQueries();
-      router.back();
+      if (editing) router.back();
+      else router.replace('/explore');
       return;
     }
 
@@ -111,6 +123,7 @@ export default function ProfileSetup() {
       positions: positionValues,
       level: LEVELS[level],
       gender: GENDERS[gender],
+      birth_year: birthYear,
       photo_path: photoPath,
       kvkk_accepted_at: new Date().toISOString(),
       marketing_consent: marketing === '1',
@@ -133,6 +146,15 @@ export default function ProfileSetup() {
           <T v="small" style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>{tr.auth.photoNote}</T>
         </View>
         <Field sectionLabel label={tr.auth.fullName} value={name} onChangeText={setName} placeholder={tr.auth.fullNamePlaceholder} autoComplete="name" textContentType="name" note={tr.auth.fullNameNote} />
+        <Stack gap={6}>
+          <T v="label">{tr.auth.birthYear}</T>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${tr.auth.birthYear}: ${birthYear ?? tr.auth.birthYearPick}`} onPress={() => setYearOpen(true)} style={styles.select}>
+            <Icon name="calendar" size={18} color={colors.accent} />
+            <T v="bodySemi" style={{ flex: 1, fontSize: 16 }} color={birthYear ? colors.text : colors.textMuted}>{birthYear ?? tr.auth.birthYearPick}</T>
+            <Icon name="chevron" size={16} color={colors.textMuted} />
+          </Pressable>
+          <T v="small">{tr.auth.birthYearNote}</T>
+        </Stack>
         <Stack gap={6}>
           <T v="label">{tr.auth.city}</T>
           <Pressable accessibilityRole="button" accessibilityLabel={`${tr.auth.city}: ${city}`} onPress={() => setCityOpen(true)} style={styles.select}>
@@ -160,6 +182,19 @@ export default function ProfileSetup() {
       <StickyBottomBar>
         <Button label={editing ? tr.common.save : tr.common.continue} disabled={!valid} loading={busy} onPress={save} />
       </StickyBottomBar>
+      {yearOpen ? (
+        <Sheet onClose={() => setYearOpen(false)} label={tr.common.close} top={160}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <T v="titleLg">{tr.auth.birthYear}</T>
+            <IconButton icon="x" label={tr.common.close} onPress={() => setYearOpen(false)} />
+          </View>
+          <ScrollView style={{ flex: 1 }}>
+            <ChipRow wrap>
+              {BIRTH_YEARS.map((y) => <Chip key={y} label={String(y)} selected={y === birthYear} onPress={() => { setBirthYear(y); setYearOpen(false); }} />)}
+            </ChipRow>
+          </ScrollView>
+        </Sheet>
+      ) : null}
       {cityOpen ? (
         <Sheet onClose={() => setCityOpen(false)} label={tr.common.close} top={80}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

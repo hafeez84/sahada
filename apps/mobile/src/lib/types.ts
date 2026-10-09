@@ -9,6 +9,9 @@ export interface Person {
   firstName: string;
   lastName: string;
   verified?: boolean;
+  /** Current year − birth year (0039); null for profiles that haven't given one yet. */
+  age?: number | null;
+  positions?: string[];
 }
 
 export interface Pitch {
@@ -46,6 +49,8 @@ export interface Participant {
   status: ParticipantStatus;
   isOrganizer?: boolean;
   cashCollected?: boolean;
+  /** 1 = koyu (dark) side, 2 = açık (light) side (0039). */
+  team?: 1 | 2 | null;
 }
 
 export interface Match {
@@ -67,6 +72,10 @@ export interface Match {
   joinDeadline: Date;
   bookingDeadline?: Date;
   womenOnly: boolean;
+  /** Not listed in Explore; only people with the link can see it (0039). */
+  isPrivate?: boolean;
+  /** Organizer's note to players. */
+  note?: string | null;
   keeperWanted?: boolean;
   status: MatchStatus;
   participants: Participant[];

@@ -40,6 +40,9 @@ Screens: Splash → Welcome → PhoneEntry → OtpVerify → ProfileSetup → Pe
 - Required at sign-up: KVKK Aydınlatma Metni acknowledgement + Terms acceptance (store `kvkk_accepted_at`, terms version). The box starts ticked (product decision; confirm with a lawyer that a pre-ticked acknowledgement is acceptable).
 - Optional: commercial message consent (ETK / İYS). Store `marketing_consent` + timestamp. Default false.
 - ProfileSetup: first name, last name (shown as "Mert K."), city, positions (Kaleci/Defans/Orta saha/Forvet — at least one, any number; the first picked is the primary, `profiles.positions`, 0033), level (Yeni başladım/Orta/İddialıyım), gender (Kadın/Erkek/Belirtmek istemiyorum — used only for women-only matches), photo (optional at sign-up, required for Verified).
+- Birth year (required, 16+, 0039): others see the age only (current year − birth year), never the year. Profiles from before 0039 are sent back to ProfileSetup once to add it.
+- Public player profile (`/player/[id]`, `public_profile`, 0040): "Mert K.", age, positions, city, join month, player card, matches played, matches organized (played), MVP count, fair play. Blocked pairs can't open each other.
+- MVP ("Maçın oyuncusu", 0040): on the rating screen each checked-in player may vote for one other checked-in player; most votes wins, ties count for everyone tied.
 - Permissions screen asks for location and notifications, both skippable.
 - Account deletion is in Settings (App Store requirement). Deletion anonymises the profile, keeps payment rows for accounting. An organizer with upcoming matches (open/booking/confirmed) must cancel them first (`has_upcoming_matches`); past matches stay, anonymised.
 

@@ -14,6 +14,10 @@ appId: app.sahada.mobile
 - extendedWaitUntil:
     visible: "Şehir: Malatya"
     timeout: 15000
+# Birth year is required (16+): pick one from the sheet.
+- tapOn: "Doğum yılı: Seç"
+- tapOn: "1998"
+- assertVisible: "Doğum yılı: 1998"
 # Positions are multi-select (Orta saha is preselected): add Kaleci.
 - tapOn: "Kaleci"
 - runFlow: dismiss_banner.yaml
