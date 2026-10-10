@@ -59,7 +59,7 @@ export function Header({ onBack, backIcon = 'back', title, right, backLabel, big
       ) : bigTitle ? (
         <T v="h1Sm" style={[{ flex: 1, fontSize: 28 }, centred]}>{title ?? ''}</T>
       ) : (
-        <T v="bodySemi" numberOfLines={1} style={[{ flex: 1, fontSize: 16 }, centred]}>{title ?? ''}</T>
+        <T v="h1Sm" numberOfLines={1} adjustsFontSizeToFit style={[{ flex: 1, fontSize: 24, lineHeight: 26 }, centred]}>{title ?? ''}</T>
       )}
       {right}
     </View>

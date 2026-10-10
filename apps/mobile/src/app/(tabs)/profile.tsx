@@ -1,7 +1,7 @@
-import { useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Card, Icon, IconButton, PlayerCard, Screen, StatusChip, T, Loading } from '@/components';
-import { colors, radii, space, sizes } from '@/theme/tokens';
+import { AngledBox, Button, Card, Icon, IconButton, PlayerCard, Screen, StatTile, StatusChip, T, Loading } from '@/components';
+import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { inTR, initials, publicName } from '@/lib/format';
 import { useMyCrews, useMyPitches, useMyProfile, usePlayerCard, usePublicProfile } from '@/lib/queries';
@@ -19,15 +19,7 @@ export default function Profile() {
   // Organized and MVP counts come from the same view other players get of me (public_profile).
   const { data: pub } = usePublicProfile(auth.status === 'ready' ? auth.session.user.id : undefined);
   const { width } = useWindowDimensions();
-  const stat = (value: string, label: string, star?: boolean) => (
-    <View style={{ flex: 1, padding: space.md, borderRadius: radii.md, backgroundColor: colors.surface2, gap: 2 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        <T v="priceLg">{value}</T>
-        {star ? <Icon name="star" size={16} color={colors.accent} filled /> : null}
-      </View>
-      <T v="small" style={{ fontSize: 12 }}>{label}</T>
-    </View>
-  );
+  const stat = (value: string, label: string, color?: string) => <StatTile key={label} value={value} label={label} color={color} />;
 
   if (!profile) return <Loading error={isError} onRetry={refetch} />;
   const positionsText = profile.positions
@@ -35,51 +27,45 @@ export default function Profile() {
     .filter(Boolean).join(', ');
 
   return (
-    <Screen bottomSpace={sizes.tabBar} style={{ gap: 18 }}>
+    <Screen backdrop="lines" bottomSpace={sizes.tabBar} style={{ gap: 14 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.md }}>
         <T v="h1">{tr.profile.title}</T>
         <IconButton icon="settings" label={tr.common.settings} onPress={() => router.push('/settings')} />
       </View>
       {card ? (
         <PlayerCard card={card} name={publicName(profile.firstName, profile.lastName)} initials={initials(profile.firstName, profile.lastName)}
-          photoUri={profile.photoPath ? avatarUrl(profile.photoPath) : null} width={Math.min(300, width - 2 * sizes.screenPad)} />
+          photoUri={profile.photoPath ? avatarUrl(profile.photoPath) : null} width={Math.min(240, width - 2 * sizes.screenPad)} />
       ) : null}
-      {card ? <T v="small" style={{ textAlign: 'center' }}>{card.raters ? tr.card.fromMates(card.raters) : tr.card.start}</T> : null}
-      <Card style={{ borderRadius: radii.xl, padding: 18, gap: space.lg }}>
-        <View style={{ gap: 3 }}>
-          <T v="small" style={{ fontSize: 14 }}>{tr.profile.inCity(positionsText, inTR(profile.city), profile.monthsSinceJoined)}</T>
-          {profile.favClub ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-              <Icon name="heart" size={14} color={colors.accent} filled />
-              <T v="smallBold">{profile.favClub}</T>
-            </View>
-          ) : null}
-          {profile.verified ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-              <Icon name="shield" size={14} color={colors.success} />
-              <T v="smallBold" color={colors.success}>{tr.profile.verified}</T>
-            </View>
-          ) : null}
-        </View>
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
-          {stat(String(profile.matchesPlayed), tr.profile.matches)}
-          {stat(profile.reliabilityPct == null ? 'Yeni' : `%${profile.reliabilityPct}`, tr.profile.attendance)}
-          {stat(profile.fairPlayAvg == null ? 'Yeni' : profile.fairPlayAvg.toFixed(1).replace('.', ','), tr.profile.fairPlay, profile.fairPlayAvg != null)}
-        </View>
-        {pub ? (
-          <View style={{ flexDirection: 'row', gap: space.sm }}>
-            {stat(String(pub.organizedCount), tr.player.organized)}
-            {stat(String(pub.mvpCount), tr.player.mvp)}
+      <View style={{ alignItems: 'center', gap: 2 }}>
+        {card ? (
+          <T v="small" style={{ fontSize: 13, textAlign: 'center' }}>
+            {card.raters ? tr.card.fromMates(card.raters) : tr.card.start}
+            {profile.verified ? <T v="smallBold" color={colors.success} style={{ fontSize: 13 }}>{` · ${tr.profile.verifiedShort}`}</T> : null}
+          </T>
+        ) : null}
+        <T v="kicker" color={colors.text} style={{ fontSize: 15, letterSpacing: 1, textAlign: 'center' }}>
+          {[pub?.age != null ? tr.match.ageShort(pub.age) : null, tr.profile.inCity(positionsText, inTR(profile.city), profile.monthsSinceJoined)].filter(Boolean).join(' · ')}
+        </T>
+        {profile.favClub ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            <Icon name="heart" size={14} color={colors.accent} filled />
+            <T v="smallBold">{profile.favClub}</T>
           </View>
         ) : null}
-      </Card>
+      </View>
+      <View style={styles.grid}>
+        {stat(String(profile.matchesPlayed), tr.profile.matches)}
+        {stat(profile.reliabilityPct == null ? 'Yeni' : `%${profile.reliabilityPct}`, tr.profile.attendance, colors.success)}
+        {stat(profile.fairPlayAvg == null ? 'Yeni' : profile.fairPlayAvg.toFixed(1).replace('.', ','), tr.profile.fairPlay, colors.gold)}
+        {stat(pub ? String(pub.organizedCount) : '–', tr.player.organized)}
+        {stat(pub ? String(pub.mvpCount) : '–', tr.player.mvp, colors.gold)}
+        {stat(String(crews.length), tr.profile.crews)}
+      </View>
       {crews.length > 0 ? <View style={{ gap: 10 }}>
-        <T v="title">{tr.profile.yourCrews}</T>
+        <T v="kicker">{tr.profile.yourCrews}</T>
         {crews.map((c) => (
           <Card key={c.id} onPress={() => router.push('/favorites')} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
-            <View style={{ width: 40, height: 40, borderRadius: radii.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={c.recurring ? 'repeat' : 'users'} size={20} color={colors.accent} />
-            </View>
+            <AngledBox cut="icon" fill={colors.surface2} style={styles.icon}><Icon name={c.recurring ? 'repeat' : 'users'} size={20} color={colors.gold} /></AngledBox>
             <View style={{ gap: 2, flex: 1 }}>
               <T v="bodyBold">{c.name}</T>
               <T v="small">{c.meta}</T>
@@ -99,16 +85,14 @@ function MyPitches() {
   const { data: pitches = [] } = useMyPitches(loc);
   return (
     <View style={{ gap: 10 }}>
-      <T v="title">{tr.owner.myPitches}</T>
+      <T v="kicker">{tr.owner.myPitches}</T>
       {pitches.length === 0 ? <T v="small">{tr.owner.intro}</T> : pitches.map((p) => {
         const verified = p.claimStatus === 'verified';
         return (
           <Card key={p.id} onPress={verified ? () => router.push(`/settings/pitch/${p.id}`) : undefined}
             accessibilityLabel={`${p.name}, ${verified ? tr.owner.verified : tr.create.pendingReview}`}
             style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
-            <View style={{ width: 40, height: 40, borderRadius: radii.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="pin" size={20} color={colors.accent} />
-            </View>
+            <AngledBox cut="icon" fill={colors.surface2} style={styles.icon}><Icon name="pin" size={20} color={colors.gold} /></AngledBox>
             <View style={{ flex: 1, gap: 4 }}>
               <T v="bodyBold">{p.name}</T>
               {verified ? <StatusChip label={tr.owner.verified} /> : <StatusChip tone="muted" icon={null} label={tr.create.pendingReview} />}
@@ -124,3 +108,8 @@ function MyPitches() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 6, columnGap: 6 },
+  icon: { width: 44, height: 40, alignItems: 'center', justifyContent: 'center' },
+});

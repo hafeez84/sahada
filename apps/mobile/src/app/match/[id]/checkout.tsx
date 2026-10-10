@@ -1,24 +1,35 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Checkbox, Header, Icon, InfoRow, NoticeBox, Screen, StickyBottomBar, T, Loading } from '@/components';
-import { colors, radii, sizes, space, themed } from '@/theme/tokens';
+import { AngledBox, Button, Checkbox, FutMini, Icon, IconButton, NoticeBox, Screen, StickyBottomBar, T, Loading } from '@/components';
+import { colors, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_LABEL, formatDayTime, formatTime, formatTRY, formatSeat } from '@/lib/format';
-import { confirmedCount } from '@/lib/mock';
+import { FORMAT_LABEL, formatDayTime, formatTime, formatSeat, initials, publicName } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { useMatch, useReserveSeat } from '@/lib/queries';
+import { useAuthState } from '@/lib/auth';
+import { useMatch, usePublicProfile, useReserveSeat } from '@/lib/queries';
 
+/** Kadroya gir (design/fifa JoinConfirm): your card next to the slot it takes, the summary, then reserve. */
 export default function Checkout() {
   const router = useRouter();
   const { id, team } = useLocalSearchParams<{ id: string; team?: string }>();
   const loc = useMyLocation();
+  const auth = useAuthState();
+  const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const { data: m, isError, refetch } = useMatch(id, loc);
+  const { data: me } = usePublicProfile(myId);
   const reserveSeat = useReserveSeat();
   const [legal, setLegal] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!m) return <Loading error={isError} onRetry={refetch} />;
+
+  // Same side rule as the server (assign_team): the asked side, else the emptier one.
+  const active = m.participants.filter((p) => p.status !== 'no_show');
+  const sideCount = (s: 1 | 2) => active.filter((p, i) => (p.team ?? (i % 2 === 0 ? 1 : 2)) === s).length;
+  const side: 1 | 2 = team === '1' ? 1 : team === '2' ? 2 : sideCount(1) <= sideCount(2) ? 1 : 2;
+  const perSide = Math.ceil(m.capacity / 2);
+  const slotText = tr.checkout.slot(Math.min(perSide, sideCount(side) + 1), perSide);
 
   const confirm = () => {
     setError(null);
@@ -31,27 +42,44 @@ export default function Checkout() {
     });
   };
 
+  const rows: [string, string, string?][] = [
+    [tr.checkout.rowTime, `${formatDayTime(m.startsAt)}–${formatTime(m.endsAt)}`],
+    [tr.checkout.rowPitch, `${FORMAT_LABEL[m.format]} · ${m.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor}`],
+    [tr.checkout.rowCash, formatSeat(m.seatPriceKurus)],
+    [tr.checkout.rowNow, tr.checkout.nowFree, colors.success],
+  ];
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen bottomSpace={110} style={{ gap: 14 }}>
-        <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.checkout.title} />
-        <Card style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14 }}>
-          <View style={{ gap: 2 }}>
-            <T v="bodyBold" style={{ fontSize: 16 }}>{m.pitch.name.replace(' Halı Saha', '')} · {FORMAT_LABEL[m.format]}</T>
-            <T v="small">{formatDayTime(m.startsAt)}–{formatTime(m.endsAt)} · {m.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor}</T>
+        <View style={styles.top}>
+          <IconButton icon="back" label={tr.common.back} onPress={() => router.back()} />
+          <T v="h1Sm">{tr.checkout.title}</T>
+        </View>
+        <View style={styles.move} accessible accessibilityLabel={tr.checkout.moveA11y(`${tr.match.teams[side - 1]}, ${slotText}`)}>
+          <View style={{ width: 130 }}>
+            {me ? (
+              <FutMini scale={1.36} overall={me.card?.overall} pos={me.card?.position ? tr.card.positions[me.card.position] : undefined}
+                initials={initials(me.firstName, me.lastName)} name={publicName(me.firstName, me.lastName)} age={me.age} />
+            ) : <View style={{ height: 136 }} />}
           </View>
-          {/* Filled seat-count pill (design uses surface2 with no border here, unlike StatusChip). */}
-          <View style={styles.seats}><T v="smallBold">{confirmedCount(m)}/{m.capacity}</T></View>
-        </Card>
-        <NoticeBox icon="info">{tr.checkout.freeNotice}</NoticeBox>
-        <Card style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: space.md }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <Icon name="card" size={20} />
-            <T v="body">{tr.checkout.step2}</T>
-          </View>
-          <T v="price">{formatSeat(m.seatPriceKurus)}</T>
-        </Card>
-        <InfoRow icon="info"><T v="small">{tr.checkout.policy}</T></InfoRow>
+          <Icon name="chevron" size={28} color={colors.gold} />
+          <AngledBox cut="card" fill={colors.slotBg} stroke={colors.accentFill} strokeWidth={2} dashed style={styles.slot}>
+            <Icon name="plus" size={20} color={colors.accent} />
+            <T v="condensed" color={colors.accent} style={{ fontSize: 15 }}>{tr.checkout.teamShort[side - 1]}</T>
+            <T v="condensed" color={colors.accent} style={{ fontSize: 12 }}>{slotText}</T>
+          </AngledBox>
+        </View>
+        <AngledBox cut="panel" fill={colors.panel} stroke={colors.line} style={styles.summary}>
+          <T v="condensed" style={{ fontSize: 20, lineHeight: 22 }}>{m.pitch.name.replace(' Halı Saha', '')} · {formatDayTime(m.startsAt)}</T>
+          {rows.map(([k, v, c]) => (
+            <View key={k} style={styles.row}>
+              <T v="small" style={{ fontSize: 14 }}>{k}</T>
+              <T v="bodyBold" color={c ?? colors.text} style={{ fontSize: 14 }}>{v}</T>
+            </View>
+          ))}
+        </AngledBox>
+        <NoticeBox icon="info">{`${tr.checkout.freeNotice} ${tr.checkout.policy}`}</NoticeBox>
         <Checkbox checked={legal} onChange={setLegal} accessibilityLabel={`${tr.checkout.legalA} ${tr.checkout.legalC}`}>
           <T v="body" style={{ fontSize: 14, lineHeight: 20 }}>
             <T v="bodyBold" style={{ fontSize: 14, textDecorationLine: 'underline' }} accessibilityRole="link" onPress={() => router.push('/legal/distance')}>{tr.checkout.legalA}</T>{tr.checkout.legalB}
@@ -60,7 +88,7 @@ export default function Checkout() {
         </Checkbox>
         {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
       </Screen>
-      <StickyBottomBar>
+      <StickyBottomBar background={colors.bg}>
         <Button label={tr.checkout.confirmFree} disabled={!legal} loading={reserveSeat.isPending} onPress={confirm} />
       </StickyBottomBar>
     </View>
@@ -68,5 +96,9 @@ export default function Checkout() {
 }
 
 const styles = themed(() => StyleSheet.create({
-  seats: { height: sizes.statusChip, paddingHorizontal: 10, borderRadius: radii.pill, backgroundColor: colors.surface2, justifyContent: 'center' },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  move: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 18, marginTop: space.md },
+  slot: { width: 96, height: 130, alignItems: 'center', justifyContent: 'center', gap: 2, paddingBottom: 10 },
+  summary: { padding: space.lg, paddingRight: 24, gap: 10 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.lineSoft, paddingTop: 8 },
 }));

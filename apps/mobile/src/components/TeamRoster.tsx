@@ -5,7 +5,7 @@ import { initials, publicName } from '@/lib/format';
 import type { Participant, Person } from '@/lib/types';
 import { AngledBox } from './Angled';
 import { Icon } from './Icon';
-import { tier } from './PlayerCard';
+import { FutMini } from './PlayerCard';
 import { T } from './T';
 
 /** "24 · OS": age and primary position, as under each name in the team lists. */
@@ -56,17 +56,7 @@ export function TeamRoster({ participants, capacity, myId, cards = {}, onSlot, o
                   <Pressable key={p.person.id} style={styles.cell} disabled={!onPlayer} onPress={() => onPlayer?.(p.person.id)}
                     accessibilityRole={onPlayer ? 'button' : undefined} accessibilityLabel={tr.match.playerA11y(who, [ovr, meta].filter(Boolean).join(' · '))}
                     accessibilityHint={onPlayer ? tr.player.openA11y(who) : undefined}>
-                    <AngledBox cut="card" gradient={tier(ovr ?? 70)} gradientAngle="diag" stroke={me ? colors.accentFill : undefined} strokeWidth={2.5} style={styles.card}>
-                      <View style={styles.ovr}>
-                        <T v="condensed" color={colors.cardInk} style={{ fontSize: 17, lineHeight: 17 }}>{ovr ?? ''}</T>
-                        <T v="condensed" color={colors.cardInk} style={{ fontSize: 10, lineHeight: 12 }}>{pos}</T>
-                      </View>
-                      <View style={styles.face}>
-                        <T v="condensed" color={colors.cardGoldA} style={{ fontSize: 15, lineHeight: 17 }}>{initials(p.person.firstName, p.person.lastName)}</T>
-                      </View>
-                      <T v="condensed" color={colors.cardInk} numberOfLines={1} style={{ fontSize: 13, lineHeight: 15, marginTop: 3, paddingHorizontal: 6 }}>{who}</T>
-                      {p.person.age != null ? <T v="label" color={colors.cardInk} style={{ fontSize: 10, lineHeight: 12, letterSpacing: 0 }}>{tr.match.ageShort(p.person.age)}</T> : null}
-                    </AngledBox>
+                    <FutMini overall={ovr} pos={pos} initials={initials(p.person.firstName, p.person.lastName)} name={who} age={p.person.age} highlight={me} />
                   </Pressable>
                 );
               })}
@@ -102,6 +92,4 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 6 },
   cell: { width: '47.5%' },
   card: { height: SLOT_H, alignItems: 'center', paddingTop: 6 },
-  ovr: { position: 'absolute', left: 8, top: 7, alignItems: 'center' },
-  face: { width: 36, height: 36, borderRadius: 18, marginLeft: 18, backgroundColor: colors.cardInk, alignItems: 'center', justifyContent: 'center' },
 });

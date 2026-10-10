@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Card, ErrorState, Icon, MatchCardSkeleton, Screen, Segmented, StatusChip, T } from '@/components';
+import { AngledBox, ErrorState, Icon, MatchCardSkeleton, ProgressBar, Screen, Segmented, T } from '@/components';
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_LABEL, formatDayTime, formatTRY } from '@/lib/format';
+import { formatDayLabel, formatDayTime, formatDuration, formatTRY } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
 import { useMyMatches } from '@/lib/queries';
@@ -14,6 +14,7 @@ import type { Match } from '@/lib/types';
 const PAST_STATUS: Partial<Record<Match['status'], string>> = {
   played: tr.myMatches.playedStatus, cancelled: tr.myMatches.cancelledStatus, disputed: tr.myMatches.disputedStatus,
 };
+const DAY = 24 * 3600 * 1000;
 
 export default function MyMatches() {
   const router = useRouter();
@@ -22,78 +23,128 @@ export default function MyMatches() {
   const [tab, setTab] = useState(0);
   const upcoming = tab === 0;
   const { data: myMatches = [], isError, isPending, refetch } = useMyMatches(loc, upcoming);
+  // The rating window is 24 h after the match: offer it on the upcoming tab while it's open.
+  const { data: past = [] } = useMyMatches(loc, false);
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const short = (n: string) => n.replace(' Halı Saha', '');
+  const now = Date.now();
 
-  const upcomingCard = (m: Match) => {
-    const amOrganizer = m.organizer.id === myId;
-    const count = confirmedCount(m);
-    if (m.status === 'booking' && amOrganizer) {
-      return (
-        <Card key={m.id} onPress={() => router.push(`/match/${m.id}/booking`)} style={{ gap: 8 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <T v="price" style={{ textTransform: 'uppercase' }}>{formatDayTime(m.startsAt)}</T>
-            <StatusChip tone="light" icon="users" label={tr.myMatches.youOrganize} />
-          </View>
-          <T v="bodySemi">{short(m.pitch.name)} · {FORMAT_LABEL[m.format]}</T>
-          <T v="small">{count}/{m.capacity}</T>
-        </Card>
-      );
-    }
-    if (m.status === 'confirmed') {
-      return (
-        <Card key={m.id} style={{ gap: 8 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <T v="price" style={{ textTransform: 'uppercase' }}>{formatDayTime(m.startsAt)}</T>
-            <StatusChip label={tr.myMatches.confirmed} />
-          </View>
-          <T v="bodySemi">{short(m.pitch.name)} · {FORMAT_LABEL[m.format]}</T>
-          <T v="small">{tr.myMatches.checkinOpens}</T>
-          <View style={{ flexDirection: 'row', gap: space.lg, marginTop: space.xs }}>
-            <T v="bodyBold" color={colors.accent} style={{ fontSize: 14 }} onPress={() => router.push(`/match/${m.id}/checkin`)} accessibilityRole="link">{tr.myMatches.matchDay}</T>
-            {amOrganizer
-              ? <T v="bodySemi" color={colors.textMuted} style={{ fontSize: 14 }} onPress={() => router.push(`/match/${m.id}/manage`)} accessibilityRole="link">{tr.manage.title}</T>
-              : <T v="bodySemi" color={colors.textMuted} style={{ fontSize: 14 }} onPress={() => router.push(`/match/${m.id}/cancel`)} accessibilityRole="link">{tr.myMatches.leave}</T>}
-          </View>
-        </Card>
-      );
-    }
+  // The next confirmed match within a day gets the coral match-day band with check-in.
+  const today = upcoming ? myMatches.find((m) => m.status === 'confirmed' && m.startsAt.getTime() - now < DAY) : undefined;
+  const toRate = upcoming ? past.find((m) => m.status === 'played' && now - m.endsAt.getTime() < DAY) : undefined;
+
+  const band = (m: Match) => {
+    const team = m.participants.find((p) => p.person.id === myId)?.team;
+    const organizer = m.organizer.id === myId;
     return (
-      <Card key={m.id} onPress={() => router.push(`/match/${m.id}`)} style={{ gap: 8 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <T v="price" style={{ textTransform: 'uppercase' }}>{formatDayTime(m.startsAt)}</T>
-          <StatusChip tone="accent" icon={null} label={tr.myMatches.collecting(count, m.capacity)} />
+      <AngledBox key={m.id} cut="panel" gradient={[colors.accentFill, colors.accentFillDeep]} gradientAngle="diag" style={styles.band}>
+        <View style={styles.between}>
+          <T v="kicker" color={colors.onAccent} style={{ fontSize: 12 }}>{tr.myMatches.matchDayBand(formatDayLabel(m.startsAt))}</T>
+          <T v="kicker" color={colors.onAccent} style={{ fontSize: 12 }}>{tr.myMatches.startsIn(formatDuration(Math.max(0, m.startsAt.getTime() - now)))}</T>
         </View>
-        <T v="bodySemi">{short(m.pitch.name)} · {FORMAT_LABEL[m.format]}</T>
-        <T v="small">{m.seatPriceKurus ? tr.myMatches.cashOnly(formatTRY(m.seatPriceKurus)) : tr.match.freePitch}</T>
-      </Card>
+        <T v="h1" color={colors.onAccent} style={{ fontSize: 34, lineHeight: 36 }}>{formatDayTime(m.startsAt)}</T>
+        <T v="kicker" color={colors.onAccent} style={{ fontSize: 15, letterSpacing: 1 }} numberOfLines={1}>
+          {[short(m.pitch.name), m.format, team ? tr.match.teams[team - 1] : null].filter(Boolean).join(' · ')}
+        </T>
+        {/* The organizer runs check-in from the manage screen (QR + code); players open the match-day screen. */}
+        <Pressable accessibilityRole="button" accessibilityLabel={organizer ? tr.manage.title : tr.myMatches.matchDay}
+          onPress={() => router.push(organizer ? `/match/${m.id}/manage` : `/match/${m.id}/checkin`)}
+          style={({ pressed }) => pressed && { opacity: 0.85 }}>
+          <AngledBox cut="button" fill={colors.onAccent} style={styles.bandCta}>
+            <Icon name="qr" size={18} color={colors.cardGoldA} />
+            <T v="button" color={colors.cardGoldA} style={{ fontSize: 20 }}>{organizer ? tr.manage.title : tr.myMatches.checkIn}</T>
+          </AngledBox>
+        </Pressable>
+      </AngledBox>
     );
   };
 
-  const pastCard = (m: Match) => (
-    <Card key={m.id} dashed onPress={m.status === 'played' ? () => router.push(`/match/${m.id}/rate`) : undefined} style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <View style={{ flex: 1, gap: 2 }}>
-        <T v="bodySemi" color={colors.textMuted}>{short(m.pitch.name)} · {formatDayTime(m.startsAt)}</T>
-        <T v="small">{PAST_STATUS[m.status]}</T>
-      </View>
-      <Icon name={m.status === 'played' ? 'check' : 'refund'} size={20} color={colors.textMuted} />
-    </Card>
+  const tile = (m: Match) => {
+    const amOrganizer = m.organizer.id === myId;
+    const count = confirmedCount(m);
+    const confirmed = m.status === 'confirmed';
+    const [badge, badgeBg, badgeFg] = amOrganizer
+      ? [tr.myMatches.organizerBadge, colors.cardGoldA, colors.onAccent]
+      : confirmed ? [tr.myMatches.confirmed, colors.success, colors.onAccent] : [tr.myMatches.collecting(count, m.capacity), colors.accentFill, colors.onAccent];
+    const go = m.status === 'booking' && amOrganizer ? `/match/${m.id}/booking` as const : `/match/${m.id}` as const;
+    return (
+      <Pressable key={m.id} onPress={() => router.push(go)} accessibilityRole="button" accessibilityLabel={`${formatDayTime(m.startsAt)}, ${short(m.pitch.name)}, ${badge}`}
+        style={({ pressed }) => pressed && { opacity: 0.9 }}>
+        <AngledBox cut="panel" fill={colors.panel} stroke={colors.line} style={styles.tile}>
+          <View style={styles.between}>
+            <AngledBox cut="button" fill={badgeBg} style={styles.badge}><T v="chip" color={badgeFg} style={{ fontSize: 12 }}>{badge}</T></AngledBox>
+            <T v="kicker" style={{ fontSize: 13, letterSpacing: 0 }}>{formatDayLabel(m.startsAt)}</T>
+          </View>
+          <View style={[styles.between, { alignItems: 'baseline' }]}>
+            <T v="condensed" style={{ fontSize: 22, lineHeight: 24 }}>{formatDayTime(m.startsAt)}</T>
+            <T v="condensed" color={confirmed ? colors.success : colors.gold} style={{ fontSize: 15 }}>{count}/{m.capacity}</T>
+          </View>
+          <T v="small" style={{ fontSize: 13 }}>
+            {short(m.pitch.name)} · {m.format.toUpperCase()} · {m.seatPriceKurus ? tr.myMatches.cashOnly(formatTRY(m.seatPriceKurus)) : tr.match.freePitch}
+          </T>
+          <ProgressBar value={count / m.capacity} height={5} color={confirmed ? colors.success : colors.goldFillB} />
+        </AngledBox>
+      </Pressable>
+    );
+  };
+
+  const pastTile = (m: Match) => (
+    <Pressable key={m.id} disabled={m.status !== 'played'} onPress={() => router.push(`/match/${m.id}/rate`)} accessibilityRole={m.status === 'played' ? 'button' : undefined}
+      accessibilityLabel={`${short(m.pitch.name)}, ${formatDayTime(m.startsAt)}, ${PAST_STATUS[m.status] ?? ''}`}>
+      <AngledBox cut="panel" stroke={colors.borderStrong} dashed style={[styles.tile, { flexDirection: 'row', alignItems: 'center' }]}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <T v="condensed" color={colors.textMuted} style={{ fontSize: 18 }}>{short(m.pitch.name)} · {formatDayTime(m.startsAt)}</T>
+          <T v="small">{PAST_STATUS[m.status]}</T>
+        </View>
+        <Icon name={m.status === 'played' ? 'check' : 'refund'} size={20} color={colors.textMuted} />
+      </AngledBox>
+    </Pressable>
   );
 
   return (
     <Screen bottomSpace={sizes.tabBar} style={{ gap: 12 }}>
-      <T v="h1" style={{ marginTop: space.md }}>{tr.myMatches.title}</T>
-      <Segmented items={[tr.myMatches.upcoming, tr.myMatches.past]} value={tab} onChange={setTab} />
+      <View style={{ gap: 2 }}>
+        <T v="kicker" color={colors.gold} style={{ fontSize: 12, letterSpacing: 3 }}>
+          {isPending ? ' ' : upcoming ? tr.myMatches.kickerUpcoming(myMatches.length) : tr.myMatches.kickerPast(myMatches.length)}
+        </T>
+        <T v="h1">{tr.myMatches.title}</T>
+      </View>
+      <Segmented compact items={[tr.myMatches.upcoming, tr.myMatches.past]} value={tab} onChange={setTab} />
       {isPending ? [0, 1].map((i) => <MatchCardSkeleton key={i} />) : myMatches.length === 0 && isError ? <ErrorState onRetry={refetch} /> : myMatches.length === 0 ? (
         <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{upcoming ? tr.myMatches.emptyUpcoming : tr.myMatches.emptyPast}</T>
       ) : upcoming ? (
-        myMatches.map(upcomingCard)
+        <>
+          {today ? band(today) : null}
+          {myMatches.filter((m) => m !== today).map(tile)}
+        </>
       ) : (
         <>
-          <T v="label" style={{ marginTop: space.xs }}>{tr.myMatches.lastWeek}</T>
-          {myMatches.map(pastCard)}
+          <T v="kicker" style={{ marginTop: space.xs }}>{tr.myMatches.lastWeek}</T>
+          {myMatches.map(pastTile)}
         </>
       )}
+      {toRate ? (
+        <AngledBox cut="panel" stroke={colors.goldFillB} dashed style={[styles.tile, { flexDirection: 'row', alignItems: 'center', gap: space.md }]}>
+          <Icon name="star" size={22} color={colors.gold} />
+          <View style={{ flex: 1 }}>
+            <T v="bodyBold" style={{ fontSize: 14 }}>{tr.myMatches.rateTitle}</T>
+            <T v="small" style={{ fontSize: 13 }}>{tr.myMatches.rateSub(short(toRate.pitch.name))}</T>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${tr.myMatches.rateCta}: ${short(toRate.pitch.name)}`} onPress={() => router.push(`/match/${toRate.id}/rate`)}>
+            <AngledBox cut="button" gradient={[colors.cardGoldA, colors.goldFillB]} style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
+              <T v="chip" color={colors.onAccent} style={{ fontSize: 14 }}>{tr.myMatches.rateCta}</T>
+            </AngledBox>
+          </Pressable>
+        </AngledBox>
+      ) : null}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
+  band: { padding: space.lg, paddingRight: 24, gap: 4 },
+  bandCta: { height: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, marginTop: 8 },
+  tile: { paddingVertical: 12, paddingLeft: 14, paddingRight: 22, gap: 6 },
+  badge: { paddingHorizontal: 10, paddingVertical: 2 },
+});
