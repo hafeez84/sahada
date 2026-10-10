@@ -3,9 +3,9 @@ import { Alert, Linking, Pressable, ScrollView, useWindowDimensions, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Avatar, Button, Card, Chip, ChipRow, Header, Icon, IconButton, ProgressBar, Screen, Sheet, StatusChip, T, Loading, playerMeta } from '@/components';
+import { AngledBox, Avatar, Button, Card, Chip, ChipRow, Header, Icon, IconButton, ProgressBar, Screen, Sheet, StatusChip, T, Loading, playerMeta } from '@/components';
 import { confirmedCount } from '@/lib/mock';
-import { colors, radii, space } from '@/theme/tokens';
+import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayLabel, formatDayTime, formatLongDate, formatTRY, initials, istanbulDateAt, publicName, timeRange } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
@@ -55,11 +55,11 @@ export default function OrganizerManage() {
       </View>
       {live ? (
       <Card style={{ alignItems: 'center', gap: space.sm, padding: 14 }}>
-        <T v="bodyBold" style={{ fontSize: 16 }}>{tr.manage.code}</T>
-        <View style={{ padding: 10, borderRadius: radii.md, backgroundColor: colors.qrLight }}>
+        <T v="kicker" color={colors.gold}>{tr.manage.code}</T>
+        <View style={{ padding: 10, backgroundColor: colors.qrLight }}>
           <QRCode value={checkinCode?.code ?? m.id} size={qrSize} color={colors.qrDark} backgroundColor={colors.qrLight} />
         </View>
-        {checkinCode ? <T v="h1Sm" style={{ letterSpacing: 6 }} accessibilityLabel={tr.manage.codeA11y(checkinCode.code)}>{checkinCode.code}</T> : null}
+        {checkinCode ? <T v="h1Sm" color={colors.gold} style={{ letterSpacing: 6, fontSize: 34, lineHeight: 36 }} accessibilityLabel={tr.manage.codeA11y(checkinCode.code)}>{checkinCode.code}</T> : null}
         <T v="smallBold" color={colors.accent}>{tr.manage.refreshIn(`0:${String(secsLeft).padStart(2, '0')}`)}</T>
         <T v="small" style={{ textAlign: 'center' }}>{tr.manage.codeBody}</T>
       </Card>
@@ -70,12 +70,13 @@ export default function OrganizerManage() {
       {m.pitchPriceKurus ? (
       <Card style={{ gap: space.sm, paddingVertical: 14 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <T v="bodyBold" style={{ fontSize: 14 }}>{tr.manage.pitchFee}</T>
+          <T v="kicker" color={colors.text}>{tr.manage.pitchFee}</T>
           <T v="small" style={{ fontSize: 13 }}>{tr.manage.cashCount(paid, players.length, formatTRY(paid * m.seatPriceKurus), formatTRY(m.pitchPriceKurus))}</T>
         </View>
         <ProgressBar value={players.length ? paid / players.length : 0} color={colors.success} />
       </Card>
       ) : null}
+      <T v="kicker" style={{ marginTop: space.xs }}>{tr.match.squad(confirmedCount(m), m.capacity)}</T>
       <View>
         {players.map((p, i) => {
           const meta = playerMeta(p.person);
@@ -107,9 +108,10 @@ export default function OrganizerManage() {
                 disabled={!p.id}
                 onPress={() => p.id && setCashCollected.mutate({ participantId: p.id, matchId: m.id, value: !took })}
                 hitSlop={6}
-                style={{ height: 32, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: took ? colors.success : colors.borderStrong, justifyContent: 'center' }}
               >
-                <T v="smallBold" color={took ? colors.success : colors.text} style={{ fontSize: 12 }}>{took ? tr.manage.cashTaken : tr.manage.takeCash}</T>
+                <AngledBox cut="button" fill={took ? colors.successBg : 'transparent'} stroke={took ? colors.success : colors.borderStrong} style={{ height: 32, paddingHorizontal: 12, justifyContent: 'center' }}>
+                  <T v="chip" color={took ? colors.success : colors.text} style={{ fontSize: 13 }}>{took ? tr.manage.cashTaken : tr.manage.takeCash}</T>
+                </AngledBox>
               </Pressable>
               {!p.isOrganizer && p.status !== 'checked_in' ? (
                 <Pressable accessibilityRole="button" accessibilityLabel={tr.manage.options(name)} hitSlop={13} onPress={openMenu}>
@@ -180,12 +182,12 @@ function ChangeTimeSheet({ matchId, startsAt, joinDeadline, booking, onClose }: 
   return (
     <Sheet onClose={onClose} label={tr.common.close} top={120}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <T v="titleLg">{tr.manage.changeTimeTitle}</T>
+        <T v="h1Sm" style={{ fontSize: 26, lineHeight: 28 }}>{tr.manage.changeTimeTitle}</T>
         <IconButton icon="x" label={tr.common.close} onPress={onClose} />
       </View>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 14, paddingBottom: space.lg }} showsVerticalScrollIndicator={false}>
       <T v="small">{tr.manage.changeTimeNote}</T>
-      <T v="label">{tr.create.date}</T>
+      <T v="kicker">{tr.create.date}</T>
       <ChipRow wrap>
         {days.map((d) => {
           const label = d < 2 ? formatDayLabel(istanbulDateAt(d, 12)) : formatLongDate(istanbulDateAt(d, 12));
@@ -194,7 +196,7 @@ function ChangeTimeSheet({ matchId, startsAt, joinDeadline, booking, onClose }: 
       </ChipRow>
       {day !== undefined ? (
         <>
-          <T v="label">{tr.create.time}</T>
+          <T v="kicker">{tr.create.time}</T>
           <ChipRow wrap>{HOURS.filter((h) => ok(day, h)).map((h) => <Chip key={h} label={timeRange(h)} selected={h === hour} onPress={() => setHour(h)} />)}</ChipRow>
         </>
       ) : null}

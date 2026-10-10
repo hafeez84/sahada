@@ -1,9 +1,9 @@
 import { useDeferredValue, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Chip, ChipRow, ErrorState, Header, Icon, Screen, SearchInput, Segmented, StatusChip, StickyBottomBar, T } from '@/components';
+import { AngledBox, Button, Card, Chip, ChipRow, ErrorState, Header, Icon, Screen, SearchInput, Segmented, StatusChip, StepTabs, StickyBottomBar, T } from '@/components';
 import { PitchMap } from '@/components/PitchMap';
-import { colors, radii, space } from '@/theme/tokens';
+import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatKm, lowerTR } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
@@ -23,11 +23,11 @@ const a11y = (p: Pitch) =>
 function PitchDetails({ p }: { p: Pitch }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-      <View style={{ width: 44, height: 44, borderRadius: radii.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="pin" size={20} color={colors.accent} />
-      </View>
+      <AngledBox cut="icon" fill={colors.surface2} style={{ width: 48, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="pin" size={20} color={colors.gold} />
+      </AngledBox>
       <View style={{ flex: 1, gap: 4 }}>
-        <T v="bodyBold">{p.name}</T>
+        <T v="condensed" style={{ fontSize: 19, lineHeight: 21 }}>{p.name}</T>
         <T v="small">
           {[formatKm(p.distanceKm), p.district || null, p.indoor ? tr.explore.indoorShort : tr.explore.outdoorShort, `${p.pitchCount} ${lowerTR(tr.create.pitch)}`].filter(Boolean).join(' · ')}
         </T>
@@ -72,7 +72,9 @@ export function PitchPicker({ first, fav }: { first?: boolean; fav?: boolean }) 
       <Screen scroll={view === 1} bottomSpace={fav ? 0 : 110} style={{ gap: 12 }}>
         <Header onBack={() => router.back()} backIcon={first ? 'x' : 'back'} backLabel={first ? tr.common.close : tr.common.back}
           right={<View style={{ width: 190 }}><Segmented compact items={[tr.explore.map, tr.explore.list]} value={view} onChange={setView} /></View>} />
-        <T v="h1">{fav ? tr.favorites.addPitch : tr.create.pickTitle}</T>
+        <T v="h1">{fav ? tr.favorites.addPitch : tr.create.title}</T>
+        {fav ? null : <StepTabs steps={tr.create.steps} step={0} />}
+        {fav ? null : <T v="small" style={{ marginTop: -4 }}>{tr.create.pickTitle}</T>}
         <View style={{ flexDirection: 'row' }}>
           <SearchInput label={tr.create.pickSearch} placeholder={tr.create.pickSearch} value={q} onChangeText={setQ} left={<Icon name="search" size={18} color={colors.textMuted} />} />
         </View>

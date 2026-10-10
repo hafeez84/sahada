@@ -7,6 +7,12 @@ import { upperTR } from '@/lib/format';
 const upperChildren = (node: React.ReactNode): React.ReactNode =>
   typeof node === 'string' ? upperTR(node) : Array.isArray(node) ? node.map(upperChildren) : node;
 
+// The text of string / number children joined, or undefined when there are elements inside.
+const plain = (node: React.ReactNode): string | undefined => {
+  const parts = Array.isArray(node) ? node : [node];
+  return parts.every((x) => typeof x === 'string' || typeof x === 'number') ? parts.join('') : undefined;
+};
+
 // Dynamic Type goes up to ~3.6×; uncapped, display headings break mid-word and fixed-height
 // controls clip. Scale font size and line height together here, capped per variant
 // (maxFontSizeMultiplier overrides the cap).
@@ -21,7 +27,10 @@ export function T({ v = 'body', color, style, children, ...rest }: TextProps & {
   const k = Math.min(useWindowDimensions().fontScale, rest.maxFontSizeMultiplier ?? MAX_SCALE[v] ?? 1.4);
   const scaled = { fontSize: flat.fontSize && flat.fontSize * k, lineHeight: flat.lineHeight && flat.lineHeight * k };
   return (
-    <Text {...rest} allowFontScaling={false} style={[typeStyles[v], color ? { color } : null, style, scaled, upper ? { textTransform: 'none' } : null]}>
+    // Screen readers spell out ALL-CAPS words, so an uppercased string keeps its own case as the label
+    // (this is also what UI tests match on).
+    <Text accessibilityLabel={upper ? plain(children) : undefined} {...rest} allowFontScaling={false}
+      style={[typeStyles[v], color ? { color } : null, style, scaled, upper ? { textTransform: 'none' } : null]}>
       {upper ? upperChildren(children) : children}
     </Text>
   );

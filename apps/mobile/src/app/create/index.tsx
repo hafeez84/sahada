@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Card, Checkbox, Chip, ChipRow, Field, Header, Icon, IconButton, InfoRow, Screen, Sheet, Stack, StatusChip, StickyBottomBar, Switch, T, Loading } from '@/components';
+import Svg, { Circle, Line, Rect } from 'react-native-svg';
+import { AngledBox, Button, Card, Checkbox, Chip, ChipRow, Field, Header, Icon, IconButton, InfoRow, Screen, Sheet, Stack, StatusChip, StepTabs, StickyBottomBar, Switch, T, Loading } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, timeRange, type MatchFormat } from '@/lib/format';
@@ -15,11 +16,33 @@ const FORMATS = ['5v5', '6v6', '7v7'] as MatchFormat[];
 function PickerButton({ label, value, onPress }: { label: string; value: string; onPress?: () => void }) {
   return (
     <Stack gap={6} style={{ flex: 1 }}>
-      <T v="label">{label}</T>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} onPress={onPress} style={{ height: 52, paddingHorizontal: 14, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' }}>
-        <T v="bodySemi">{value}</T>
+      <T v="kicker">{label}</T>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} onPress={onPress}>
+        <AngledBox cut="button" fill={colors.panel} stroke={colors.line} style={{ height: 52, paddingHorizontal: 18, justifyContent: 'center' }}>
+          <T v="condensed" numberOfLines={1}>{value}</T>
+        </AngledBox>
       </Pressable>
     </Stack>
+  );
+}
+
+/** Big game-mode tile (design: OYUN MODU): a tiny pitch with the format's dots, "7V7" and the squad size. */
+function FormatTile({ format, on, onPress }: { format: MatchFormat; on: boolean; onPress: () => void }) {
+  const fg = on ? colors.onAccent : colors.text;
+  const side = Number(format[0]);
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={FORMAT_LABEL[format]} accessibilityState={{ selected: on }} onPress={onPress} style={{ flex: 1 }}>
+      <AngledBox cut="button" gradient={on ? [colors.cardGoldA, colors.goldFillB] : undefined} fill={on ? undefined : colors.panel} stroke={on ? undefined : colors.line}
+        style={{ height: 96, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+        <Svg width={46} height={28} viewBox="0 0 46 30" fill="none" stroke={fg} strokeWidth={1.2}>
+          <Rect x={0.6} y={0.6} width={44.8} height={28.8} /><Line x1={23} y1={0.6} x2={23} y2={29.4} />
+          {Array.from({ length: Math.min(side, 4) }, (_, i) => <Circle key={i} cx={6 + (i % 2) * 8} cy={8 + Math.floor(i / 2) * 14} r={2} fill={fg} />)}
+          {Array.from({ length: Math.min(side, 4) }, (_, i) => <Circle key={`b${i}`} cx={40 - (i % 2) * 8} cy={8 + Math.floor(i / 2) * 14} r={2} fill={fg} />)}
+        </Svg>
+        <T v="h1Sm" color={fg} style={{ fontSize: 24, lineHeight: 24 }}>{format.toUpperCase()}</T>
+        <T v="label" color={fg} style={{ fontSize: 10, lineHeight: 12 }}>{tr.create.squadSize(FORMAT_CAPACITY[format])}</T>
+      </AngledBox>
+    </Pressable>
   );
 }
 
@@ -120,15 +143,13 @@ export default function CreateMatch() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen bottomSpace={130} style={{ gap: 14 }}>
         <Header onBack={() => router.back()} backIcon="x" backLabel={tr.common.close} title={tr.create.title} bigTitle right={<View style={{ paddingRight: space.sm }}><StatusChip label={tr.create.free} icon={null} /></View>} />
-        {/* Steps as tabs, like the sample: every field has a default, so any step can be opened. */}
-        <ChipRow>
-          {tr.create.steps.map((label, i) => <Chip key={label} label={`${i + 1}. ${label}`} selected={i === step} onPress={() => setStep(i)} />)}
-        </ChipRow>
+        {/* Every field has a default, so any step can be opened. */}
+        <StepTabs steps={tr.create.steps} step={step} onStep={setStep} />
 
         {step === 0 ? (
           <>
             <Stack gap={6}>
-              <T v="label">{tr.create.pitch}</T>
+              <T v="kicker">{tr.create.pitch}</T>
               <Card onPress={() => router.push('/create/pitch')} accessibilityLabel={`${tr.create.pitch}: ${pitch.name}`} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md, borderRadius: radii.lg }}>
                 <Icon name="pin" size={20} color={colors.accent} />
                 <View style={{ flex: 1, gap: 2 }}>
@@ -150,7 +171,7 @@ export default function CreateMatch() {
                 {asOwner ? (
                   <>
                     <T v="small">{tr.create.asOwnerNote}</T>
-                    <T v="label">{tr.create.whichField}</T>
+                    <T v="kicker">{tr.create.whichField}</T>
                     <ChipRow wrap>{fields.map((f) => <Chip key={f} label={f} selected={f === pickedField} onPress={() => setField(f)} />)}</ChipRow>
                   </>
                 ) : null}
@@ -166,12 +187,12 @@ export default function CreateMatch() {
               <PickerButton label={tr.create.time} value={timeRange(hour, duration)} onPress={() => setPicker('time')} />
             </View>
             <Stack gap={6}>
-              <T v="label">{tr.create.duration}</T>
+              <T v="kicker">{tr.create.duration}</T>
               <ChipRow wrap>{DURATIONS.map((d) => <Chip key={d} label={tr.create.durationValue(d)} selected={d === duration} onPress={() => setDuration(d)} />)}</ChipRow>
             </Stack>
             <Stack gap={6}>
-              <T v="label">{tr.create.format}</T>
-              <ChipRow wrap>{FORMATS.map((f, i) => <Chip key={f} label={FORMAT_LABEL[f]} selected={i === fmt} onPress={() => changeFormat(i)} />)}</ChipRow>
+              <T v="kicker">{tr.create.format}</T>
+              <View style={{ flexDirection: 'row', gap: space.sm }}>{FORMATS.map((f, i) => <FormatTile key={f} format={f} on={i === fmt} onPress={() => changeFormat(i)} />)}</View>
             </Stack>
             <Card style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderRadius: radii.lg }}>
               <View style={{ gap: 2 }}>
@@ -195,7 +216,7 @@ export default function CreateMatch() {
               </View>
             </Card>
             <Stack gap={6}>
-              <T v="label">{tr.create.visibility}</T>
+              <T v="kicker">{tr.create.visibility}</T>
               <ChipRow wrap>
                 <Chip label={tr.create.publicMatch} icon="users" selected={!isPrivate} onPress={() => setIsPrivate(false)} />
                 <Chip label={tr.create.privateMatch} icon="lock" selected={isPrivate} onPress={() => setIsPrivate(true)} />
@@ -233,7 +254,7 @@ export default function CreateMatch() {
             <Field sectionLabel label={tr.create.note} value={note} onChangeText={setNote} placeholder={tr.create.notePlaceholder}
               multiline maxLength={500} style={{ height: 110, paddingTop: 12, textAlignVertical: 'top' }} />
             <Stack gap={6}>
-              <T v="label">{tr.create.summaryTitle}</T>
+              <T v="kicker">{tr.create.summaryTitle}</T>
               <Card style={{ padding: 0, gap: 0, borderRadius: radii.lg }}>
                 <SummaryRow label={tr.create.pitch} value={pitch.name} />
                 <SummaryRow label={tr.create.when} value={`${formatLongDate(date)} · ${timeRange(hour, duration)}`} />

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Field, Header, Screen, T, Loading } from '@/components';
+import { AngledBox, Button, Field, Header, Screen, T, Loading } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatCountdown, formatDayTime, formatTime, formatTRY } from '@/lib/format';
@@ -49,14 +49,15 @@ export default function BookingWindow() {
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.booking.organizer} />
       <View style={{ gap: 4 }}>
         <T v="hero" color={colors.accent} style={{ fontSize: 56, lineHeight: 58 }}>{tr.booking.full(count, m.capacity)}</T>
-        <T v="title">{short} · {formatDayTime(m.startsAt)}</T>
+        <T v="condensed" style={{ fontSize: 20 }}>{short} · {formatDayTime(m.startsAt)}</T>
         <T v="muted" style={{ fontSize: 14 }}>{tr.booking.callNow}</T>
       </View>
-      <Card style={{ gap: 4 }}>
-        <T v="label">{tr.booking.timeLeft}</T>
-        <T v="countdown">{formatCountdown(deadline.getTime() - now)}</T>
-        <T v="small">{tr.booking.timeoutNote}</T>
-      </Card>
+      {/* Countdown band: the organizer has this long to book the pitch before the match is cancelled. */}
+      <AngledBox cut="panel" gradient={[colors.accentFill, colors.accentFillDeep]} gradientAngle="diag" style={{ padding: space.lg, paddingRight: 24, gap: 2 }}>
+        <T v="kicker" color={colors.onAccent}>{tr.booking.timeLeft}</T>
+        <T v="countdown" color={colors.onAccent}>{formatCountdown(deadline.getTime() - now)}</T>
+        <T v="small" color={colors.onAccent}>{tr.booking.timeoutNote}</T>
+      </AngledBox>
       {m.pitch.phone ? (
         <>
           <Button icon="phone" label={tr.booking.call(short)} onPress={() => Linking.openURL(`tel:${m.pitch.phone}`)} />
@@ -85,16 +86,16 @@ export default function BookingWindow() {
       <View style={{ gap: 10 }}>
         {tr.booking.steps(`${formatDayTime(m.startsAt).split(' ')[0]} ${formatTime(m.startsAt)}`).map((s, i) => (
           <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
-              <T v="smallBold">{i + 1}</T>
-            </View>
+            <AngledBox cut="hex" gradient={[colors.cardGoldA, colors.cardGoldB]} gradientAngle="y" style={{ width: 28, height: 30, alignItems: 'center', justifyContent: 'center' }}>
+              <T v="condensed" color={colors.cardInk} style={{ fontSize: 15 }}>{i + 1}</T>
+            </AngledBox>
             <T v="body" style={{ fontSize: 14, flex: 1 }}>{s}</T>
           </View>
         ))}
       </View>
       <Field label={tr.booking.nameLabel} value={name} onChangeText={setName} placeholder={tr.booking.namePlaceholder} />
       {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
-      <Button variant="light" label={tr.booking.done} loading={confirmBooking.isPending} disabled={!name.trim()} onPress={confirm} />
+      <Button variant="gold" label={tr.booking.done} loading={confirmBooking.isPending} disabled={!name.trim()} onPress={confirm} />
       <T v="bodySemi" style={{ fontSize: 14, textAlign: 'center', textDecorationLine: 'underline' }} accessibilityRole="button" onPress={() => router.push(`/match/${m.id}/manage?changeTime=1`)}>{tr.booking.newTime}</T>
       {m.seatPriceKurus ? <T v="small" style={{ textAlign: 'center', fontSize: 12, marginBottom: space.lg }}>{tr.booking.cashNote(m.capacity, formatTRY(m.seatPriceKurus))}</T> : null}
     </Screen>
