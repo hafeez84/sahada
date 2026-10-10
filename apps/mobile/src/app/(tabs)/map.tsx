@@ -52,10 +52,7 @@ export default function MapScreen() {
         })}
       </MapView>
       <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
-        {/* SearchInput takes flex:1, so it needs a row parent to stretch sideways instead of down. */}
-        <View style={{ flexDirection: 'row' }}>
-          <SearchInput label={tr.explore.mapSearch} value={q} onChangeText={setQ} placeholder={tr.explore.mapSearch} left={<Icon name="search" size={18} color={colors.textMuted} />} />
-        </View>
+        <SearchInput label={tr.explore.mapSearch} value={q} onChangeText={setQ} placeholder={tr.explore.mapSearch} left={<Icon name="search" size={18} color={colors.textMuted} />} />
         <View style={{ width: 190 }}>
           <Segmented compact items={[tr.explore.list, tr.explore.map]} value={1} onChange={(i) => i === 0 && router.back()} />
         </View>

@@ -75,9 +75,7 @@ export function PitchPicker({ first, fav }: { first?: boolean; fav?: boolean }) 
         <T v="h1">{fav ? tr.favorites.addPitch : tr.create.title}</T>
         {fav ? null : <StepTabs steps={tr.create.steps} step={0} />}
         {fav ? null : <T v="small" style={{ marginTop: -4 }}>{tr.create.pickTitle}</T>}
-        <View style={{ flexDirection: 'row' }}>
-          <SearchInput label={tr.create.pickSearch} placeholder={tr.create.pickSearch} value={q} onChangeText={setQ} left={<Icon name="search" size={18} color={colors.textMuted} />} />
-        </View>
+        <SearchInput label={tr.create.pickSearch} placeholder={tr.create.pickSearch} value={q} onChangeText={setQ} left={<Icon name="search" size={18} color={colors.textMuted} />} />
         <ChipRow wrap>{tr.create.pickChips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(i)} />)}</ChipRow>
         {isError && pitches.length === 0 ? <ErrorState onRetry={refetch} /> : null}
         {!isLoading && !isError && pitches.length === 0 ? <T v="muted" style={{ textAlign: 'center', marginTop: space.lg }}>{tr.create.pickEmpty}</T> : null}

@@ -34,9 +34,7 @@ export default function ClaimPitch() {
       <Screen bottomSpace={110} style={{ gap: 12 }}>
         <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.owner.claimTitle} />
         <T v="muted" style={{ fontSize: 14, lineHeight: 20 }}>{tr.owner.claimIntro}</T>
-        <View style={{ flexDirection: 'row' }}>
-          <SearchInput label={tr.create.pickSearch} placeholder={tr.create.pickSearch} value={q} onChangeText={setQ} left={<Icon name="search" size={18} color={colors.textMuted} />} />
-        </View>
+        <SearchInput label={tr.create.pickSearch} placeholder={tr.create.pickSearch} value={q} onChangeText={setQ} left={<Icon name="search" size={18} color={colors.textMuted} />} />
         {pitches.slice(0, 20).map((p) => (
           <Card key={p.id} onPress={() => setPicked(p.id)} accessibilityLabel={p.name} accessibilityState={{ selected: p.id === picked }}
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, borderColor: p.id === picked ? colors.accent : colors.border, borderWidth: p.id === picked ? 2 : 1 }}>

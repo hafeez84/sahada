@@ -34,6 +34,6 @@ export function SearchInput({ placeholder, label, left, value, onChangeText }: {
 
 const styles = themed(() => StyleSheet.create({
   input: { height: sizes.input, paddingHorizontal: 18, color: colors.text, fontFamily: fonts.body, fontSize: 16 },
-  search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, height: 46, paddingHorizontal: 18 },
+  search: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 10, height: 46, paddingHorizontal: 18 },
   searchInput: { flex: 1, color: colors.text, fontFamily: fonts.body, fontSize: 15, paddingVertical: space.sm },
 }));
