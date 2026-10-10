@@ -18,7 +18,7 @@
     </a>
     <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 30px">SAHAYI AYARLA</div>
   </div>
-  <div style="margin: 18px 18px 0 18px; padding: 16px; background: linear-gradient(110deg, #FF5733, #B8311A); color: #0D0D0F; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); text-align: center">
+  <div style="margin: 18px 18px 0 18px; padding: 16px; background: linear-gradient(110deg, #C6F23A, #9BD11A); color: #0D0D0F; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); text-align: center">
     <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 3px">KADRO TAMAM · REZERVASYON İÇİN KALAN SÜRE</div>
     <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 64px; line-height: 64px">1:48:15</div>
     <div style="font-size: 13px; font-weight: 700">Süre dolarsa maç iptal edilir.</div>
@@ -42,7 +42,7 @@
   <input id="ad" value="Mert Kaya" style="margin: 6px 18px 0 18px; height: 52px; box-sizing: border-box; border: 1px solid {{t.line}}; background: {{t.field}}; color: {{t.text}}; padding: 0 14px; clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%); font-family: Barlow, sans-serif; font-weight: 600; font-size: 16px; outline: none">
   <div style="flex: 1"></div>
   <div style="padding: 0 18px 10px 18px">
-    <a href="Manage.dc.html" style="height: 60px; background: linear-gradient(100deg, #FF5733, #E0401F); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">REZERVASYONU YAPTIM</a>
+    <a href="Manage.dc.html" style="height: 60px; background: linear-gradient(100deg, #C6F23A, #9BD11A); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">REZERVASYONU YAPTIM</a>
   </div>
   <a href="#" style="align-self: center; margin-bottom: 34px; padding: 10px; color: {{t.muted}}; font-weight: 700; font-size: 14px">Saha dolu mu? Yeni saat öner</a>
 </div>
@@ -51,8 +51,8 @@
 class Component extends DCLogic {
   renderVals() {
     const PAL = {
-      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', accent: '#FF8A6B', btn: 'rgba(0,0,0,0.35)', field: 'rgba(0,0,0,0.4)', stepIdle: 'rgba(255,255,255,0.12)' },
-      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', accent: '#B8341A', btn: '#FFFFFF', field: '#FFFFFF', stepIdle: 'rgba(18,20,18,0.12)' },
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', accent: '#C6F23A', btn: 'rgba(0,0,0,0.35)', field: 'rgba(0,0,0,0.4)', stepIdle: 'rgba(255,255,255,0.12)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', accent: '#4C6400', btn: '#FFFFFF', field: '#FFFFFF', stepIdle: 'rgba(18,20,18,0.12)' },
     };
     const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
     const step = (n, text, on) => ({ n, text, bg: on ? '#F6DB8C' : t.stepIdle, fg: on ? '#0D0D0F' : t.text });

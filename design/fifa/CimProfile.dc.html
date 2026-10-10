@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kartım</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; isolation: isolate; background-color: {{t.bg}}; background-image: radial-gradient(circle at 50% 24%, {{t.glow}}, transparent 55%), repeating-linear-gradient(180deg, {{t.stripe}} 0px, {{t.stripe}} 60px, transparent 60px, transparent 120px); color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; align-items: center; overflow: hidden">
+  <svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" fill="none" stroke="{{t.chalk}}" stroke-width="2" style="position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none">
+    <rect x="20" y="30" width="350" height="784"></rect><path d="M20 422h350"></path><circle cx="195" cy="422" r="70"></circle>
+    <rect x="95" y="30" width="200" height="110"></rect><rect x="145" y="30" width="100" height="44"></rect><path d="M150 140a50 50 0 0 0 90 0"></path>
+    <rect x="95" y="704" width="200" height="110"></rect><rect x="145" y="770" width="100" height="44"></rect><path d="M150 704a50 50 0 0 1 90 0"></path>
+  </svg>
+
+  <div style="align-self: stretch; display: flex; justify-content: space-between; align-items: center; padding: 54px 18px 0 18px">
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 34px">KARTIM</div>
+    <a href="Settings.dc.html" aria-label="Ayarlar" style="width: 44px; height: 44px; border: 1px solid {{t.line}}; background: {{t.btn}}; color: {{t.gold}}; clip-path: polygon(20% 0, 100% 0, 80% 100%, 0 100%); display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    </a>
+  </div>
+  <div style="margin-top: 8px; width: 210px; height: 282px; background: linear-gradient(160deg, #F6DB8C, #B98A2C); clip-path: polygon(14% 0, 86% 0, 100% 9%, 100% 84%, 50% 100%, 0 84%, 0 9%); color: #22190A; display: flex; flex-direction: column; align-items: center; position: relative">
+    <div style="position: absolute; left: 22px; top: 26px; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; line-height: 30px"><div style="font-size: 46px">84</div><div style="font-size: 20px">OS</div></div>
+    <div style="margin-top: 26px; margin-left: 46px; width: 104px; height: 104px; border-radius: 52px; background: #22190A; color: #F6DB8C; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 42px">EA</div>
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; margin-top: 8px">EMRE A.</div>
+    <div style="width: 150px; height: 1px; background: rgba(34,25,10,0.4); margin: 4px 0"></div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 12px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px; line-height: 18px">
+      <div><b>82</b> HIZ</div><div><b>82</b> ŞUT</div><div><b>88</b> PAS</div>
+      <div><b>85</b> DRİ</div><div><b>82</b> DEF</div><div><b>82</b> FİZ</div>
+    </div>
+  </div>
+  <div style="margin-top: 8px; font-size: 13px; color: {{t.muted}}">7 takım arkadaşının puanıyla · <span style="color: {{t.success}}; font-weight: 700">Doğrulanmış</span></div>
+  <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 1px">26 YAŞ · ORTA SAHA · MALATYA'DA 8 AY</div>
+
+  <div style="align-self: stretch; margin: 12px 18px 0 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+    <sc-for list="{{stats}}" as="s" hint-placeholder-count="6">
+      <div style="padding: 9px 4px; text-align: center; background: {{t.panel}}; border: 1px solid {{t.line}}; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%)">
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 26px; color: {{s.color}}">{{s.v}}</div>
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 1px; color: {{t.muted}}">{{s.k}}</div>
+      </div>
+    </sc-for>
+  </div>
+  <a href="#" style="align-self: stretch; margin: 10px 18px 0 18px; padding: 12px 14px; background: {{t.panel}}; border: 1px solid {{t.line}}; clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%); color: {{t.text}}; text-decoration: none; display: flex; align-items: center; gap: 10px">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.gold}}" stroke-width="2"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    <span style="flex: 1; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 17px">SAHALARIM</span>
+    <span style="font-size: 13px; color: {{t.muted}}">Saha sahibiyim</span>
+  </a>
+
+  <div style="flex: 1"></div>
+  <nav aria-label="Ana menü" style="align-self: stretch; margin: 0 12px 26px 12px; height: 64px; background: {{t.nav}}; border: 1px solid {{t.line}}; clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%); display: flex; align-items: center; justify-content: space-around; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 1px">
+    <a href="Explore.dc.html" style="color: {{t.navOff}}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>KEŞFET</a>
+    <a href="MyMatches.dc.html" style="color: {{t.navOff}}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>MAÇLARIM</a>
+    <a href="PitchPick.dc.html" aria-label="Maç kur" style="width: 58px; height: 58px; margin-top: -20px; border-radius: 29px; background: #F4F3F0; color: #0D0D0F; border: 3px solid #2BD46B; box-shadow: 0 0 0 3px {{t.bg}}, 0 6px 16px rgba(43,212,107,0.45); display: flex; align-items: center; justify-content: center; box-sizing: border-box"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><circle cx="12" cy="12" r="10.3"/><path d="M12 7.4l4 2.9-1.5 4.7h-5L8 10.3z" fill="currentColor"/><path d="M12 7.4V1.8M16 10.3l5.6-1.8M14.5 15l3.4 4.6M9.5 15l-3.4 4.6M8 10.3L2.4 8.5"/></svg></a>
+    <a href="Favorites.dc.html" style="color: {{t.navOff}}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>FAVORİ</a>
+    <a href="Profile.dc.html" style="color: {{t.navOn}}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>KARTIM</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#07120D', chalk: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', glow: 'rgba(246,219,140,0.18)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', success: '#3DD6E0', btn: 'rgba(0,0,0,0.35)', panel: 'rgba(0,0,0,0.42)', nav: 'rgba(5,10,8,0.94)', navOn: '#F6DB8C', navOff: '#A9A8AE' },
+      light: { bg: '#F2EFE6', chalk: 'rgba(19,112,72,0.22)', stripe: 'rgba(46,140,80,0.08)', glow: 'rgba(201,154,58,0.25)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', success: '#0F6E78', btn: '#FFFFFF', panel: '#FFFFFF', nav: 'rgba(255,255,255,0.97)', navOn: '#0E7A3A', navOff: '#5A5852' },
+    };
+    const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
+    return {
+      t,
+      stats: [
+        { k: 'MAÇ', v: '24', color: t.text }, { k: 'KATILIM', v: '%96', color: t.text }, { k: 'FAİR PLAY', v: '4,6', color: t.success },
+        { k: 'ORGANİZE', v: '9', color: t.text }, { k: 'MAÇIN OYUNCUSU', v: '7', color: t.gold }, { k: 'EKİP', v: '2', color: t.text },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

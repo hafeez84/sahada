@@ -33,7 +33,7 @@ body{margin:0}
       <circle class="sp-anim" cx="195" cy="422" r="78" stroke-dasharray="700" style="animation: spDraw 800ms 250ms ease-out both"></circle>
     </svg>
     <div style="flex: 1"></div>
-    <svg class="sp-anim" aria-hidden="true" width="92" height="106" viewBox="0 0 26 30" style="animation: spDrop 700ms 350ms cubic-bezier(.2,.9,.3,1.2) both; position: relative"><path d="M13 29s11-10 11-17A11 11 0 0 0 2 12c0 7 11 17 11 17z" fill="#FF5733"/><circle cx="13" cy="12" r="5.5" fill="none" stroke="#0D0D0F" stroke-width="2"/><path d="M5 12h16" stroke="#0D0D0F" stroke-width="2"/></svg>
+    <svg class="sp-anim" aria-hidden="true" width="92" height="106" viewBox="0 0 26 30" style="animation: spDrop 700ms 350ms cubic-bezier(.2,.9,.3,1.2) both; position: relative"><path d="M13 29s11-10 11-17A11 11 0 0 0 2 12c0 7 11 17 11 17z" fill="#C6F23A"/><circle cx="13" cy="12" r="5.5" fill="none" stroke="#0D0D0F" stroke-width="2"/><path d="M5 12h16" stroke="#0D0D0F" stroke-width="2"/></svg>
     <div style="position: relative; margin-top: 18px; overflow: hidden">
       <div class="sp-anim" style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 64px; letter-spacing: 6px; line-height: 64px; animation: spWord 500ms 850ms cubic-bezier(.2,.8,.2,1) both">SAHADA</div>
       <div class="sp-anim" aria-hidden="true" style="position: absolute; top: 0; left: 0; width: 60px; height: 64px; background: linear-gradient(90deg, transparent, rgba(246,219,140,0.75), transparent); animation: spShine 700ms 1350ms ease-in-out both"></div>
@@ -41,7 +41,7 @@ body{margin:0}
     <div class="sp-anim" style="margin-top: 8px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 4px; color: {{t.gold}}; animation: spFade 400ms 1250ms ease-out both">SAHADA TANIŞIRSIN</div>
     <div style="flex: 1"></div>
     <div style="width: 120px; height: 4px; background: {{t.track}}; margin-bottom: 70px; overflow: hidden">
-      <div class="sp-anim" style="height: 4px; background: #FF5733; animation: spBar 1600ms 200ms ease-in-out both"></div>
+      <div class="sp-anim" style="height: 4px; background: #C6F23A; animation: spBar 1600ms 200ms ease-in-out both"></div>
     </div>
   </sc-if>
   <button onClick="{{replay}}" style="position: absolute; right: 14px; top: 54px; height: 44px; padding: 0 12px; border: 1px solid {{t.line}}; background: {{t.btn}}; color: {{t.gold}}; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 1px; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%)">TEKRAR OYNAT</button>
@@ -52,8 +52,8 @@ class Component extends DCLogic {
   constructor(props) { super(props); this.state = { playing: true }; }
   renderVals() {
     const PAL = {
-      dark: { bg: '#07120D', beam: 'rgba(255,240,200,0.16)', lamp: '#FFF6D8', stripe: 'rgba(46,140,80,0.10)', glow: 'rgba(255,87,51,0.16)', lines: 'rgba(244,243,240,0.18)', line: 'rgba(246,219,140,0.3)', text: '#F4F3F0', gold: '#F6DB8C', btn: 'rgba(0,0,0,0.35)', track: 'rgba(255,255,255,0.12)' },
-      light: { bg: '#F2EFE6', beam: 'rgba(255,214,120,0.30)', lamp: '#FFFFFF', stripe: 'rgba(46,140,80,0.08)', glow: 'rgba(255,87,51,0.12)', lines: 'rgba(19,112,72,0.3)', line: 'rgba(138,100,22,0.35)', text: '#121412', gold: '#7A5710', btn: '#FFFFFF', track: 'rgba(18,20,18,0.12)' },
+      dark: { bg: '#07120D', beam: 'rgba(255,240,200,0.16)', lamp: '#FFF6D8', stripe: 'rgba(46,140,80,0.10)', glow: 'rgba(198,242,58,0.16)', lines: 'rgba(244,243,240,0.18)', line: 'rgba(246,219,140,0.3)', text: '#F4F3F0', gold: '#F6DB8C', btn: 'rgba(0,0,0,0.35)', track: 'rgba(255,255,255,0.12)' },
+      light: { bg: '#F2EFE6', beam: 'rgba(255,214,120,0.30)', lamp: '#FFFFFF', stripe: 'rgba(46,140,80,0.08)', glow: 'rgba(198,242,58,0.12)', lines: 'rgba(19,112,72,0.3)', line: 'rgba(138,100,22,0.35)', text: '#121412', gold: '#7A5710', btn: '#FFFFFF', track: 'rgba(18,20,18,0.12)' },
     };
     return {
       t: PAL[(this.props.theme ?? 'light') === 'light' ? 'light' : 'dark'],

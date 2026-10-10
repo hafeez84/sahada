@@ -27,7 +27,7 @@
           <span style="flex: 1; font-weight: 600; font-size: 15px; color: {{r.color}}">{{r.label}}</span>
           <span style="font-size: 13px; color: {{t.muted}}">{{r.value}}</span>
           <sc-if value="{{r.toggle}}" hint-placeholder-val="{{false}}">
-            <span role="switch" aria-checked="true" aria-label="{{r.label}}" style="width: 46px; height: 26px; background: #FF5733; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); position: relative"><span style="position: absolute; right: 5px; top: 4px; width: 18px; height: 18px; background: #0D0D0F"></span></span>
+            <span role="switch" aria-checked="true" aria-label="{{r.label}}" style="width: 46px; height: 26px; background: #C6F23A; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); position: relative"><span style="position: absolute; right: 5px; top: 4px; width: 18px; height: 18px; background: #0D0D0F"></span></span>
           </sc-if>
         </div>
       </sc-for>
@@ -52,8 +52,8 @@ class Component extends DCLogic {
   renderVals() {
     const light = this.props.theme === 'light';
     const PAL = {
-      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', lineSoft: 'rgba(255,255,255,0.08)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', success: '#3DDC97', danger: '#FF8A6B', btn: 'rgba(0,0,0,0.35)', panel: 'rgba(0,0,0,0.42)', chipLine: 'rgba(255,255,255,0.22)' },
-      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', lineSoft: 'rgba(18,20,18,0.08)', text: '#121412', muted: '#5A5852', gold: '#7A5710', success: '#137048', danger: '#B8341A', btn: '#FFFFFF', panel: '#FFFFFF', chipLine: 'rgba(18,20,18,0.2)' },
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', lineSoft: 'rgba(255,255,255,0.08)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', success: '#3DD6E0', danger: '#FF7A66', btn: 'rgba(0,0,0,0.35)', panel: 'rgba(0,0,0,0.42)', chipLine: 'rgba(255,255,255,0.22)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', lineSoft: 'rgba(18,20,18,0.08)', text: '#121412', muted: '#5A5852', gold: '#7A5710', success: '#0F6E78', danger: '#B3261E', btn: '#FFFFFF', panel: '#FFFFFF', chipLine: 'rgba(18,20,18,0.2)' },
     };
     const t = PAL[light ? 'light' : 'dark'];
     const r = (label, value, toggle, color) => ({ label, value: value || '', toggle: !!toggle, color: color || t.text });

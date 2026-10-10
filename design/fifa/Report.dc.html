@@ -17,7 +17,7 @@
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
     </a>
     <div style="display: flex; align-items: center; gap: 8px">
-      <span style="width: 20px; height: 26px; background: #FF5733; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%)"></span>
+      <span style="width: 20px; height: 26px; background: #C6F23A; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%)"></span>
       <span style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 30px">MERT K.'YI BİLDİR</span>
     </div>
   </div>
@@ -33,13 +33,13 @@
   <label for="what" style="margin: 14px 18px 0 18px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">NE OLDU? (İSTEĞE BAĞLI)</label>
   <textarea id="what" placeholder="Kısaca anlat" style="margin: 6px 18px 0 18px; height: 80px; box-sizing: border-box; border: 1px solid {{t.line}}; background: {{t.field}}; color: {{t.text}}; padding: 12px; clip-path: polygon(0 0, 100% 0, 98% 100%, 0 100%); font-family: Barlow, sans-serif; font-size: 15px; resize: none; outline: none"></textarea>
   <label style="margin: 12px 18px 0 18px; display: flex; gap: 12px; align-items: center; font-size: 15px; font-weight: 600">
-    <input type="checkbox" checked style="width: 22px; height: 22px; margin: 0; accent-color: #FF5733">
+    <input type="checkbox" checked style="width: 22px; height: 22px; margin: 0; accent-color: #C6F23A">
     Bu kullanıcıyı engelle
   </label>
   <div style="flex: 1"></div>
   <div style="padding: 0 18px 34px 18px; display: flex; gap: 8px">
     <a href="Player.dc.html" style="flex: 1; height: 56px; border: 1px solid {{t.line}}; color: {{t.text}}; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 17px">VAZGEÇ</a>
-    <button style="flex: 1; height: 56px; border: 0; background: linear-gradient(100deg, #FF5733, #E0401F); color: #0D0D0F; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 22px">BİLDİR</button>
+    <button style="flex: 1; height: 56px; border: 0; background: linear-gradient(100deg, #C6F23A, #9BD11A); color: #0D0D0F; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 22px">BİLDİR</button>
   </div>
 </div>
 </x-dc>
@@ -47,11 +47,11 @@
 class Component extends DCLogic {
   renderVals() {
     const PAL = {
-      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', btn: 'rgba(0,0,0,0.35)', field: 'rgba(0,0,0,0.4)', panel: 'rgba(0,0,0,0.42)', sel: 'rgba(255,87,51,0.1)', off: 'rgba(255,255,255,0.3)' },
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', btn: 'rgba(0,0,0,0.35)', field: 'rgba(0,0,0,0.4)', panel: 'rgba(0,0,0,0.42)', sel: 'rgba(198,242,58,0.1)', off: 'rgba(255,255,255,0.3)' },
       light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', btn: '#FFFFFF', field: '#FFFFFF', panel: '#FFFFFF', sel: '#FFF1EC', off: 'rgba(18,20,18,0.3)' },
     };
     const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
-    const r = (label, on) => ({ label, on: on ? 'true' : 'false', bg: on ? t.sel : t.panel, border: on ? '2px solid #FF5733' : '1px solid ' + t.line, dot: on ? '#FF5733' : 'transparent', dotLine: on ? '#FF5733' : t.off });
+    const r = (label, on) => ({ label, on: on ? 'true' : 'false', bg: on ? t.sel : t.panel, border: on ? '2px solid #C6F23A' : '1px solid ' + t.line, dot: on ? '#C6F23A' : 'transparent', dotLine: on ? '#C6F23A' : t.off });
     return { t, reasons: [r('Maça gelmedi', true), r('Sahte maç veya dolandırıcılık', false), r('Para ya da IBAN istedi', false), r('Kaba veya tehditkâr davranış', false), r('Diğer', false)] };
   }
 }

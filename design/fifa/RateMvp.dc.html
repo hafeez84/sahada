@@ -72,12 +72,12 @@ class Component extends DCLogic {
   renderVals() {
     const light = this.props.theme === 'light';
     const PAL = {
-      dark: { bg: '#07120D', chalk: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.22)', goldLine: 'rgba(246,219,140,0.6)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', success: '#3DDC97', successLine: 'rgba(61,220,151,0.55)', btn: 'rgba(0,0,0,0.35)', panel: 'rgba(0,0,0,0.42)', starOff: 'rgba(255,255,255,0.18)' },
-      light: { bg: '#F2EFE6', chalk: 'rgba(19,112,72,0.22)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.28)', goldLine: 'rgba(138,100,22,0.55)', text: '#121412', muted: '#5A5852', gold: '#7A5710', success: '#137048', successLine: 'rgba(19,112,72,0.5)', btn: '#FFFFFF', panel: '#FFFFFF', starOff: 'rgba(18,20,18,0.16)' },
+      dark: { bg: '#07120D', chalk: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.22)', goldLine: 'rgba(246,219,140,0.6)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', success: '#3DD6E0', successLine: 'rgba(61,214,224,0.55)', btn: 'rgba(0,0,0,0.35)', panel: 'rgba(0,0,0,0.42)', starOff: 'rgba(255,255,255,0.18)' },
+      light: { bg: '#F2EFE6', chalk: 'rgba(19,112,72,0.22)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.28)', goldLine: 'rgba(138,100,22,0.55)', text: '#121412', muted: '#5A5852', gold: '#7A5710', success: '#0F6E78', successLine: 'rgba(15,110,120,0.5)', btn: '#FFFFFF', panel: '#FFFFFF', starOff: 'rgba(18,20,18,0.16)' },
     };
     const t = PAL[light ? 'light' : 'dark'];
     const g = 'linear-gradient(160deg, #F6DB8C, #B98A2C)', s = 'linear-gradient(160deg, #EEF0F2, #9DA4AC)', b = 'linear-gradient(160deg, #EBB383, #97582B)';
-    const v = (name, ini, ovr, bg, on) => ({ name, ini, ovr, bg, on: on ? 'true' : 'false', border: on ? '3px solid #FF5733' : '0', op: on ? '1' : '0.85' });
+    const v = (name, ini, ovr, bg, on) => ({ name, ini, ovr, bg, on: on ? 'true' : 'false', border: on ? '3px solid #C6F23A' : '0', op: on ? '1' : '0.85' });
     const stars = (n) => Array.from({ length: 5 }, (_, i) => ({ c: i < n ? '#F6DB8C' : t.starOff }));
     const r = (name, ini, av, n) => ({ name, ini, av, stars: stars(n), starsA11y: name + ': ' + n + ' yıldız' });
     return {

@@ -33,19 +33,19 @@ body{margin:0}
     <span style="position: absolute; left: 0; bottom: 0; width: 44px; height: 44px; border-left: 5px solid {{frame}}; border-bottom: 5px solid {{frame}}"></span>
     <span style="position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; border-right: 5px solid {{frame}}; border-bottom: 5px solid {{frame}}"></span>
     <sc-if value="{{scanning}}" hint-placeholder-val="{{true}}">
-      <div aria-hidden="true" style="position: absolute; left: 14px; right: 14px; top: 6px; height: 3px; background: #FF5733; box-shadow: 0 0 14px #FF5733; animation: ckScan 1200ms ease-in-out infinite"></div>
+      <div aria-hidden="true" style="position: absolute; left: 14px; right: 14px; top: 6px; height: 3px; background: #C6F23A; box-shadow: 0 0 14px #C6F23A; animation: ckScan 1200ms ease-in-out infinite"></div>
       <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #A9A8AE">Kod okunuyor…</div>
     </sc-if>
     <sc-if value="{{success}}" hint-placeholder-val="{{false}}">
-      <div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 60px; border: 4px solid #3DDC97; animation: ckRing 700ms ease-out both"></div>
-      <div style="position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 60px; background: #3DDC97; display: flex; align-items: center; justify-content: center; animation: ckPop 450ms cubic-bezier(.3,1.5,.5,1) both">
+      <div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 60px; border: 4px solid #3DD6E0; animation: ckRing 700ms ease-out both"></div>
+      <div style="position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 60px; background: #3DD6E0; display: flex; align-items: center; justify-content: center; animation: ckPop 450ms cubic-bezier(.3,1.5,.5,1) both">
         <svg aria-hidden="true" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0D0D0F" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 33l12 12 24-26" stroke-dasharray="120" style="animation: ckDraw 420ms 250ms ease-out both"/></svg>
       </div>
     </sc-if>
   </div>
   <sc-if value="{{success}}" hint-placeholder-val="{{false}}">
     <div style="margin-top: 26px; text-align: center; animation: ckUp 400ms 450ms ease-out both">
-      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px; color: #3DDC97">SAHADASIN · 7/14 GELDİ</div>
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px; color: #3DD6E0">SAHADASIN · 7/14 GELDİ</div>
       <div style="font-size: 14px; color: #A9A8AE; margin-top: 4px">Katılım puanın korunuyor. İyi maçlar!</div>
     </div>
   </sc-if>
@@ -64,7 +64,7 @@ class Component extends DCLogic {
   renderVals() {
     const ok = this.state.phase === 'ok';
     return {
-      scanning: !ok, success: ok, frame: ok ? '#3DDC97' : '#FF5733',
+      scanning: !ok, success: ok, frame: ok ? '#3DD6E0' : '#C6F23A',
       title: ok ? 'GİRİŞ YAPILDI' : 'KODU OKUT', label: 'TEKRAR OYNAT',
       play: () => { clearTimeout(this.t); this.setState({ phase: 'scan' }); this.t = setTimeout(() => this.setState({ phase: 'ok' }), 1800); },
     };

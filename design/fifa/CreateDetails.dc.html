@@ -70,7 +70,7 @@
 
   <div style="flex: 1"></div>
   <div style="padding: 0 18px 34px 18px">
-    <a href="CreateSummary.dc.html" style="height: 60px; background: linear-gradient(100deg, #FF5733, #E0401F); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">DEVAM</a>
+    <a href="CreateSummary.dc.html" style="height: 60px; background: linear-gradient(100deg, #C6F23A, #9BD11A); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">DEVAM</a>
   </div>
 </div>
 </x-dc>
@@ -78,12 +78,12 @@
 class Component extends DCLogic {
   renderVals() {
     const PAL = {
-      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', chipLine: 'rgba(255,255,255,0.22)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', accent: '#FF8A6B', btn: 'rgba(0,0,0,0.35)', panel: 'rgba(0,0,0,0.4)', track: 'rgba(255,255,255,0.15)' },
-      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', chipLine: 'rgba(18,20,18,0.2)', text: '#121412', muted: '#5A5852', gold: '#7A5710', accent: '#B8341A', btn: '#FFFFFF', panel: '#FFFFFF', track: 'rgba(18,20,18,0.12)' },
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', chipLine: 'rgba(255,255,255,0.22)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', accent: '#C6F23A', btn: 'rgba(0,0,0,0.35)', panel: 'rgba(0,0,0,0.4)', track: 'rgba(255,255,255,0.15)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', chipLine: 'rgba(18,20,18,0.2)', text: '#121412', muted: '#5A5852', gold: '#7A5710', accent: '#4C6400', btn: '#FFFFFF', panel: '#FFFFFF', track: 'rgba(18,20,18,0.12)' },
     };
     const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
     const mode = (short, cap, on) => ({ short, cap, on: on ? 'true' : 'false', bg: on ? 'linear-gradient(160deg, #F6DB8C, #B98A2C)' : t.panel, fg: on ? '#22190A' : t.text, border: on ? '0' : '1px solid ' + t.line });
-    const dur = (label, on) => ({ label, on: on ? 'true' : 'false', bg: on ? '#FF5733' : t.btn, fg: on ? '#0D0D0F' : t.text, border: on ? '0' : '1px solid ' + t.chipLine });
+    const dur = (label, on) => ({ label, on: on ? 'true' : 'false', bg: on ? '#C6F23A' : t.btn, fg: on ? '#0D0D0F' : t.text, border: on ? '0' : '1px solid ' + t.chipLine });
     return {
       t,
       modes: [mode('5V5', '10 OYUNCU', false), mode('6V6', '12 OYUNCU', false), mode('7V7', '14 OYUNCU', true)],

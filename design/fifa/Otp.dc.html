@@ -41,7 +41,7 @@
   </div>
   <div style="flex: 1"></div>
   <div style="padding: 0 22px 34px 22px">
-    <a href="ProfileSetup.dc.html" style="height: 60px; background: linear-gradient(100deg, #FF5733, #E0401F); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">DOĞRULA</a>
+    <a href="ProfileSetup.dc.html" style="height: 60px; background: linear-gradient(100deg, #C6F23A, #9BD11A); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">DOĞRULA</a>
   </div>
 </div>
 </x-dc>
@@ -49,12 +49,12 @@
 class Component extends DCLogic {
   renderVals() {
     const PAL = {
-      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', accent: '#FF8A6B', btn: 'rgba(0,0,0,0.35)', field: 'rgba(0,0,0,0.4)', panel: 'rgba(0,0,0,0.38)', track: 'rgba(255,255,255,0.12)', idle: 'rgba(255,255,255,0.18)' },
-      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', accent: '#B8341A', btn: '#FFFFFF', field: '#FFFFFF', panel: '#FFFFFF', track: 'rgba(18,20,18,0.12)', idle: 'rgba(18,20,18,0.2)' },
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', accent: '#C6F23A', btn: 'rgba(0,0,0,0.35)', field: 'rgba(0,0,0,0.4)', panel: 'rgba(0,0,0,0.38)', track: 'rgba(255,255,255,0.12)', idle: 'rgba(255,255,255,0.18)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', accent: '#4C6400', btn: '#FFFFFF', field: '#FFFFFF', panel: '#FFFFFF', track: 'rgba(18,20,18,0.12)', idle: 'rgba(18,20,18,0.2)' },
     };
     const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
     const vals = ['1', '2', '3', '4', '', ''];
-    return { t, digits: vals.map((v, i) => ({ v, border: i === 4 ? '2px solid #FF5733' : v ? '2px solid #F6DB8C' : '1px solid ' + t.idle })) };
+    return { t, digits: vals.map((v, i) => ({ v, border: i === 4 ? '2px solid #C6F23A' : v ? '2px solid #F6DB8C' : '1px solid ' + t.idle })) };
   }
 }
 </script>
