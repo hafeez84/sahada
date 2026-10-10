@@ -7,7 +7,7 @@ appId: app.sahada.mobile
     visible: "Keşfet"
     timeout: 60000
 - runFlow: dismiss_banner.yaml
-- tapOn: "Profil"
+- tapOn: "Kartım"
 - tapOn: "Ayarlar"
 # KVKK and terms open as web pages.
 - tapOn: "KVKK Aydınlatma Metni"
@@ -50,7 +50,7 @@ appId: app.sahada.mobile
     visible: "Keşfet"
     timeout: 60000
 - runFlow: dismiss_banner.yaml
-- tapOn: "Profil"
+- tapOn: "Kartım"
 - tapOn: "Ayarlar"
 - assertVisible:
     text: "Maç hatırlatmaları"

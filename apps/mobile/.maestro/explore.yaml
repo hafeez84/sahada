@@ -3,7 +3,7 @@ appId: app.sahada.mobile
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: "Yakındaki maçlar"
+    visible: "Maç seç"
     timeout: 60000
 - runFlow: dismiss_banner.yaml
 # Header shows the profile city, not a mock location.
@@ -19,7 +19,7 @@ appId: app.sahada.mobile
 - assertVisible: "Yakında maç yok. İlk maçı sen kur."
 - eraseText: 10
 # Tapping the title dismisses the keyboard without hitting a card.
-- tapOn: "Yakındaki maçlar"
+- tapOn: "Maç seç"
 # Filters start empty, apply, reopen with the applied choice, clear.
 - tapOn: "Filtre"
 - assertVisible: "Filtreler"
@@ -35,7 +35,7 @@ appId: app.sahada.mobile
 - assertVisible: "Liste"
 - takeScreenshot: map
 - tapOn: "Liste"
-- assertVisible: "Yakındaki maçlar"
+- assertVisible: "Maç seç"
 # Notifications and back.
 - tapOn: "Bildirimler"
 - assertVisible: "Tümünü okundu say"

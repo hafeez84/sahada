@@ -11,9 +11,9 @@ appId: app.sahada.mobile
 - assertVisible: "Yaklaşan"
 - tapOn: "Geçmiş"
 - tapOn: "Yaklaşan"
-- tapOn: "Favoriler"
+- tapOn: "Favori"
 - assertVisible: "Favori sahalar"
-- tapOn: "Profil"
+- tapOn: "Kartım"
 - assertVisible: ".*${CITY}'.*aydır"
 - tapOn: "Ayarlar"
 # Real masked phone, no mock card row.

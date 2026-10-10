@@ -9,7 +9,7 @@ appId: app.sahada.mobile
 - runFlow: dismiss_banner.yaml
 - tapOn: "Maç oluştur"
 # Opens on the map with the nearest pitch selected; the list has the same search.
-- assertVisible: "Saha seç"
+- assertVisible: "Stadyumunu seç"
 - assertVisible: "Bu sahayı seç: .*"
 - tapOn: "Liste"
 # Search narrows the list; imported pitches carry the "Doğrulanmamış" badge.
@@ -19,7 +19,7 @@ appId: app.sahada.mobile
     visible: "Ayyıldız Kapalı Halı Saha.*Doğrulanmamış"
     timeout: 15000
 - eraseText: 10
-- tapOn: "Saha seç"
+- tapOn: "Stadyumunu seç"
 # "Kapalı" shows only indoor pitches.
 - tapOn: "Kapalı"
 - extendedWaitUntil:

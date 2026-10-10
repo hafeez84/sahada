@@ -1,0 +1,11 @@
+# First launch with an empty keychain opens the "Nasıl çalışır" intro; skip it to reach Welcome.
+appId: app.sahada.mobile
+---
+- extendedWaitUntil:
+    visible: "Telefonla devam et|Geç"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Geç"
+    commands:
+      - tapOn: "Geç"
