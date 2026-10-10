@@ -2,18 +2,18 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Location from 'expo-location';
-import { Button, Card, Header, Icon, Screen, StepIndicator, StickyBottomBar, T, type IconName } from '@/components';
-import { colors, radii, sizes, space } from '@/theme/tokens';
+import { AngledBox, Button, Card, Header, Icon, Screen, StepIndicator, StickyBottomBar, T, type IconName } from '@/components';
+import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 
 function PermCard({ icon, title, body, cta, granted, onPress }: { icon: IconName; title: string; body: string; cta: string; granted: boolean; onPress: () => void }) {
   return (
     <Card>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <View style={{ width: 44, height: 44, borderRadius: radii.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
+        <AngledBox cut="icon" fill={colors.surface2} style={{ width: 48, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={icon} size={22} color={colors.accent} />
-        </View>
-        <T v="title" style={{ fontSize: 18 }}>{title}</T>
+        </AngledBox>
+        <T v="condensed" style={{ fontSize: 20 }}>{title}</T>
       </View>
       <T v="muted" style={{ fontSize: 14, lineHeight: 20 }}>{body}</T>
       <Button small label={granted ? tr.auth.granted : cta} icon={granted ? 'check' : undefined} variant={granted ? 'secondary' : 'primary'} onPress={onPress} />

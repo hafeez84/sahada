@@ -5,11 +5,11 @@ appId: app.sahada.mobile
 ---
 - runFlow: login.yaml
 - extendedWaitUntil:
-    visible: "Seni tanıyalım"
+    visible: "Oyuncunu oluştur"
     timeout: 20000
 - tapOn: "Adın ve soyadın"
 - inputText: "Test Oyuncu"
-- tapOn: "Seni tanıyalım"
+- tapOn: "Oyuncunu oluştur"
 # City comes from the simulator's GPS position (Malatya).
 - extendedWaitUntil:
     visible: "Şehir: Malatya"

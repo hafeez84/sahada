@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radii, space, themed } from '@/theme/tokens';
+import { colors, space, themed } from '@/theme/tokens';
 import { T } from './T';
 
 /** Bottom sheet used by modal routes (presentation: 'transparentModal'). */
@@ -22,6 +22,6 @@ export function Sheet({ children, onClose, top = 140, label, backdropText }: {
 }
 
 const styles = themed(() => StyleSheet.create({
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.sheet, borderTopLeftRadius: radii.sheet, borderTopRightRadius: radii.sheet, borderTopWidth: 1, borderColor: colors.border, paddingHorizontal: space.xl, paddingTop: 10, gap: 14 },
-  handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.borderStrong },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.sheet, borderTopWidth: 1, borderColor: colors.line, paddingHorizontal: space.xl, paddingTop: 10, gap: 14 },
+  handle: { alignSelf: 'center', width: 40, height: 4, backgroundColor: colors.goldFillB },
 }));

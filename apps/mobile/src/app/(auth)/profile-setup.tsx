@@ -3,7 +3,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import { Button, Chip, ChipRow, Field, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StepIndicator, StickyBottomBar, T } from '@/components';
+import { Button, Chip, ChipRow, Field, FutMini, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StepIndicator, StickyBottomBar, T } from '@/components';
 import { colors, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { avatarUrl, supabase } from '@/lib/supabase';
@@ -14,6 +14,8 @@ import { GENDERS, LEVELS, POSITIONS } from '@/lib/profileOptions';
 // 16+ (SPEC §3); the server checks the same range (0039 check_birth_year).
 const THIS_YEAR = new Date().getFullYear();
 const BIRTH_YEARS = Array.from({ length: 55 }, (_, i) => THIS_YEAR - 16 - i);
+// Starting overall per level, as player_card() starts it (0033): the preview shows the real first card.
+const START_OVR = [55, 70, 82];
 
 export default function ProfileSetup() {
   const router = useRouter();
@@ -139,11 +141,19 @@ export default function ProfileSetup() {
       <Screen pad={sizes.authPad} bottomSpace={110} style={{ gap: space.md }}>
         <Header onBack={() => router.back()} backLabel={tr.common.back} right={editing ? undefined : <StepIndicator step={2} />} />
         <T v="h1">{editing ? tr.settings.editProfile : tr.auth.profileTitle}</T>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={tr.auth.addPhoto} onPress={pickPhoto} style={styles.photo}>
-            {photo ? <Image source={{ uri: photo }} style={styles.photoImage} /> : <Icon name="camera" size={26} color={colors.accent} />}
-          </Pressable>
-          <T v="small" style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>{tr.auth.photoNote}</T>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+          {/* Live preview of the card this profile starts with. */}
+          <View style={{ width: 124 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <FutMini scale={1.45} overall={START_OVR[level]} pos={tr.card.positions[POSITIONS[positions[0] ?? 0]]}
+              initials={name.trim().split(/\s+/).slice(0, 2).map((w) => w[0] ?? '').join('').toLocaleUpperCase('tr') || '?'}
+              name={name.trim().split(/\s+/)[0] || tr.auth.newPlayer} age={birthYear ? THIS_YEAR - birthYear : null} />
+          </View>
+          <View style={{ flex: 1, gap: space.sm, alignItems: 'flex-start' }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr.auth.addPhoto} onPress={pickPhoto} style={styles.photo}>
+              {photo ? <Image source={{ uri: photo }} style={styles.photoImage} /> : <Icon name="camera" size={26} color={colors.accent} />}
+            </Pressable>
+            <T v="small" style={{ fontSize: 13, lineHeight: 18 }}>{tr.auth.photoNote}</T>
+          </View>
         </View>
         <Field sectionLabel label={tr.auth.fullName} value={name} onChangeText={setName} placeholder={tr.auth.fullNamePlaceholder} autoComplete="name" textContentType="name" note={tr.auth.fullNameNote} />
         <Stack gap={6}>
@@ -226,5 +236,5 @@ const styles = themed(() => StyleSheet.create({
   photoImage: { width: 80, height: 80, borderRadius: 40 },
   photo: { width: 80, height: 80, borderRadius: 40, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.accent, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   cityRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.divider },
-  select: { height: 50, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  select: { height: 50, paddingHorizontal: 14, backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 10 },
 }));

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Checkbox, Header, Icon, Screen, Spacer, Stack, StickyBottomBar, T } from '@/components';
-import { colors, fonts, radii, sizes, space, themed } from '@/theme/tokens';
+import { AngledBox, Button, Checkbox, Header, Icon, Screen, Spacer, Stack, StickyBottomBar, T } from '@/components';
+import { colors, fonts, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { supabase, toE164 } from '@/lib/supabase';
 
@@ -46,10 +46,13 @@ export default function PhoneEntry() {
         <Stack gap={6}>
           <T v="small" style={{ fontFamily: fonts.bodySemi }}>{tr.auth.phoneLabel}</T>
           <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <Pressable accessibilityRole="button" accessibilityLabel={tr.auth.countryCodeA11y} style={styles.cc}>
-              <T v="bodySemi" style={{ fontSize: 16 }}>{tr.auth.countryCode}</T>
-              <Icon name="chevron" size={14} color={colors.textMuted} />
+            <Pressable accessibilityRole="button" accessibilityLabel={tr.auth.countryCodeA11y}>
+              <AngledBox cut="button" fill={colors.panel} stroke={colors.line} style={styles.cc}>
+                <T v="condensed" style={{ fontSize: 18 }}>{tr.auth.countryCode}</T>
+                <Icon name="chevron" size={14} color={colors.textMuted} />
+              </AngledBox>
             </Pressable>
+            <AngledBox cut="button" fill={colors.panel} stroke={colors.accent} strokeWidth={2} style={{ flex: 1 }}>
             <TextInput
               accessibilityLabel={tr.auth.phoneLabel}
               value={phone}
@@ -63,6 +66,7 @@ export default function PhoneEntry() {
               selectionColor={colors.accent}
               style={styles.phone}
             />
+            </AngledBox>
           </View>
         </Stack>
         <View style={{ flexDirection: 'row', gap: space.sm }}>
@@ -89,7 +93,7 @@ export default function PhoneEntry() {
 }
 
 const styles = themed(() => StyleSheet.create({
-  cc: { height: 56, paddingHorizontal: space.md, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  phone: { flex: 1, height: 56, paddingHorizontal: space.lg, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.accent, color: colors.text, fontFamily: fonts.bodySemi, fontSize: 18, letterSpacing: 1 },
+  cc: { height: 58, paddingHorizontal: space.lg, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  phone: { height: 58, paddingHorizontal: space.xl, color: colors.text, fontFamily: fonts.display, fontSize: 24, letterSpacing: 1 },
   link: { fontSize: 14, textDecorationLine: 'underline' },
 }));
