@@ -203,7 +203,7 @@ export const tr = {
     visibility: 'Kimler görebilir?', publicMatch: 'Herkese açık', privateMatch: 'Özel',
     privateNote: 'Özel maç Keşfet\'te görünmez; sadece linki paylaştığın kişiler görür ve katılır.',
     note: 'Oyunculara not (isteğe bağlı)', notePlaceholder: 'Örn. 10 dk önce gelin, top sahada. Siyah ve beyaz forma getirin.',
-    summaryTitle: 'Maç özeti', costTitle: 'Kişi başı', when: 'Ne zaman', confirmTitle: 'Sahada bir rezervasyon sistemi değil',
+    summaryTitle: 'Maç özeti', cardConfirm: (n: number, of: number) => `Onay: ${n}/${of}`, cardPerHead: 'Kişi başı', costTitle: 'Kişi başı', when: 'Ne zaman', confirmTitle: 'Sahada bir rezervasyon sistemi değil',
     title: 'Maç kur', free: 'Ücretsiz', pitch: 'Saha', date: 'Tarih', time: 'Saat', format: 'Format', hourly: 'Saatlik saha ücreti',
     perPerson: (p: string) => `${p} / kişi`, cashNote: 'Oyuncular sahada nakit öder',
     freePitch: 'Ücretsiz saha', freePitchValue: 'Ücretsiz', freePitchSeat: 'Ücretsiz',
