@@ -75,7 +75,8 @@ export const tr = {
     noFeeNote: 'Şimdilik hizmet bedeli alınmıyor. Sadece saha payını sahada nakit ödersin.',
   },
   checkout: {
-    title: 'Yerini ayır', howPaid: 'Nasıl ödeniyor?', step1: 'Şimdi uygulamadan', step1Sub: 'Hizmet bedeli · yerini garantiler',
+    title: 'Kadroya gir', slot: (n: number, of: number) => `Slot ${n}/${of}`, teamShort: ['Koyu', 'Açık'] as const,
+    rowTime: 'Saat', rowPitch: 'Saha', rowCash: 'Sahada nakit', rowNow: 'Şimdi', nowFree: 'Ücretsiz', moveA11y: (slot: string) => `Kartın ${slot} yerine geçecek`, howPaid: 'Nasıl ödeniyor?', step1: 'Şimdi uygulamadan', step1Sub: 'Hizmet bedeli · yerini garantiler',
     step2: 'Maç günü sahada', step2Sub: 'Saha payı · nakit olarak organizatöre',
     refundBox: (fee: string) => `Maç dolmazsa ya da iptal olursa ${fee} otomatik olarak kartına iade edilir.`,
     savedCard: (last4: string) => `Kayıtlı kart •••• ${last4}`, fullInAppSoon: 'Tamamını uygulamadan ödeme: partner sahalarda yakında',
@@ -122,6 +123,9 @@ export const tr = {
     playedStatus: 'Oynandı', cancelledStatus: 'İptal edildi', disputedStatus: 'İnceleniyor',
     emptyUpcoming: 'Yaklaşan maçın yok. Keşfet\'ten bir maça katıl ya da yeni bir maç kur.',
     emptyPast: 'Henüz oynanmış maçın yok.',
+    kickerUpcoming: (n: number) => `${n} yaklaşan maç`, kickerPast: (n: number) => `${n} maç geride kaldı`,
+    matchDayBand: (day: string) => `Maç günü · ${day}`, startsIn: (t: string) => `Başlamaya ${t}`, checkIn: 'Check-in yap',
+    organizerBadge: 'Organizatör', rateTitle: 'Son maçı puanla', rateSub: (pitch: string) => `${pitch} · maçın oyuncusunu seç`, rateCta: 'Puanla',
   },
   notifications: {
     title: 'Bildirimler', markAll: 'Tümünü okundu say', today: 'Bugün', thisWeek: 'Bu hafta', empty: 'Henüz bildirim yok.',
@@ -270,7 +274,7 @@ export const tr = {
     a11y: (name: string, ovr: number, pos: string, attrs: string) => `Oyuncu kartı: ${name}, genel ${ovr}, ${pos}. ${attrs}`,
   },
   profile: {
-    title: 'Profil', verified: 'Doğrulanmış oyuncu', inCity: (pos: string, cityIn: string, m: number) => `${pos} · ${cityIn} ${m} aydır`,
+    title: 'Kartım', verified: 'Doğrulanmış oyuncu', verifiedShort: 'Doğrulanmış', crews: 'Ekip', inCity: (pos: string, cityIn: string, m: number) => `${pos} · ${cityIn} ${m} aydır`,
     matches: 'Maç', attendance: 'Katılım', fairPlay: 'Fair play',
     yourCrews: 'Ekiplerin',
   },

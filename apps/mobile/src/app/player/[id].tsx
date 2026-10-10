@@ -1,7 +1,7 @@
-import { useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Card, Header, Icon, PlayerCard, Screen, T, Loading } from '@/components';
-import { colors, radii, sizes, space } from '@/theme/tokens';
+import { Header, Icon, PlayerCard, Screen, StatTile, T, Loading } from '@/components';
+import { colors, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatMonthYear, initials, inTR, publicName } from '@/lib/format';
 import { POSITIONS } from '@/lib/profileOptions';
@@ -23,23 +23,16 @@ export default function PlayerProfile() {
   const positionsText = p.positions
     .map((x) => tr.auth.positions[POSITIONS.indexOf(x as (typeof POSITIONS)[number])])
     .filter(Boolean).join(', ');
-  const stat = (value: string, label: string) => (
-    <View style={{ flex: 1, padding: space.md, borderRadius: radii.md, backgroundColor: colors.surface2, gap: 2 }}>
-      <T v="priceLg">{value}</T>
-      <T v="small" style={{ fontSize: 12 }}>{label}</T>
-    </View>
-  );
-
   return (
-    <Screen style={{ gap: 18 }}>
+    <Screen backdrop="lines" style={{ gap: 14 }}>
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.player.title} />
       {p.card ? (
         <PlayerCard card={p.card} name={name} initials={initials(p.firstName, p.lastName)}
-          photoUri={p.photoPath ? avatarUrl(p.photoPath) : null} width={Math.min(300, width - 2 * sizes.screenPad)} />
+          photoUri={p.photoPath ? avatarUrl(p.photoPath) : null} width={Math.min(240, width - 2 * sizes.screenPad)} />
       ) : null}
       <View style={{ alignItems: 'center', gap: 4 }}>
-        <T v="titleLg">{p.age != null ? tr.player.nameAge(name, p.age) : name}</T>
-        <T v="small" style={{ textAlign: 'center' }}>{positionsText} · {inTR(p.city)}</T>
+        <T v="h1Sm">{p.age != null ? tr.player.nameAge(name, p.age) : name}</T>
+        <T v="kicker" color={colors.text} style={{ fontSize: 15, letterSpacing: 1, textAlign: 'center' }}>{positionsText} · {inTR(p.city)}</T>
         {p.verified ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
             <Icon name="shield" size={14} color={colors.success} />
@@ -47,17 +40,13 @@ export default function PlayerProfile() {
           </View>
         ) : null}
       </View>
-      <Card style={{ borderRadius: radii.xl, padding: 18, gap: space.sm }}>
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
-          {stat(String(p.matchesPlayed), tr.profile.matches)}
-          {stat(String(p.organizedCount), tr.player.organized)}
-          {stat(String(p.mvpCount), tr.player.mvp)}
-        </View>
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
-          {stat(p.fairPlayAvg == null ? tr.player.new : p.fairPlayAvg.toFixed(1).replace('.', ','), tr.profile.fairPlay)}
-          {stat(formatMonthYear(new Date(p.joinedAt)), tr.player.joined)}
-        </View>
-      </Card>
+      <View style={styles.grid}>
+        <StatTile value={String(p.matchesPlayed)} label={tr.profile.matches} />
+        <StatTile value={String(p.organizedCount)} label={tr.player.organized} />
+        <StatTile value={String(p.mvpCount)} label={tr.player.mvp} color={colors.gold} />
+        <StatTile value={p.fairPlayAvg == null ? tr.player.new : p.fairPlayAvg.toFixed(1).replace('.', ',')} label={tr.profile.fairPlay} color={colors.gold} />
+        <StatTile value={formatMonthYear(new Date(p.joinedAt))} label={tr.player.joined} />
+      </View>
       {!isMe ? (
         <T v="small" color={colors.textMuted} style={{ textAlign: 'center', textDecorationLine: 'underline' }} accessibilityRole="button"
           onPress={() => router.push(`/report/${p.id}`)}>{tr.player.report}</T>
@@ -65,3 +54,7 @@ export default function PlayerProfile() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 6, columnGap: 6 },
+});

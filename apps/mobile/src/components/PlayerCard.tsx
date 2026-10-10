@@ -93,3 +93,27 @@ export function MiniCard({ overall, label, a11y, onPress, width = 76 }: { overal
     <View accessible accessibilityLabel={a11y}>{body}</View>
   );
 }
+
+/**
+ * Small FUT card with overall + position, initials, name and age (lobby slots, Kadroya gir).
+ * Fills its container's width; `scale` sizes the type and height (1 = the 100pt lobby slot).
+ */
+export function FutMini({ overall, pos, initials, name, age, scale = 1, highlight }: {
+  overall?: number; pos?: string; initials: string; name: string; age?: number | null; scale?: number; highlight?: boolean;
+}) {
+  const k = scale;
+  return (
+    <AngledBox cut="card" gradient={tier(overall ?? 70)} gradientAngle="diag" stroke={highlight ? colors.accentFill : undefined} strokeWidth={2.5}
+      style={{ height: 100 * k, alignItems: 'center', paddingTop: 6 * k }}>
+      <View style={{ position: 'absolute', left: 8 * k, top: 7 * k, alignItems: 'center' }}>
+        <T v="condensed" color={colors.cardInk} style={{ fontSize: 17 * k, lineHeight: 17 * k }}>{overall ?? ''}</T>
+        <T v="condensed" color={colors.cardInk} style={{ fontSize: 10 * k, lineHeight: 12 * k }}>{pos ?? ''}</T>
+      </View>
+      <View style={{ width: 36 * k, height: 36 * k, borderRadius: 18 * k, marginLeft: 18 * k, backgroundColor: colors.cardInk, alignItems: 'center', justifyContent: 'center' }}>
+        <T v="condensed" color={colors.cardGoldA} style={{ fontSize: 15 * k, lineHeight: 17 * k }}>{initials}</T>
+      </View>
+      <T v="condensed" color={colors.cardInk} numberOfLines={1} style={{ fontSize: 13 * k, lineHeight: 15 * k, marginTop: 3 * k, paddingHorizontal: 6 }}>{name}</T>
+      {age != null ? <T v="label" color={colors.cardInk} style={{ fontSize: 10 * k, lineHeight: 12 * k, letterSpacing: 0 }}>{tr.match.ageShort(age)}</T> : null}
+    </AngledBox>
+  );
+}
