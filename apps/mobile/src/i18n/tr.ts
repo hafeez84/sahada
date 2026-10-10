@@ -174,7 +174,7 @@ export const tr = {
     checkedIn: 'Giriş yapıldı', locating: 'Konum alınıyor…',
     checking: 'Kontrol ediliyor…', manual: 'Kodu elle gir', manualLabel: 'Check-in kodu', manualPlaceholder: '8 haneli kod', manualSubmit: 'Gönder',
     errors: {
-      invalid_code: 'Kod geçersiz.', camera_denied: 'Kamera izni olmadan kodu okutamazsın. Konumla gir ya da kodu elle yaz.', too_far: 'Sahaya çok uzaksın.', checkin_closed: 'Check-in şu an açık değil.',
+      invalid_code: 'Kod geçersiz.', camera_denied: 'Kamera izni olmadan kodu okutamazsın. Konumla gir ya da kodu elle yaz.', too_far: 'Sahaya çok uzaksın.', no_location: 'Konumun alınamadı. Kodu okut ya da elle gir.', checkin_closed: 'Check-in şu an açık değil.',
       not_confirmed: 'Bu maç henüz onaylanmadı.', no_reserved_seat: 'Bu maçta yerin görünmüyor.', generic: 'Giriş yapılamadı. Tekrar dene.',
     },
   },

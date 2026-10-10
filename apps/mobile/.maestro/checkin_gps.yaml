@@ -10,6 +10,10 @@ appId: app.sahada.mobile
 - tapOn: "Maçlarım"
 - tapOn: "Maç günü ekranı"
 - assertVisible: "Sahaya geldin mi\\?"
+# Mock the position inside this session: on Android a mock set by another Maestro run is gone again.
+- setLocation:
+    latitude: 38.3401
+    longitude: 38.3301
 - tapOn: "Konumla gir"
 - extendedWaitUntil:
     visible: "Giriş yapıldı"
