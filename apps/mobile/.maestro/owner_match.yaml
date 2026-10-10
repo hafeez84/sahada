@@ -13,12 +13,21 @@ appId: app.sahada.mobile
     direction: DOWN
     centerElement: true
 - tapOn: "Kuzey Park Halı Saha, Onaylı sahip"
-# Clear first: the fields are pre-filled with the current names.
+# Clear first in case they hold names already (the seed leaves them empty; Maestro's erase hangs on
+# an empty field on Android, so only iOS clears).
 - tapOn: "1. sahanın adı"
-- eraseText: 20
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - eraseText: 20
 - inputText: "A"
 - tapOn: "2. sahanın adı"
-- eraseText: 20
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - eraseText: 20
 - inputText: "B"
 - tapOn: "Saha adları"
 - tapOn: "Kaydet"
