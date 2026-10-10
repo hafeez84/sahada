@@ -17,8 +17,9 @@ const V: Record<Variant, { gradient?: [string, string]; fill?: string; fg: strin
   ghost: { fill: 'transparent', fg: colors.textMuted },
 }));
 
-export function Button({ label, onPress, variant = 'primary', icon, iconRight, disabled, loading, small, style, accessibilityLabel }: {
-  label: string; onPress?: () => void; variant?: Variant; icon?: IconName; iconRight?: IconName; disabled?: boolean; loading?: boolean;
+/** `sub` adds a small second line under the label (design: MAÇA KATIL / ŞİMDİLİK ÜCRETSİZ · SAHADA 200 ₺). */
+export function Button({ label, sub, onPress, variant = 'primary', icon, iconRight, disabled, loading, small, style, accessibilityLabel }: {
+  label: string; sub?: string; onPress?: () => void; variant?: Variant; icon?: IconName; iconRight?: IconName; disabled?: boolean; loading?: boolean;
   small?: boolean; style?: StyleProp<ViewStyle>; accessibilityLabel?: string;
 }) {
   const v = V[variant];
@@ -31,7 +32,7 @@ export function Button({ label, onPress, variant = 'primary', icon, iconRight, d
       onPress={onPress}
       style={({ pressed }) => [(pressed || disabled) && { opacity: disabled ? 0.45 : 0.85 }, pressed && { transform: [{ scale: 0.98 }] }, style]}
     >
-      <AngledBox cut="button" gradient={v.gradient} fill={v.fill} stroke={v.stroke} style={[styles.base, { height: small ? sizes.ctaSm : sizes.cta }]}>
+      <AngledBox cut="button" gradient={v.gradient} fill={v.fill} stroke={v.stroke} style={[styles.base, { height: small ? sizes.ctaSm : sub ? sizes.cta + 6 : sizes.cta }]}>
         {loading ? (
           <ActivityIndicator color={v.fg} />
         ) : (
@@ -41,6 +42,7 @@ export function Button({ label, onPress, variant = 'primary', icon, iconRight, d
             {iconRight ? <Icon name={iconRight} size={18} color={v.fg} /> : null}
           </View>
         )}
+        {sub && !loading ? <T v="label" color={v.fg} numberOfLines={1} style={{ fontSize: 11, lineHeight: 13, letterSpacing: 0.5 }}>{sub}</T> : null}
       </AngledBox>
     </Pressable>
   );

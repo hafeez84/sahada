@@ -1025,6 +1025,19 @@ export function usePublicProfile(userId: string | undefined) {
   });
 }
 
+/** Card overall per user id for the lobby slots (0041 match_cards). */
+export function useMatchCards(matchId: string | undefined) {
+  return useQuery({
+    queryKey: ['match-cards', matchId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('match_cards', { p_match_id: matchId });
+      if (error) throw error;
+      return (data ?? {}) as Record<string, number>;
+    },
+    enabled: !!matchId,
+  });
+}
+
 /** The FIFA-style card: start from the signup level, moved by teammates' skill ratings. */
 export function usePlayerCard(userId: string | undefined) {
   return useQuery({

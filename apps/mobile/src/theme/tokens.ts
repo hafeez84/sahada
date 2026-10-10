@@ -16,6 +16,7 @@ const dark = {
   panel: 'rgba(0,0,0,0.40)',
   nav: '#050A08', // tab bar (opaque: list text must not show through)
   slotBg: 'rgba(255,87,51,0.08)', // open lobby slot
+  heroTrack: 'rgba(13,13,15,0.25)', // fill-bar track on coral tiles
   navOn: '#F6DB8C',
   line: 'rgba(246,219,140,0.25)',
   lineSoft: 'rgba(255,255,255,0.10)',
@@ -79,6 +80,7 @@ const light: typeof dark = {
   panel: '#FFFFFF',
   nav: '#FFFFFF',
   slotBg: 'rgba(255,87,51,0.07)',
+  heroTrack: 'rgba(13,13,15,0.25)',
   navOn: '#B8341A',
   line: 'rgba(138,100,22,0.30)',
   lineSoft: 'rgba(18,20,18,0.10)',
