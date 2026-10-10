@@ -46,15 +46,18 @@ export default function MyMatches() {
         <T v="kicker" color={colors.onAccent} style={{ fontSize: 15, letterSpacing: 1 }} numberOfLines={1}>
           {[short(m.pitch.name), m.format, team ? tr.match.teams[team - 1] : null].filter(Boolean).join(' · ')}
         </T>
-        {/* The organizer runs check-in from the manage screen (QR + code); players open the match-day screen. */}
-        <Pressable accessibilityRole="button" accessibilityLabel={organizer ? tr.manage.title : tr.myMatches.matchDay}
-          onPress={() => router.push(organizer ? `/match/${m.id}/manage` : `/match/${m.id}/checkin`)}
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.myMatches.matchDay} onPress={() => router.push(`/match/${m.id}/checkin`)}
           style={({ pressed }) => pressed && { opacity: 0.85 }}>
           <AngledBox cut="button" fill={colors.onAccent} style={styles.bandCta}>
             <Icon name="qr" size={18} color={colors.cardGoldA} />
-            <T v="button" color={colors.cardGoldA} style={{ fontSize: 20 }}>{organizer ? tr.manage.title : tr.myMatches.checkIn}</T>
+            <T v="button" color={colors.cardGoldA} style={{ fontSize: 20 }}>{tr.myMatches.checkIn}</T>
           </AngledBox>
         </Pressable>
+        {/* The organizer also runs the code and the cash list from the manage screen. */}
+        {organizer ? (
+          <T v="kicker" color={colors.onAccent} accessibilityRole="button" onPress={() => router.push(`/match/${m.id}/manage`)}
+            style={{ textAlign: 'center', paddingVertical: 12, textDecorationLine: 'underline' }}>{tr.manage.title}</T>
+        ) : null}
       </AngledBox>
     );
   };

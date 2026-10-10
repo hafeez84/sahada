@@ -1,0 +1,6 @@
+# Passed by scripts/e2e.sh (--config). iOS: snapshot the whole app rather than only modal views —
+# after a transparent-modal sheet (Filtreler) is shown a second time, XCUITest otherwise returns an
+# empty hierarchy.
+platform:
+  ios:
+    snapshotKeyHonorModalViews: false

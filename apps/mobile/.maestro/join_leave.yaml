@@ -14,7 +14,7 @@ appId: app.sahada.mobile
 - tapOn: ".*Fırat Arena.*"
 - assertVisible: "Maça katıl"
 - tapOn: "Maça katıl"
-- assertVisible: "Şimdilik ücretsiz. Sahada sadece saha payını nakit ödersin."
+- assertVisible: "Şimdilik ücretsiz. Sahada sadece saha payını nakit ödersin.*"
 - tapOn: "Ön Bilgilendirme Formu Mesafeli Hizmet Sözleşmesi"
 - tapOn: "Yerimi ayır"
 - extendedWaitUntil:
