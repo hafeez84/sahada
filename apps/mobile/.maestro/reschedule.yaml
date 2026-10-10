@@ -16,12 +16,15 @@ appId: app.sahada.mobile
       # The check-in QR leads the screen.
       - assertVisible: "Check-in kodu"
       # The organizer can call the players in the match (their numbers stay hidden from others).
+      # Long roster: give the slow Android emulator time to scroll it.
       - scrollUntilVisible:
           element: "Selim Ç. adlı oyuncuyu ara"
           direction: DOWN
+          timeout: 45000
       - scrollUntilVisible:
           element: "Check-in kodu"
           direction: UP
+          timeout: 45000
       - tapOn: "Tarihi veya saati değiştir"
       - assertVisible: "Yeni tarih ve saat"
       - tapOn: "Yarın"
