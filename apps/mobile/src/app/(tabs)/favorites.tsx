@@ -69,20 +69,23 @@ export default function Favorites() {
             {pitches.map((p) => {
               const next = nextAt(p.id);
               return (
-                <Pressable key={p.id} style={styles.cell} disabled={!next} onPress={() => next && router.push(`/match/${next.id}`)}
-                  accessibilityRole={next ? 'button' : undefined} accessibilityLabel={`${p.name}, ${next ? tr.favorites.next(formatDayTime(next.startsAt)) : tr.favorites.noNext}`}>
+                <View key={p.id} style={styles.cell}>
                   <AngledBox cut="panel" fill={colors.panel} stroke={colors.line} style={styles.pitch}>
+                    {/* The heart sits beside the tappable body, not inside it, so screen readers reach both. */}
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <Icon name="pin" size={20} color={colors.gold} />
                       <FavoriteButton on label={tr.favorites.fav(p.name)} onPress={() => togglePitch.mutate({ pitchId: p.id, on: false })} />
                     </View>
-                    <T v="condensed" style={{ fontSize: 17, lineHeight: 18 }} numberOfLines={2}>{p.name.replace(' Halı Saha', '')}</T>
-                    <T v="small" style={{ fontSize: 12 }} numberOfLines={1}>{[formatKm(p.distanceKm), p.district || null].filter(Boolean).join(' · ')}</T>
-                    <T v="condensed" color={next ? colors.accent : colors.textMuted} style={{ fontSize: 13, lineHeight: 15 }} numberOfLines={1}>
-                      {next ? tr.favorites.next(formatDayTime(next.startsAt)) : tr.favorites.noNext}
-                    </T>
+                    <Pressable disabled={!next} onPress={() => next && router.push(`/match/${next.id}`)} style={{ gap: 4 }}
+                      accessibilityRole={next ? 'button' : undefined} accessibilityLabel={`${p.name}, ${next ? tr.favorites.next(formatDayTime(next.startsAt)) : tr.favorites.noNext}`}>
+                      <T v="condensed" style={{ fontSize: 17, lineHeight: 18 }} numberOfLines={2}>{p.name.replace(' Halı Saha', '')}</T>
+                      <T v="small" style={{ fontSize: 12 }} numberOfLines={1}>{[formatKm(p.distanceKm), p.district || null].filter(Boolean).join(' · ')}</T>
+                      <T v="condensed" color={next ? colors.accent : colors.textMuted} style={{ fontSize: 13, lineHeight: 15 }} numberOfLines={1}>
+                        {next ? tr.favorites.next(formatDayTime(next.startsAt)) : tr.favorites.noNext}
+                      </T>
+                    </Pressable>
                   </AngledBox>
-                </Pressable>
+                </View>
               );
             })}
           </View>
