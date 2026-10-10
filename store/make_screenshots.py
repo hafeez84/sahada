@@ -13,8 +13,8 @@ STORE = Path(__file__).resolve().parent
 APP = STORE.parent / 'apps' / 'mobile'
 FONT = APP / 'node_modules/@expo-google-fonts/barlow-condensed/800ExtraBold_Italic/BarlowCondensed_800ExtraBold_Italic.ttf'
 FONT_BODY = APP / 'node_modules/@expo-google-fonts/barlow/600SemiBold/Barlow_600SemiBold.ttf'
-# FIFA look (design/fifa): pitch ground, gold hairline frame, coral accent.
-BG, TEXT, MUTED, ACCENT, GOLD, BORDER = '#07120D', '#F4F3F0', '#A9A8AE', '#FF5733', '#F6DB8C', '#6B6440'
+# FIFA look (design/fifa): pitch ground, gold hairline frame, volt accent.
+BG, TEXT, MUTED, ACCENT, GOLD, BORDER = '#07120D', '#F4F3F0', '#A9A8AE', '#C6F23A', '#F6DB8C', '#6B6440'
 STRIPE = (11, 30, 20)  # stripe token rgba(46,140,80,0.10) flattened on bg
 
 # (raw file, white line, accent line) — order = store order; captions mirror listing-tr.md.
