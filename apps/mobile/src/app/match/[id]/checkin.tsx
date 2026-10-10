@@ -7,7 +7,7 @@ import { AngledBox, Button, Card, CheckBurst, Header, Screen, T, Loading, useBec
 import { colors, fonts, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatCountdown, formatDayTime, formatTRY } from '@/lib/format';
-import { useMyLocation } from '@/lib/location';
+import { currentPosition, useMyLocation } from '@/lib/location';
 import { useCheckin, useMatch } from '@/lib/queries';
 import { useAuthState } from '@/lib/auth';
 
@@ -55,9 +55,10 @@ export default function CheckIn() {
       setError(tr.checkin.errors.generic);
       return;
     }
-    const pos = await Location.getCurrentPositionAsync();
+    const pos = await currentPosition();
     setBusy(false);
-    submit({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+    if (!pos) { setError(tr.checkin.errors.no_location); return; }
+    submit({ lat: pos.lat, lng: pos.lng });
   };
 
   const startScan = async () => {

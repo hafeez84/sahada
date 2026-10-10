@@ -1,7 +1,7 @@
 """Store screenshots and graphics from raw simulator captures.
 
 Raw captures go in store/raw/<name>.png (iPhone 17 Pro Max simulator, 1320×2868, status bar
-overridden to 9:41). Run from the repo root:  python3 store/make_screenshots.py
+overridden to 9:41) and store/raw-android/<name>.png (Pixel 7 emulator, demo-mode status bar). Run from the repo root:  python3 store/make_screenshots.py
 Writes store/ios/*.png (1320×2868, App Store 6.9"), store/android/*.png (1080×2160, Play phone),
 store/android/feature-graphic.png (1024×500) and store/android/icon-512.png.
 Colours and fonts are the app's own (apps/mobile/src/theme/tokens.ts, Barlow Condensed).
@@ -98,7 +98,10 @@ def main() -> None:
             continue
         raw = Image.open(raw_path).convert('RGB')
         compose(raw, (1320, 2868), white, accent, crop_status=False).save(STORE / 'ios' / f'{name}.png')
-        compose(raw, (1080, 2160), white, accent, crop_status=True).save(STORE / 'android' / f'{name}.png')
+        # Play gets native Android captures (store/raw-android, Pixel 7 emulator) when there are any.
+        android_raw = STORE / 'raw-android' / f'{name}.png'
+        araw = Image.open(android_raw).convert('RGB') if android_raw.exists() else raw
+        compose(araw, (1080, 2160), white, accent, crop_status=True).save(STORE / 'android' / f'{name}.png')
         print(f'{name}: ok')
     feature_graphic().save(STORE / 'android' / 'feature-graphic.png')
     Image.open(APP / 'assets/images/icon.png').convert('RGB').resize((512, 512), Image.LANCZOS).save(STORE / 'android' / 'icon-512.png')

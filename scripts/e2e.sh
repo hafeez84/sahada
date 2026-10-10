@@ -19,7 +19,9 @@ sql() { docker exec supabase_db_sahada psql -U postgres -q -t -c "$1"; }
 DEV=${E2E_ANDROID:-}
 # iOS keeps the keychain (our session) across clearState; Android's clearState wipes it already.
 keyreset() { [ -n "$DEV" ] || xcrun simctl keychain booted reset; }
-loc() { if [ -n "$DEV" ]; then "$M" --device "$DEV" test -e LAT="$1" -e LNG="$2" $F/set_location.yaml >/dev/null; else xcrun simctl location booted set "$1,$2"; fi; }
+# iOS: the simulator keeps this position. Android: a mock position only lasts for the Maestro session
+# that sets it, so flows that need one (checkin_gps) call setLocation themselves.
+loc() { [ -n "$DEV" ] || xcrun simctl location booted set "$1,$2"; }
 appearance() { if [ -n "$DEV" ]; then adb -s "$DEV" shell cmd uimode night "$([ "$1" = dark ] && echo yes || echo no)" >/dev/null; else xcrun simctl ui booted appearance "$1"; fi; }
 login() { keyreset; run -e PHONE="$1" -e OTP="$2" $F/login.yaml; }
 # Without DEV, pin the booted iOS simulator: with an emulator also running Maestro would pick it.

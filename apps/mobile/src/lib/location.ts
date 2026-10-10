@@ -42,3 +42,15 @@ export function useMyLocation(): LatLng {
 
   return loc;
 }
+
+/**
+ * A position for check-in: a fresh fix within `timeoutMs`, else the last known one if it is under two
+ * minutes old (indoor pitches and emulators may never deliver a new fix), else null. The server
+ * still checks the distance.
+ */
+export async function currentPosition(timeoutMs = 10_000): Promise<LatLng | null> {
+  const fresh = Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).catch(() => null);
+  const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs));
+  const pos = (await Promise.race([fresh, timeout])) ?? (await Location.getLastKnownPositionAsync({ maxAge: 120_000 }).catch(() => null));
+  return pos ? { lat: pos.coords.latitude, lng: pos.coords.longitude } : null;
+}
