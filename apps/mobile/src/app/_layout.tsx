@@ -73,8 +73,8 @@ export default function RootLayout() {
   // Links can open any screen directly; the splash (index) normally does this routing.
   useEffect(() => {
     if (!navReady || auth.status === 'loading') return;
-    // Legal pages are linked from the sign-up screens, so they must open while signed out.
-    const inAuth = segments.length === 0 || segments[0] === '(auth)' || segments[0] === 'legal';
+    // Legal pages are linked from the sign-up screens and the intro runs before sign-in, so they open signed out.
+    const inAuth = segments.length === 0 || segments[0] === '(auth)' || segments[0] === 'legal' || segments[0] === 'intro';
     // Signed-out only: "needsProfile" here goes stale once profile-setup inserts the row (no auth
     // event fires), so that case stays with the splash screen's routing.
     // The root's auth state can lag a fresh sign-in by a tick; trust the stored session before redirecting.

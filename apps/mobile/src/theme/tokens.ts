@@ -193,7 +193,7 @@ export const type = themed(() => ({
   muted: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.textMuted },
   small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   smallBold: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: colors.text },
-  label: { fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16, letterSpacing: 1, textTransform: 'uppercase', color: colors.textMuted },
+  label: { fontFamily: fonts.display, fontSize: 13, lineHeight: 16, letterSpacing: 1.5, textTransform: 'uppercase', color: colors.textMuted },
   tab: { fontFamily: fonts.display, fontSize: 11, lineHeight: 14, letterSpacing: 1, textTransform: 'uppercase' },
   button: { fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 24, textTransform: 'uppercase' },
   chip: { fontFamily: fonts.displayHeavy, fontSize: 15, lineHeight: 18, textTransform: 'uppercase' },

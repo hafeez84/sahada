@@ -1,6 +1,20 @@
 // All user-facing strings (Turkish). Components must not hard-code copy.
 export const tr = {
-  brand: { name: 'SAHADA', tagline: 'Maçını bul. Ekibini kur.' },
+  brand: { name: 'SAHADA', tagline: 'Maçını bul. Ekibini kur.', motto: 'Sahada tanışırsın' },
+  intro: {
+    skip: 'Geç', next: 'İleri', go: 'Hadi sahaya', dotA11y: (n: number) => `Tanıtım ${n}/4`, meet: 'Tanış!',
+    titles: [['Şehirde yeni misin?', 'Futbolla tanış.'], ['Bul. Katıl.', 'Oyna.'], ['Her maç', 'kartını geliştirir.'], ['Takımını bul,', 'turnuvalara katıl.']] as const,
+    bodies: [
+      "Sahada'da maçlara yabancılar katılır, maç sonunda arkadaş olarak ayrılır. Beğendiğin oyuncularla ekip kur, her hafta aynı kadroyla oyna.",
+      'Yerini ayırmak şimdilik ücretsiz. Saha ücreti her zamanki gibi sahada, kişi başı nakit ödenir. Kadro dolunca maç onaylanır, herkese haber gider.',
+      'Maç sonunda takım arkadaşların seni puanlar ve maçın oyuncusunu seçer. Zamanında gel, fair oyna: güvenilir oyuncular maçlara daha kolay girer.',
+      'Uyumlu oyuncularla ekip kur ya da bir ekibe katıl. Ekibinle şehir turnuvalarında sahaya çık, kupayı kaldır.',
+    ],
+    steps: [['Maçı bul', 'Yakınındaki maçları gör: saat, saha, kaç kişi eksik.'], ['Takımını seç', 'Koyu ya da açık formada boş yere dokun, kadroya gir.'], ['Sahada buluş', 'Kodu okut, maçını oyna, saha payını nakit ver.']] as const,
+    growth: [['Pas', '+4'], ['Fair play', '4,8'], ['Maçın oyuncusu', '×2']] as const,
+    you: 'Sen', yourCard: 'Kartın', mvpTimes: 'MVP ×2', vs: 'VS', soon: 'Turnuvalar yakında',
+    teams: ['Kayısı FC', 'Kuzey Spor', 'Vadi 34', 'Senin ekibin'] as const,
+  },
   common: {
     offline: 'İnternet bağlantısı yok', loadFailed: 'Yüklenemedi', loadFailedBody: 'Bağlantını kontrol edip tekrar dene.', retry: 'Tekrar dene',
     back: 'Geri', close: 'Kapat', save: 'Kaydet', loading: 'Yükleniyor', cancel: 'Vazgeç', continue: 'Devam', share: 'Paylaş', change: 'Değiştir',
@@ -12,7 +26,7 @@ export const tr = {
   auth: {
     welcomeTitleA: 'Şehirde tanıdığın yok mu?', welcomeTitleB: 'Sahada tanışırsın.',
     welcomePoints: ['Yakınındaki maça tek dokunuşla katıl', 'Eksik oyuncunu dakikalar içinde bul', 'Aynı ekiple her hafta oyna'],
-    continueWithPhone: 'Telefonla devam et', haveAccount: 'Hesabın var mı?', signIn: 'Giriş yap',
+    newPlayer: 'Yeni oyuncu', continueWithPhone: 'Telefonla devam et', haveAccount: 'Hesabın var mı?', signIn: 'Giriş yap',
     phoneTitle: 'Telefon numaran', phoneIntro: 'Hem kayıt hem giriş için. Numarana SMS ile 6 haneli bir kod göndereceğiz.',
     phoneLabel: 'Cep telefonu', countryCode: 'TR +90', countryCodeA11y: 'Ülke kodu: Türkiye +90', phonePlaceholder: '5XX XXX XX XX',
     oneAccount: 'Her numarayla tek hesap açılır. Numaran diğer oyunculara gösterilmez.',
@@ -28,7 +42,7 @@ export const tr = {
     otpSendFailed: 'Kod gönderilemedi. Bağlantını kontrol edip tekrar dene.',
     profileSaveFailed: 'Profilin kaydedilemedi. Tekrar dene.', photoUploadFailed: 'Fotoğraf yüklenemedi. Başka bir fotoğraf dene ya da fotoğrafsız devam et.',
     birthYear: 'Doğum yılı', birthYearPick: 'Seç', birthYearNote: 'Diğer oyuncular sadece yaşını görür. Sahada 16 yaş ve üstü içindir.',
-    profileTitle: 'Seni tanıyalım', addPhoto: 'Fotoğraf ekle', photoNote: 'Gerçek bir fotoğraf güven verir. Doğrulanmış rozeti için gerekli.',
+    profileTitle: 'Oyuncunu oluştur', addPhoto: 'Fotoğraf ekle', photoNote: 'Gerçek bir fotoğraf güven verir. Doğrulanmış rozeti için gerekli.',
     fullName: 'Ad soyad', fullNamePlaceholder: 'Adın ve soyadın', fullNameNote: 'Diğer oyuncular seni "Mert K." gibi görür.',
     city: 'Şehir', citySearch: 'Şehir ara', position: 'Mevki', positionsHint: 'Oynadığın tüm mevkileri seç; ilk seçtiğin kartında görünür.', positions: ['Kaleci', 'Defans', 'Orta saha', 'Forvet'],
     level: 'Seviye', levels: ['Yeni başladım', 'Orta', 'İddialıyım'],
