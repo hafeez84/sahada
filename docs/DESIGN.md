@@ -12,8 +12,10 @@ Sections below this block describe the previous look; where they disagree, `desi
 - **Type:** Barlow Condensed 800 Italic for titles and buttons (`hero`, `h1`, `h1Sm`, `button`),
   800 for numbers/chips (`condensed`, `chip`), 700 letter-spaced `kicker` above titles; Barlow body.
   Uppercase is done in JS (`upperTR`) so "i" becomes "İ".
-- **Colour:** gold `#F6DB8C` (light: `#7A5710` as text) = selection, kickers, icon buttons; coral
-  `accentFill` gradient = primary action; green = confirmed. Panels are translucent over the ground
+- **Colour:** main colour volt green `accentFill` #C6F23A → #9BD11A with dark ink (text: #C6F23A on
+  dark, #4C6400 on light) = primary action, hero tiles, open slots; gold `#F6DB8C` (light: `#7A5710` as
+  text) = selection, kickers, icon buttons; teal `success` (#3DD6E0 / #0F6E78) = confirmed, arrived;
+  red `danger` (#FF7A66 / #B3261E) = errors, destructive. Panels are translucent over the ground
   with a thin gold `line`.
 - **Grounds** (`Screen backdrop=`): `tactics` dot grid (default, most screens) · `lines` pitch
   markings (Kartım, Oyuncu profili, Maç sonu/MVP, intro) · `night` floodlights (Hoş geldin, splash,

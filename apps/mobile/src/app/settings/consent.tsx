@@ -18,7 +18,7 @@ export default function Consent() {
       <View style={{ paddingHorizontal: 14, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
         <Switch label={tr.consent.marketing} value={on} onValueChange={(v) => setConsent.mutate(v)} />
       </View>
-      {setConsent.isError ? <T v="smallBold" color={colors.accent}>{tr.consent.failed}</T> : null}
+      {setConsent.isError ? <T v="smallBold" color={colors.danger}>{tr.consent.failed}</T> : null}
       <T v="small">{tr.consent.serviceNote}</T>
       <Card onPress={() => router.push('/legal/consent')} accessibilityLabel={tr.consent.readText} style={{ paddingVertical: space.md }}>
         <T v="bodyBold" color={colors.accent}>{tr.consent.readText}</T>

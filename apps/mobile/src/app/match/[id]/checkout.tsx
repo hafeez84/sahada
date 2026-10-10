@@ -86,7 +86,7 @@ export default function Checkout() {
             <T v="bodyBold" style={{ fontSize: 14, textDecorationLine: 'underline' }} accessibilityRole="link" onPress={() => router.push('/legal/distance')}>{tr.checkout.legalC}</T>{tr.checkout.legalD}
           </T>
         </Checkbox>
-        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
       </Screen>
       <StickyBottomBar background={colors.bg}>
         <Button label={tr.checkout.confirmFree} disabled={!legal} loading={reserveSeat.isPending} onPress={confirm} />

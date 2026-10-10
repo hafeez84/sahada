@@ -69,7 +69,7 @@ export default function EditOwnedPitch() {
         ))}
         <Switch label={tr.explore.indoor} value={indoor} onValueChange={setIndoor} />
         <Field sectionLabel label={tr.owner.address} placeholder={tr.owner.addressPlaceholder} value={address} onChangeText={setAddress} />
-        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
       </Screen>
       <StickyBottomBar>
         <Button label={tr.common.save} disabled={!valid} loading={update.isPending} onPress={save} />

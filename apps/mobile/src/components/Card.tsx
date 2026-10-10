@@ -3,7 +3,7 @@ import { colors, space, themed } from '@/theme/tokens';
 import { AngledBox } from './Angled';
 import { T } from './T';
 
-/** Angled translucent panel with a gold hairline (FIFA look). highlight = coral edge, dashed = empty slot. */
+/** Angled translucent panel with a gold hairline (FIFA look). highlight = volt edge, dashed = empty slot. */
 export function Card({ children, style, onPress, accessibilityLabel, accessibilityState, dashed, highlight }: {
   children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string; accessibilityState?: { selected?: boolean }; dashed?: boolean; highlight?: boolean;
 }) {

@@ -73,7 +73,7 @@ export default function PhoneEntry() {
           <Icon name="shield" size={16} color={colors.success} />
           <T v="small" color={colors.success} style={{ flex: 1 }}>{tr.auth.oneAccount}</T>
         </View>
-        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
         <Spacer />
         <Checkbox checked={kvkk} onChange={setKvkk} accessibilityLabel={`${tr.auth.kvkkA} ${tr.auth.termsA}`}>
           <T v="body" style={{ fontSize: 14, lineHeight: 20 }}>

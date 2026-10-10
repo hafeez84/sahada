@@ -273,8 +273,8 @@ export default function CreateMatch() {
               </Card>
             ) : null}
             <InfoRow icon="check" color={colors.success}><T v="small">{tr.match.confirmsAt(threshold)}</T></InfoRow>
-            {!timeOk ? <T v="smallBold" color={colors.accent}>{tr.create.errors.starts_too_soon}</T> : null}
-            {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+            {!timeOk ? <T v="smallBold" color={colors.danger}>{tr.create.errors.starts_too_soon}</T> : null}
+            {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
           </>
         ) : null}
       </Screen>

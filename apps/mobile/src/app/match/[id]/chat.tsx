@@ -111,7 +111,7 @@ export default function MatchChat() {
           ListEmptyComponent={<T v="muted" style={{ textAlign: 'center', transform: [{ scaleY: -1 }] }}>{tr.chat.empty}</T>}
           keyboardShouldPersistTaps="handled"
         />
-        {error ? <T v="smallBold" color={colors.accent} style={{ paddingHorizontal: sizes.screenPad }}>{error}</T> : null}
+        {error ? <T v="smallBold" color={colors.danger} style={{ paddingHorizontal: sizes.screenPad }}>{error}</T> : null}
         <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
           <Pressable accessibilityRole="button" accessibilityLabel={tr.chat.addPhoto} accessibilityState={{ disabled: uploading, busy: uploading }}
             disabled={uploading} onPress={sendPhoto} style={styles.attach}>

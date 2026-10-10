@@ -1,7 +1,7 @@
 import { Appearance, type TextStyle } from 'react-native';
 
 // The ONLY place colors, fonts, sizes and radii are defined. See docs/DESIGN.md §1.
-// FIFA-style look (design/fifa, approved 2026-10-10): pitch-green grounds, angled panels, gold + coral.
+// FIFA-style look (design/fifa, approved 2026-10-10): pitch-green grounds, angled panels, gold + volt green (main colour, 2026-10-10).
 const dark = {
   bg: '#07120D', // night-pitch ground (lines / night backdrops)
   board: '#0B1A14', // tactics-board ground (the default backdrop)
@@ -15,16 +15,16 @@ const dark = {
   // Angled panels sit translucent over the backdrop; their edges are a thin gold line.
   panel: 'rgba(0,0,0,0.40)',
   nav: '#050A08', // tab bar (opaque: list text must not show through)
-  slotBg: 'rgba(255,87,51,0.08)', // open lobby slot
-  heroTrack: 'rgba(13,13,15,0.25)', // fill-bar track on coral tiles
+  slotBg: 'rgba(198,242,58,0.08)', // open lobby slot
+  heroTrack: 'rgba(13,13,15,0.25)', // fill-bar track on volt tiles
   navOn: '#F6DB8C',
   line: 'rgba(246,219,140,0.25)',
   lineSoft: 'rgba(255,255,255,0.10)',
   track: 'rgba(255,255,255,0.10)',
   gold: '#F6DB8C', // gold fills and gold text (≥ 10:1 on the ground)
   goldDeep: '#B98A2C',
-  accentFill: '#FF5733', // coral fills (buttons, badges) with onAccent text — same in both themes
-  accentFillDeep: '#E0401F',
+  accentFill: '#C6F23A', // volt fills (buttons, badges) with onAccent text — same in both themes
+  accentFillDeep: '#9BD11A',
   stripe: 'rgba(46,140,80,0.10)', // mown stripes under lines/night
   dot: 'rgba(244,243,240,0.10)', // tactics-board dots
   chalk: 'rgba(244,243,240,0.10)', // pitch-line markings
@@ -48,10 +48,11 @@ const dark = {
   text: '#F4F3F0',
   textMuted: '#A9A8AE',
   textFaint: '#1E2A23', // decorative text behind sheets only
-  accent: '#FF5733', // coral as text/icon on the dark ground (5.6:1)
+  accent: '#C6F23A', // volt as text/icon on the dark ground (14:1)
+  danger: '#FF7A66', // errors and destructive actions
   onAccent: '#0D0D0F',
-  success: '#3DDC97',
-  successBg: '#13201A',
+  success: '#3DD6E0', // confirmed / arrived: teal, so it never reads as the volt main colour
+  successBg: '#0E2226',
   overlay: 'rgba(0,0,0,0.55)',
   avatarA: '#2A2A31',
   avatarB: '#34343C',
@@ -67,7 +68,7 @@ const dark = {
   thumb: '#F4F3F0',
 };
 
-// Light: same roles; the coral is deepened (#BC3814) so text/buttons keep ≥ 4.5:1 on white and on the green backdrop.
+// Light: same roles; volt text is deepened (#4C6400) so text keeps ≥ 4.5:1 on the light ground; fills stay volt with dark ink.
 const light: typeof dark = {
   bg: '#F2EFE6',
   board: '#E9F0E6',
@@ -79,16 +80,16 @@ const light: typeof dark = {
   tabBarTint: 'rgba(255,255,255,0.6)',
   panel: '#FFFFFF',
   nav: '#FFFFFF',
-  slotBg: 'rgba(255,87,51,0.07)',
+  slotBg: 'rgba(76,100,0,0.08)',
   heroTrack: 'rgba(13,13,15,0.25)',
-  navOn: '#B8341A',
+  navOn: '#4C6400',
   line: 'rgba(138,100,22,0.30)',
   lineSoft: 'rgba(18,20,18,0.10)',
   track: 'rgba(18,20,18,0.10)',
   gold: '#7A5710', // gold as text on light grounds (6.3:1); gold fills use cardGoldA/B
   goldDeep: '#B98A2C',
-  accentFill: '#FF5733',
-  accentFillDeep: '#E0401F',
+  accentFill: '#C6F23A',
+  accentFillDeep: '#9BD11A',
   stripe: 'rgba(46,140,80,0.08)',
   dot: 'rgba(19,112,72,0.18)',
   chalk: 'rgba(19,112,72,0.22)',
@@ -112,10 +113,11 @@ const light: typeof dark = {
   text: '#121412',
   textMuted: '#5A5852',
   textFaint: '#E4E1DB',
-  accent: '#B8341A', // coral as text on light grounds (5.5:1)
-  onAccent: '#0D0D0F', // dark ink on coral and gold fills (same as dark mode)
-  success: '#137048',
-  successBg: '#E2F4EB',
+  accent: '#4C6400', // volt as text on light grounds (5.8:1)
+  danger: '#B3261E',
+  onAccent: '#0D0D0F', // dark ink on volt and gold fills (same as dark mode)
+  success: '#0F6E78',
+  successBg: '#E0F2F4',
   overlay: 'rgba(20,20,22,0.35)',
   avatarA: '#E6E3DD',
   avatarB: '#DAD6CF',

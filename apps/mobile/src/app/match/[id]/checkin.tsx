@@ -115,7 +115,7 @@ export default function CheckIn() {
           </View>
         )}
         <T v="small" style={{ textAlign: 'center' }}>{tr.checkin.scanHint}</T>
-        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
         {!iAmCheckedIn ? (
           <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>
             <Button small label={scanning ? tr.common.cancel : tr.checkin.scan} icon="qr" onPress={scanning ? () => setScanning(false) : startScan} style={{ flex: 1, paddingHorizontal: space.sm }} />

@@ -6,7 +6,7 @@ import { T } from './T';
 
 type Variant = 'primary' | 'gold' | 'secondary' | 'light' | 'outlineAccent' | 'ghost';
 
-// FIFA look: angled (parallelogram) buttons with italic condensed labels. Coral = the main action,
+// FIFA look: angled (parallelogram) buttons with italic condensed labels. Volt = the main action,
 // gold = the big "go" action (join, publish), secondary = translucent panel with a gold hairline.
 const V: Record<Variant, { gradient?: [string, string]; fill?: string; fg: string; stroke?: string }> = themed(() => ({
   primary: { gradient: [colors.accentFill, colors.accentFillDeep], fg: colors.onAccent },
