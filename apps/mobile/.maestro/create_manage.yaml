@@ -35,7 +35,7 @@ appId: app.sahada.mobile
 - assertVisible: "Son katılım: Maçtan 6 saat önce"
 - tapOn: "Devam"
 - assertVisible: "Maç özeti"
-- tapOn: "Örn. 10 dk önce gelin, top sahada. Siyah ve beyaz forma getirin."
+- tapOn: "Oyunculara not \\(isteğe bağlı\\)"
 - inputText: "Topu getirin"
 - hideKeyboard
 - scrollUntilVisible:
