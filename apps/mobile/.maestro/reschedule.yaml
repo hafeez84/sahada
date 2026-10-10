@@ -34,7 +34,10 @@ appId: app.sahada.mobile
           visible: "Maç saati değişti, oyunculara bildirim gitti."
           timeout: 15000
       - tapOn: "OK"
-      - assertVisible: ".*Yarın 22:00.*"
+      # The screen is still scrolled down to the roster; the new time is in the header row.
+      - scrollUntilVisible:
+          element: ".*Yarın 22:00.*"
+          direction: UP
 - runFlow:
     when:
       true: ${STEP == 'player'}
