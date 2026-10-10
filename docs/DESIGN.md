@@ -3,8 +3,8 @@
 **Current direction (approved 2026-10-10): FIFA Ultimate Team style.** Canvas with every screen
 (dark + light), splash, intro and motion studies: https://claude.ai/artifact/8hn8NJJfAuN67SHtd6nKry.
 Sources with exact values: `design/fifa/<Screen>.dc.html` (dark) and `<Screen>Light.dc.html`.
-Sections below this block describe the previous look; where they disagree, `design/fifa` and
-`src/theme/tokens.ts` win.
+Where this file and those disagree, `design/fifa` and `src/theme/tokens.ts` win. The old look
+(`design/screens`, `design/html`) is an archive.
 
 - **Shapes:** no rounded cards. `AngledBox` (`src/components/Angled.tsx`) draws the cut as an SVG
   polygon: `panel` (cards, tiles), `button` (buttons, chips, inputs, step bars), `icon` (icon buttons),
