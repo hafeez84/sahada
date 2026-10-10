@@ -123,9 +123,9 @@ export default function RateMatch() {
                 onPress={() => setNoShow((s) => ({ ...s, [pid]: !s[pid] }))}
                 hitSlop={6}
               >
-                <AngledBox cut="button" stroke={absent ? colors.accent : colors.success} style={{ height: 32, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <AngledBox cut="button" stroke={absent ? colors.danger : colors.success} style={{ height: 32, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   {!absent ? <Icon name="check" size={13} color={colors.success} strokeWidth={2.5} /> : null}
-                  <T v="chip" color={absent ? colors.accent : colors.success} style={{ fontSize: 13 }}>{absent ? tr.rate.noShow : tr.rate.came}</T>
+                  <T v="chip" color={absent ? colors.danger : colors.success} style={{ fontSize: 13 }}>{absent ? tr.rate.noShow : tr.rate.came}</T>
                 </AngledBox>
               </Pressable>
             </View>
@@ -160,7 +160,7 @@ export default function RateMatch() {
             <T v="condensed" style={{ fontSize: 20 }}>{tr.rate.mvpTitle}</T>
           </View>
           <T v="small">{tr.rate.mvpNote}</T>
-          {/* Pick the MVP from the cards of the players who came; the chosen card gets a coral edge. */}
+          {/* Pick the MVP from the cards of the players who came; the chosen card gets a volt edge. */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {mates.filter((p) => p.status === 'checked_in' && !noShow[p.person.id]).map((p) => {
               const who = publicName(p.person.firstName, p.person.lastName);
@@ -191,7 +191,7 @@ export default function RateMatch() {
         <Button variant="secondary" small icon="users" label={tr.rate.saveCrew} loading={createCrew.isPending} onPress={saveCrew} />
       </Screen>
       <StickyBottomBar>
-        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
         <Button variant="gold" label={tr.rate.submit} loading={submitRatings.isPending || ratePitch.isPending} onPress={submit} />
       </StickyBottomBar>
     </View>

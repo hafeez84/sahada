@@ -58,7 +58,7 @@ export default function Admin() {
         {[tr.admin.claims(claims.length), tr.admin.pitches(pitches.length), tr.admin.reports(reports.length + userReports.length), tr.admin.accounts(accounts.length), tr.admin.coverage, tr.admin.metrics]
           .map((label, i) => <Chip key={label} label={label} selected={tab === i} onPress={() => setTab(i)} />)}
       </ChipRow>
-      {act.isError ? <T v="smallBold" color={colors.accent}>{tr.admin.failed}</T> : null}
+      {act.isError ? <T v="smallBold" color={colors.danger}>{tr.admin.failed}</T> : null}
 
       {tab === 0 ? (claims.length === 0 ? <T v="muted">{tr.admin.empty}</T> : claims.map((c) => (
         <Card key={`${c.pitchId}-${c.userId}`} style={{ gap: 6 }}>

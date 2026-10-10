@@ -28,7 +28,7 @@ export default function Explore() {
   const filters = useExploreFilters();
   const { data: all = [], isError, isPending, refetch } = useMatches(loc, { ...filters, ...quickFilter(chip) });
   const matches = all.filter((m) => foldTR(`${m.pitch.name} ${m.pitch.district} ${formatDayTime(m.startsAt)}`).includes(foldTR(q)));
-  // The open match closest to confirming (with someone already in) gets the coral hero tile.
+  // The open match closest to confirming (with someone already in) gets the volt hero tile.
   const need = (m: (typeof matches)[number]) => m.minPlayers - confirmedCount(m);
   const hero = matches.filter((m) => m.status === 'open' && confirmedCount(m) > 0).sort((a, b) => need(a) - need(b))[0];
   const rest = matches.filter((m) => m !== hero);

@@ -187,7 +187,7 @@ export default function ProfileSetup() {
           <ChipRow wrap>{tr.auth.genders.map((g, i) => <Chip key={g} label={g} selected={i === gender} onPress={() => setGender(i)} />)}</ChipRow>
           <T v="small">{tr.auth.genderNote}</T>
         </Stack>
-        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
       </Screen>
       <StickyBottomBar>
         <Button label={editing ? tr.common.save : tr.common.continue} disabled={!valid} loading={busy} onPress={save} />

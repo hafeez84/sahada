@@ -131,7 +131,7 @@ export default function AddPitch() {
         )}
         <Switch label={tr.explore.indoor} value={indoor} onValueChange={setIndoor} />
         <T v="small">{tr.create.notListed}</T>
-        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
       </Screen>
       <StickyBottomBar>
         <Button label={tr.create.addSubmit} disabled={!valid} loading={addPitch.isPending || claim.isPending} onPress={submit} />

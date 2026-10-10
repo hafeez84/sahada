@@ -76,7 +76,7 @@ export function PlayerCard({ card, name, initials, photoUri, width = 300 }: {
 
 /**
  * Small FUT card for lobby slots and vote grids (design/fifa Lobby, MotionJoin): overall over initials.
- * With no `overall` it is an open slot — dashed coral outline, "+" and the label (e.g. KATIL).
+ * With no `overall` it is an open slot — dashed volt outline, "+" and the label (e.g. KATIL).
  */
 export function MiniCard({ overall, label, a11y, onPress, width = 76 }: { overall?: number; label: string; a11y: string; onPress?: () => void; width?: number }) {
   const open = overall == null;

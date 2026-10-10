@@ -82,7 +82,7 @@ export default function BookingWindow() {
         </View>
       ) : null}
       {suggestPhone.isSuccess ? <T v="smallBold" color={colors.success}>{tr.booking.phoneSaved}</T> : null}
-      {suggestPhone.isError ? <T v="smallBold" color={colors.accent}>{tr.booking.phoneFailed}</T> : null}
+      {suggestPhone.isError ? <T v="smallBold" color={colors.danger}>{tr.booking.phoneFailed}</T> : null}
       <View style={{ gap: 10 }}>
         {tr.booking.steps(`${formatDayTime(m.startsAt).split(' ')[0]} ${formatTime(m.startsAt)}`).map((s, i) => (
           <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -94,7 +94,7 @@ export default function BookingWindow() {
         ))}
       </View>
       <Field label={tr.booking.nameLabel} value={name} onChangeText={setName} placeholder={tr.booking.namePlaceholder} />
-      {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+      {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
       <Button variant="gold" label={tr.booking.done} loading={confirmBooking.isPending} disabled={!name.trim()} onPress={confirm} />
       <T v="bodySemi" style={{ fontSize: 14, textAlign: 'center', textDecorationLine: 'underline' }} accessibilityRole="button" onPress={() => router.push(`/match/${m.id}/manage?changeTime=1`)}>{tr.booking.newTime}</T>
       {m.seatPriceKurus ? <T v="small" style={{ textAlign: 'center', fontSize: 12, marginBottom: space.lg }}>{tr.booking.cashNote(m.capacity, formatTRY(m.seatPriceKurus))}</T> : null}

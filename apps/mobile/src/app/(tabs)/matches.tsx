@@ -29,7 +29,7 @@ export default function MyMatches() {
   const short = (n: string) => n.replace(' Halı Saha', '');
   const now = Date.now();
 
-  // The next confirmed match within a day gets the coral match-day band with check-in.
+  // The next confirmed match within a day gets the volt match-day band with check-in.
   const today = upcoming ? myMatches.find((m) => m.status === 'confirmed' && m.startsAt.getTime() - now < DAY) : undefined;
   const toRate = upcoming ? past.find((m) => m.status === 'played' && now - m.endsAt.getTime() < DAY) : undefined;
 

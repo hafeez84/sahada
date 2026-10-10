@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   heroCta: { height: 46, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
 });
 
-/** Coral hero tile for the match closest to confirming (design/fifa Explore: "dolmak üzere"). */
+/** Volt hero tile for the match closest to confirming (design/fifa Explore: "dolmak üzere"). */
 export function MatchHero({ match, onPress }: { match: Match; onPress: () => void }) {
   const count = confirmedCount(match);
   const need = Math.max(0, match.minPlayers - count);

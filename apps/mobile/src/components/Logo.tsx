@@ -4,7 +4,7 @@ import { colors, fonts, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { T } from './T';
 
-/** Map pin containing a pitch centre circle. variant: 'accent' (default), 'dark' (on coral), 'light' (on light). */
+/** Map pin containing a pitch centre circle. variant: 'accent' (default), 'dark' (on volt), 'light' (on light). */
 export function LogoMark({ size = 64, variant = 'accent' }: { size?: number; variant?: 'accent' | 'dark' | 'light' }) {
   const pin = variant === 'accent' ? colors.accent : colors.onAccent;
   const line = variant === 'accent' ? colors.onAccent : variant === 'dark' ? colors.accent : colors.text;

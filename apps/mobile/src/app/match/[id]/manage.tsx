@@ -200,7 +200,7 @@ function ChangeTimeSheet({ matchId, startsAt, joinDeadline, booking, onClose }: 
           <ChipRow wrap>{HOURS.filter((h) => ok(day, h)).map((h) => <Chip key={h} label={timeRange(h)} selected={h === hour} onPress={() => setHour(h)} />)}</ChipRow>
         </>
       ) : null}
-      {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+      {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
       </ScrollView>
       <View style={{ paddingBottom: insets.bottom + space.md }}>
       <Button label={at ? tr.manage.changeTimeSave(formatDayTime(at)) : tr.manage.changeTimeTitle} disabled={!at} loading={reschedule.isPending} onPress={save} />

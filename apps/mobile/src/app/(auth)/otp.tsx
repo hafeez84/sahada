@@ -88,7 +88,7 @@ export default function OtpVerify() {
             <T v="bodyBold" color={colors.accent} onPress={resend} accessibilityRole="button" accessibilityState={{ busy: resending }}>{tr.auth.resend}</T>
           )}
         </InfoRow>
-        {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
         <View style={{ marginTop: space.sm }}>
           <InfoRow icon="info"><T v="small">{tr.auth.lockoutNote}</T></InfoRow>
         </View>

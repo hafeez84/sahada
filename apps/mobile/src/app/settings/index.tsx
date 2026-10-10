@@ -16,7 +16,7 @@ function Row({ icon, label, value, valueColor, href, onPress, danger, last }: { 
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={value ? `${label}: ${value}` : label} onPress={() => (onPress ? onPress() : href && router.push(href))} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 50, paddingHorizontal: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.divider }}>
       <Icon name={icon} size={19} color={colors.textMuted} />
-      <T v="bodySemi" color={danger ? colors.accent : colors.text} style={{ flex: 1 }}>{label}</T>
+      <T v="bodySemi" color={danger ? colors.danger : colors.text} style={{ flex: 1 }}>{label}</T>
       {value ? <T v="small" color={valueColor ?? colors.textMuted} style={{ fontSize: 14 }}>{value}</T> : null}
       <Icon name="chevron" size={16} color={colors.textMuted} />
     </Pressable>

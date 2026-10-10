@@ -45,7 +45,7 @@ export default function CancelSeat() {
         <T v="label">{tr.cancel.why}</T>
         <ChipRow wrap>{tr.cancel.reasons.map((r, i) => <Chip key={r} label={r} selected={reason === i} onPress={() => setReason(i)} />)}</ChipRow>
       </Stack>
-      {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
+      {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
       <StickyBottomBar background={colors.sheet}>
         <Button variant="light" label={tr.cancel.keep} onPress={() => router.back()} />
         <Button variant="outlineAccent" label={tr.cancel.confirm} loading={cancelSeat.isPending} onPress={confirm} />
