@@ -3,7 +3,7 @@
 appId: app.sahada.mobile
 ---
 - stopApp
-- openLink: app.sahada.mobile://match/66666666-6666-4666-8666-000000000001
+- openLink: sahada://match/66666666-6666-4666-8666-000000000001
 - extendedWaitUntil:
     visible: "Koyu forma"
     timeout: 60000
