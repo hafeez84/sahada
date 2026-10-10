@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AngledBox, Avatar, Button, Card, FavoriteButton, Icon, IconButton, InfoRow, ProgressBar, Screen, StatusChip, StickyBottomBar, T, TeamRoster, Loading } from '@/components';
+import {
+  AngledBox, Avatar, Button, Card, ConfirmedStamp, FavoriteButton, FlipReveal, FutMini, GoldWipe, Icon, IconButton, InfoRow, JoinToast, ProgressBar, Rays, Screen,
+  StatusChip, StickyBottomBar, T, TeamRoster, Loading, useBecameTrue,
+} from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayLabel, formatDayTime, formatDuration, formatKm, formatTime, formatTRY, initials, publicName } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
-import { useFavoritePitches, useMatch, useMatchCards, useSetTeam, useToggleFavoritePitch } from '@/lib/queries';
+import { useFavoritePitches, useMatch, useMatchCards, useMatchMvp, useSetTeam, useToggleFavoritePitch } from '@/lib/queries';
+import { useOnce } from '@/lib/seen';
 import { useAuthState } from '@/lib/auth';
 
 export default function MatchDetail() {
@@ -19,13 +23,22 @@ export default function MatchDetail() {
   const { data: favs = [] } = useFavoritePitches(loc);
   const toggleFav = useToggleFavoritePitch();
   const setTeam = useSetTeam();
-  const { data: cards } = useMatchCards(id);
+  const { data: cards } = useMatchCards(id, m?.participants.length);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
+  const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
+  // Moments (design/fifa Motion*): a seat appearing while you watch, the first look at a confirmed
+  // match, the MVP reveal once voting has closed.
+  const mine = m ? m.participants.some((p) => p.person.id === myId) || m.organizer.id === myId : undefined;
+  const [joined, clearJoined] = useBecameTrue(m ? m.participants.some((p) => p.person.id === myId) : undefined);
+  const [stamp, markStamp] = useOnce(`seen_confirmed_${id}`, m?.status === 'confirmed' && !!mine);
+  const { data: mvp } = useMatchMvp(id, m?.status === 'played');
+  const [mvpNew, markMvp] = useOnce(`seen_mvp_${id}`, !!mvp);
+  // The reveal plays once per device; mark it after the flip has finished.
+  useEffect(() => { if (!mvpNew) return; const t = setTimeout(markMvp, 1500); return () => clearTimeout(t); }, [mvpNew]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!m) return <Loading error={isError} onRetry={refetch} />;
 
-  const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const count = confirmedCount(m);
   const need = Math.max(0, m.minPlayers - count);
   const iAmIn = m.participants.some((p) => p.person.id === myId);
@@ -94,6 +107,24 @@ export default function MatchDetail() {
             ))}
           </View>
         </View>
+        {mvp && mvp.winners.length ? (
+          <View style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.md }}>
+            <T v="h1Sm" color={colors.gold}>{tr.match.mvpTitle}</T>
+            <View style={{ width: 260, height: 260, alignItems: 'center', justifyContent: 'center' }}>
+              <Rays size={260} />
+              <View style={{ flexDirection: 'row', gap: space.sm }}>
+                {mvp.winners.map((w) => (
+                  <FlipReveal key={w.id} width={mvp.winners.length > 1 ? 110 : 150} instant={!mvpNew}
+                    back={<AngledBox cut="card" gradient={[colors.cardGoldB, colors.goldFillB]} style={{ height: (mvp.winners.length > 1 ? 110 : 150) * 1.32, alignItems: 'center', justifyContent: 'center' }}>
+                      <T v="hero" color={colors.cardInk} accessibilityLabel={tr.match.mvpHidden}>?</T>
+                    </AngledBox>}
+                    face={<FutMini scale={mvp.winners.length > 1 ? 1.3 : 1.8} overall={cards?.[w.id]} initials={initials(w.firstName, w.lastName)} name={publicName(w.firstName, w.lastName)} />} />
+                ))}
+              </View>
+            </View>
+            <T v="kicker" color={colors.gold}>{tr.match.mvpVotes(mvp.votes, mvp.voters)}</T>
+          </View>
+        ) : null}
         <View style={{ gap: space.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <T v="kicker">{tr.match.pitchInfo}</T>
@@ -158,6 +189,9 @@ export default function MatchDetail() {
             onPress={() => router.push(`/match/${m.id}/checkout`)} />
         )}
       </StickyBottomBar>
+      {joined ? <JoinToast label={tr.match.joinedToast} onDone={clearJoined} /> : null}
+      {stamp && !joined ? <ConfirmedStamp title={tr.match.confirmedStamp} sub={tr.match.confirmedSub} onDone={markStamp} /> : null}
+      <GoldWipe />
     </View>
   );
 }

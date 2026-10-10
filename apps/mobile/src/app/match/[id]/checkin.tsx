@@ -3,7 +3,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AngledBox, Button, Card, Header, Screen, T, Loading } from '@/components';
+import { AngledBox, Button, Card, CheckBurst, Header, Screen, T, Loading, useBecameTrue } from '@/components';
 import { colors, fonts, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatCountdown, formatDayTime, formatTRY } from '@/lib/format';
@@ -28,10 +28,12 @@ export default function CheckIn() {
   const [camPerm, requestCamPerm] = useCameraPermissions();
   // onBarcodeScanned fires per frame; only the first read of a scan session counts.
   const scanned = useRef(false);
+  const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
+  // Animate the tick only for a check-in that lands while this screen is open.
+  const [justIn] = useBecameTrue(m ? m.participants.find((p) => p.person.id === myId)?.status === 'checked_in' : undefined);
 
   if (!m) return <Loading error={isError} onRetry={refetch} />;
 
-  const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const me = m.participants.find((p) => p.person.id === myId);
   const iAmCheckedIn = me?.status === 'checked_in';
   const arrived = m.participants.filter((p) => p.status === 'checked_in').length;
@@ -95,8 +97,9 @@ export default function CheckIn() {
       <Card style={{ alignItems: 'center', padding: 18, gap: 14 }}>
         <T v="condensed" style={{ fontSize: 20 }}>{tr.checkin.arrived}</T>
         {iAmCheckedIn ? (
-          <View style={styles.viewfinder} accessibilityLabel={tr.checkin.checkedIn}>
-            <T v="small">{tr.checkin.checkedIn}</T>
+          <View style={{ alignItems: 'center' }} accessible accessibilityLabel={tr.checkin.checkedIn}>
+            <CheckBurst instant={!justIn} />
+            <T v="condensed" color={colors.success} style={{ fontSize: 22 }}>{tr.checkin.checkedIn}</T>
           </View>
         ) : (
           <View style={styles.viewfinder} accessibilityLabel={tr.checkin.camera}>

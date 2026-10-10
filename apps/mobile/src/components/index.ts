@@ -22,3 +22,4 @@ export * from './GoalLoader';
 export * from './PlayerCard';
 export * from './TeamRoster';
 export * from './Angled';
+export * from './Motion';
