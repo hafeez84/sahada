@@ -136,7 +136,7 @@ export const tr = {
     pitches: 'Favori sahalar', addPitch: 'Favori saha ekle',
     pitchesNote: 'Favori sahanda yeni maç açılınca bildirim alırsın (saatte en fazla bir).',
     pitchesEmpty: 'Henüz favori sahan yok.',
-    matchesAt: 'Favori sahalarındaki maçlar',
+    matchesAt: 'Favori sahalarındaki maçlar', next: (t: string) => `Sıradaki: ${t}`, noNext: 'Açık maç yok', createWithShort: 'Bu ekiple maç kur',
     crews: 'Ekiplerin', crewsNote: 'Kalbe dokun: ekibin kurucusu yeni maç açınca bildirim alırsın.',
     fav: (name: string) => `${name} favorilerde`, notFav: (name: string) => `${name} favorilere ekle`,
   },
