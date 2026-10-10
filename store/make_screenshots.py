@@ -11,10 +11,11 @@ from PIL import Image, ImageDraw, ImageFont
 
 STORE = Path(__file__).resolve().parent
 APP = STORE.parent / 'apps' / 'mobile'
-FONT = APP / 'node_modules/@expo-google-fonts/barlow-condensed/700Bold/BarlowCondensed_700Bold.ttf'
+FONT = APP / 'node_modules/@expo-google-fonts/barlow-condensed/800ExtraBold_Italic/BarlowCondensed_800ExtraBold_Italic.ttf'
 FONT_BODY = APP / 'node_modules/@expo-google-fonts/barlow/600SemiBold/Barlow_600SemiBold.ttf'
-BG, TEXT, MUTED, ACCENT, BORDER = '#0D0D0F', '#F4F3F0', '#A3A2A8', '#FF5733', '#2A2A31'
-STRIPE = (16, 24, 19)  # fieldStripe (rgba(46,140,80,0.07)) flattened on bg
+# FIFA look (design/fifa): pitch ground, gold hairline frame, coral accent.
+BG, TEXT, MUTED, ACCENT, GOLD, BORDER = '#07120D', '#F4F3F0', '#A9A8AE', '#FF5733', '#F6DB8C', '#6B6440'
+STRIPE = (11, 30, 20)  # stripe token rgba(46,140,80,0.10) flattened on bg
 
 # (raw file, white line, accent line) — order = store order; captions mirror listing-tr.md.
 SHOTS = [
@@ -82,7 +83,7 @@ def feature_graphic() -> Image.Image:
     title = ImageFont.truetype(str(FONT), 120)
     body = ImageFont.truetype(str(FONT_BODY), 38)
     d.text((310, 120), 'SAHADA', font=title, fill=TEXT)
-    d.text((310, 260), 'Halı saha maçını bul,', font=body, fill=MUTED)
+    d.text((310, 260), 'Halı saha maçını bul,', font=body, fill=GOLD)
     d.text((310, 308), 'takımını seç, sahada tanış.', font=body, fill=ACCENT)
     return img
 
