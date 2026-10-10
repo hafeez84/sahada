@@ -6,6 +6,7 @@ import { tr } from '@/i18n/tr';
 import { MALATYA_CENTER, type LatLng } from '@/lib/location';
 import type { Pitch } from '@/lib/types';
 import { formatKm } from '@/lib/format';
+import { mapsAvailable } from '@/lib/maps';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { T } from './T';
@@ -34,35 +35,39 @@ export function PitchMap({ pitches, loc, onPick }: { pitches: Pitch[]; loc: LatL
 
   return (
     <View style={{ flex: 1, gap: space.sm }}>
+      {mapsAvailable ? (
       <View style={styles.wrap}>
-        <MapView
-          ref={map}
-          key={`${loc.lat},${loc.lng}`}
-          style={StyleSheet.absoluteFill}
-          initialRegion={{ latitude: loc.lat, longitude: loc.lng, latitudeDelta: 0.06, longitudeDelta: 0.06 }}
-          userInterfaceStyle={currentScheme()}
-          onMapReady={frame}
-          showsPointsOfInterests={false}
-        >
-          {me && pin ? <Polyline coordinates={[me, pin]} strokeColor={colors.accent} strokeWidth={2} lineDashPattern={[6, 6]} /> : null}
-          {/* Our own "me" marker: it sits exactly where distances are measured from, unlike the OS dot. */}
-          {me ? (
-            <Marker coordinate={me} anchor={{ x: 0.5, y: 0.5 }} zIndex={2} tracksViewChanges={false}>
-              <View accessible accessibilityLabel={tr.create.youAreHere} style={styles.me} />
-            </Marker>
-          ) : null}
-          {pitches.map((p) => {
-            const on = p.id === sel?.id;
-            return (
-              <Marker key={p.id} coordinate={{ latitude: p.lat, longitude: p.lng }} onPress={() => setSelected(p.id)} accessibilityLabel={p.name} zIndex={on ? 1 : 0}>
-                <View accessible accessibilityRole="button" accessibilityLabel={p.name} accessibilityState={{ selected: on }} style={[styles.pin, on && styles.pinOn]}>
-                  <Icon name="pin" size={on ? 20 : 16} color={on ? colors.onAccent : colors.accent} />
-                </View>
+          <MapView
+            ref={map}
+            key={`${loc.lat},${loc.lng}`}
+            style={StyleSheet.absoluteFill}
+            initialRegion={{ latitude: loc.lat, longitude: loc.lng, latitudeDelta: 0.06, longitudeDelta: 0.06 }}
+            userInterfaceStyle={currentScheme()}
+            onMapReady={frame}
+            showsPointsOfInterests={false}
+          >
+            {me && pin ? <Polyline coordinates={[me, pin]} strokeColor={colors.accent} strokeWidth={2} lineDashPattern={[6, 6]} /> : null}
+            {/* Our own "me" marker: it sits exactly where distances are measured from, unlike the OS dot. */}
+            {me ? (
+              <Marker coordinate={me} anchor={{ x: 0.5, y: 0.5 }} zIndex={2} tracksViewChanges={false}>
+                <View accessible accessibilityLabel={tr.create.youAreHere} style={styles.me} />
               </Marker>
-            );
-          })}
-        </MapView>
-      </View>
+            ) : null}
+            {pitches.map((p) => {
+              const on = p.id === sel?.id;
+              return (
+                <Marker key={p.id} coordinate={{ latitude: p.lat, longitude: p.lng }} onPress={() => setSelected(p.id)} accessibilityLabel={p.name} zIndex={on ? 1 : 0}>
+                  <View accessible accessibilityRole="button" accessibilityLabel={p.name} accessibilityState={{ selected: on }} style={[styles.pin, on && styles.pinOn]}>
+                    <Icon name="pin" size={on ? 20 : 16} color={on ? colors.onAccent : colors.accent} />
+                  </View>
+                </Marker>
+              );
+            })}
+          </MapView>
+        </View>
+      ) : (
+        <View style={[styles.wrap, styles.noMap]}><T v="small">{tr.explore.mapWebOnly}</T></View>
+      )}
       {sel ? (
         <View style={styles.card}>
           <View style={{ flex: 1, gap: 2 }}>
@@ -80,6 +85,7 @@ export function PitchMap({ pitches, loc, onPick }: { pitches: Pitch[]; loc: LatL
 }
 
 const styles = themed(() => StyleSheet.create({
+  noMap: { flex: 0, minHeight: 0, height: 96, alignItems: 'center', justifyContent: 'center' },
   wrap: { flex: 1, minHeight: 320, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, backgroundColor: colors.mapBg },
   pin: { width: 32, height: 32, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   pinOn: { width: 40, height: 40, backgroundColor: colors.accent, borderWidth: 3, borderColor: colors.text },

@@ -12,9 +12,15 @@ import { useMyLocation } from '@/lib/location';
 import { useMatches } from '@/lib/queries';
 import type { Match } from '@/lib/types';
 import { foldTR } from '@/lib/cities';
+import { mapsAvailable } from '@/lib/maps';
+import MapFallback from './map.web';
 
 
 export default function MapScreen() {
+  return mapsAvailable ? <NativeMapScreen /> : <MapFallback />;
+}
+
+function NativeMapScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const loc = useMyLocation();
