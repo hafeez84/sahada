@@ -61,7 +61,7 @@ export default function Filters() {
   };
 
   return (
-    <Sheet onClose={() => router.back()} label={tr.common.close} top={100} backdropText={tr.explore.title}>
+    <Sheet onClose={() => router.back()} label={tr.common.close} top={100}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <T v="titleLg">{tr.filters.title}</T>
         <IconButton icon="x" label={tr.common.close} onPress={() => router.back()} />

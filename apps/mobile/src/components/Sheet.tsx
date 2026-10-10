@@ -1,18 +1,16 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, space, themed } from '@/theme/tokens';
-import { T } from './T';
 
 /** Bottom sheet used by modal routes (presentation: 'transparentModal'). */
-export function Sheet({ children, onClose, top = 140, label, backdropText }: {
-  children: React.ReactNode; onClose: () => void; top?: number; label: string; backdropText?: string;
+export function Sheet({ children, onClose, top = 140 }: {
+  children: React.ReactNode; onClose: () => void; top?: number; label?: string;
 }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}>
-        {backdropText ? <T v="h1" color={colors.textFaint} style={{ paddingTop: insets.top + 40, paddingHorizontal: space.xl }}>{backdropText}</T> : null}
-      </Pressable>
+      {/* Tapping outside closes; screen readers use the sheet's own close button, so "Kapat" names one control. */}
+      <Pressable accessible={false} importantForAccessibility="no" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} />
       <View accessibilityViewIsModal style={[styles.sheet, { top: top + insets.top }]}>
         <View style={styles.handle} />
         {children}
