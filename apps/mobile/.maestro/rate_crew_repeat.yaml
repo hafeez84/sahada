@@ -28,8 +28,8 @@ appId: app.sahada.mobile
 - scrollUntilVisible:
     element: "Bu grubu ekip olarak kaydet"
     direction: DOWN
-    # Centre it so it is not under the sticky "Puanları gönder" bar.
-    centerElement: true
+    # Last item on the screen, so it can't be centred; the screen's bottom padding keeps it clear
+    # of the sticky "Puanları gönder" bar.
 - tapOn: "Bu grubu ekip olarak kaydet"
 - extendedWaitUntil:
     visible: "Yeşil Vadi Ekibi"
