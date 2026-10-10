@@ -201,7 +201,8 @@ export const type = themed(() => ({
 
 export type TypeVariant = keyof typeof type;
 
-export const radii = { xs: 9, sm: 10, md: 12, lg: 14, card: 16, xl: 20, sheet: 24, pill: 999 } as const;
+// FIFA look: sharp corners everywhere (shapes come from AngledBox); only pills and avatars stay round.
+export const radii = { xs: 2, sm: 2, md: 2, lg: 2, card: 2, xl: 2, sheet: 0, pill: 999 } as const;
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
 export const sizes = {
   touch: 44,

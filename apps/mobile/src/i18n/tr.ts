@@ -167,7 +167,7 @@ export const tr = {
     memberCount: (n: number) => `${n} kişi`,
   },
   checkin: {
-    title: 'Maç günü', confirmed: 'Onaylandı', arrived: 'Sahaya geldin mi?', camera: 'Kamera önizlemesi',
+    title: 'Maç günü', toKickoff: 'Başlama düdüğüne', confirmed: 'Onaylandı', arrivedOf: (a: number, b: number) => `${a}/${b} geldi`, arrived: 'Sahaya geldin mi?', camera: 'Kamera önizlemesi',
     scanHint: 'Organizatörün telefonundaki kodu okut. Kod birkaç dakikada bir değişir.', scan: 'Kodu okut', gps: 'Konumla gir',
     arrivedCount: 'Gelenler', rate: 'Maç bitti mi? Takımını puanla', cashLine: (p: string) => `Açık saha · Saha payı nakit: ${p}`,
     checkedIn: 'Giriş yapıldı', locating: 'Konum alınıyor…',

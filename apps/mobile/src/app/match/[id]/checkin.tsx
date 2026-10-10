@@ -1,12 +1,12 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Header, ProgressBar, Screen, StatusChip, T, Loading } from '@/components';
-import { colors, fonts, radii, space, themed } from '@/theme/tokens';
+import { AngledBox, Button, Card, Header, Screen, T, Loading } from '@/components';
+import { colors, fonts, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { formatDayTime, formatTRY } from '@/lib/format';
+import { formatCountdown, formatDayTime, formatTRY } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
 import { useCheckin, useMatch } from '@/lib/queries';
 import { useAuthState } from '@/lib/auth';
@@ -23,6 +23,8 @@ export default function CheckIn() {
   const [scanning, setScanning] = useState(false);
   const [manual, setManual] = useState(false);
   const [typed, setTyped] = useState('');
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const [camPerm, requestCamPerm] = useCameraPermissions();
   // onBarcodeScanned fires per frame; only the first read of a scan session counts.
   const scanned = useRef(false);
@@ -72,15 +74,26 @@ export default function CheckIn() {
   };
 
   return (
-    <Screen>
+    <Screen backdrop="night">
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.checkin.title} bigTitle />
-      <View style={{ gap: 6 }}>
-        <StatusChip label={tr.checkin.confirmed} />
-        <T v="titleLg" style={{ fontSize: 20 }}>{m.pitch.name.replace(' Halı Saha', '')} · {formatDayTime(m.startsAt)}</T>
-        <T v="small" style={{ fontSize: 14 }}>{m.seatPriceKurus ? tr.checkin.cashLine(formatTRY(m.seatPriceKurus)) : tr.match.freePitch}</T>
+      {/* Countdown to kick-off, big and gold, as on a stadium board. */}
+      <View style={{ alignItems: 'center', gap: 2 }}>
+        <T v="kicker" style={{ letterSpacing: 3 }} numberOfLines={1}>
+          {[m.pitch.name.replace(' Halı Saha', ''), m.format.toUpperCase(), me?.team ? tr.match.teams[me.team - 1] : null].filter(Boolean).join(' · ')}
+        </T>
+        {/* Count down on match day; further out the board just shows when it starts. */}
+        {m.startsAt.getTime() > now ? (
+          <>
+            <T v="hero" color={colors.gold} style={{ fontSize: 72, lineHeight: 74 }} numberOfLines={1} adjustsFontSizeToFit>
+              {m.startsAt.getTime() - now < 864e5 ? formatCountdown(m.startsAt.getTime() - now) : formatDayTime(m.startsAt)}
+            </T>
+            <T v="kicker" color={colors.text} style={{ fontSize: 14 }}>{tr.checkin.toKickoff}</T>
+          </>
+        ) : null}
+        <T v="small" style={{ fontSize: 13, marginTop: 4 }}>{m.seatPriceKurus ? tr.checkin.cashLine(formatTRY(m.seatPriceKurus)) : tr.match.freePitch}</T>
       </View>
-      <Card style={{ alignItems: 'center', padding: 18, gap: 14, borderRadius: radii.xl }}>
-        <T v="title" style={{ fontSize: 18 }}>{tr.checkin.arrived}</T>
+      <Card style={{ alignItems: 'center', padding: 18, gap: 14 }}>
+        <T v="condensed" style={{ fontSize: 20 }}>{tr.checkin.arrived}</T>
         {iAmCheckedIn ? (
           <View style={styles.viewfinder} accessibilityLabel={tr.checkin.checkedIn}>
             <T v="small">{tr.checkin.checkedIn}</T>
@@ -92,10 +105,10 @@ export default function CheckIn() {
             ) : (
               <T v="small">{busy ? tr.checkin.locating : checkin.isPending ? tr.checkin.checking : tr.checkin.camera}</T>
             )}
-            <View style={[styles.corner, { left: 14, top: 14, borderLeftWidth: 4, borderTopWidth: 4, borderTopLeftRadius: 8 }]} />
-            <View style={[styles.corner, { right: 14, top: 14, borderRightWidth: 4, borderTopWidth: 4, borderTopRightRadius: 8 }]} />
-            <View style={[styles.corner, { left: 14, bottom: 14, borderLeftWidth: 4, borderBottomWidth: 4, borderBottomLeftRadius: 8 }]} />
-            <View style={[styles.corner, { right: 14, bottom: 14, borderRightWidth: 4, borderBottomWidth: 4, borderBottomRightRadius: 8 }]} />
+            <View style={[styles.corner, { left: 14, top: 14, borderLeftWidth: 4, borderTopWidth: 4 }]} />
+            <View style={[styles.corner, { right: 14, top: 14, borderRightWidth: 4, borderTopWidth: 4 }]} />
+            <View style={[styles.corner, { left: 14, bottom: 14, borderLeftWidth: 4, borderBottomWidth: 4 }]} />
+            <View style={[styles.corner, { right: 14, bottom: 14, borderRightWidth: 4, borderBottomWidth: 4 }]} />
           </View>
         )}
         <T v="small" style={{ textAlign: 'center' }}>{tr.checkin.scanHint}</T>
@@ -131,10 +144,12 @@ export default function CheckIn() {
       </Card>
       <View style={{ gap: space.sm }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <T v="bodyBold" style={{ fontSize: 14 }}>{tr.checkin.arrivedCount}</T>
-          <T v="small" style={{ fontSize: 14 }}>{arrived}/{m.capacity}</T>
+          <T v="kicker" color={colors.text}>{tr.checkin.arrivedCount}</T>
+          <T v="kicker" color={colors.success}>{tr.checkin.arrivedOf(arrived, m.capacity)}</T>
         </View>
-        <ProgressBar value={arrived / m.capacity} color={colors.success} />
+        <View style={{ flexDirection: 'row', gap: 4 }} accessible accessibilityLabel={tr.checkin.arrivedOf(arrived, m.capacity)}>
+          {Array.from({ length: m.capacity }, (_, i) => <AngledBox key={i} cut="icon" fill={i < arrived ? colors.success : colors.track} style={{ flex: 1, height: 10 }} />)}
+        </View>
       </View>
       <Button variant="secondary" iconRight="chevron" label={tr.checkin.rate} onPress={() => router.push(`/match/${m.id}/rate`)} />
     </Screen>
@@ -142,7 +157,7 @@ export default function CheckIn() {
 }
 
 const styles = themed(() => StyleSheet.create({
-  viewfinder: { width: 220, height: 220, borderRadius: radii.card, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  viewfinder: { width: 220, height: 200, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   corner: { position: 'absolute', width: 36, height: 36, borderColor: colors.accent },
-  codeInput: { flex: 1, height: 44, paddingHorizontal: 12, borderRadius: radii.md, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, color: colors.text, fontFamily: fonts.bodyBold, fontSize: 18, letterSpacing: 2 },
+  codeInput: { flex: 1, height: 44, paddingHorizontal: 12, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, color: colors.text, fontFamily: fonts.bodyBold, fontSize: 18, letterSpacing: 2 },
 }));
