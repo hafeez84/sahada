@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -96,21 +96,28 @@ export default function MatchChat() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={StyleSheet.absoluteFill}><TacticsBackdrop /></View>
-      {/* The bar's home-indicator padding slides under the keyboard instead of leaving a gap above it. */}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={-insets.bottom}>
+      {/* The bar's home-indicator padding slides under the keyboard instead of leaving a gap above it.
+          Padding on Android too: edge-to-edge windows no longer resize for the keyboard. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={-insets.bottom}>
         <View style={{ paddingTop: insets.top + space.sm, paddingHorizontal: sizes.screenPad, gap: 2 }}>
           <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.chat.title} />
           <T v="small" style={{ marginLeft: sizes.touch + space.md }}>{m.pitch.name} · {formatDayTime(m.startsAt)}</T>
         </View>
-        <FlatList
-          inverted
-          data={newestFirst}
-          keyExtractor={(msg) => msg.id}
-          renderItem={bubble}
-          contentContainerStyle={{ padding: sizes.screenPad, gap: space.xs, flexGrow: 1 }}
-          ListEmptyComponent={<T v="muted" style={{ textAlign: 'center', transform: [{ scaleY: -1 }] }}>{tr.chat.empty}</T>}
-          keyboardShouldPersistTaps="handled"
-        />
+        {/* Empty state outside the list: an inverted list flips its content differently per platform. */}
+        {newestFirst.length === 0 ? (
+          <View style={{ flex: 1, justifyContent: 'flex-end', padding: sizes.screenPad }}>
+            <T v="muted" style={{ textAlign: 'center' }}>{tr.chat.empty}</T>
+          </View>
+        ) : (
+          <FlatList
+            inverted
+            data={newestFirst}
+            keyExtractor={(msg) => msg.id}
+            renderItem={bubble}
+            contentContainerStyle={{ padding: sizes.screenPad, gap: space.xs, flexGrow: 1 }}
+            keyboardShouldPersistTaps="handled"
+          />
+        )}
         {error ? <T v="smallBold" color={colors.danger} style={{ paddingHorizontal: sizes.screenPad }}>{error}</T> : null}
         <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
           <Pressable accessibilityRole="button" accessibilityLabel={tr.chat.addPhoto} accessibilityState={{ disabled: uploading, busy: uploading }}
