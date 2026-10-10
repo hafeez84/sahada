@@ -19,7 +19,7 @@ appId: app.sahada.mobile
 - tapOn: "Burak Y\\., Pas: 5 / 5"
 - tapOn: "Puanları gönder"
 - extendedWaitUntil:
-    visible: "Profil"
+    visible: "Kartım"
     timeout: 15000
 # Crew from the same played match.
 - tapOn: "Maçlarım"

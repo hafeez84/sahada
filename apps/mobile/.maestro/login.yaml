@@ -7,9 +7,10 @@ appId: app.sahada.mobile
     clearState: true
     permissions:
       all: allow
+- runFlow: skip_intro.yaml
 - extendedWaitUntil:
     visible: "Telefonla devam et"
-    timeout: 60000
+    timeout: 15000
 - tapOn: "Telefonla devam et"
 - assertVisible: "Telefon numaran"
 - tapOn: "5XX XXX XX XX"

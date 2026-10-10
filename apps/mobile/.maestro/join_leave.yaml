@@ -4,7 +4,7 @@ appId: app.sahada.mobile
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: "Yakındaki maçlar"
+    visible: "Maç seç"
     timeout: 60000
 - runFlow: dismiss_banner.yaml
 # Seed match 2: Fırat Arena 6v6, open, organised by Onur.
@@ -12,8 +12,8 @@ appId: app.sahada.mobile
     element: ".*Fırat Arena.*"
     direction: DOWN
 - tapOn: ".*Fırat Arena.*"
-- assertVisible: "Yerini ayır"
-- tapOn: "Yerini ayır"
+- assertVisible: "Maça katıl"
+- tapOn: "Maça katıl"
 - assertVisible: "Şimdilik ücretsiz. Sahada sadece saha payını nakit ödersin."
 - tapOn: "Ön Bilgilendirme Formu Mesafeli Hizmet Sözleşmesi"
 - tapOn: "Yerimi ayır"

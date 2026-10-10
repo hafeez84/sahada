@@ -31,10 +31,10 @@ appId: app.sahada.mobile
 - waitForAnimationToEnd
 - tapOn: "Şimdi değil"
 - extendedWaitUntil:
-    visible: "Yakındaki maçlar"
+    visible: "Maç seç"
     timeout: 20000
-- tapOn: "Profil"
-- assertVisible: "Orta saha, Kaleci · Malatya'da 0 aydır"
+- tapOn: "Kartım"
+- assertVisible: ".*Orta saha, Kaleci · Malatya'da 0 aydır"
 # FIFA-style card from the level picked at signup (Orta → 70s), before any teammate rates.
 - assertVisible: "Oyuncu kartı: Test O\\., genel \\d+, OS\\..*"
 - assertVisible: "Başlangıç kartı · seviyene göre"

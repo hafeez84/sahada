@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Animated, {
   Easing, FadeOut, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, ZoomIn,
@@ -76,7 +76,7 @@ function Piece({ p, height }: { p: (typeof CONFETTI)[number]; height: number }) 
   return <Animated.View style={[{ position: 'absolute', top: 0, left: `${p.left * 100}%`, width: p.w, height: p.h, backgroundColor: color }, style]} />;
 }
 
-/** "MAÇ ONAYLANDI" stamp with a short shake and falling confetti (MotionConfirmed). Tap to close. */
+/** "MAÇ ONAYLANDI" stamp with a short shake and falling confetti (MotionConfirmed). Closes itself and never blocks taps. */
 export function ConfirmedStamp({ title, sub, onDone }: { title: string; sub?: string; onDone: () => void }) {
   const { height } = useWindowDimensions();
   const reduce = useReducedMotion();
@@ -93,13 +93,13 @@ export function ConfirmedStamp({ title, sub, onDone }: { title: string; sub?: st
   }, [reduce, scale, shake, onDone]);
   const stamp = useAnimatedStyle(() => ({ opacity: scale.value > 2.5 ? 0 : 1, transform: [{ translateX: shake.value }, { scale: scale.value }, { rotate: '-8deg' }] }));
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onDone} style={[StyleSheet.absoluteFill, styles.dim]}>
+    <View pointerEvents="none" accessibilityLiveRegion="polite" style={[StyleSheet.absoluteFill, styles.dim]}>
       {reduce ? null : CONFETTI.map((p, i) => <Piece key={i} p={p} height={height} />)}
       <Animated.View style={[styles.stamp, stamp]}>
         <T v="hero" color={colors.success} style={{ fontSize: 52, lineHeight: 50, textAlign: 'center' }}>{title}</T>
       </Animated.View>
       {sub ? <T v="bodySemi" style={{ marginTop: 28, textAlign: 'center', paddingHorizontal: 32 }}>{sub}</T> : null}
-    </Pressable>
+    </View>
   );
 }
 
