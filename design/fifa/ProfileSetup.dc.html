@@ -95,8 +95,8 @@ class Component extends DCLogic {
       light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', btn: '#FFFFFF', field: '#FFFFFF', track: 'rgba(18,20,18,0.12)', chip: '#FFFFFF' },
     };
     const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
-    const pos = (code, label, on) => ({ code, label, on: on ? 'true' : 'false', bg: on ? '#FF5733' : t.chip, fg: on ? '#0D0D0F' : t.text, border: on ? '0' : '1px solid ' + t.line });
-    const lvl = (ovr, label, fill, on) => ({ ovr, label, fill, on: on ? 'true' : 'false', ring: on ? '3px solid #FF5733' : '0', opacity: on ? '1' : '0.6' });
+    const pos = (code, label, on) => ({ code, label, on: on ? 'true' : 'false', bg: on ? '#C6F23A' : t.chip, fg: on ? '#0D0D0F' : t.text, border: on ? '0' : '1px solid ' + t.line });
+    const lvl = (ovr, label, fill, on) => ({ ovr, label, fill, on: on ? 'true' : 'false', ring: on ? '3px solid #C6F23A' : '0', opacity: on ? '1' : '0.6' });
     return {
       t,
       positions: [pos('KL', 'Kaleci', false), pos('DF', 'Defans', false), pos('OS', 'Orta saha', true), pos('FV', 'Forvet', false)],

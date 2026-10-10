@@ -25,7 +25,7 @@
   </div>
   <div style="margin: 6px 18px 0 18px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; color: {{t.muted}}">ADIM 3/3 · MAÇ KARTI</div>
 
-  <div style="margin: 14px 18px 0 18px; padding: 16px; background: linear-gradient(110deg, #FF5733, #B8311A); color: #0D0D0F; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%)">
+  <div style="margin: 14px 18px 0 18px; padding: 16px; background: linear-gradient(110deg, #C6F23A, #9BD11A); color: #0D0D0F; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%)">
     <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 2px">KAYISI ARENA · KAPALI · OTOMATİK REZERVASYON</div>
     <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 4px">
       <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 38px; line-height: 36px">YARIN 19:00<br>7V7 · 90 DK</div>
@@ -46,7 +46,7 @@
   <div style="margin: 14px 18px 0 18px; padding: 12px 14px; background: {{t.warnBg}}; border: 1px solid {{t.warnLine}}; clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%)">
     <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px; color: {{t.accent}}">SAHADA BİR REZERVASYON SİSTEMİ DEĞİL</div>
     <label style="display: flex; gap: 10px; align-items: flex-start; margin-top: 6px; font-size: 13px; line-height: 19px">
-      <input type="checkbox" checked style="width: 22px; height: 22px; margin: 0; accent-color: #FF5733; flex-shrink: 0">
+      <input type="checkbox" checked style="width: 22px; height: 22px; margin: 0; accent-color: #C6F23A; flex-shrink: 0">
       <span>Bu saatin müsait olduğunu sahayı arayarak kontrol ettim veya ederim; maç olmazsa iptal etmek benim sorumluluğum.</span>
     </label>
   </div>
@@ -60,8 +60,8 @@
 class Component extends DCLogic {
   renderVals() {
     const PAL = {
-      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', accent: '#FF8A6B', btn: 'rgba(0,0,0,0.35)', field: 'rgba(0,0,0,0.4)', warnBg: 'rgba(255,87,51,0.08)', warnLine: 'rgba(255,87,51,0.5)' },
-      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', accent: '#B8341A', btn: '#FFFFFF', field: '#FFFFFF', warnBg: '#FFF1EC', warnLine: 'rgba(184,52,26,0.45)' },
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', accent: '#C6F23A', btn: 'rgba(0,0,0,0.35)', field: 'rgba(0,0,0,0.4)', warnBg: 'rgba(198,242,58,0.08)', warnLine: 'rgba(198,242,58,0.5)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', accent: '#4C6400', btn: '#FFFFFF', field: '#FFFFFF', warnBg: '#F3F8E2', warnLine: 'rgba(76,100,0,0.45)' },
     };
     return { t: PAL[this.props.theme === 'light' ? 'light' : 'dark'] };
   }

@@ -62,8 +62,8 @@
 class Component extends DCLogic {
   renderVals() {
     const PAL = {
-      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', success: '#3DDC97', successLine: 'rgba(61,220,151,0.5)', danger: '#FF8A6B', btn: 'rgba(0,0,0,0.35)', panel: 'rgba(0,0,0,0.42)' },
-      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', success: '#137048', successLine: 'rgba(19,112,72,0.5)', danger: '#B8341A', btn: '#FFFFFF', panel: '#FFFFFF' },
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', success: '#3DD6E0', successLine: 'rgba(61,214,224,0.5)', danger: '#FF7A66', btn: 'rgba(0,0,0,0.35)', panel: 'rgba(0,0,0,0.42)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', success: '#0F6E78', successLine: 'rgba(15,110,120,0.5)', danger: '#B3261E', btn: '#FFFFFF', panel: '#FFFFFF' },
     };
     return { t: PAL[this.props.theme === 'light' ? 'light' : 'dark'] };
   }

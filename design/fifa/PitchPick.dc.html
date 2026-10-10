@@ -49,7 +49,7 @@
   </div>
   <div style="flex: 1"></div>
   <div style="padding: 0 18px 34px 18px">
-    <a href="CreateDetails.dc.html" style="height: 60px; background: linear-gradient(100deg, #FF5733, #E0401F); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">KAYISI ARENA İLE DEVAM</a>
+    <a href="CreateDetails.dc.html" style="height: 60px; background: linear-gradient(100deg, #C6F23A, #9BD11A); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">KAYISI ARENA İLE DEVAM</a>
   </div>
 </div>
 </x-dc>
@@ -57,8 +57,8 @@
 class Component extends DCLogic {
   renderVals() {
     const PAL = {
-      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', goldLine: 'rgba(246,219,140,0.6)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', success: '#3DDC97', btn: 'rgba(0,0,0,0.35)', field: 'rgba(0,0,0,0.4)', panel: 'rgba(0,0,0,0.4)', track: 'rgba(255,255,255,0.15)', sel: 'rgba(246,219,140,0.12)' },
-      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', goldLine: 'rgba(138,100,22,0.6)', text: '#121412', muted: '#5A5852', gold: '#7A5710', success: '#137048', btn: '#FFFFFF', field: '#FFFFFF', panel: '#FFFFFF', track: 'rgba(18,20,18,0.12)', sel: '#FFF6DD' },
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', goldLine: 'rgba(246,219,140,0.6)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', success: '#3DD6E0', btn: 'rgba(0,0,0,0.35)', field: 'rgba(0,0,0,0.4)', panel: 'rgba(0,0,0,0.4)', track: 'rgba(255,255,255,0.15)', sel: 'rgba(246,219,140,0.12)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', goldLine: 'rgba(138,100,22,0.6)', text: '#121412', muted: '#5A5852', gold: '#7A5710', success: '#0F6E78', btn: '#FFFFFF', field: '#FFFFFF', panel: '#FFFFFF', track: 'rgba(18,20,18,0.12)', sel: '#FFF6DD' },
     };
     const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
     const p = (name, meta, tag, tagColor, km, turf, on) => ({ name, meta, tag, tagColor, km, turf, on: on ? 'true' : 'false', bg: on ? t.sel : t.panel, border: on ? '2px solid #F6DB8C' : '1px solid ' + t.line });

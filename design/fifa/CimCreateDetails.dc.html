@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Maç kur — ayarlar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px; padding: 54px 18px 0 18px">
+    <a href="PitchPick.dc.html" aria-label="Geri" style="width: 44px; height: 44px; border: 1px solid {{t.line}}; background: {{t.btn}}; color: {{t.gold}}; clip-path: polygon(20% 0, 100% 0, 80% 100%, 0 100%); display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 34px">MAÇ KUR</div>
+  </div>
+  <div style="display: flex; gap: 4px; margin: 14px 18px 0 18px">
+    <div style="flex: 1; height: 6px; background: #F6DB8C; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%)"></div>
+    <div style="flex: 1; height: 6px; background: #F6DB8C; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%)"></div>
+    <div style="flex: 1; height: 6px; background: {{t.track}}; clip-path: polygon(4% 0, 100% 0, 100% 100%, 0 100%)"></div>
+  </div>
+  <div style="margin: 6px 18px 0 18px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; color: {{t.muted}}">ADIM 2/3 · MAÇ AYARLARI · KAYISI ARENA</div>
+
+  <div style="margin: 14px 18px 0 18px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">OYUN MODU</div>
+  <div style="margin: 8px 18px 0 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+      <button aria-pressed="{{m.on}}" style="height: 96px; border: {{m.border}}; background: {{m.bg}}; color: {{m.fg}}; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0">
+        <svg aria-hidden="true" width="46" height="28" viewBox="0 0 46 30" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="0.6" y="0.6" width="44.8" height="28.8"/><path d="M23 0.6v28.8"/><circle cx="6" cy="15" r="2" fill="currentColor"/><circle cx="14" cy="8" r="2" fill="currentColor"/><circle cx="14" cy="22" r="2" fill="currentColor"/><circle cx="32" cy="8" r="2" fill="currentColor"/><circle cx="32" cy="22" r="2" fill="currentColor"/><circle cx="40" cy="15" r="2" fill="currentColor"/></svg>
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px; line-height: 22px">{{m.short}}</span>
+        <span style="font-size: 10px; font-weight: 800; letter-spacing: 1px">{{m.cap}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="margin: 14px 18px 0 18px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">BAŞLAMA DÜDÜĞÜ · SÜRE</div>
+  <div style="margin: 8px 18px 0 18px; display: flex; gap: 8px">
+    <button aria-label="Tarih: Yarın" style="flex: 1; height: 52px; border: 1px solid {{t.line}}; background: {{t.btn}}; color: {{t.text}}; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 19px">YARIN · CUMA</button>
+    <button aria-label="Saat: 19:00" style="flex: 1; height: 52px; border: 1px solid {{t.line}}; background: {{t.btn}}; color: {{t.text}}; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 19px">19:00–20:30</button>
+  </div>
+  <div style="margin: 8px 18px 0 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{durations}}" as="d" hint-placeholder-count="3">
+      <button aria-pressed="{{d.on}}" style="height: 40px; border: {{d.border}}; background: {{d.bg}}; color: {{d.fg}}; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px">{{d.label}}</button>
+    </sc-for>
+  </div>
+
+  <div style="margin: 14px 18px 0 18px; display: flex; gap: 8px">
+    <div style="flex: 1; padding: 12px; background: {{t.panel}}; border: 1px solid {{t.line}}; clip-path: polygon(0 0, 100% 0, 95% 100%, 0 100%)">
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 2px; color: {{t.muted}}">ONAY EŞİĞİ</div>
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <button aria-label="Azalt" style="width: 44px; height: 44px; border: 1px solid {{t.line}}; background: transparent; color: {{t.text}}; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px">−</button>
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 30px; color: {{t.gold}}">12</span>
+        <button aria-label="Artır" style="width: 44px; height: 44px; border: 1px solid {{t.line}}; background: transparent; color: {{t.text}}; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px">+</button>
+      </div>
+    </div>
+    <div style="flex: 1; padding: 12px; background: {{t.panel}}; border: 1px solid {{t.line}}; clip-path: polygon(0 0, 100% 0, 95% 100%, 0 100%)">
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 2px; color: {{t.muted}}">KİŞİ BAŞI</div>
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 30px; color: {{t.accent}}">200 ₺</div>
+      <div style="font-size: 12px; color: {{t.muted}}">Saha 2.800 ₺ · nakit</div>
+    </div>
+  </div>
+  <div style="margin: 10px 18px 0 18px; display: flex; gap: 8px">
+    <button aria-pressed="true" style="flex: 1; height: 44px; border: 0; background: #F6DB8C; color: #0D0D0F; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 1px">HERKESE AÇIK</button>
+    <button aria-pressed="false" style="flex: 1; height: 44px; border: 1px solid {{t.chipLine}}; background: {{t.btn}}; color: {{t.text}}; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 1px">ÖZEL MAÇ</button>
+  </div>
+  <div style="margin: 10px 18px 0 18px; display: flex; justify-content: space-between; font-size: 14px; color: {{t.muted}}"><span>Son katılım: maçtan 3 saat önce</span><span>Kadın maçı: kapalı</span></div>
+
+  <div style="flex: 1"></div>
+  <div style="padding: 0 18px 34px 18px">
+    <a href="CreateSummary.dc.html" style="height: 60px; background: linear-gradient(100deg, #2BD46B, #14A852); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">DEVAM</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', chipLine: 'rgba(255,255,255,0.22)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', accent: '#3EE07A', btn: 'rgba(0,0,0,0.35)', panel: 'rgba(0,0,0,0.4)', track: 'rgba(255,255,255,0.15)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', chipLine: 'rgba(18,20,18,0.2)', text: '#121412', muted: '#5A5852', gold: '#7A5710', accent: '#0E7A3A', btn: '#FFFFFF', panel: '#FFFFFF', track: 'rgba(18,20,18,0.12)' },
+    };
+    const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
+    const mode = (short, cap, on) => ({ short, cap, on: on ? 'true' : 'false', bg: on ? 'linear-gradient(160deg, #F6DB8C, #B98A2C)' : t.panel, fg: on ? '#22190A' : t.text, border: on ? '0' : '1px solid ' + t.line });
+    const dur = (label, on) => ({ label, on: on ? 'true' : 'false', bg: on ? '#2BD46B' : t.btn, fg: on ? '#0D0D0F' : t.text, border: on ? '0' : '1px solid ' + t.chipLine });
+    return {
+      t,
+      modes: [mode('5V5', '10 OYUNCU', false), mode('6V6', '12 OYUNCU', false), mode('7V7', '14 OYUNCU', true)],
+      durations: [dur('60 DK', false), dur('90 DK', true), dur('120 DK', false)],
+    };
+  }
+}
+</script>
+</body>
+</html>

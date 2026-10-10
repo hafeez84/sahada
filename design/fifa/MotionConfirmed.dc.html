@@ -18,7 +18,7 @@ body{margin:0}
 @keyframes cfFill { from { width: 78% } to { width: 100% } }
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; isolation: isolate; background-color: #07120D; background-image: radial-gradient(circle at 50% 38%, rgba(61,220,151,0.18), transparent 55%), repeating-linear-gradient(180deg, rgba(46,140,80,0.10) 0px, rgba(46,140,80,0.10) 60px, transparent 60px, transparent 120px); color: #F4F3F0; font-family: Barlow, sans-serif; position: relative; overflow: hidden">
+<div style="width: 390px; height: 844px; box-sizing: border-box; isolation: isolate; background-color: #07120D; background-image: radial-gradient(circle at 50% 38%, rgba(61,214,224,0.18), transparent 55%), repeating-linear-gradient(180deg, rgba(46,140,80,0.10) 0px, rgba(46,140,80,0.10) 60px, transparent 60px, transparent 120px); color: #F4F3F0; font-family: Barlow, sans-serif; position: relative; overflow: hidden">
   <div aria-hidden="true" style="position: absolute; left: -60px; top: -40px; width: 300px; height: 520px; z-index: -1; pointer-events: none; background: linear-gradient(160deg, rgba(255,240,200,0.16), transparent 70%); transform: rotate(-18deg); transform-origin: top left"></div>
   <div aria-hidden="true" style="position: absolute; right: -60px; top: -40px; width: 300px; height: 520px; z-index: -1; pointer-events: none; background: linear-gradient(200deg, rgba(255,240,200,0.16), transparent 70%); transform: rotate(18deg); transform-origin: top right"></div>
   <div aria-hidden="true" style="position: absolute; left: 14px; top: 8px; width: 46px; height: 10px; z-index: -1; background: #FFF6D8; box-shadow: 0 0 30px 10px rgba(255,240,200,0.16)"></div>
@@ -28,11 +28,11 @@ body{margin:0}
     <div style="position: absolute; inset: 0; animation: cfShake 360ms 420ms ease-out both">
       <div style="position: absolute; left: 18px; right: 18px; top: 70px; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 3px; color: #F6DB8C">KAYISI ARENA · YARIN 19:00 · 7V7</div>
       <div style="position: absolute; left: 0; right: 0; top: 210px; display: flex; justify-content: center">
-        <div style="padding: 18px 26px; border: 5px solid #3DDC97; color: #3DDC97; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 56px; line-height: 52px; text-align: center; animation: cfStamp 520ms cubic-bezier(.3,1.4,.5,1) both">MAÇ<br>ONAYLANDI</div>
+        <div style="padding: 18px 26px; border: 5px solid #3DD6E0; color: #3DD6E0; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 56px; line-height: 52px; text-align: center; animation: cfStamp 520ms cubic-bezier(.3,1.4,.5,1) both">MAÇ<br>ONAYLANDI</div>
       </div>
       <div style="position: absolute; left: 18px; right: 18px; top: 470px; animation: cfRise 400ms 700ms ease-out both">
-        <div style="display: flex; justify-content: space-between; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px"><span>KADRO TAMAM</span><span style="color: #3DDC97">12/14</span></div>
-        <div style="height: 10px; background: rgba(255,255,255,0.1); margin-top: 6px; position: relative"><div style="position: absolute; top: 0; bottom: 0; left: 0; background: #3DDC97; animation: cfFill 600ms 800ms ease-out both"></div></div>
+        <div style="display: flex; justify-content: space-between; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px"><span>KADRO TAMAM</span><span style="color: #3DD6E0">12/14</span></div>
+        <div style="height: 10px; background: rgba(255,255,255,0.1); margin-top: 6px; position: relative"><div style="position: absolute; top: 0; bottom: 0; left: 0; background: #3DD6E0; animation: cfFill 600ms 800ms ease-out both"></div></div>
         <div style="margin-top: 16px; font-size: 15px; line-height: 22px; text-align: center; color: #A9A8AE">Herkese haber verildi. Sahada görüşürüz. 200 ₺ nakit getirmeyi unutma.</div>
       </div>
       <sc-for list="{{confetti}}" as="c" hint-placeholder-count="30">
@@ -50,7 +50,7 @@ body{margin:0}
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { playing: true }; }
   renderVals() {
-    const colors = ['#F6DB8C', '#FF5733', '#3DDC97', '#F4F3F0', '#B98A2C'];
+    const colors = ['#F6DB8C', '#C6F23A', '#3DD6E0', '#F4F3F0', '#B98A2C'];
     const confetti = Array.from({ length: 30 }, (_, i) => {
       const r = (n) => ((i * 9301 + n * 49297) % 233280) / 233280;
       return { left: Math.round(r(1) * 380) + 'px', w: (6 + Math.round(r(2) * 6)) + 'px', h: (10 + Math.round(r(3) * 10)) + 'px', color: colors[i % colors.length],
