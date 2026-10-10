@@ -5,7 +5,7 @@ appId: app.sahada.mobile
 - stopApp
 - openLink: ${LINK}
 - extendedWaitUntil:
-    visible: "Maç detayı"
+    visible: "Koyu forma"
     timeout: 60000
 - runFlow: dismiss_banner.yaml
 - tapOn: "Geri"

@@ -59,6 +59,11 @@ appId: app.sahada.mobile
 - tapOn: "Kapat"
 - tapOn: "Maçlarım"
 - tapOn: ".*Kuzey Park.*"
+# Pitch info sits below the two teams.
+- scrollUntilVisible:
+    element: "Saha bilgisi yanlış mı\\?"
+    direction: DOWN
+    centerElement: true
 - tapOn: "Saha bilgisi yanlış mı\\?"
 - tapOn: "Telefon yanlış"
 - tapOn: "Bildir"
