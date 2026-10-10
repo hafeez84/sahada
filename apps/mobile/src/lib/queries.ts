@@ -1025,10 +1025,25 @@ export function usePublicProfile(userId: string | undefined) {
   });
 }
 
-/** Card overall per user id for the lobby slots (0041 match_cards). */
-export function useMatchCards(matchId: string | undefined) {
+export interface MatchMvp { votes: number; voters: number; winners: { id: string; firstName: string; lastName: string }[] }
+
+/** Maçın oyuncusu once the rating window has closed (0042 match_mvp); null before that. */
+export function useMatchMvp(matchId: string | undefined, played: boolean) {
   return useQuery({
-    queryKey: ['match-cards', matchId],
+    queryKey: ['match-mvp', matchId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('match_mvp', { p_match_id: matchId });
+      if (error) throw error;
+      return (data ?? null) as MatchMvp | null;
+    },
+    enabled: !!matchId && played,
+  });
+}
+
+/** Card overall per user id for the lobby slots (0041 match_cards). `roster` (e.g. the player count) refetches on joins and leaves. */
+export function useMatchCards(matchId: string | undefined, roster?: number) {
+  return useQuery({
+    queryKey: ['match-cards', matchId, roster],
     queryFn: async () => {
       const { data, error } = await supabase.rpc('match_cards', { p_match_id: matchId });
       if (error) throw error;
