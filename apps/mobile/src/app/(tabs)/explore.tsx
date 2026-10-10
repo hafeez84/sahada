@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Chip, ChipRow, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, Screen, SearchInput, T } from '@/components';
-import { colors, radii, space, themed, sizes } from '@/theme/tokens';
+import { Chip, ChipRow, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, MatchHero, Screen, SearchInput, T } from '@/components';
+import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
@@ -28,41 +28,35 @@ export default function Explore() {
   const filters = useExploreFilters();
   const { data: all = [], isError, isPending, refetch } = useMatches(loc, { ...filters, ...quickFilter(chip) });
   const matches = all.filter((m) => foldTR(`${m.pitch.name} ${m.pitch.district} ${formatDayTime(m.startsAt)}`).includes(foldTR(q)));
-  const almost = matches.filter((m) => m.status === 'open' && m.minPlayers - confirmedCount(m) <= 1);
-  const rest = matches.filter((m) => !almost.includes(m));
+  // The open match closest to confirming (with someone already in) gets the coral hero tile.
+  const need = (m: (typeof matches)[number]) => m.minPlayers - confirmedCount(m);
+  const hero = matches.filter((m) => m.status === 'open' && confirmedCount(m) > 0).sort((a, b) => need(a) - need(b))[0];
+  const rest = matches.filter((m) => m !== hero);
+  const open = all.filter((m) => m.status === 'open').length;
 
   return (
     <Screen bottomSpace={sizes.tabBar} style={{ gap: 14 }}>
       <View style={styles.head}>
-        <View style={{ gap: 4, flex: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Icon name="pin" size={14} color={colors.textMuted} />
-            <T v="small" style={{ fontSize: 14 }}>{profile?.city ?? ''}</T>
-          </View>
+        <View style={{ gap: 2, flex: 1 }}>
+          <T v="kicker" color={colors.gold} style={{ fontSize: 12, letterSpacing: 3 }} numberOfLines={1}>{profile?.city ? tr.explore.openCount(profile.city, open) : ' '}</T>
           <T v="h1">{tr.explore.title}</T>
         </View>
+        <IconButton icon="map" label={tr.explore.mapA11y} onPress={() => router.push('/map')} />
         <IconButton icon="bell" label={tr.common.notifications} onPress={() => router.push('/notifications')} />
       </View>
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <SearchInput label={tr.explore.searchA11y} value={q} onChangeText={setQ} placeholder={tr.explore.searchPlaceholder} left={<Icon name="search" size={18} color={colors.textMuted} />} />
-        <Pressable accessibilityRole="button" accessibilityLabel={tr.explore.mapA11y} onPress={() => router.push('/map')} style={styles.mapBtn}>
-          <Icon name="map" size={20} />
-        </Pressable>
-      </View>
+      <SearchInput label={tr.explore.searchA11y} value={q} onChangeText={setQ} placeholder={tr.explore.searchPlaceholder} left={<Icon name="search" size={18} color={colors.textMuted} />} />
       <ChipRow wrap>
         {tr.explore.chips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(chip === i ? -1 : i)} />)}
         <Chip label={tr.common.filter} icon="filter" onPress={() => router.push('/filters')} />
       </ChipRow>
       {isPending ? [0, 1, 2].map((i) => <MatchCardSkeleton key={i} />) : matches.length === 0 ? (isError ? <ErrorState onRetry={refetch} /> : <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.explore.empty}</T>) : null}
-      {almost.length > 0 ? <T v="label" style={{ marginTop: space.xs }}>{tr.explore.almostFull}</T> : null}
-      {almost.map((m) => <MatchCard key={m.id} match={m} onPress={() => router.push(`/match/${m.id}`)} />)}
-      {rest.length > 0 ? <T v="label" style={{ marginTop: space.xs }}>{tr.explore.thisWeek}</T> : null}
+      {hero ? <MatchHero match={hero} onPress={() => router.push(`/match/${hero.id}`)} /> : null}
+      {rest.length > 0 ? <T v="kicker" style={{ marginTop: space.xs }}>{tr.explore.thisWeek}</T> : null}
       {rest.map((m) => <MatchCard key={m.id} match={m} onPress={() => router.push(`/match/${m.id}`)} />)}
     </Screen>
   );
 }
 
-const styles = themed(() => StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
-  mapBtn: { width: 46, height: 46, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-}));
+const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
+});

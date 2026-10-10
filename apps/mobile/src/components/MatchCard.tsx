@@ -56,7 +56,45 @@ export function MatchCard({ match, onPress, compact }: { match: Match; onPress?:
 const styles = StyleSheet.create({
   tile: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 11, paddingLeft: 14, paddingRight: 20 },
   badge: { width: 52, height: 56, alignItems: 'center', justifyContent: 'center', paddingBottom: 6 },
+  hero: { padding: space.lg, paddingRight: 26, gap: 10 },
+  heroTag: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 3 },
+  heroCta: { height: 46, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
 });
+
+/** Coral hero tile for the match closest to confirming (design/fifa Explore: "dolmak üzere"). */
+export function MatchHero({ match, onPress }: { match: Match; onPress: () => void }) {
+  const count = confirmedCount(match);
+  const need = Math.max(0, match.minPlayers - count);
+  const shortName = match.pitch.name.replace(' Halı Saha', '');
+  const ink = colors.onAccent;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${formatDayTime(match.startsAt)}, ${shortName}, ${tr.explore.enterLobby}`}
+      style={({ pressed }) => pressed && { opacity: 0.92 }}>
+      <AngledBox cut="panel" gradient={[colors.accentFill, colors.accentFillDeep]} gradientAngle="diag" style={styles.hero}>
+        <AngledBox cut="button" fill={ink} style={styles.heroTag}>
+          <T v="kicker" color={colors.accentFill} style={{ fontSize: 12 }}>{need > 0 ? tr.explore.spotsLeft(need) : tr.explore.confirmed}</T>
+        </AngledBox>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.md }}>
+          <View style={{ flex: 1 }}>
+            <T v="h1" color={ink} style={{ fontSize: 40, lineHeight: 40 }} numberOfLines={1} adjustsFontSizeToFit>{formatDayTime(match.startsAt)}</T>
+            <T v="condensed" color={ink} style={{ fontSize: 16 }} numberOfLines={1}>{[shortName, match.format, formatKm(match.pitch.distanceKm)].join(' · ')}</T>
+          </View>
+          <View style={{ alignItems: 'flex-end' }}>
+            <T v="condensed" color={ink} style={{ fontSize: 28, lineHeight: 28 }}>{formatSeat(match.seatPriceKurus)}</T>
+            {match.seatPriceKurus ? <T v="label" color={ink} style={{ fontSize: 10, lineHeight: 12 }}>{tr.explore.cashAtPitch}</T> : null}
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={{ flex: 1 }}><ProgressBar value={count / match.capacity} height={8} color={ink} track={colors.heroTrack} /></View>
+          <T v="condensed" color={ink} style={{ fontSize: 15 }}>{count}/{match.capacity}</T>
+        </View>
+        <AngledBox cut="button" fill={ink} style={styles.heroCta}>
+          <T v="button" color={colors.cardGoldA} style={{ fontSize: 20 }}>{tr.explore.enterLobby}</T>
+        </AngledBox>
+      </AngledBox>
+    </Pressable>
+  );
+}
 
 /** Placeholder with a match tile's shape while the first list loads. */
 export function MatchCardSkeleton() {

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Avatar, Button, Card, FavoriteButton, Header, Icon, IconButton, InfoRow, ProgressBar, Screen, StatusChip, StickyBottomBar, T, TeamRoster, Loading } from '@/components';
-import { colors, radii, space, themed } from '@/theme/tokens';
+import { AngledBox, Avatar, Button, Card, FavoriteButton, Icon, IconButton, InfoRow, ProgressBar, Screen, StatusChip, StickyBottomBar, T, TeamRoster, Loading } from '@/components';
+import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayLabel, formatDayTime, formatDuration, formatKm, formatTime, formatTRY, initials, publicName } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
-import { useFavoritePitches, useMatch, useSetTeam, useToggleFavoritePitch } from '@/lib/queries';
+import { useFavoritePitches, useMatch, useMatchCards, useSetTeam, useToggleFavoritePitch } from '@/lib/queries';
 import { useAuthState } from '@/lib/auth';
 
 export default function MatchDetail() {
@@ -19,6 +19,7 @@ export default function MatchDetail() {
   const { data: favs = [] } = useFavoritePitches(loc);
   const toggleFav = useToggleFavoritePitch();
   const setTeam = useSetTeam();
+  const { data: cards } = useMatchCards(id);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
 
@@ -45,28 +46,31 @@ export default function MatchDetail() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Screen bottomSpace={110}>
-        <Header onBack={() => router.back()} backLabel={tr.common.back}
-          title={`${formatDayLabel(m.startsAt)} · ${formatTime(m.startsAt)}–${formatTime(m.endsAt)}`}
-          right={(
-            <View style={{ flexDirection: 'row', gap: space.sm }}>
-              {inChat ? <IconButton icon="chat" label={tr.chat.open} onPress={() => router.push(`/match/${m.id}/chat`)} /> : null}
-              <IconButton icon="share" label={tr.common.share} onPress={() => Share.share({ message: `https://sahada.app/m/${m.shareCode}` })} />
-            </View>
-          )} />
-        <View style={styles.hero}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, flexWrap: 'wrap' }}>
-            <T v="h1" color={colors.onAccent} style={{ fontSize: 44, lineHeight: 46 }}>{FORMAT_LABEL[m.format]}</T>
-            {empties > 0 ? (
-              <View style={styles.badge}><T v="smallBold" color={colors.accent}>{tr.match.spotsLeft(empties)}</T></View>
-            ) : null}
-            {m.isPrivate ? <View style={styles.badge}><T v="smallBold" color={colors.accent}>{tr.match.privateBadge}</T></View> : null}
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
-            <T v="titleLg" color={colors.onAccent} style={{ fontSize: 20, flex: 1 }} numberOfLines={2}>{m.pitch.name}</T>
-            <T v="price" color={colors.onAccent}>{m.seatPriceKurus ? formatTRY(m.seatPriceKurus) : tr.match.freePitch}</T>
+      <Screen backdrop="night" bottomSpace={120} style={{ gap: 14 }}>
+        <View style={styles.top}>
+          <IconButton icon="back" label={tr.common.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/explore'))} />
+          <T v="kicker" color={colors.gold} style={{ letterSpacing: 3 }}>{tr.match.lobby}</T>
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
+            {inChat ? <IconButton icon="chat" label={tr.chat.open} onPress={() => router.push(`/match/${m.id}/chat`)} /> : null}
+            <IconButton icon="share" label={tr.common.share} onPress={() => Share.share({ message: `https://sahada.app/m/${m.shareCode}` })} />
           </View>
         </View>
+        <AngledBox cut="panel" gradient={[colors.accentFill, colors.accentFillDeep]} style={styles.hero}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
+              <T v="h1" color={colors.onAccent} style={{ fontSize: 42, lineHeight: 42 }}>{FORMAT_LABEL[m.format]}</T>
+              {empties > 0 ? <AngledBox cut="button" fill={colors.onAccent} style={styles.tag}><T v="chip" color={colors.accentFill} style={{ fontSize: 12 }}>{tr.match.spotsLeft(empties)}</T></AngledBox> : null}
+              {m.isPrivate ? <AngledBox cut="button" fill={colors.onAccent} style={styles.tag}><T v="chip" color={colors.accentFill} style={{ fontSize: 12 }}>{tr.match.privateBadge}</T></AngledBox> : null}
+            </View>
+            <T v="kicker" color={colors.onAccent} style={{ fontSize: 15, letterSpacing: 1 }} numberOfLines={2}>
+              {`${m.pitch.name.replace(' Halı Saha', '')} · ${formatDayLabel(m.startsAt)} ${formatTime(m.startsAt)}–${formatTime(m.endsAt)}`}
+            </T>
+          </View>
+          <View style={{ alignItems: 'flex-end', paddingRight: space.sm }}>
+            <T v="condensed" color={colors.onAccent} style={{ fontSize: 28, lineHeight: 28 }}>{m.seatPriceKurus ? formatTRY(m.seatPriceKurus) : tr.match.freePitch}</T>
+            {m.seatPriceKurus ? <T v="label" color={colors.onAccent} style={{ fontSize: 10, lineHeight: 12, letterSpacing: 0.5 }}>{tr.match.perHeadCash}</T> : null}
+          </View>
+        </AngledBox>
         {m.canLeaveFree && m.previousStartsAt ? (
           <Card highlight>
             <InfoRow icon="clock" color={colors.accent}><T v="bodyBold">{tr.match.rescheduledTitle}</T></InfoRow>
@@ -74,26 +78,25 @@ export default function MatchDetail() {
             <Button small variant="outlineAccent" label={tr.match.leaveFree} onPress={() => router.push(`/match/${m.id}/cancel`)} />
           </Card>
         ) : null}
-        <TeamRoster participants={m.participants} capacity={m.capacity} myId={myId} onSlot={onSlot} onPlayer={(uid) => router.push(`/player/${uid}`)} />
-        <Card>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <T v="bigNumber">{count}<T v="priceLg" color={colors.textMuted}>/{m.capacity}</T></T>
-            <View style={{ alignItems: 'flex-end' }}>
-              <T v="small">{tr.match.toConfirm}</T>
-              <T v="title" style={{ fontSize: 18 }}>{tr.match.morePeople(need)}</T>
-            </View>
+        <TeamRoster participants={m.participants} capacity={m.capacity} myId={myId} cards={cards} onSlot={onSlot} onPlayer={(uid) => router.push(`/player/${uid}`)} />
+        <View style={{ gap: 6 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
+            <T v="kicker" color={colors.gold} style={{ fontSize: 14, letterSpacing: 1 }}>{tr.match.squad(count, m.capacity)}</T>
+            <T v="kicker" color={need > 0 ? colors.accent : colors.success} style={{ fontSize: 14, letterSpacing: 1, flexShrink: 1, textAlign: 'right' }}>
+              {need > 0 ? tr.match.squadNeed(need, formatTime(m.joinDeadline)) : tr.match.squadDeadline(formatTime(m.joinDeadline))}
+            </T>
           </View>
-          <ProgressBar value={count / m.capacity} height={8} markerAt={m.minPlayers / m.capacity} />
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <T v="small">{tr.match.confirmsAt(m.minPlayers)}</T>
-            <T v="small">{tr.match.seatsLeft(empties)}</T>
+          <ProgressBar value={count / m.capacity} height={8} color={colors.goldFillB} markerAt={m.minPlayers / m.capacity} />
+          <T v="small" style={{ fontSize: 12 }}>{tr.match.deadline(formatTime(m.joinDeadline), formatDuration(m.joinDeadline.getTime() - now))} · {tr.match.noFeeNote}</T>
+          <View style={{ flexDirection: 'row', gap: 6, marginTop: 2 }}>
+            {[tr.match.ruleOnTimeShort, tr.match.ruleJerseyShort].map((r) => (
+              <AngledBox key={r} cut="button" stroke={colors.line} style={styles.rule}><T v="smallBold" style={{ fontSize: 12 }} numberOfLines={1}>{r}</T></AngledBox>
+            ))}
           </View>
-          <InfoRow icon="clock" color={colors.text}><T v="bodySemi" style={{ fontSize: 14 }}>{tr.match.deadline(formatTime(m.joinDeadline), formatDuration(m.joinDeadline.getTime() - now))}</T></InfoRow>
-          <InfoRow icon="info"><T v="small">{tr.match.noFeeNote}</T></InfoRow>
-        </Card>
+        </View>
         <View style={{ gap: space.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <T v="label">{tr.match.pitchInfo}</T>
+            <T v="kicker">{tr.match.pitchInfo}</T>
             <FavoriteButton on={isFav} label={isFav ? tr.favorites.fav(m.pitch.name) : tr.favorites.notFav(m.pitch.name)}
               onPress={() => toggleFav.mutate({ pitchId: m.pitch.id, on: !isFav })} />
           </View>
@@ -109,9 +112,9 @@ export default function MatchDetail() {
           <T v="small" color={colors.textMuted} style={{ textDecorationLine: 'underline' }} accessibilityRole="button" onPress={() => router.push(`/report-pitch/${m.pitch.id}`)}>{tr.reportPitch.link}</T>
         </View>
         <View style={{ gap: space.sm }}>
-          <T v="label">{tr.match.gameInfo}</T>
+          <T v="kicker">{tr.match.gameInfo}</T>
           <Card style={{ gap: space.md }}>
-            {/* House rules on every match; the organizer's own note below them. */}
+            {/* House rules on every match (short forms sit under the squad bar); the organizer's note below. */}
             <InfoRow icon="clock" color={colors.accent}><T v="bodySemi" style={{ fontSize: 14 }}>{tr.match.ruleOnTime}</T></InfoRow>
             <InfoRow icon="shirt" color={colors.accent}><T v="bodySemi" style={{ fontSize: 14 }}>{tr.match.ruleJersey}</T></InfoRow>
             {m.note ? (
@@ -143,26 +146,25 @@ export default function MatchDetail() {
           </View>
         </Card>
       </Screen>
-      <StickyBottomBar row>
-        <View style={{ flex: 1, justifyContent: 'center' }}>
-          <T v="priceLg" numberOfLines={1} adjustsFontSizeToFit>{tr.match.freeNow}</T>
-          <T v="small" style={{ fontSize: 12 }}>{m.seatPriceKurus ? tr.match.cashAtPitch(formatTRY(m.seatPriceKurus)) : tr.match.freePitch}</T>
-        </View>
+      <StickyBottomBar background={colors.bg}>
         {m.status === 'cancelled' || m.status === 'played' || m.status === 'disputed' ? (
-          <T v="bodyBold" color={colors.textMuted}>{m.status === 'cancelled' ? tr.myMatches.cancelledStatus : m.status === 'played' ? tr.myMatches.playedStatus : tr.myMatches.disputedStatus}</T>
+          <T v="condensed" color={colors.textMuted} style={{ textAlign: 'center' }}>{m.status === 'cancelled' ? tr.myMatches.cancelledStatus : m.status === 'played' ? tr.myMatches.playedStatus : tr.myMatches.disputedStatus}</T>
         ) : iOrganize ? (
-          <Button label={tr.manage.title} onPress={() => router.push(`/match/${m.id}/manage`)} style={{ paddingHorizontal: 28 }} />
+          <Button variant="gold" label={tr.manage.title} onPress={() => router.push(`/match/${m.id}/manage`)} />
         ) : iAmIn ? (
-          <Button variant="secondary" label={tr.myMatches.leave} onPress={() => router.push(`/match/${m.id}/cancel`)} style={{ paddingHorizontal: 20 }} />
+          <Button variant="secondary" label={tr.myMatches.leave} onPress={() => router.push(`/match/${m.id}/cancel`)} />
         ) : (
-          <Button label={tr.match.reserve} onPress={() => router.push(`/match/${m.id}/checkout`)} style={{ paddingHorizontal: 28 }} />
+          <Button variant="gold" label={tr.match.reserve} sub={`${tr.match.freeNow} · ${m.seatPriceKurus ? tr.match.cashAtPitch(formatTRY(m.seatPriceKurus)) : tr.match.freePitch}`}
+            onPress={() => router.push(`/match/${m.id}/checkout`)} />
         )}
       </StickyBottomBar>
     </View>
   );
 }
 
-const styles = themed(() => StyleSheet.create({
-  hero: { backgroundColor: colors.accent, borderRadius: radii.card, padding: space.lg, gap: space.sm },
-  badge: { backgroundColor: colors.onAccent, borderRadius: radii.xs, paddingHorizontal: space.sm, paddingVertical: 3 },
-}));
+const styles = StyleSheet.create({
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  hero: { flexDirection: 'row', alignItems: 'flex-end', paddingVertical: space.md, paddingLeft: space.lg, paddingRight: space.xl, gap: space.sm },
+  tag: { paddingHorizontal: 10, paddingVertical: 2 },
+  rule: { flex: 1, paddingHorizontal: 10, paddingVertical: 6 },
+});
