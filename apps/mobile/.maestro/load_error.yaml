@@ -18,5 +18,5 @@ appId: app.sahada.mobile
     commands:
       - tapOn: "Tekrar dene"
       - extendedWaitUntil:
-          visible: "Maç detayı"
+          visible: "Koyu forma"
           timeout: 30000

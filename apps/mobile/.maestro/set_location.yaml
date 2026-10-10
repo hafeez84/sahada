@@ -1,0 +1,7 @@
+# Sets the device GPS (Android emulator: adb geo fix is ignored until an app asks, this sticks).
+# env: LAT, LNG. Used by scripts/e2e.sh on Android.
+appId: app.sahada.mobile
+---
+- setLocation:
+    latitude: ${LAT}
+    longitude: ${LNG}
