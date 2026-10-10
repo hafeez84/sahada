@@ -80,9 +80,9 @@ export function PitchMap({ pitches, loc, onPick }: { pitches: Pitch[]; loc: LatL
 }
 
 const styles = themed(() => StyleSheet.create({
-  wrap: { flex: 1, minHeight: 320, borderRadius: radii.card, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.mapBg },
+  wrap: { flex: 1, minHeight: 320, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, backgroundColor: colors.mapBg },
   pin: { width: 32, height: 32, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   pinOn: { width: 40, height: 40, backgroundColor: colors.accent, borderWidth: 3, borderColor: colors.text },
   me: { width: 20, height: 20, borderRadius: radii.pill, backgroundColor: colors.success, borderWidth: 3, borderColor: colors.text },
-  card: { flexDirection: 'row', alignItems: 'center', padding: space.md, borderRadius: radii.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: space.md },
+  card: { flexDirection: 'row', alignItems: 'center', padding: space.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, gap: space.md },
 }));

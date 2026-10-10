@@ -103,6 +103,6 @@ const styles = themed(() => StyleSheet.create({
   top: { paddingHorizontal: space.lg, gap: 10 },
   pin: { height: 30, paddingHorizontal: 10, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong, justifyContent: 'center' },
   pinOn: { height: 36, paddingHorizontal: 12, backgroundColor: colors.accent, borderWidth: 3, borderColor: colors.text },
-  card: { position: 'absolute', left: space.lg, right: space.lg, paddingVertical: 14, paddingHorizontal: space.lg, borderRadius: radii.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, gap: 10 },
-  join: { height: 34, paddingHorizontal: space.lg, borderRadius: radii.sm, backgroundColor: colors.accent, justifyContent: 'center' },
+  card: { position: 'absolute', left: space.lg, right: space.lg, paddingVertical: 14, paddingHorizontal: space.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, gap: 10 },
+  join: { height: 34, paddingHorizontal: space.lg, backgroundColor: colors.accentFill, justifyContent: 'center' },
 }));
