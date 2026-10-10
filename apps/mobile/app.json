@@ -20,7 +20,7 @@
     "android": {
       "package": "app.sahada.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#17171B",
+        "backgroundColor": "#07120D",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
