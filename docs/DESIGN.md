@@ -1,5 +1,30 @@
 # Sahada — Design System & Screen Inventory
 
+**Current direction (approved 2026-10-10): FIFA Ultimate Team style.** Canvas with every screen
+(dark + light), splash, intro and motion studies: https://claude.ai/artifact/8hn8NJJfAuN67SHtd6nKry.
+Sources with exact values: `design/fifa/<Screen>.dc.html` (dark) and `<Screen>Light.dc.html`.
+Sections below this block describe the previous look; where they disagree, `design/fifa` and
+`src/theme/tokens.ts` win.
+
+- **Shapes:** no rounded cards. `AngledBox` (`src/components/Angled.tsx`) draws the cut as an SVG
+  polygon: `panel` (cards, tiles), `button` (buttons, chips, inputs, step bars), `icon` (icon buttons),
+  `card` (FUT card / badges / lobby slots), `hex`, `shield`, `tab` (tab bar).
+- **Type:** Barlow Condensed 800 Italic for titles and buttons (`hero`, `h1`, `h1Sm`, `button`),
+  800 for numbers/chips (`condensed`, `chip`), 700 letter-spaced `kicker` above titles; Barlow body.
+  Uppercase is done in JS (`upperTR`) so "i" becomes "İ".
+- **Colour:** gold `#F6DB8C` (light: `#7A5710` as text) = selection, kickers, icon buttons; coral
+  `accentFill` gradient = primary action; green = confirmed. Panels are translucent over the ground
+  with a thin gold `line`.
+- **Grounds** (`Screen backdrop=`): `tactics` dot grid (default, most screens) · `lines` pitch
+  markings (Kartım, Oyuncu profili, Maç sonu/MVP, intro) · `night` floodlights (Hoş geldin, splash,
+  lobby, maç günü/check-in, maç onaylandı, maç kuruldu).
+- **Theme:** Ayarlar → Görünüm Koyu / Açık / Sistem (`src/lib/theme.ts`, OS override + SecureStore).
+- **Motion** (design/fifa/Motion*.dc.html): join fly-in 700 ms + gold flash + haptic; confirmed stamp
+  520 ms + shake 360 ms + confetti; check-in ring 700 ms + tick 420 ms; MVP shake 600 ms → flip 700 ms
+  → rays; reduce-motion shows the end state.
+
+---
+
 Direction: FireVibe "Running Tracker" (Strava-like), adapted. Dark, athletic,
 data-forward. Coral = action and live progress, nothing else. Green = trust and
 confirmation, always with a text label.

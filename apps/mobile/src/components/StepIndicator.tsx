@@ -1,15 +1,17 @@
 import { View } from 'react-native';
-import { colors, fonts, space } from '@/theme/tokens';
+import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { AngledBox } from './Angled';
 import { T } from './T';
 
-export function StepIndicator({ step, total = 3 }: { step: number; total?: number }) {
+/** Full-width angled step bars with "ADIM n/3" under them (design: CreateDetails). */
+export function StepIndicator({ step, total = 3, caption }: { step: number; total?: number; caption?: string }) {
   return (
-    <View style={{ alignItems: 'flex-end', gap: 6, paddingRight: space.sm }} accessible accessibilityLabel={tr.auth.step(step)}>
-      <T v="small" style={{ fontFamily: fonts.bodySemi }}>{tr.auth.step(step)}</T>
+    <View style={{ gap: 6, alignSelf: 'stretch', minWidth: 96 }} accessible accessibilityLabel={tr.auth.step(step)}>
       <View style={{ flexDirection: 'row', gap: 4 }}>
-        {Array.from({ length: total }, (_, i) => <View key={i} style={{ width: 22, height: 4, borderRadius: 2, backgroundColor: i < step ? colors.accent : colors.borderStrong }} />)}
+        {Array.from({ length: total }, (_, i) => <AngledBox key={i} cut="button" fill={i < step ? colors.gold : colors.track} style={{ flex: 1, height: 6 }} />)}
       </View>
+      <T v="kicker" style={{ fontSize: 12, marginTop: space.xs / 2 }}>{caption ? `${tr.auth.step(step)} · ${caption}` : tr.auth.step(step)}</T>
     </View>
   );
 }

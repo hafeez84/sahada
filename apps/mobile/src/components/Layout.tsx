@@ -3,14 +3,15 @@ import { Dimensions, Keyboard, Platform, ScrollView, StyleSheet, TextInput, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { colors, sizes, space, themed } from '@/theme/tokens';
+import { AngledBox } from './Angled';
 import { Icon, type IconName } from './Icon';
-import { FieldBackdrop } from './Backgrounds';
+import { Ground, type Backdrop } from './Backgrounds';
 import { IconButton } from './IconButton';
 import { T } from './T';
 
 /** Full-screen container with app background and top safe area. */
-export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomSpace = 0, background, style }: {
-  children: React.ReactNode; scroll?: boolean; pad?: number; bottomSpace?: number; background?: React.ReactNode; style?: StyleProp<ViewStyle>;
+export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomSpace = 0, backdrop = 'tactics', background, style }: {
+  children: React.ReactNode; scroll?: boolean; pad?: number; bottomSpace?: number; backdrop?: Backdrop; background?: React.ReactNode; style?: StyleProp<ViewStyle>;
 }) {
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
@@ -31,7 +32,7 @@ export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomS
   const inner = [{ flexGrow: 1, paddingTop: insets.top + space.sm, paddingHorizontal: pad, paddingBottom: bottomSpace + insets.bottom + space.xl + keyboardSpace, gap: space.lg }, style];
   return (
     <View style={styles.root}>
-      <View style={StyleSheet.absoluteFill}>{background ?? <FieldBackdrop />}</View>
+      <View style={StyleSheet.absoluteFill}>{background ?? <Ground kind={backdrop} />}</View>
       {scroll ? (
         <ScrollView ref={scrollRef} contentContainerStyle={inner} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>{children}</ScrollView>
       ) : (
@@ -111,10 +112,10 @@ export function InfoRow({ icon, children, right, color = colors.textMuted }: { i
 export function NoticeBox({ icon, children, tone = 'success' }: { icon: IconName; children: React.ReactNode; tone?: 'success' | 'dashed' }) {
   const success = tone === 'success';
   return (
-    <View style={[styles.notice, success ? { backgroundColor: colors.successBg } : { borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong }]}>
+    <AngledBox cut="panel" fill={success ? colors.successBg : 'transparent'} stroke={success ? undefined : colors.borderStrong} dashed={!success} style={styles.notice}>
       <Icon name={icon} size={18} color={success ? colors.success : colors.textMuted} />
       <T v="body" color={success ? colors.success : colors.textMuted} style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>{children}</T>
-    </View>
+    </AngledBox>
   );
 }
 
@@ -132,5 +133,5 @@ const styles = themed(() => StyleSheet.create({
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.xl, paddingTop: space.md, gap: 10, borderTopWidth: 1, borderTopColor: colors.divider },
   // flex-start like the designs, so the icon stays on the first line when the text wraps.
   info: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  notice: { flexDirection: 'row', gap: space.sm, padding: 14, borderRadius: 12, alignItems: 'flex-start' },
+  notice: { flexDirection: 'row', gap: space.sm, padding: 14, paddingRight: 22, alignItems: 'flex-start' },
 }));

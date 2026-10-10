@@ -14,6 +14,8 @@ import { Barlow_600SemiBold } from '@expo-google-fonts/barlow/600SemiBold';
 import { Barlow_700Bold } from '@expo-google-fonts/barlow/700Bold';
 import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
+import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condensed/800ExtraBold';
+import { BarlowCondensed_800ExtraBold_Italic } from '@expo-google-fonts/barlow-condensed/800ExtraBold_Italic';
 import { T } from '@/components';
 import { colors, setScheme, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
@@ -21,6 +23,7 @@ import { useAuthState } from '@/lib/auth';
 import { registerDevice } from '@/lib/device';
 import { registerPush, usePushTaps } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
+import { themeLoaded } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
 // Harmless dev notices whose banner covers the sticky bottom buttons: native-driver animations, and
@@ -52,10 +55,10 @@ function OfflineBanner() {
 export default function RootLayout() {
   // Opt out of React Compiler memoization: setScheme() below is a deliberate render-time side effect.
   'use no memo';
-  const [loaded, error] = useFonts({ Barlow_400Regular, Barlow_500Medium, Barlow_600SemiBold, Barlow_700Bold, BarlowCondensed_600SemiBold, BarlowCondensed_700Bold });
+  const [loaded, error] = useFonts({ Barlow_400Regular, Barlow_500Medium, Barlow_600SemiBold, Barlow_700Bold, BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold, BarlowCondensed_800ExtraBold_Italic });
 
   useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync();
+    if (loaded || error) themeLoaded.then(() => SplashScreen.hideAsync());
   }, [loaded, error]);
 
   // Follow the system light/dark setting. The palette is swapped in place and the tree remounted

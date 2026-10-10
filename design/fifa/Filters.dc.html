@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Filtreler</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 54px 18px 0 18px">
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 32px">FİLTRELER</div>
+    <a href="Explore.dc.html" aria-label="Kapat" style="width: 44px; height: 44px; border: 1px solid {{t.line}}; background: {{t.btn}}; color: {{t.gold}}; clip-path: polygon(20% 0, 100% 0, 80% 100%, 0 100%); display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </a>
+  </div>
+  <sc-for list="{{sections}}" as="s" hint-placeholder-count="4">
+    <div style="margin: 16px 18px 0 18px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">{{s.title}}</div>
+    <div style="margin: 8px 18px 0 18px; display: flex; flex-wrap: wrap; gap: 6px">
+      <sc-for list="{{s.opts}}" as="o" hint-placeholder-count="4">
+        <button aria-pressed="{{o.on}}" style="height: 40px; padding: 0 14px; border: {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px">{{o.label}}</button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div style="margin: 16px 18px 0 18px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">MESAFE · EN FAZLA 5 KM</div>
+  <div style="margin: 14px 18px 0 18px; height: 8px; background: {{t.track}}; position: relative">
+    <div style="position: absolute; inset: 0 50% 0 0; background: #F6DB8C"></div>
+    <span style="position: absolute; left: 50%; top: -9px; margin-left: -13px; width: 26px; height: 26px; background: #F6DB8C; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)"></span>
+  </div>
+  <div style="flex: 1"></div>
+  <div style="padding: 0 18px 34px 18px; display: flex; gap: 8px">
+    <button style="flex: 1; height: 56px; border: 1px solid {{t.line}}; background: {{t.btn}}; color: {{t.text}}; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 17px">TEMİZLE</button>
+    <a href="Explore.dc.html" style="flex: 2; height: 56px; background: linear-gradient(100deg, #FF5733, #E0401F); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 22px">5 MAÇI GÖSTER</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', btn: 'rgba(0,0,0,0.35)', track: 'rgba(255,255,255,0.12)', chipLine: 'rgba(255,255,255,0.22)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', btn: '#FFFFFF', track: 'rgba(18,20,18,0.12)', chipLine: 'rgba(18,20,18,0.2)' },
+    };
+    const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
+    const o = (label, on) => ({ label, on: on ? 'true' : 'false', bg: on ? '#F6DB8C' : t.btn, fg: on ? '#0D0D0F' : t.text, border: on ? '0' : '1px solid ' + t.chipLine });
+    return {
+      t,
+      sections: [
+        { title: 'NE ZAMAN', opts: [o('BUGÜN', false), o('YARIN', false), o('BU HAFTA', true), o('HAFTA SONU', false)] },
+        { title: 'OYUN MODU', opts: [o('5V5', false), o('6V6', false), o('7V7', true), o('8V8', false)] },
+        { title: 'SEVİYE', opts: [o('YENİ', false), o('ORTA', true), o('İDDİALI', false)] },
+        { title: 'DİĞER', opts: [o('ONAYA YAKIN', true), o('OTOMATİK REZERVASYON', false), o('KADIN MAÇI', false)] },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

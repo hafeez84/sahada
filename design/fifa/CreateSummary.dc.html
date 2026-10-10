@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Maç kur — özet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px; padding: 54px 18px 0 18px">
+    <a href="CreateDetails.dc.html" aria-label="Geri" style="width: 44px; height: 44px; border: 1px solid {{t.line}}; background: {{t.btn}}; color: {{t.gold}}; clip-path: polygon(20% 0, 100% 0, 80% 100%, 0 100%); display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 34px">MAÇ KUR</div>
+  </div>
+  <div style="display: flex; gap: 4px; margin: 14px 18px 0 18px">
+    <div style="flex: 1; height: 6px; background: #F6DB8C; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%)"></div>
+    <div style="flex: 1; height: 6px; background: #F6DB8C; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%)"></div>
+    <div style="flex: 1; height: 6px; background: #F6DB8C; clip-path: polygon(4% 0, 100% 0, 100% 100%, 0 100%)"></div>
+  </div>
+  <div style="margin: 6px 18px 0 18px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; color: {{t.muted}}">ADIM 3/3 · MAÇ KARTI</div>
+
+  <div style="margin: 14px 18px 0 18px; padding: 16px; background: linear-gradient(110deg, #FF5733, #B8311A); color: #0D0D0F; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%)">
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 2px">KAYISI ARENA · KAPALI · OTOMATİK REZERVASYON</div>
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 4px">
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 38px; line-height: 36px">YARIN 19:00<br>7V7 · 90 DK</div>
+      <div style="text-align: right"><div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 30px">200 ₺</div><div style="font-size: 10px; font-weight: 800">KİŞİ BAŞI</div></div>
+    </div>
+    <div style="display: flex; gap: 14px; margin-top: 10px; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 13px">
+      <span>ONAY: 12/14</span><span>SON KATILIM: 16:00</span><span>HERKESE AÇIK</span>
+    </div>
+  </div>
+
+  <label for="note" style="margin: 14px 18px 0 18px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">OYUNCULARA NOT (İSTEĞE BAĞLI)</label>
+  <textarea id="note" style="margin: 6px 18px 0 18px; height: 84px; box-sizing: border-box; border: 1px solid {{t.line}}; background: {{t.field}}; color: {{t.text}}; padding: 12px; clip-path: polygon(0 0, 100% 0, 98% 100%, 0 100%); font-family: Barlow, sans-serif; font-size: 15px; line-height: 21px; resize: none; outline: none">Top bende. Koyu siyah, açık beyaz forma.</textarea>
+  <div style="margin: 8px 18px 0 18px; display: flex; gap: 6px; flex-wrap: wrap">
+    <span style="padding: 5px 10px; border: 1px solid {{t.line}}; font-size: 12px; font-weight: 700; color: {{t.muted}}; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%)">Her maçta: 10 dk önce sahada ol</span>
+    <span style="padding: 5px 10px; border: 1px solid {{t.line}}; font-size: 12px; font-weight: 700; color: {{t.muted}}; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%)">Takım rengine benzer forma</span>
+  </div>
+
+  <div style="margin: 14px 18px 0 18px; padding: 12px 14px; background: {{t.warnBg}}; border: 1px solid {{t.warnLine}}; clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%)">
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px; color: {{t.accent}}">SAHADA BİR REZERVASYON SİSTEMİ DEĞİL</div>
+    <label style="display: flex; gap: 10px; align-items: flex-start; margin-top: 6px; font-size: 13px; line-height: 19px">
+      <input type="checkbox" checked style="width: 22px; height: 22px; margin: 0; accent-color: #FF5733; flex-shrink: 0">
+      <span>Bu saatin müsait olduğunu sahayı arayarak kontrol ettim veya ederim; maç olmazsa iptal etmek benim sorumluluğum.</span>
+    </label>
+  </div>
+  <div style="flex: 1"></div>
+  <div style="padding: 0 18px 34px 18px">
+    <a href="Published.dc.html" style="height: 60px; background: linear-gradient(100deg, #F6DB8C, #D4A645); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 26px">MAÇI YAYINLA</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', accent: '#FF8A6B', btn: 'rgba(0,0,0,0.35)', field: 'rgba(0,0,0,0.4)', warnBg: 'rgba(255,87,51,0.08)', warnLine: 'rgba(255,87,51,0.5)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', accent: '#B8341A', btn: '#FFFFFF', field: '#FFFFFF', warnBg: '#FFF1EC', warnLine: 'rgba(184,52,26,0.45)' },
+    };
+    return { t: PAL[this.props.theme === 'light' ? 'light' : 'dark'] };
+  }
+}
+</script>
+</body>
+</html>

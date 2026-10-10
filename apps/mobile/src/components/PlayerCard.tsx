@@ -1,8 +1,9 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { colors, fonts } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { CARD_ATTRS, type PlayerCardData } from '@/lib/queries';
+import { AngledBox } from './Angled';
 import { T } from './T';
 
 // FIFA-card silhouette in a 300×420 box: clipped top corners, pointed bottom.
@@ -10,7 +11,7 @@ const SHAPE = 'M28 0 H272 L300 26 V352 Q300 372 284 380 L150 420 L16 380 Q0 372 
 const INNER = 'M34 10 H266 L290 32 V348 Q290 364 277 371 L150 408 L23 371 Q10 364 10 348 V32 Z';
 
 /** Bronze < 65 ≤ silver < 75 ≤ gold, as in FIFA. */
-const tier = (ovr: number) =>
+export const tier = (ovr: number): [string, string] =>
   ovr >= 75 ? [colors.cardGoldA, colors.cardGoldB] : ovr >= 65 ? [colors.cardSilverA, colors.cardSilverB] : [colors.cardBronzeA, colors.cardBronzeB];
 
 /** FIFA-style player card: overall + position, photo or initials, name, six attributes. */
@@ -70,5 +71,25 @@ export function PlayerCard({ card, name, initials, photoUri, width = 300 }: {
         <View style={{ gap: 6 * k }}>{CARD_ATTRS.slice(3).map(stat)}</View>
       </View>
     </View>
+  );
+}
+
+/**
+ * Small FUT card for lobby slots and vote grids (design/fifa Lobby, MotionJoin): overall over initials.
+ * With no `overall` it is an open slot — dashed coral outline, "+" and the label (e.g. KATIL).
+ */
+export function MiniCard({ overall, label, a11y, onPress, width = 76 }: { overall?: number; label: string; a11y: string; onPress?: () => void; width?: number }) {
+  const open = overall == null;
+  const body = (
+    <AngledBox cut="card" gradient={open ? undefined : tier(overall)} gradientAngle="diag" fill={open ? colors.slotBg : undefined}
+      stroke={open ? colors.accent : undefined} strokeWidth={1.5} dashed={open} style={{ width, height: width * 1.24, alignItems: 'center', justifyContent: 'center', paddingBottom: width * 0.1 }}>
+      <T v="condensed" color={open ? colors.accent : colors.cardInk} style={{ fontSize: 17 }}>{open ? '+' : String(overall)}</T>
+      <T v="condensed" color={open ? colors.accent : colors.cardInk} numberOfLines={1} style={{ fontSize: 13, lineHeight: 15 }}>{label}</T>
+    </AngledBox>
+  );
+  return onPress ? (
+    <Pressable accessibilityRole="button" accessibilityLabel={a11y} onPress={onPress} hitSlop={4} style={({ pressed }) => pressed && { opacity: 0.85 }}>{body}</Pressable>
+  ) : (
+    <View accessible accessibilityLabel={a11y}>{body}</View>
   );
 }

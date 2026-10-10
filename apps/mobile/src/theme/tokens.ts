@@ -1,32 +1,53 @@
 import { Appearance, type TextStyle } from 'react-native';
 
 // The ONLY place colors, fonts, sizes and radii are defined. See docs/DESIGN.md §1.
+// FIFA-style look (design/fifa, approved 2026-10-10): pitch-green grounds, angled panels, gold + coral.
 const dark = {
-  bg: '#0D0D0F',
-  surface: '#17171B',
-  surface2: '#202026',
-  sheet: '#141418',
-  tabBar: '#111114',
+  bg: '#07120D', // night-pitch ground (lines / night backdrops)
+  board: '#0B1A14', // tactics-board ground (the default backdrop)
+  surface: '#0E1914',
+  surface2: '#16231C',
+  sheet: '#0C1712',
+  tabBar: '#050A08',
   // Floating tab bar where liquid glass is unavailable (Android, iOS < 26).
-  tabBarGlass: 'rgba(23,23,27,0.88)',
-  tabBarTint: 'rgba(13,13,15,0.45)', // tint on liquid glass so labels stay readable over content
+  tabBarGlass: 'rgba(5,10,8,0.94)',
+  tabBarTint: 'rgba(5,10,8,0.5)', // tint on liquid glass so labels stay readable over content
+  // Angled panels sit translucent over the backdrop; their edges are a thin gold line.
+  panel: 'rgba(0,0,0,0.40)',
+  nav: '#050A08', // tab bar (opaque: list text must not show through)
+  slotBg: 'rgba(255,87,51,0.08)', // open lobby slot
+  navOn: '#F6DB8C',
+  line: 'rgba(246,219,140,0.25)',
+  lineSoft: 'rgba(255,255,255,0.10)',
+  track: 'rgba(255,255,255,0.10)',
+  gold: '#F6DB8C', // gold fills and gold text (≥ 10:1 on the ground)
+  goldDeep: '#B98A2C',
+  accentFill: '#FF5733', // coral fills (buttons, badges) with onAccent text — same in both themes
+  accentFillDeep: '#E0401F',
+  stripe: 'rgba(46,140,80,0.10)', // mown stripes under lines/night
+  dot: 'rgba(244,243,240,0.10)', // tactics-board dots
+  chalk: 'rgba(244,243,240,0.10)', // pitch-line markings
+  beam: 'rgba(255,240,200,0.16)', // floodlight beams
+  lamp: '#FFF6D8',
   shadow: '#000000',
   // FIFA-style player card tiers (same in both themes): gradient top → bottom, plus dark ink on it.
   cardGoldA: '#F6DB8C', cardGoldB: '#B98A2C',
+  goldFillB: '#D4A645', // gold buttons/selected chips run cardGoldA → goldFillB
+  chalkWhite: '#F4F3F0', // the centre ball button face
   cardSilverA: '#EEF0F2', cardSilverB: '#9DA4AC',
   cardBronzeA: '#EBB383', cardBronzeB: '#97582B',
   cardInk: '#22190A', cardInkMuted: '#4A3B1E',
   // Two sides on the match page (koyu / açık forma), same in both themes; contrast ≥ 4.5:1 on each.
   jerseyDark: '#1B1B20', onJerseyDark: '#F4F3F0', onJerseyDarkMuted: '#A3A2A8',
   jerseyLight: '#ECEAE5', onJerseyLight: '#17171B', onJerseyLightMuted: '#55545A',
-  border: '#2A2A31',
-  borderStrong: '#3A3A42',
+  border: 'rgba(246,219,140,0.22)',
+  borderStrong: 'rgba(255,255,255,0.24)',
   radioOff: '#4A4A52',
-  divider: '#222228',
+  divider: 'rgba(255,255,255,0.08)',
   text: '#F4F3F0',
-  textMuted: '#A3A2A8',
-  textFaint: '#2A2A31', // decorative text behind sheets only
-  accent: '#FF5733',
+  textMuted: '#A9A8AE',
+  textFaint: '#1E2A23', // decorative text behind sheets only
+  accent: '#FF5733', // coral as text/icon on the dark ground (5.6:1)
   onAccent: '#0D0D0F',
   success: '#3DDC97',
   successBg: '#13201A',
@@ -38,48 +59,60 @@ const dark = {
   mapRoad: '#1F1F26',
   mapPark: '#13201A',
   mapWater: '#13202C',
-  pitchLine: '#1E1E25',
-  turfA: '#0E1210',
-  turfB: '#121814',
-  turfLine: '#1C261F',
   qrLight: '#F4F3F0',
   qrDark: '#0D0D0F',
   netLine: '#3A3A42',
   ball: '#F4F3F0',
   thumb: '#F4F3F0',
-  // Page backdrop: mown-pitch stripes + lines, faint green and blurred. Text keeps >= 4.5:1 over the stripes.
-  fieldStripe: 'rgba(46,140,80,0.07)',
-  fieldLine: 'rgba(46,140,80,0.10)',
 };
 
 // Light: same roles; the coral is deepened (#BC3814) so text/buttons keep ≥ 4.5:1 on white and on the green backdrop.
 const light: typeof dark = {
-  bg: '#F7F6F3',
+  bg: '#F2EFE6',
+  board: '#E9F0E6',
   surface: '#FFFFFF',
-  surface2: '#F0EEEA',
+  surface2: '#F7F4EC',
   sheet: '#FFFFFF',
   tabBar: '#FFFFFF',
-  tabBarGlass: 'rgba(255,255,255,0.90)',
-  tabBarTint: 'rgba(255,255,255,0.55)',
+  tabBarGlass: 'rgba(255,255,255,0.96)',
+  tabBarTint: 'rgba(255,255,255,0.6)',
+  panel: '#FFFFFF',
+  nav: '#FFFFFF',
+  slotBg: 'rgba(255,87,51,0.07)',
+  navOn: '#B8341A',
+  line: 'rgba(138,100,22,0.30)',
+  lineSoft: 'rgba(18,20,18,0.10)',
+  track: 'rgba(18,20,18,0.10)',
+  gold: '#7A5710', // gold as text on light grounds (6.3:1); gold fills use cardGoldA/B
+  goldDeep: '#B98A2C',
+  accentFill: '#FF5733',
+  accentFillDeep: '#E0401F',
+  stripe: 'rgba(46,140,80,0.08)',
+  dot: 'rgba(19,112,72,0.18)',
+  chalk: 'rgba(19,112,72,0.22)',
+  beam: 'rgba(255,214,120,0.30)',
+  lamp: '#FFFFFF',
   shadow: '#000000',
   // FIFA-style player card tiers (same in both themes): gradient top → bottom, plus dark ink on it.
   cardGoldA: '#F6DB8C', cardGoldB: '#B98A2C',
+  goldFillB: '#D4A645', // gold buttons/selected chips run cardGoldA → goldFillB
+  chalkWhite: '#F4F3F0', // the centre ball button face
   cardSilverA: '#EEF0F2', cardSilverB: '#9DA4AC',
   cardBronzeA: '#EBB383', cardBronzeB: '#97582B',
   cardInk: '#22190A', cardInkMuted: '#4A3B1E',
   // Two sides on the match page (koyu / açık forma), same in both themes; contrast ≥ 4.5:1 on each.
   jerseyDark: '#1B1B20', onJerseyDark: '#F4F3F0', onJerseyDarkMuted: '#A3A2A8',
   jerseyLight: '#ECEAE5', onJerseyLight: '#17171B', onJerseyLightMuted: '#55545A',
-  border: '#E4E1DB',
-  borderStrong: '#CBC7BF',
+  border: 'rgba(138,100,22,0.28)',
+  borderStrong: 'rgba(18,20,18,0.22)',
   radioOff: '#A9A59C',
-  divider: '#ECE9E4',
-  text: '#141416',
-  textMuted: '#5C5B62',
+  divider: 'rgba(18,20,18,0.08)',
+  text: '#121412',
+  textMuted: '#5A5852',
   textFaint: '#E4E1DB',
-  accent: '#BC3814',
-  onAccent: '#FFFFFF',
-  success: '#0B7A4C',
+  accent: '#B8341A', // coral as text on light grounds (5.5:1)
+  onAccent: '#0D0D0F', // dark ink on coral and gold fills (same as dark mode)
+  success: '#137048',
   successBg: '#E2F4EB',
   overlay: 'rgba(20,20,22,0.35)',
   avatarA: '#E6E3DD',
@@ -89,17 +122,11 @@ const light: typeof dark = {
   mapRoad: '#FFFFFF',
   mapPark: '#D8EBD9',
   mapWater: '#CFE2EF',
-  pitchLine: '#E1DDD5',
-  turfA: '#EEF3EC',
-  turfB: '#E6EEE3',
-  turfLine: '#D6E2D1',
   qrLight: '#FFFFFF',
   qrDark: '#141416',
   netLine: '#CBC7BF',
   ball: '#141416',
   thumb: '#FFFFFF',
-  fieldStripe: 'rgba(46,140,80,0.05)',
-  fieldLine: 'rgba(46,140,80,0.09)',
 };
 
 export type Scheme = 'light' | 'dark';
@@ -133,6 +160,9 @@ export function themed<S extends object>(make: () => S): S {
 
 export const fonts = {
   display: 'BarlowCondensed_700Bold',
+  /** Big italic headings, button labels and scores (the FIFA look). */
+  displayItalic: 'BarlowCondensed_800ExtraBold_Italic',
+  displayHeavy: 'BarlowCondensed_800ExtraBold',
   displaySemi: 'BarlowCondensed_600SemiBold',
   body: 'Barlow_400Regular',
   bodyMedium: 'Barlow_500Medium',
@@ -141,9 +171,13 @@ export const fonts = {
 } as const;
 
 export const type = themed(() => ({
-  hero: { fontFamily: fonts.display, fontSize: 50, lineHeight: 52, textTransform: 'uppercase', color: colors.text },
-  h1: { fontFamily: fonts.display, fontSize: 36, lineHeight: 38, textTransform: 'uppercase', color: colors.text },
-  h1Sm: { fontFamily: fonts.display, fontSize: 30, lineHeight: 32, textTransform: 'uppercase', color: colors.text },
+  hero: { fontFamily: fonts.displayItalic, fontSize: 46, lineHeight: 46, textTransform: 'uppercase', color: colors.text },
+  h1: { fontFamily: fonts.displayItalic, fontSize: 36, lineHeight: 38, textTransform: 'uppercase', color: colors.text },
+  h1Sm: { fontFamily: fonts.displayItalic, fontSize: 30, lineHeight: 32, textTransform: 'uppercase', color: colors.text },
+  /** Section labels on the angled screens ("BU HAFTA", "OYUN MODU"). */
+  kicker: { fontFamily: fonts.display, fontSize: 13, lineHeight: 16, letterSpacing: 2, textTransform: 'uppercase', color: colors.textMuted },
+  /** Condensed bold for card names, tile times and badges. */
+  condensed: { fontFamily: fonts.displayHeavy, fontSize: 18, lineHeight: 20, textTransform: 'uppercase', color: colors.text },
   cardTime: { fontFamily: fonts.display, fontSize: 26, lineHeight: 28, textTransform: 'uppercase', color: colors.text },
   bigNumber: { fontFamily: fonts.display, fontSize: 52, lineHeight: 54, color: colors.accent },
   countdown: { fontFamily: fonts.display, fontSize: 48, lineHeight: 50, color: colors.text },
@@ -158,9 +192,9 @@ export const type = themed(() => ({
   small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   smallBold: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 18, color: colors.text },
   label: { fontFamily: fonts.bodyBold, fontSize: 12, lineHeight: 16, letterSpacing: 1, textTransform: 'uppercase', color: colors.textMuted },
-  tab: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 14 },
-  button: { fontFamily: fonts.bodyBold, fontSize: 17, lineHeight: 22 },
-  chip: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 18 },
+  tab: { fontFamily: fonts.display, fontSize: 11, lineHeight: 14, letterSpacing: 1, textTransform: 'uppercase' },
+  button: { fontFamily: fonts.displayItalic, fontSize: 22, lineHeight: 24, textTransform: 'uppercase' },
+  chip: { fontFamily: fonts.displayHeavy, fontSize: 15, lineHeight: 18, textTransform: 'uppercase' },
 }) satisfies Record<string, TextStyle>);
 
 export type TypeVariant = keyof typeof type;

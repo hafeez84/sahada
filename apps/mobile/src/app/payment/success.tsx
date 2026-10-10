@@ -1,6 +1,6 @@
 import { Share, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Icon, InfoRow, PitchLinesBackground, ProgressBar, Screen, Spacer, StatusChip, T } from '@/components';
+import { Button, Card, Icon, InfoRow, ProgressBar, Screen, Spacer, StatusChip, T } from '@/components';
 import { colors } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, formatTRY, lowerTR } from '@/lib/format';
@@ -12,7 +12,7 @@ export default function PaymentSuccess() {
   const m = findMatch(matchId);
   const where = `${m.pitch.name.replace(' Halı Saha', '')}, ${lowerTR(formatDayTime(m.startsAt))}`;
   return (
-    <Screen background={<PitchLinesBackground />} style={{ paddingTop: 100 }}>
+    <Screen backdrop="night" style={{ paddingTop: 100 }}>
       <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="check" size={44} color={colors.onAccent} strokeWidth={3} />
       </View>

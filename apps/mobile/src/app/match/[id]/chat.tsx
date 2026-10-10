@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { FieldBackdrop, Header, Icon, Loading, T } from '@/components';
+import { TacticsBackdrop, Header, Icon, Loading, T } from '@/components';
 import { colors, fonts, radii, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, formatTime } from '@/lib/format';
@@ -95,7 +95,7 @@ export default function MatchChat() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={StyleSheet.absoluteFill}><FieldBackdrop /></View>
+      <View style={StyleSheet.absoluteFill}><TacticsBackdrop /></View>
       {/* The bar's home-indicator padding slides under the keyboard instead of leaving a gap above it. */}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={-insets.bottom}>
         <View style={{ paddingTop: insets.top + space.sm, paddingHorizontal: sizes.screenPad, gap: 2 }}>

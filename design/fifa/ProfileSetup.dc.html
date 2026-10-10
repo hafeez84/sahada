@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Oyuncunu oluştur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 54px 22px 0 22px">
+    <a href="Otp.dc.html" aria-label="Geri" style="width: 44px; height: 44px; border: 1px solid {{t.line}}; background: {{t.btn}}; color: {{t.gold}}; clip-path: polygon(20% 0, 100% 0, 80% 100%, 0 100%); display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="display: flex; gap: 4px; align-items: center">
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; color: {{t.muted}}; margin-right: 6px">ADIM 2/3</span>
+      <div style="width: 26px; height: 6px; background: #F6DB8C; clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%)"></div>
+      <div style="width: 26px; height: 6px; background: #F6DB8C; clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%)"></div>
+      <div style="width: 26px; height: 6px; background: {{t.track}}; clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%)"></div>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 14px; align-items: center; margin: 16px 22px 0 22px">
+    <div style="width: 104px; height: 140px; flex-shrink: 0; background: linear-gradient(160deg, #EEF0F2, #9DA4AC); clip-path: polygon(14% 0, 86% 0, 100% 9%, 100% 84%, 50% 100%, 0 84%, 0 9%); color: #22190A; display: flex; flex-direction: column; align-items: center; position: relative">
+      <div style="position: absolute; left: 11px; top: 12px; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; line-height: 17px"><div style="font-size: 22px">70</div><div style="font-size: 11px">OS</div></div>
+      <button aria-label="Fotoğraf ekle" style="margin-top: 14px; margin-left: 22px; width: 54px; height: 54px; border-radius: 27px; border: 2px dashed #22190A; background: rgba(34,25,10,0.08); color: #22190A; display: flex; align-items: center; justify-content: center; padding: 0">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      </button>
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 14px; margin-top: 6px">TEST O.</div>
+      <div style="font-size: 10px; font-weight: 700">26 YAŞ</div>
+    </div>
+    <div>
+      <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 36px; line-height: 34px">OYUNCUNU OLUŞTUR</h1>
+      <p style="margin: 6px 0 0 0; font-size: 13px; line-height: 18px; color: {{t.muted}}">Kartın seviyenle başlar, takım arkadaşlarının puanlarıyla gelişir.</p>
+    </div>
+  </div>
+
+  <div style="margin: 16px 22px 0 22px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; gap: 8px">
+      <div style="flex: 1.4; display: flex; flex-direction: column; gap: 5px">
+        <label for="ad" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; color: {{t.muted}}">AD SOYAD</label>
+        <input id="ad" value="Test Oyuncu" style="height: 48px; box-sizing: border-box; border: 1px solid {{t.line}}; background: {{t.field}}; color: {{t.text}}; padding: 0 12px; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); font-family: Barlow, sans-serif; font-weight: 600; font-size: 16px; outline: none">
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 5px">
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; color: {{t.muted}}">DOĞUM YILI</span>
+        <button aria-label="Doğum yılı: 2000" style="height: 48px; border: 1px solid {{t.line}}; background: {{t.field}}; color: {{t.text}}; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 20px">2000</button>
+      </div>
+    </div>
+    <div style="font-size: 12px; color: {{t.muted}}; margin-top: -6px">Diğer oyuncular "Test O." ve yaşını görür. Sahada 16+ içindir.</div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; color: {{t.muted}}">MEVKİ · İLK SEÇTİĞİN KARTINDA</span>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{positions}}" as="p" hint-placeholder-count="4">
+          <button aria-pressed="{{p.on}}" style="height: 54px; border: {{p.border}}; background: {{p.bg}}; color: {{p.fg}}; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif">
+            <span style="font-weight: 800; font-size: 20px; line-height: 20px">{{p.code}}</span>
+            <span style="font-weight: 700; font-size: 11px">{{p.label}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; color: {{t.muted}}">SEVİYE · KARTININ RENGİ</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{levels}}" as="l" hint-placeholder-count="3">
+          <button aria-pressed="{{l.on}}" style="height: 64px; border: {{l.ring}}; background: {{l.fill}}; color: #22190A; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; opacity: {{l.opacity}}">
+            <span style="font-weight: 800; font-size: 22px; line-height: 22px">{{l.ovr}}</span>
+            <span style="font-weight: 800; font-size: 12px">{{l.label}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 8px">
+      <button aria-label="Şehir: Malatya" style="flex: 1; height: 46px; border: 1px solid {{t.line}}; background: {{t.field}}; color: {{t.text}}; clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 17px">ŞEHİR · MALATYA</button>
+      <button aria-label="Cinsiyet: Erkek" style="flex: 1; height: 46px; border: 1px solid {{t.line}}; background: {{t.field}}; color: {{t.text}}; clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 17px">CİNSİYET · ERKEK</button>
+    </div>
+  </div>
+  <div style="flex: 1"></div>
+  <div style="padding: 0 22px 34px 22px">
+    <a href="Permissions.dc.html" style="height: 60px; background: linear-gradient(100deg, #F6DB8C, #D4A645); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">KARTIMI OLUŞTUR</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', btn: 'rgba(0,0,0,0.35)', field: 'rgba(0,0,0,0.4)', track: 'rgba(255,255,255,0.12)', chip: 'rgba(0,0,0,0.35)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', btn: '#FFFFFF', field: '#FFFFFF', track: 'rgba(18,20,18,0.12)', chip: '#FFFFFF' },
+    };
+    const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
+    const pos = (code, label, on) => ({ code, label, on: on ? 'true' : 'false', bg: on ? '#FF5733' : t.chip, fg: on ? '#0D0D0F' : t.text, border: on ? '0' : '1px solid ' + t.line });
+    const lvl = (ovr, label, fill, on) => ({ ovr, label, fill, on: on ? 'true' : 'false', ring: on ? '3px solid #FF5733' : '0', opacity: on ? '1' : '0.6' });
+    return {
+      t,
+      positions: [pos('KL', 'Kaleci', false), pos('DF', 'Defans', false), pos('OS', 'Orta saha', true), pos('FV', 'Forvet', false)],
+      levels: [lvl('55', 'YENİ', 'linear-gradient(160deg, #EBB383, #97582B)', false), lvl('70', 'ORTA', 'linear-gradient(160deg, #EEF0F2, #9DA4AC)', true), lvl('82', 'İDDİALI', 'linear-gradient(160deg, #F6DB8C, #B98A2C)', false)],
+    };
+  }
+}
+</script>
+</body>
+</html>

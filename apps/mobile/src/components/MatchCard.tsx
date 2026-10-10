@@ -1,15 +1,12 @@
-import { StyleSheet, View } from 'react-native';
-import { colors, radii, space, themed } from '@/theme/tokens';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_LABEL, formatDayTime, formatDeadline, formatKm, formatSeat, initials } from '@/lib/format';
+import { FORMAT_LABEL, formatDayTime, formatDeadline, formatKm, formatSeat } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import type { Match } from '@/lib/types';
 import { useAuthState } from '@/lib/auth';
-import { Card } from './Card';
-import { AvatarStack } from './Avatar';
-import { Icon } from './Icon';
+import { AngledBox } from './Angled';
 import { ProgressBar } from './ProgressBar';
-import { StatusChip } from './Chip';
 import { T } from './T';
 
 /** "Senin maçın" / "Bu maçtasın" / "Katıl" for the signed-in user. */
@@ -23,70 +20,53 @@ export function MatchCard({ match, onPress, compact }: { match: Match; onPress?:
   const cta = useMatchCta(match);
   const count = confirmedCount(match);
   const need = Math.max(0, match.minPlayers - count);
+  const fill = count / match.capacity;
   const shortName = match.pitch.name.replace(' Halı Saha', '');
   const title = match.womenOnly ? `${shortName} · ${tr.explore.womenOnly}` : `${shortName} · ${FORMAT_LABEL[match.format]}`;
   // Private matches never show in Keşfet, only in Maçlarım and via their link: say so on the card.
   const fullTitle = match.isPrivate ? `${title} · ${tr.create.privateMatch}` : title;
-  const meta = [tr.explore.closes(formatDeadline(match.joinDeadline)), formatKm(match.pitch.distanceKm), match.pitch.isPartner ? tr.explore.partner : match.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor].join(' · ');
+  const place = [shortName, formatKm(match.pitch.distanceKm), match.womenOnly && tr.explore.womenOnly, match.isPrivate && tr.create.privateMatch,
+    match.keeperWanted && tr.explore.keeperWanted, cta !== tr.common.join && cta].filter(Boolean).join(' · ');
+  const stateColor = need > 0 ? colors.gold : colors.success;
+  // Gold badge once the squad is nearly full, silver before — a glance tells the hot games apart.
+  const [badgeA, badgeB] = fill >= 0.75 ? [colors.cardGoldA, colors.cardGoldB] : [colors.cardSilverA, colors.cardSilverB];
 
   return (
-    <Card onPress={onPress} accessibilityLabel={`${formatDayTime(match.startsAt)}, ${fullTitle}`} style={{ gap: space.md }}>
-      <View style={styles.top}>
-        <View style={{ flex: 1, gap: 3 }}>
-          <T v="cardTime">{formatDayTime(match.startsAt)}</T>
-          <T v="title" style={{ fontSize: 16 }}>{fullTitle}</T>
-          {!compact ? (
-            <View style={styles.meta}>
-              <Icon name="clock" size={13} color={colors.textMuted} />
-              <T v="small" numberOfLines={1} style={{ flex: 1 }}>{meta}</T>
-            </View>
-          ) : null}
+    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole="button" accessibilityLabel={`${formatDayTime(match.startsAt)}, ${fullTitle}`}
+      style={({ pressed }) => pressed && { opacity: 0.9 }}>
+      <AngledBox cut="panel" fill={colors.panel} stroke={colors.line} style={styles.tile}>
+        <AngledBox cut="card" gradient={[badgeA, badgeB]} gradientAngle="diag" style={styles.badge}>
+          <T v="condensed" color={colors.cardInk}>{match.format.toUpperCase()}</T>
+        </AngledBox>
+        <View style={{ flex: 1, gap: 2 }}>
+          <T v="condensed" style={{ fontSize: 21, lineHeight: 22 }} numberOfLines={1}>{formatDayTime(match.startsAt)}</T>
+          <T v="small" numberOfLines={1} style={{ fontSize: 12 }}>{place}</T>
+          {!compact ? <T v="small" numberOfLines={1} style={{ fontSize: 12 }}>{tr.explore.closes(formatDeadline(match.joinDeadline))}</T> : null}
+          <View style={{ marginTop: 4 }}><ProgressBar value={fill} height={5} color={need > 0 ? colors.goldFillB : colors.success} /></View>
         </View>
         <View style={{ alignItems: 'flex-end', gap: 2 }}>
-          <T v="price">{formatSeat(match.seatPriceKurus)}</T>
-          {match.seatPriceKurus ? <T v="small" style={{ fontSize: 12 }}>{tr.explore.cash}</T> : null}
+          <T v="condensed">{formatSeat(match.seatPriceKurus)}</T>
+          <T v="condensed" color={stateColor} style={{ fontSize: 12, lineHeight: 14 }}>{need > 0 ? `${count}/${match.capacity}` : tr.explore.confirmed}</T>
         </View>
-      </View>
-      <View style={{ gap: 6 }}>
-        <View style={styles.between}>
-          <T v="smallBold" color={need > 0 ? colors.accent : colors.success}>{need > 0 ? tr.explore.toConfirm(need) : tr.explore.confirmed}</T>
-          <T v="small">{count}/{match.capacity}</T>
-        </View>
-        <ProgressBar value={count / match.capacity} color={need > 0 ? colors.accent : colors.success} />
-      </View>
-      <View style={styles.between}>
-        {match.keeperWanted ? (
-          <StatusChip label={tr.explore.keeperWanted} tone="accent" icon={null} />
-        ) : (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <AvatarStack items={match.participants.slice(0, 3).map((p) => initials(p.person.firstName, p.person.lastName))} />
-            {count > 3 ? <T v="small">{tr.explore.morePlayers(count - 3)}</T> : null}
-          </View>
-        )}
-        <View style={styles.join}>
-          <T v="bodyBold" color={colors.onAccent} style={{ fontSize: 14 }}>{cta}</T>
-        </View>
-      </View>
-    </Card>
+      </AngledBox>
+    </Pressable>
   );
 }
 
-const styles = themed(() => StyleSheet.create({
-  top: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  join: { height: 36, paddingHorizontal: 18, borderRadius: radii.sm, backgroundColor: colors.accent, justifyContent: 'center' },
-}));
+const styles = StyleSheet.create({
+  tile: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 11, paddingLeft: 14, paddingRight: 20 },
+  badge: { width: 52, height: 56, alignItems: 'center', justifyContent: 'center', paddingBottom: 6 },
+});
 
-/** Placeholder with a match card's shape while the first list loads. */
+/** Placeholder with a match tile's shape while the first list loads. */
 export function MatchCardSkeleton() {
-  const bar = (width: number | `${number}%`, height = 14) => <View style={{ width, height, borderRadius: radii.xs, backgroundColor: colors.surface2 }} />;
+  const bar = (width: number | `${number}%`, height = 12) => <View style={{ width, height, backgroundColor: colors.surface2 }} />;
   return (
-    <Card accessibilityLabel={tr.common.loading} style={{ gap: space.md }}>
-      {bar(110, 26)}
-      {bar('70%')}
-      {bar('45%')}
-      {bar('100%', 8)}
-    </Card>
+    <View accessible accessibilityLabel={tr.common.loading}>
+      <AngledBox cut="panel" fill={colors.panel} stroke={colors.line} style={styles.tile}>
+        <AngledBox cut="card" fill={colors.surface2} style={styles.badge} />
+        <View style={{ flex: 1, gap: 6 }}>{bar('60%', 18)}{bar('80%')}{bar('100%', 5)}</View>
+      </AngledBox>
+    </View>
   );
 }

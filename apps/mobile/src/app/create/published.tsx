@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Header, Icon, ProgressBar, Screen, Spacer, T, TurfBackground, Loading } from '@/components';
+import { Button, Card, Header, Icon, ProgressBar, Screen, Spacer, T, Loading } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatLongDateTime, formatTime, formatTRY, formatSeat } from '@/lib/format';
@@ -20,7 +20,7 @@ export default function MatchPublished() {
   const count = confirmedCount(m);
   const link = `sahada.app/m/${m.shareCode}`;
   return (
-    <Screen background={<TurfBackground />} style={{ gap: 16 }}>
+    <Screen backdrop="night" style={{ gap: 16 }}>
       <Header onBack={() => router.replace('/explore')} backIcon="x" backLabel={tr.common.close} />
       <T v="hero" style={{ fontSize: 54, lineHeight: 56, marginTop: space.lg }}>{tr.create.liveA} <T v="hero" color={colors.accent} style={{ fontSize: 54, lineHeight: 56 }}>{tr.create.liveB}</T></T>
       <Card style={{ gap: 10 }}>

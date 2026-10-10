@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { GoalLoader, PitchLinesBackground, T } from '@/components';
+import { GoalLoader, NightBackdrop, T } from '@/components';
 import { colors, fonts, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useAuthState } from '@/lib/auth';
@@ -22,7 +22,7 @@ export default function Splash() {
 
   return (
     <View style={styles.root}>
-      <PitchLinesBackground />
+      <NightBackdrop />
       <Pressable accessibilityRole="button" accessibilityLabel={tr.common.continue} onPress={() => auth.status === 'signedOut' && router.replace('/welcome')} style={styles.center}>
         <GoalLoader />
         <T style={styles.word}>{tr.brand.name}</T>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kadroya gir animasyonu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes jnFly { 0% { transform: translate(-135px, 300px) scale(1.5) rotate(-10deg) } 55% { transform: translate(-60px, 60px) scale(1.25) rotate(6deg) } 100% { transform: translate(0, 0) scale(1) rotate(0) } }
+@keyframes jnFlash { 0% { opacity: 0.95; transform: scale(1) } 100% { opacity: 0; transform: scale(1.6) } }
+@keyframes jnToast { 0% { opacity: 0; transform: translateY(20px) scale(0.9) } 20% { opacity: 1; transform: translateY(0) scale(1.05) } 30% { transform: scale(1) } 85% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes jnBump { 0% { transform: scale(1) } 40% { transform: scale(1.35) } 100% { transform: scale(1) } }
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: #0B1A14; background-image: radial-gradient(rgba(244,243,240,0.10) 1.5px, transparent 1.5px); background-size: 22px 22px; color: #F4F3F0; font-family: Barlow, sans-serif; position: relative; overflow: hidden">
+  <div style="position: absolute; left: 18px; right: 18px; top: 54px; padding: 12px 16px; background: linear-gradient(100deg, #FF5733, #E0401F); clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); color: #0D0D0F; display: flex; justify-content: space-between; align-items: center">
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 34px; line-height: 34px">7'YE 7</div>
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; animation: {{bump}}">{{count}}</div>
+  </div>
+  <div style="position: absolute; left: 18px; top: 170px; width: 354px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+    <sc-for list="{{slots}}" as="s" hint-placeholder-count="12">
+      <div style="height: 104px; background: {{s.bg}}; border: {{s.border}}; clip-path: polygon(14% 0, 86% 0, 100% 10%, 100% 84%, 50% 100%, 0 84%, 0 10%); color: #22190A; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800">
+        <span style="font-size: 16px">{{s.ovr}}</span><span style="font-size: 13px">{{s.ini}}</span>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{flying}}" hint-placeholder-val="{{false}}">
+    <div aria-hidden="true" style="position: absolute; left: 288px; top: 390px; width: 84px; height: 104px; background: linear-gradient(160deg, #EEF0F2, #9DA4AC); clip-path: polygon(14% 0, 86% 0, 100% 10%, 100% 84%, 50% 100%, 0 84%, 0 10%); color: #22190A; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; animation: jnFly 700ms cubic-bezier(.3,.7,.2,1) both; box-shadow: 0 0 30px rgba(246,219,140,0.6)">
+      <span style="font-size: 16px">72</span><span style="font-size: 13px">SEN</span>
+    </div>
+  </sc-if>
+  <sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+    <div aria-hidden="true" style="position: absolute; left: 288px; top: 390px; width: 84px; height: 104px; background: #F6DB8C; clip-path: polygon(14% 0, 86% 0, 100% 10%, 100% 84%, 50% 100%, 0 84%, 0 10%); animation: jnFlash 500ms ease-out both"></div>
+    <div style="position: absolute; left: 0; right: 0; top: 560px; display: flex; justify-content: center">
+      <div style="padding: 12px 28px; background: #F6DB8C; color: #0D0D0F; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 30px; animation: jnToast 2200ms ease-out both">KADRODASIN!</div>
+    </div>
+  </sc-if>
+  <div style="position: absolute; left: 18px; right: 18px; bottom: 34px; display: flex; flex-direction: column; gap: 8px">
+    <button onClick="{{play}}" style="height: 60px; border: 0; background: linear-gradient(100deg, #F6DB8C, #D4A645); color: #0D0D0F; clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">{{label}}</button>
+    <div style="text-align: center; font-size: 12px; color: #A9A8AE">Kart 700 ms yay çizerek yerine oturur · altın parlama 500 ms · hafif titreşim (haptic)</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { phase: 'idle' }; }
+  renderVals() {
+    const gold = 'linear-gradient(160deg, #F6DB8C, #B98A2C)', silver = 'linear-gradient(160deg, #EEF0F2, #9DA4AC)', bronze = 'linear-gradient(160deg, #EBB383, #97582B)';
+    const ph = this.state.phase;
+    const filled = [['84', 'EA', gold], ['79', 'MK', gold], ['81', 'OT', gold], ['71', 'BY', bronze], ['74', 'KA', silver], ['72', 'CD', silver], ['69', 'AE', bronze], ['75', 'TA', silver], ['77', 'EK', silver], ['70', 'US', bronze], ['66', 'SÇ', bronze]];
+    const slots = filled.map(([ovr, ini, bg]) => ({ ovr, ini, bg, border: '0' }));
+    slots.push(ph === 'done' ? { ovr: '72', ini: 'SEN', bg: silver, border: '0' } : { ovr: '+', ini: 'KATIL', bg: 'rgba(255,87,51,0.08)', border: '1.5px dashed #FF5733' });
+    if (ph === 'flying') slots[11] = { ovr: '', ini: '', bg: 'rgba(255,87,51,0.08)', border: '1.5px dashed #FF5733' };
+    return {
+      slots, flying: ph === 'flying', done: ph === 'done',
+      count: ph === 'done' ? '12/14' : '11/14', bump: ph === 'done' ? 'jnBump 400ms ease-out' : 'none',
+      label: ph === 'done' ? 'TEKRAR OYNAT' : 'MAÇA KATIL',
+      play: () => {
+        this.setState({ phase: 'idle' });
+        setTimeout(() => this.setState({ phase: 'flying' }), 60);
+        setTimeout(() => this.setState({ phase: 'done' }), 760);
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

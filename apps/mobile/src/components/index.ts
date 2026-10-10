@@ -21,3 +21,4 @@ export * from './StepIndicator';
 export * from './GoalLoader';
 export * from './PlayerCard';
 export * from './TeamRoster';
+export * from './Angled';

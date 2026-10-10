@@ -1,6 +1,7 @@
 import { Alert, Pressable, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
-import { Header, Icon, Screen, Switch, T, type IconName } from '@/components';
+import { useState } from 'react';
+import { Header, Icon, Screen, Segmented, Switch, T, type IconName } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { supabase } from '@/lib/supabase';
@@ -8,6 +9,7 @@ import { useAuthState } from '@/lib/auth';
 import { useMyProfile, useSetPushPrefs } from '@/lib/queries';
 import { maskPhone } from '@/lib/format';
 import { clearPush } from '@/lib/push';
+import { setThemePref, themePref, THEME_PREFS } from '@/lib/theme';
 
 function Row({ icon, label, value, valueColor, href, onPress, danger, last }: { icon: IconName; label: string; value?: string; valueColor?: string; href?: Href; onPress?: () => void; danger?: boolean; last?: boolean }) {
   const router = useRouter();
@@ -62,6 +64,7 @@ export default function Settings() {
       },
     ]);
   const setPushPrefs = useSetPushPrefs();
+  const [theme, setTheme] = useState(themePref);
   return (
     <Screen style={{ gap: 14 }}>
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.settings.title} />
@@ -77,6 +80,10 @@ export default function Settings() {
           <Switch label={tr.settings.reminders} value={profile?.pushReminders ?? true} onValueChange={(v) => setPushPrefs.mutate({ reminders: v })} />
           <Switch label={tr.settings.nearby} value={profile?.pushNearby ?? true} onValueChange={(v) => setPushPrefs.mutate({ nearby: v })} />
         </View>
+      </View>
+      <View style={{ gap: 6 }}>
+        <T v="label">{tr.settings.appearance}</T>
+        <Segmented items={tr.settings.themes} value={THEME_PREFS.indexOf(theme)} onChange={(i) => { setTheme(THEME_PREFS[i]); setThemePref(THEME_PREFS[i]); }} />
       </View>
       <Group title={tr.settings.legal}>
         <Row icon="doc" label={tr.settings.kvkk} href="/legal/kvkk" />

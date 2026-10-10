@@ -12,7 +12,7 @@ const upperChildren = (node: React.ReactNode): React.ReactNode =>
 // (maxFontSizeMultiplier overrides the cap).
 const MAX_SCALE: Partial<Record<TypeVariant, number>> = {
   hero: 1.15, h1: 1.15, h1Sm: 1.15, cardTime: 1.15, bigNumber: 1.15, countdown: 1.15, price: 1.15, priceLg: 1.15,
-  tab: 1.15, chip: 1.2, button: 1.2, label: 1.3,
+  tab: 1.15, chip: 1.2, button: 1.2, label: 1.3, kicker: 1.3, condensed: 1.2,
 };
 
 export function T({ v = 'body', color, style, children, ...rest }: TextProps & { v?: TypeVariant; color?: string }) {
