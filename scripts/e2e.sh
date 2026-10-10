@@ -22,7 +22,9 @@ keyreset() { [ -n "$DEV" ] || xcrun simctl keychain booted reset; }
 loc() { if [ -n "$DEV" ]; then "$M" --device "$DEV" test -e LAT="$1" -e LNG="$2" $F/set_location.yaml >/dev/null; else xcrun simctl location booted set "$1,$2"; fi; }
 appearance() { if [ -n "$DEV" ]; then adb -s "$DEV" shell cmd uimode night "$([ "$1" = dark ] && echo yes || echo no)" >/dev/null; else xcrun simctl ui booted appearance "$1"; fi; }
 login() { keyreset; run -e PHONE="$1" -e OTP="$2" $F/login.yaml; }
-run() { "$M" ${DEV:+--device "$DEV"} test --config $F/config.yaml "$@"; }
+# Without DEV, pin the booted iOS simulator: with an emulator also running Maestro would pick it.
+IOS_SIM=$(xcrun simctl list devices booted | grep -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1)
+run() { "$M" --device "${DEV:-$IOS_SIM}" test --config $F/config.yaml "$@"; }
 [ -z "$DEV" ] || PATH=$PATH:$HOME/Library/Android/sdk/platform-tools
 
 loc 38.3552 38.3095   # central Malatya
