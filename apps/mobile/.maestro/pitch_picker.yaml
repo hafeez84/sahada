@@ -45,6 +45,10 @@ appId: app.sahada.mobile
     visible: "Saha: Kayısı Arena Halı Saha"
     timeout: 10000
 # Add a pitch that is not listed: it goes to review and stays hidden, even from me, until approved.
+# Stand at Kayısı Arena (Android only has a position while a Maestro session mocks one).
+- setLocation:
+    latitude: 38.3552
+    longitude: 38.3095
 - tapOn: "Saha: .*"
 - tapOn: "Saha ekle"
 - tapOn: "Örn. Yıldız Halı Saha"
