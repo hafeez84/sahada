@@ -1,0 +1,8 @@
+# Android match day, after checkin_code_open.yaml: e2e.sh has typed the code with `adb shell input
+# text` (Maestro's typing plus its start-up outlasted the code's two-minute window). Submit and check.
+appId: app.sahada.mobile
+---
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Giriş yapıldı"
+    timeout: 15000

@@ -51,7 +51,8 @@ local)
   run $F/checkin_code_open.yaml
   sleep $((61 - 10#$(date +%S)))
   code=$(sql "select public.checkin_code_for('$M5', floor(extract(epoch from now())/60)::bigint);" | tr -d ' ')
-  run -e CODE="$code" $F/checkin_code.yaml
+  if [ -n "$DEV" ]; then adb -s "$DEV" shell input text "$code"; run $F/checkin_code_submit.yaml
+  else run -e CODE="$code" $F/checkin_code.yaml; fi
   login 5320000003 123456
   loc 38.3401 38.3301
   run $F/checkin_gps.yaml
