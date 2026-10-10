@@ -46,10 +46,11 @@ local)
   # Match day: starts in 15 min. Mert types the current rotating code; Burak checks in by GPS.
   M5=66666666-6666-4666-8666-000000000005
   sql "update matches set starts_at=now()+interval '15 min', ends_at=now()+interval '75 min', join_deadline=now()-interval '1 min' where id='$M5';"
-  # A code is accepted in its own minute and the next. The emulator flow takes ~2.5 min, so there it
-  # gets the next minute's code at a minute boundary: valid from 1 to 3 minutes from now.
-  [ -z "$DEV" ] || sleep $((60 - 10#$(date +%S)))
-  code=$(sql "select public.checkin_code_for('$M5', floor(extract(epoch from now())/60)::bigint + $([ -n "$DEV" ] && echo 1 || echo 0));" | tr -d ' ')
+  # A code is accepted in its own minute and the next. Open the code field first, then read the code
+  # just after a minute boundary: it stays good for ~2 minutes, enough for the slowest typing.
+  run $F/checkin_code_open.yaml
+  sleep $((61 - 10#$(date +%S)))
+  code=$(sql "select public.checkin_code_for('$M5', floor(extract(epoch from now())/60)::bigint);" | tr -d ' ')
   run -e CODE="$code" $F/checkin_code.yaml
   login 5320000003 123456
   loc 38.3401 38.3301

@@ -1,20 +1,10 @@
-# Match day: check in with the organizer's rotating code typed by hand (the camera path reads the
-# same code from the QR; simulators have no camera). env: CODE — the current code (e2e.sh reads it
-# from the database).
+# Match day, step 2 (after checkin_code_open.yaml): type the organizer's rotating code by hand (the
+# camera path reads the same code from the QR; simulators have no camera). env: CODE — the current
+# code, read by e2e.sh just after a minute boundary, so it is good for about two minutes.
 appId: app.sahada.mobile
 ---
-- launchApp
-- extendedWaitUntil:
-    visible: "Keşfet"
-    timeout: 60000
-- runFlow: dismiss_banner.yaml
-- tapOn: "Maçlarım"
-- tapOn: "Maç günü ekranı"
-- assertVisible: "Kodu okut"
-- tapOn: "Kodu elle gir"
-- tapOn: "8 haneli kod"
-# A wrong code first (iOS only: typing on the Android emulator takes over a minute per step and the
-# code below must still be valid when it lands). The keyboard covers "Gönder"; its return key submits.
+# A wrong code first (iOS only: typing on the Android emulator is slow and the code below must still
+# be valid when it lands). The keyboard covers "Gönder"; its return key submits.
 - runFlow:
     when:
       platform: iOS
