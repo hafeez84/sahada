@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Avatar, Button, Card, Chip, ChipRow, Header, Icon, Screen, StickyBottomBar, T, Loading } from '@/components';
-import { colors, radii, space } from '@/theme/tokens';
+import { AngledBox, FutMini, Avatar, Button, Card, Chip, ChipRow, Header, Icon, Screen, StickyBottomBar, T, Loading } from '@/components';
+import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, initials, publicName } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { CARD_ATTRS, useCreateCrewFromMatch, useMatch, useRatePitch, useRepeatMatch, useSubmitRatings } from '@/lib/queries';
+import { CARD_ATTRS, useCreateCrewFromMatch, useMatch, useMatchCards, useRatePitch, useRepeatMatch, useSubmitRatings } from '@/lib/queries';
 import { useAuthState } from '@/lib/auth';
 
 export default function RateMatch() {
@@ -15,6 +15,7 @@ export default function RateMatch() {
   const loc = useMyLocation();
   const auth = useAuthState();
   const { data: m, isError, refetch } = useMatch(id, loc);
+  const { data: cards } = useMatchCards(id);
   const submitRatings = useSubmitRatings();
   const repeatMatch = useRepeatMatch();
   const createCrew = useCreateCrewFromMatch();
@@ -74,7 +75,7 @@ export default function RateMatch() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Screen bottomSpace={110} style={{ gap: 14 }}>
+      <Screen backdrop="lines" bottomSpace={110} style={{ gap: 14 }}>
         <Header onBack={() => router.back()} backIcon="x" backLabel={tr.common.close} title={<T v="small" style={{ fontSize: 14 }}>{m.pitch.name.replace(' Halı Saha', '')} · {formatDayTime(m.startsAt)}</T>} />
         <T v="h1" style={{ fontSize: 34 }}>{tr.rate.title}</T>
         <T v="muted" style={{ fontSize: 14 }}>{tr.rate.intro}</T>
@@ -83,7 +84,7 @@ export default function RateMatch() {
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {[1, 2, 3, 4, 5].map((n) => (
               <Pressable key={n} accessibilityRole="button" accessibilityLabel={tr.rate.pitchStarA11y(n)} hitSlop={{ top: 9, bottom: 9, left: 3, right: 3 }} onPress={() => setPitchStars(n)}>
-                <Icon name="star" size={26} filled color={n <= pitchStars ? colors.accent : colors.borderStrong} />
+                <Icon name="star" size={26} filled color={n <= pitchStars ? colors.gold : colors.borderStrong} />
               </Pressable>
             ))}
           </View>
@@ -109,7 +110,7 @@ export default function RateMatch() {
                   <View style={{ flexDirection: 'row', gap: 3 }}>
                     {[1, 2, 3, 4, 5].map((n) => (
                       <Pressable key={n} accessibilityRole="button" accessibilityLabel={tr.rate.starA11y(name, n)} hitSlop={{ top: 12, bottom: 12, left: 1, right: 1 }} onPress={() => setStars((s) => ({ ...s, [pid]: n }))}>
-                        <Icon name="star" size={20} filled color={n <= (stars[pid] ?? 0) ? colors.accent : colors.borderStrong} />
+                        <Icon name="star" size={20} filled color={n <= (stars[pid] ?? 0) ? colors.gold : colors.borderStrong} />
                       </Pressable>
                     ))}
                   </View>
@@ -121,10 +122,11 @@ export default function RateMatch() {
                 disabled={wasAbsent}
                 onPress={() => setNoShow((s) => ({ ...s, [pid]: !s[pid] }))}
                 hitSlop={6}
-                style={{ height: 32, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: absent ? colors.accent : colors.success, flexDirection: 'row', alignItems: 'center', gap: 4 }}
               >
-                {!absent ? <Icon name="check" size={13} color={colors.success} strokeWidth={2.5} /> : null}
-                <T v="smallBold" color={absent ? colors.accent : colors.success}>{absent ? tr.rate.noShow : tr.rate.came}</T>
+                <AngledBox cut="button" stroke={absent ? colors.accent : colors.success} style={{ height: 32, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  {!absent ? <Icon name="check" size={13} color={colors.success} strokeWidth={2.5} /> : null}
+                  <T v="chip" color={absent ? colors.accent : colors.success} style={{ fontSize: 13 }}>{absent ? tr.rate.noShow : tr.rate.came}</T>
+                </AngledBox>
               </Pressable>
             </View>
             {absent ? null : skillsOpen === pid ? (
@@ -139,7 +141,7 @@ export default function RateMatch() {
                           accessibilityState={{ selected: skills[pid]?.[a] === n }} hitSlop={{ top: 6, bottom: 6 }}
                           onPress={() => setSkills((s) => ({ ...s, [pid]: { ...s[pid], [a]: n } }))}
                           style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
-                          <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: on ? colors.accent : 'transparent', borderWidth: 2, borderColor: on ? colors.accent : colors.borderStrong }} />
+                          <AngledBox cut="icon" fill={on ? colors.goldFillB : 'transparent'} stroke={on ? undefined : colors.borderStrong} strokeWidth={2} style={{ width: 22, height: 16 }} />
                         </Pressable>
                       );
                     })}
@@ -154,22 +156,30 @@ export default function RateMatch() {
         })}
         <Card style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Icon name="star" size={18} color={colors.accent} filled />
-            <T v="bodyBold">{tr.rate.mvpTitle}</T>
+            <Icon name="star" size={18} color={colors.gold} filled />
+            <T v="condensed" style={{ fontSize: 20 }}>{tr.rate.mvpTitle}</T>
           </View>
           <T v="small">{tr.rate.mvpNote}</T>
-          <ChipRow wrap>
-            {mates.filter((p) => p.status === 'checked_in' && !noShow[p.person.id]).map((p) => (
-              <Chip key={p.person.id} label={publicName(p.person.firstName, p.person.lastName)} selected={mvp === p.person.id}
-                onPress={() => setMvp((cur) => (cur === p.person.id ? null : p.person.id))} />
-            ))}
-          </ChipRow>
+          {/* Pick the MVP from the cards of the players who came; the chosen card gets a coral edge. */}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {mates.filter((p) => p.status === 'checked_in' && !noShow[p.person.id]).map((p) => {
+              const who = publicName(p.person.firstName, p.person.lastName);
+              const on = mvp === p.person.id;
+              return (
+                <Pressable key={p.person.id} accessibilityRole="button" accessibilityLabel={who} accessibilityState={{ selected: on }} style={{ width: 76, opacity: mvp && !on ? 0.6 : 1 }}
+                  onPress={() => setMvp((cur) => (cur === p.person.id ? null : p.person.id))}>
+                  <FutMini scale={0.92} overall={cards?.[p.person.id]} pos={p.person.positions?.[0] ? tr.card.positions[p.person.positions[0]] : undefined}
+                    initials={initials(p.person.firstName, p.person.lastName)} name={who} highlight={on} />
+                </Pressable>
+              );
+            })}
+          </View>
         </Card>
         <Card highlight>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={{ width: 40, height: 40, borderRadius: radii.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
+            <AngledBox cut="icon" fill={colors.surface2} style={{ width: 44, height: 40, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="repeat" size={20} color={colors.accent} />
-            </View>
+            </AngledBox>
             <View style={{ gap: 2 }}>
               <T v="title">{tr.rate.repeatTitle}</T>
               <T v="small">{formatDayTime(new Date(m.startsAt.getTime() + 7 * 864e5))} · {m.pitch.name.replace(' Halı Saha', '')}</T>
@@ -182,7 +192,7 @@ export default function RateMatch() {
       </Screen>
       <StickyBottomBar>
         {error ? <T v="smallBold" color={colors.accent}>{error}</T> : null}
-        <Button variant="light" label={tr.rate.submit} loading={submitRatings.isPending || ratePitch.isPending} onPress={submit} />
+        <Button variant="gold" label={tr.rate.submit} loading={submitRatings.isPending || ratePitch.isPending} onPress={submit} />
       </StickyBottomBar>
     </View>
   );
