@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useRouter } from 'expo-router';
-import { colors, currentScheme, radii, sizes, space, themed } from '@/theme/tokens';
+import { colors, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { AngledBox } from './Angled';
 import { Icon, type IconName } from './Icon';
 import { Ball } from './GoalLoader';
 import { T } from './T';
@@ -20,7 +20,7 @@ const MARKER = 12;
 type Props = { state: { index: number; routes: { name: string; key: string }[] }; navigation: { navigate: (name: string) => void } };
 
 /**
- * Floating glass tab bar: 4 tabs + a football in the centre ("create match"). A small ball hops to
+ * Floating angled tab bar (design/fifa Explore): 4 tabs + a raised football in the centre ("create match"). A small ball hops to
  * the active tab. Hidden routes (e.g. map) keep Keşfet active. Content scrolls under it, so tab
  * screens reserve sizes.tabBar at the bottom (see tabBarBottom).
  */
@@ -54,7 +54,7 @@ export function TabBar({ state, navigation }: Props) {
 
   const item = (t: (typeof TABS)[number]) => {
     const on = activeRoute === t.route;
-    const c = on ? colors.accent : colors.textMuted;
+    const c = on ? colors.navOn : colors.textMuted;
     return (
       <Pressable key={t.route} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: on }}
         onPress={() => navigation.navigate(t.route)} style={styles.item}
@@ -65,11 +65,9 @@ export function TabBar({ state, navigation }: Props) {
     );
   };
 
-  const glass = isLiquidGlassAvailable();
   return (
     <View style={[styles.float, { bottom: tabBarBottom(insets.bottom) }]}>
-    <GlassView glassEffectStyle="regular" colorScheme={currentScheme()} isInteractive tintColor={colors.tabBarTint}
-      style={[styles.bar, !glass && { backgroundColor: colors.tabBarGlass }]}>
+    <AngledBox cut="tab" fill={colors.nav} stroke={colors.line} style={styles.bar}>
       <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
         style={[styles.marker, { transform: [{ translateX: x }, { translateY: hop }] }]}>
         <Ball size={MARKER} />
@@ -79,12 +77,12 @@ export function TabBar({ state, navigation }: Props) {
       <View style={styles.item}>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.tabs.create} onPress={() => router.push('/create')}
           style={({ pressed }) => [styles.create, pressed && { transform: [{ scale: 0.94 }] }]}>
-          <Ball size={42} />
+          <Ball size={44} />
         </Pressable>
       </View>
       {item(TABS[2])}
       {item(TABS[3])}
-    </GlassView>
+    </AngledBox>
     </View>
   );
 }
@@ -93,9 +91,11 @@ export function TabBar({ state, navigation }: Props) {
 export const tabBarBottom = (safeBottom: number) => Math.max(safeBottom - space.sm, space.md);
 
 const styles = themed(() => StyleSheet.create({
-  float: { position: 'absolute', left: space.lg, right: space.lg, borderRadius: radii.pill, shadowColor: colors.shadow, shadowOpacity: 0.25, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 12 },
-  bar: { height: sizes.tabBar, flexDirection: 'row', alignItems: 'center', borderRadius: radii.pill, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, paddingHorizontal: space.sm },
+  float: { position: 'absolute', left: space.md, right: space.md },
+  bar: { height: sizes.tabBar, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm },
   item: { flex: 1, alignItems: 'center', gap: 4, minHeight: 44, justifyContent: 'center' },
-  create: { width: 52, height: 52, borderRadius: 26, borderWidth: 3, borderColor: colors.accent, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  marker: { position: 'absolute', top: 3, left: 0 },
+  // Raised above the bar, ringed in the ground colour so it reads as cut out of it.
+  create: { width: 58, height: 58, marginTop: -20, borderRadius: 29, borderWidth: 3, borderColor: colors.accentFill, backgroundColor: colors.chalkWhite, alignItems: 'center', justifyContent: 'center',
+    shadowColor: colors.accentFill, shadowOpacity: 0.45, shadowRadius: 8, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+  marker: { position: 'absolute', top: -6, left: 0 },
 }));

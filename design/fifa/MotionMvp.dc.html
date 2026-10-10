@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>MVP açıklama animasyonu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes mvShake { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-3deg) } 75% { transform: rotate(3deg) } }
+@keyframes mvFlip { 0% { transform: perspective(900px) rotateY(0) scale(1) } 50% { transform: perspective(900px) rotateY(90deg) scale(1.08) } 100% { transform: perspective(900px) rotateY(0) scale(1) } }
+@keyframes mvRays { from { transform: rotate(0) } to { transform: rotate(360deg) } }
+@keyframes mvGlow { from { opacity: 0 } to { opacity: 1 } }
+@keyframes mvUp { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: translateY(0) } }
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: #0B1A14; background-image: radial-gradient(rgba(244,243,240,0.10) 1.5px, transparent 1.5px); background-size: 22px 22px; color: #F4F3F0; font-family: Barlow, sans-serif; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center">
+  <div style="margin-top: 66px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 3px; color: #F6DB8C">KAYISI ARENA · DÜNKÜ MAÇ</div>
+  <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 36px">MAÇIN OYUNCUSU</div>
+
+  <div style="position: relative; width: 300px; height: 380px; margin-top: 16px; display: flex; align-items: center; justify-content: center">
+    <sc-if value="{{revealed}}" hint-placeholder-val="{{false}}">
+      <div aria-hidden="true" style="position: absolute; width: 520px; height: 520px; background: repeating-conic-gradient(rgba(246,219,140,0.22) 0deg 10deg, transparent 10deg 30deg); border-radius: 260px; animation: mvRays 9s linear infinite, mvGlow 600ms ease-out both"></div>
+    </sc-if>
+    <div style="position: relative; width: 220px; height: 296px; animation: {{cardAnim}}">
+      <sc-if value="{{hidden}}" hint-placeholder-val="{{true}}">
+        <div style="width: 220px; height: 296px; background: repeating-linear-gradient(135deg, #B98A2C 0px, #B98A2C 10px, #D4A645 10px, #D4A645 20px); clip-path: polygon(14% 0, 86% 0, 100% 9%, 100% 84%, 50% 100%, 0 84%, 0 9%); display: flex; align-items: center; justify-content: center; color: #22190A; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 80px">?</div>
+      </sc-if>
+      <sc-if value="{{revealed}}" hint-placeholder-val="{{false}}">
+        <div style="width: 220px; height: 296px; background: linear-gradient(160deg, #FFF0B8, #D4A645 45%, #8C6418); clip-path: polygon(14% 0, 86% 0, 100% 9%, 100% 84%, 50% 100%, 0 84%, 0 9%); color: #22190A; display: flex; flex-direction: column; align-items: center; position: relative; box-shadow: 0 0 40px rgba(246,219,140,0.7)">
+          <div style="position: absolute; left: 24px; top: 28px; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; line-height: 30px"><div style="font-size: 46px">80</div><div style="font-size: 18px">OS</div></div>
+          <div style="position: absolute; right: 24px; top: 30px; padding: 2px 8px; background: #22190A; color: #F6DB8C; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 14px">MVP</div>
+          <div style="margin-top: 70px; width: 100px; height: 100px; border-radius: 50px; background: #22190A; color: #F6DB8C; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 40px">MK</div>
+          <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 28px; margin-top: 10px">MERT K.</div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  <sc-if value="{{revealed}}" hint-placeholder-val="{{false}}">
+    <div style="text-align: center; animation: mvUp 400ms 500ms ease-out both">
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 20px; color: #F6DB8C">7 OYDAN 5'İ · KARTI +1 GELİŞTİ (79 → 80)</div>
+      <div style="font-size: 14px; color: #A9A8AE; margin-top: 4px">Profilinde artık 6 kez maçın oyuncusu.</div>
+    </div>
+  </sc-if>
+  <div style="flex: 1"></div>
+  <div style="align-self: stretch; padding: 0 18px 34px 18px; display: flex; flex-direction: column; gap: 8px">
+    <button onClick="{{play}}" style="height: 56px; border: 0; background: linear-gradient(100deg, #F6DB8C, #D4A645); color: #0D0D0F; clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 22px">{{label}}</button>
+    <div style="text-align: center; font-size: 12px; color: #A9A8AE">Sallanma 600 ms → çevirme 700 ms → ışınlar · oylama bitince bildirimden açılır</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { phase: 'hidden' }; }
+  renderVals() {
+    const ph = this.state.phase;
+    return {
+      hidden: ph !== 'revealed', revealed: ph === 'revealed',
+      cardAnim: ph === 'shake' ? 'mvShake 150ms ease-in-out 4' : ph === 'flip' || ph === 'revealed' ? 'mvFlip 700ms ease-in-out both' : 'none',
+      label: ph === 'revealed' ? 'TEKRAR OYNAT' : 'KARTI AÇ',
+      play: () => {
+        this.setState({ phase: 'hidden' });
+        setTimeout(() => this.setState({ phase: 'shake' }), 60);
+        setTimeout(() => this.setState({ phase: 'flip' }), 660);
+        setTimeout(() => this.setState({ phase: 'revealed' }), 1010);
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

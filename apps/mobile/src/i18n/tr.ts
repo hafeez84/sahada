@@ -8,7 +8,7 @@ export const tr = {
     receipt: 'Makbuz', notNow: 'Şimdi değil', copy: 'Kopyala', settings: 'Ayarlar', notifications: 'Bildirimler',
     today: 'Bugün', thisWeek: 'Bu hafta', filter: 'Filtre', join: 'Katıl', go: 'Git', minutesShort: 'dk',
   },
-  tabs: { explore: 'Keşfet', matches: 'Maçlarım', create: 'Maç oluştur', favorites: 'Favoriler', profile: 'Profil' },
+  tabs: { explore: 'Keşfet', matches: 'Maçlarım', create: 'Maç oluştur', favorites: 'Favori', profile: 'Kartım' },
   auth: {
     welcomeTitleA: 'Şehirde tanıdığın yok mu?', welcomeTitleB: 'Sahada tanışırsın.',
     welcomePoints: ['Yakınındaki maça tek dokunuşla katıl', 'Eksik oyuncunu dakikalar içinde bul', 'Aynı ekiple her hafta oyna'],
@@ -280,7 +280,7 @@ export const tr = {
   settings: {
     title: 'Ayarlar', account: 'Hesap', editProfile: 'Profili düzenle', phone: 'Telefon numarası', verification: 'Doğrulama', verified: 'Doğrulanmış', notVerified: 'Henüz değil',
     payments: 'Ödemeler', cards: 'Kayıtlı kartlar', history: 'Ödeme geçmişi ve makbuzlar', notifications: 'Bildirimler',
-    reminders: 'Maç hatırlatmaları', nearby: 'Yakındaki yeni maçlar', legal: 'Gizlilik ve yasal', kvkk: 'KVKK Aydınlatma Metni',
+    reminders: 'Maç hatırlatmaları', nearby: 'Yakındaki yeni maçlar', appearance: 'Görünüm', themes: ['Koyu', 'Açık', 'Sistem'], legal: 'Gizlilik ve yasal', kvkk: 'KVKK Aydınlatma Metni',
     consent: 'Açık rıza ve ileti tercihleri', blocked: 'Engellenen kullanıcılar', terms: 'Kullanım Koşulları', logout: 'Çıkış yap', delete: 'Hesabı sil', version: 'Sürüm 0.1.0',
     deleteTitle: 'Hesabını silmek istiyor musun?',
     deleteBody: 'Profilin kalıcı olarak anonimleştirilir ve yaklaşan maçlardaki yerlerin iptal edilir. Ödeme kayıtların muhasebe için saklanır. Bu işlem geri alınamaz.',

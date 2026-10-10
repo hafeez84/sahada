@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Harita</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.map}}; color: {{t.text}}; font-family: Barlow, sans-serif; position: relative; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; inset: 0">
+    <div style="position: absolute; left: -40px; top: 300px; width: 520px; height: 14px; background: {{t.road}}; transform: rotate(-14deg)"></div>
+    <div style="position: absolute; left: -40px; top: 520px; width: 520px; height: 10px; background: {{t.road}}; transform: rotate(8deg)"></div>
+    <div style="position: absolute; left: 150px; top: -40px; width: 10px; height: 920px; background: {{t.road}}; transform: rotate(12deg)"></div>
+    <div style="position: absolute; left: 300px; top: -40px; width: 8px; height: 920px; background: {{t.road}}; transform: rotate(-6deg)"></div>
+    <div style="position: absolute; left: 40px; top: 160px; width: 90px; height: 70px; background: {{t.park}}"></div>
+    <div style="position: absolute; left: 230px; top: 600px; width: 110px; height: 60px; background: {{t.park}}"></div>
+    <div style="position: absolute; left: 34px; top: 420px; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: 2px; color: {{t.label}}">MALATYA</div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; top: 0; padding: 54px 16px 0 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 48px; background: {{t.panel}}; border: 1px solid {{t.line}}; clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%); display: flex; align-items: center; gap: 10px; padding: 0 14px; color: {{t.muted}}; font-size: 15px">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      Semt veya saha ara
+    </div>
+    <div style="display: flex; align-self: flex-start">
+      <a href="Explore.dc.html" style="height: 38px; padding: 0 18px; display: flex; align-items: center; background: {{t.panel}}; color: {{t.text}}; border: 1px solid {{t.line}}; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px">LİSTE</a>
+      <span style="height: 38px; padding: 0 18px; display: flex; align-items: center; background: #F6DB8C; color: #0D0D0F; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px; margin-left: -6px">HARİTA</span>
+    </div>
+  </div>
+
+  <sc-for list="{{pins}}" as="p" hint-placeholder-count="5">
+    <button aria-label="{{p.a11y}}" style="position: absolute; left: {{p.x}}; top: {{p.y}}; min-width: 58px; height: 40px; padding: 0 10px; border: {{p.border}}; background: {{p.bg}}; color: {{p.fg}}; clip-path: polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px; box-shadow: {{p.glow}}">{{p.label}}</button>
+  </sc-for>
+  <div aria-hidden="true" style="position: absolute; left: 186px; top: 452px; width: 18px; height: 18px; border-radius: 9px; background: #3D8BFF; border: 3px solid #FFFFFF; box-shadow: 0 0 0 8px rgba(61,139,255,0.25)"></div>
+
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 104px; padding: 14px 16px; background: {{t.sheet}}; border: 1px solid {{t.line}}; clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%)">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end">
+      <div>
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 28px; line-height: 28px">YARIN 19:00</div>
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px">KAYISI ARENA · 7V7 · 0,0 KM</div>
+      </div>
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px">200 ₺</div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px">
+      <div style="flex: 1; height: 6px; background: {{t.track}}; position: relative"><div style="position: absolute; inset: 0 22% 0 0; background: #FF5733"></div></div>
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 14px; color: {{t.accent}}">11/14 · 1 KİŞİ DAHA</span>
+    </div>
+    <a href="Lobby.dc.html" style="margin-top: 12px; height: 46px; background: linear-gradient(100deg, #FF5733, #E0401F); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 20px">LOBİYE GİR</a>
+  </div>
+
+  <nav aria-label="Ana menü" style="position: absolute; left: 12px; right: 12px; bottom: 26px; height: 64px; background: {{t.nav}}; border: 1px solid {{t.line}}; clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%); display: flex; align-items: center; justify-content: space-around; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 1px">
+    <a href="Explore.dc.html" style="color: {{t.navOn}}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>KEŞFET</a>
+    <a href="MyMatches.dc.html" style="color: {{t.navOff}}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>MAÇLARIM</a>
+    <a href="PitchPick.dc.html" aria-label="Maç kur" style="width: 58px; height: 58px; margin-top: -20px; border-radius: 29px; background: #F4F3F0; color: #0D0D0F; border: 3px solid #FF5733; box-shadow: 0 6px 16px rgba(255,87,51,0.45); display: flex; align-items: center; justify-content: center; box-sizing: border-box"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><circle cx="12" cy="12" r="10.3"/><path d="M12 7.4l4 2.9-1.5 4.7h-5L8 10.3z" fill="currentColor"/><path d="M12 7.4V1.8M16 10.3l5.6-1.8M14.5 15l3.4 4.6M9.5 15l-3.4 4.6M8 10.3L2.4 8.5"/></svg></a>
+    <a href="Favorites.dc.html" style="color: {{t.navOff}}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>FAVORİ</a>
+    <a href="Profile.dc.html" style="color: {{t.navOff}}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>KARTIM</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { map: '#0C1A14', road: 'rgba(120,170,140,0.18)', park: 'rgba(46,140,80,0.18)', label: 'rgba(244,243,240,0.35)', line: 'rgba(246,219,140,0.3)', text: '#F4F3F0', muted: '#A9A8AE', accent: '#FF8A6B', panel: 'rgba(5,10,8,0.92)', sheet: 'rgba(5,10,8,0.95)', track: 'rgba(255,255,255,0.12)', nav: 'rgba(5,10,8,0.94)', navOn: '#F6DB8C', navOff: '#A9A8AE', pin: '#0E1A14', pinFg: '#F4F3F0' },
+      light: { map: '#E7E2D4', road: '#FFFFFF', park: 'rgba(46,140,80,0.22)', label: 'rgba(18,20,18,0.35)', line: 'rgba(138,100,22,0.35)', text: '#121412', muted: '#5A5852', accent: '#B8341A', panel: 'rgba(255,255,255,0.97)', sheet: '#FFFFFF', track: 'rgba(18,20,18,0.1)', nav: 'rgba(255,255,255,0.97)', navOn: '#B8341A', navOff: '#5A5852', pin: '#FFFFFF', pinFg: '#121412' },
+    };
+    const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
+    const pin = (x, y, label, a11y, on) => ({ x, y, label, a11y, bg: on ? '#F6DB8C' : t.pin, fg: on ? '#0D0D0F' : t.pinFg, border: on ? '0' : '1px solid ' + t.line, glow: on ? '0 0 0 4px rgba(246,219,140,0.35)' : 'none' });
+    return {
+      t,
+      pins: [pin('170px', '400px', '11/14', 'Kayısı Arena, yarın 19:00, 11/14', true), pin('40px', '260px', '7/12', 'Kuzey Park, 7/12', false), pin('250px', '330px', '10/12', 'Kuzey Park, 10/12', false), pin('70px', '560px', '4/10', 'Fırat Arena, 4/10', false), pin('280px', '470px', '12/14', 'Yeşil Vadi, 12/14', false)],
+    };
+  }
+}
+</script>
+</body>
+</html>

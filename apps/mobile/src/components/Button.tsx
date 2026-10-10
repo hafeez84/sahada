@@ -1,16 +1,20 @@
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radii, sizes, space, themed } from '@/theme/tokens';
+import { colors, sizes, space, themed } from '@/theme/tokens';
+import { AngledBox } from './Angled';
 import { Icon, type IconName } from './Icon';
 import { T } from './T';
 
-type Variant = 'primary' | 'secondary' | 'light' | 'outlineAccent' | 'ghost';
+type Variant = 'primary' | 'gold' | 'secondary' | 'light' | 'outlineAccent' | 'ghost';
 
-const V: Record<Variant, { bg: string; fg: string; border?: string }> = themed(() => ({
-  primary: { bg: colors.accent, fg: colors.onAccent },
-  secondary: { bg: colors.surface, fg: colors.text, border: colors.borderStrong },
-  light: { bg: colors.text, fg: colors.onAccent },
-  outlineAccent: { bg: 'transparent', fg: colors.accent, border: colors.accent },
-  ghost: { bg: 'transparent', fg: colors.textMuted },
+// FIFA look: angled (parallelogram) buttons with italic condensed labels. Coral = the main action,
+// gold = the big "go" action (join, publish), secondary = translucent panel with a gold hairline.
+const V: Record<Variant, { gradient?: [string, string]; fill?: string; fg: string; stroke?: string }> = themed(() => ({
+  primary: { gradient: [colors.accentFill, colors.accentFillDeep], fg: colors.onAccent },
+  gold: { gradient: [colors.cardGoldA, colors.goldFillB], fg: colors.onAccent },
+  light: { gradient: [colors.cardGoldA, colors.goldFillB], fg: colors.onAccent },
+  secondary: { fill: colors.panel, fg: colors.text, stroke: colors.line },
+  outlineAccent: { fill: 'transparent', fg: colors.accent, stroke: colors.accent },
+  ghost: { fill: 'transparent', fg: colors.textMuted },
 }));
 
 export function Button({ label, onPress, variant = 'primary', icon, iconRight, disabled, loading, small, style, accessibilityLabel }: {
@@ -25,27 +29,24 @@ export function Button({ label, onPress, variant = 'primary', icon, iconRight, d
       accessibilityState={{ disabled: !!disabled, busy: !!loading }}
       disabled={disabled || loading}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.base,
-        { height: small ? sizes.ctaSm : sizes.cta, backgroundColor: v.bg, borderColor: v.border ?? 'transparent', borderWidth: v.border ? 1 : 0 },
-        (pressed || disabled) && { opacity: disabled ? 0.45 : 0.85 },
-        style,
-      ]}
+      style={({ pressed }) => [(pressed || disabled) && { opacity: disabled ? 0.45 : 0.85 }, pressed && { transform: [{ scale: 0.98 }] }, style]}
     >
-      {loading ? (
-        <ActivityIndicator color={v.fg} />
-      ) : (
-        <View style={styles.row}>
-          {icon ? <Icon name={icon} size={18} color={v.fg} /> : null}
-          <T v="button" color={v.fg} style={small ? { fontSize: 15 } : undefined}>{label}</T>
-          {iconRight ? <Icon name={iconRight} size={18} color={v.fg} /> : null}
-        </View>
-      )}
+      <AngledBox cut="button" gradient={v.gradient} fill={v.fill} stroke={v.stroke} style={[styles.base, { height: small ? sizes.ctaSm : sizes.cta }]}>
+        {loading ? (
+          <ActivityIndicator color={v.fg} />
+        ) : (
+          <View style={styles.row}>
+            {icon ? <Icon name={icon} size={18} color={v.fg} /> : null}
+            <T v="button" color={v.fg} style={small ? { fontSize: 18, lineHeight: 20 } : undefined} numberOfLines={1}>{label}</T>
+            {iconRight ? <Icon name={iconRight} size={18} color={v.fg} /> : null}
+          </View>
+        )}
+      </AngledBox>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  base: { borderRadius: radii.lg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl },
+  base: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ekran geçişi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes trWipe { 0% { transform: translateX(-130%) skewX(-18deg) } 100% { transform: translateX(130%) skewX(-18deg) } }
+@keyframes trIn { from { opacity: 0; transform: translateX(26px) } to { opacity: 1; transform: translateX(0) } }
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: #0B1A14; background-image: radial-gradient(rgba(244,243,240,0.10) 1.5px, transparent 1.5px); background-size: 22px 22px; color: #F4F3F0; font-family: Barlow, sans-serif; position: relative; overflow: hidden">
+  <sc-if value="{{onA}}" hint-placeholder-val="{{true}}">
+    <div style="position: absolute; inset: 0; padding: 54px 18px 0 18px; display: flex; flex-direction: column; gap: 12px; animation: trIn 350ms ease-out both">
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 3px; color: #F6DB8C">MALATYA · 5 MAÇ AÇIK</div>
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 36px; line-height: 36px">MAÇ SEÇ</div>
+      <div style="padding: 16px; background: linear-gradient(110deg, #FF5733, #B8311A); clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); color: #0D0D0F">
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 36px; line-height: 36px">YARIN 19:00</div>
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px">KAYISI ARENA · 7V7</div>
+        <div style="margin-top: 10px; height: 44px; background: #0D0D0F; color: #F6DB8C; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 19px">LOBİYE GİR</div>
+      </div>
+      <div style="height: 76px; background: rgba(0,0,0,0.4); border: 1px solid rgba(246,219,140,0.25); clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%)"></div>
+      <div style="height: 76px; background: rgba(0,0,0,0.4); border: 1px solid rgba(246,219,140,0.25); clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%)"></div>
+    </div>
+  </sc-if>
+  <sc-if value="{{onB}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; inset: 0; padding: 54px 18px 0 18px; display: flex; flex-direction: column; gap: 12px; animation: trIn 350ms ease-out both">
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 3px; font-size: 13px; color: #F6DB8C; text-align: center">MAÇ LOBİSİ</div>
+      <div style="padding: 12px 16px; background: linear-gradient(100deg, #FF5733, #E0401F); clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); color: #0D0D0F">
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 40px; line-height: 40px">7'YE 7</div>
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px">KAYISI ARENA · YARIN 19:00</div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{cards}}" as="c" hint-placeholder-count="12">
+          <div style="height: 92px; background: {{c.bg}}; border: {{c.border}}; clip-path: polygon(14% 0, 86% 0, 100% 10%, 100% 84%, 50% 100%, 0 84%, 0 10%)"></div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{wiping}}" hint-placeholder-val="{{false}}">
+    <div aria-hidden="true" style="position: absolute; top: -40px; bottom: -40px; left: 0; width: 100%; display: flex; animation: trWipe 650ms cubic-bezier(.7,0,.3,1) both">
+      <div style="flex: 1; background: #F6DB8C"></div>
+      <div style="width: 40px; background: #FF5733"></div>
+    </div>
+  </sc-if>
+  <div style="position: absolute; left: 18px; right: 18px; bottom: 34px; display: flex; flex-direction: column; gap: 8px">
+    <button onClick="{{play}}" style="height: 54px; border: 0; background: #F6DB8C; color: #0D0D0F; clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 20px">{{label}}</button>
+    <div style="text-align: center; font-size: 12px; color: #A9A8AE">Açılı altın perde 650 ms · yeni ekran sağdan 350 ms</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { screen: 'a', wiping: false }; }
+  renderVals() {
+    const gold = 'linear-gradient(160deg, #F6DB8C, #B98A2C)', silver = 'linear-gradient(160deg, #EEF0F2, #9DA4AC)';
+    return {
+      onA: this.state.screen === 'a', onB: this.state.screen === 'b', wiping: this.state.wiping,
+      label: this.state.screen === 'a' ? 'GEÇİŞİ OYNAT: KEŞFET → LOBİ' : 'GERİ DÖN: LOBİ → KEŞFET',
+      cards: Array.from({ length: 12 }, (_, i) => ({ bg: i === 11 ? 'rgba(255,87,51,0.1)' : i % 3 === 0 ? gold : silver, border: i === 11 ? '1.5px dashed #FF5733' : '0' })),
+      play: () => {
+        if (this.state.wiping) return;
+        this.setState({ wiping: true });
+        setTimeout(() => this.setState({ screen: this.state.screen === 'a' ? 'b' : 'a' }), 320);
+        setTimeout(() => this.setState({ wiping: false }), 700);
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

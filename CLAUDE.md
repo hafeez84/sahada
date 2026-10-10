@@ -11,7 +11,7 @@ Working name "Sahada" is a placeholder until trademark/store checks are done.
 - `docs/SPEC.md` — product rules: match lifecycle, payments, refunds, trust, fraud. Source of truth for business logic.
 - `docs/BUILD_PLAN.md` — phased plan. Work one phase at a time; each phase lists tasks and acceptance criteria.
 - `docs/DESIGN.md` — design tokens, components, screen inventory.
-- `design/screens/<Screen>.png` — the approved screen designs as images (390×844 @2x). ALWAYS look at the PNG of the screen you are building before writing its UI, and compare your result against it.
+- `design/fifa/<Screen>.dc.html` (+ `<Screen>Light.dc.html`) — the approved FIFA-style designs, dark and light; canvas: https://claude.ai/artifact/8hn8NJJfAuN67SHtd6nKry. ALWAYS read the design of the screen you are building before writing its UI, and compare your result against it in both schemes. `design/screens/*.png` is the previous look (archive).
 - `design/html/<Screen>.html` — the same screens as plain HTML with inline CSS. Use it for exact values (sizes, spacing, colors, copy). `design/html/index.html` is a gallery of all screens.
 - `supabase/migrations/` — database schema, RLS and RPC functions.
 
@@ -48,7 +48,7 @@ docs/  design/
 - UI copy is Turkish, from `src/i18n/tr.ts`. No hard-coded strings in components.
 - No colors, font sizes or radii outside `src/theme/tokens.ts`.
 - Accessibility: every touchable has an accessibilityLabel; touch targets ≥ 44pt; text contrast ≥ 4.5:1.
-- Visual check is mandatory for UI work: after building or changing a screen, run `/check-screen <Screen>` (or do the same steps by hand: `scripts/shot.sh <Screen> ios`, open both the app screenshot and `design/screens/<Screen>.png`, fix every difference, repeat up to 3 rounds). A screen is not done until this passes.
+- Visual check is mandatory for UI work: after building or changing a screen, run `/check-screen <Screen>` (or do the same steps by hand: `scripts/shot.sh <Screen> ios`, open the app screenshot and compare it with `design/fifa/<Screen>.dc.html` (dark and light), fix every difference, repeat up to 3 rounds). A screen is not done until this passes.
 - Keep the scope of each task to what was asked. If a SPEC rule seems wrong, say so instead of silently changing it.
 
 ## Commands

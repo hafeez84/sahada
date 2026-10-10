@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Arka plan seçenekleri</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: {{bgImage}}; background-size: {{bgSize}}; color: {{t.text}}; font-family: Barlow, sans-serif; position: relative; overflow: hidden">
+  <sc-if value="{{isLines}}" hint-placeholder-val="{{false}}">
+    <svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" fill="none" stroke="{{t.chalk}}" stroke-width="2" style="position: absolute; inset: 0">
+      <rect x="20" y="30" width="350" height="784"></rect><path d="M20 422h350"></path><circle cx="195" cy="422" r="70"></circle><circle cx="195" cy="422" r="3" fill="{{t.chalk}}"></circle>
+      <rect x="95" y="30" width="200" height="110"></rect><rect x="145" y="30" width="100" height="44"></rect><path d="M150 140a50 50 0 0 0 90 0"></path>
+      <rect x="95" y="704" width="200" height="110"></rect><rect x="145" y="770" width="100" height="44"></rect><path d="M150 704a50 50 0 0 1 90 0"></path>
+      <path d="M20 44a14 14 0 0 0 14-14M356 30a14 14 0 0 0 14 14M20 800a14 14 0 0 1 14 14M356 814a14 14 0 0 1 14-14"></path>
+    </svg>
+  </sc-if>
+  <sc-if value="{{isFlood}}" hint-placeholder-val="{{false}}">
+    <div aria-hidden="true" style="position: absolute; left: -60px; top: -40px; width: 300px; height: 520px; background: linear-gradient(160deg, {{t.beam}}, transparent 70%); transform: rotate(-18deg); transform-origin: top left"></div>
+    <div aria-hidden="true" style="position: absolute; right: -60px; top: -40px; width: 300px; height: 520px; background: linear-gradient(200deg, {{t.beam}}, transparent 70%); transform: rotate(18deg); transform-origin: top right"></div>
+    <div aria-hidden="true" style="position: absolute; left: 14px; top: 8px; width: 46px; height: 12px; background: {{t.lamp}}; box-shadow: 0 0 30px 10px {{t.beam}}"></div>
+    <div aria-hidden="true" style="position: absolute; right: 14px; top: 8px; width: 46px; height: 12px; background: {{t.lamp}}; box-shadow: 0 0 30px 10px {{t.beam}}"></div>
+  </sc-if>
+  <sc-if value="{{isTactics}}" hint-placeholder-val="{{false}}">
+    <svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" fill="none" stroke="{{t.chalk}}" stroke-width="2.5" stroke-linecap="round" style="position: absolute; inset: 0">
+      <path d="M300 560l14 14M314 560l-14 14M330 640l14 14M344 640l-14 14"></path><circle cx="60" cy="600" r="9"></circle><circle cx="110" cy="680" r="9"></circle><circle cx="40" cy="720" r="9"></circle>
+      <path d="M70 605q60 20 80 70" stroke-dasharray="6 6"></path><path d="M146 668l6 9 4-11"></path><path d="M310 600q-40 30-20 80" stroke-dasharray="6 6"></path>
+    </svg>
+  </sc-if>
+
+  <div style="position: relative; padding: 54px 18px 0 18px">
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 3px; color: {{t.gold}}">MALATYA · 5 MAÇ AÇIK</div>
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 36px; line-height: 36px">MAÇ SEÇ</div>
+    <div style="margin-top: 14px; padding: 16px; background: linear-gradient(110deg, #FF5733, #B8311A); clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); color: #0D0D0F">
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 36px; line-height: 36px">YARIN 19:00</div>
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px">KAYISI ARENA · 7V7 · 200 ₺</div>
+      <div style="margin-top: 10px; height: 44px; background: #0D0D0F; color: #F6DB8C; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 19px">LOBİYE GİR</div>
+    </div>
+    <div style="margin-top: 16px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">BU HAFTA</div>
+    <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: {{t.panel}}; border: 1px solid {{t.line}}; clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%)">
+          <div style="width: 50px; padding: 6px 0; text-align: center; background: linear-gradient(160deg, #EEF0F2, #9DA4AC); color: #22190A; clip-path: polygon(14% 0, 86% 0, 100% 14%, 100% 86%, 50% 100%, 0 86%, 0 14%); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 17px">{{r.fmt}}</div>
+          <div style="flex: 1"><div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 20px">{{r.time}}</div><div style="font-size: 12px; color: {{t.muted}}">{{r.place}}</div></div>
+          <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 17px">{{r.price}}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="position: absolute; left: 18px; right: 18px; bottom: 34px; padding: 12px 14px; background: {{t.panel}}; border: 1px solid {{t.line}}; clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%)">
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 18px; color: {{t.gold}}">{{name}}</div>
+    <div style="font-size: 13px; line-height: 18px; color: {{t.muted}}">{{note}}</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["mow","checker","lines","flood","cage","tactics"],"default":"mow"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const light = this.props.theme === 'light';
+    const v = this.props.variant ?? 'mow';
+    const PAL = {
+      dark: { bg: '#07120D', stripe: 'rgba(46,140,80,0.10)', stripe2: 'rgba(46,140,80,0.07)', chalk: 'rgba(244,243,240,0.10)', net: 'rgba(244,243,240,0.07)', beam: 'rgba(255,240,200,0.16)', lamp: '#FFF6D8', dot: 'rgba(244,243,240,0.10)', board: '#0B1A14', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', panel: 'rgba(0,0,0,0.5)' },
+      light: { bg: '#F2EFE6', stripe: 'rgba(46,140,80,0.08)', stripe2: 'rgba(46,140,80,0.06)', chalk: 'rgba(19,112,72,0.22)', net: 'rgba(18,20,18,0.08)', beam: 'rgba(255,214,120,0.30)', lamp: '#FFFFFF', dot: 'rgba(19,112,72,0.18)', board: '#E9F0E6', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', gold: '#7A5710', panel: 'rgba(255,255,255,0.94)' },
+    };
+    const t = PAL[light ? 'light' : 'dark'];
+    const mow = 'repeating-linear-gradient(180deg, ' + t.stripe + ' 0px, ' + t.stripe + ' 60px, transparent 60px, transparent 120px)';
+    const BG = {
+      mow: [mow, 'auto', 'BİÇME ŞERİTLERİ', 'Şu anki arka plan. Sade, her ekranda okunaklı; maç günü hissi hafif.'],
+      checker: ['repeating-linear-gradient(45deg, ' + t.stripe + ' 0px, ' + t.stripe + ' 50px, transparent 50px, transparent 100px), repeating-linear-gradient(-45deg, ' + t.stripe2 + ' 0px, ' + t.stripe2 + ' 50px, transparent 50px, transparent 100px)', 'auto', 'DAMALI BİÇİM', 'Stadyum çimi gibi çapraz kareler. Daha "profesyonel lig" havası, hâlâ sakin.'],
+      lines: [mow, 'auto', 'SAHA ÇİZGİLERİ', 'Tam saha çizimi yukarıdan, çok silik. Her ekran bir sahanın üstündeymiş gibi; en "futbol" seçenek.'],
+      flood: ['radial-gradient(ellipse at 50% 120%, ' + t.stripe + ', transparent 60%), ' + mow, 'auto', 'GECE MAÇI / IŞIKLAR', 'Köşelerden projektör ışığı. Akşam maçları (halı sahanın çoğu) için atmosferik; koyu modda en güçlü.'],
+      cage: ['repeating-linear-gradient(45deg, ' + t.net + ' 0px, ' + t.net + ' 1.5px, transparent 1.5px, transparent 18px), repeating-linear-gradient(-45deg, ' + t.net + ' 0px, ' + t.net + ' 1.5px, transparent 1.5px, transparent 18px), ' + mow, 'auto', 'KAFES / TEL ÖRGÜ', 'Halı sahanın tel örgüsü. Türkiye\'deki halı saha kültürüne en yakın, tanıdık doku.'],
+      tactics: ['radial-gradient(' + t.dot + ' 1.5px, transparent 1.5px)', '22px 22px', 'TAKTİK TAHTASI', 'Noktalı tahta ve tebeşir X/O hamleleri. Organizatör ekranları ve maç kurma için çok uygun.'],
+    };
+    const [bgImage, bgSize, name, note] = BG[v] || BG.mow;
+    return {
+      t: v === 'tactics' ? { ...t, bg: t.board } : t,
+      bgImage, bgSize, name, note,
+      isLines: v === 'lines', isFlood: v === 'flood', isTactics: v === 'tactics',
+      rows: [{ fmt: '6V6', time: 'PERŞEMBE 18:00', place: 'Kuzey Park · 1,1 km', price: '180 ₺' }, { fmt: '7V7', time: 'PAZARTESİ 21:00', place: 'Yeşil Vadi · 2,5 km', price: '200 ₺' }],
+    };
+  }
+}
+</script>
+</body>
+</html>

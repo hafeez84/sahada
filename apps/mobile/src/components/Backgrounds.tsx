@@ -1,63 +1,98 @@
 import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Defs, FeGaussianBlur, Filter, G, Line, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, G, LinearGradient, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { colors } from '@/theme/tokens';
 
-/** Faint pitch lines (Splash, PaymentSuccess). Scales to the screen. */
-export function PitchLinesBackground() {
+/**
+ * The three page grounds of the FIFA design (design/fifa/BgStyles.dc.html):
+ *   tactics – dotted tactics board with chalk X/O moves; the default behind every Screen
+ *   lines   – mown stripes + full pitch markings; card screens (Kartım, Oyuncu, Maç sonu, intro)
+ *   night   – mown stripes + floodlight beams; big moments (Hoş geldin, splash, lobby, maç günü, onay)
+ */
+export type Backdrop = 'tactics' | 'lines' | 'night';
+
+export function Ground({ kind = 'tactics' }: { kind?: Backdrop }) {
+  return kind === 'lines' ? <LinesBackdrop /> : kind === 'night' ? <NightBackdrop /> : <TacticsBackdrop />;
+}
+
+function Stripes() {
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} pointerEvents="none">
-      <Svg width="100%" height="100%" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" fill="none" stroke={colors.pitchLine} strokeWidth={2}>
-        <Rect x={24} y={48} width={342} height={748} rx={14} />
-        <Line x1={24} y1={422} x2={366} y2={422} />
-        <Circle cx={195} cy={422} r={66} />
-        <Rect x={95} y={48} width={200} height={120} />
-        <Rect x={145} y={48} width={100} height={46} />
-        <Path d="M150 168a50 50 0 0 0 90 0" />
-        <Rect x={95} y={676} width={200} height={120} />
-        <Rect x={145} y={750} width={100} height={46} />
-        <Path d="M150 676a50 50 0 0 1 90 0" />
-        <Circle cx={195} cy={422} r={5} fill={colors.accent} stroke="none" />
-      </Svg>
-    </View>
+    <>
+      <Defs>
+        <Pattern id="mow" width={390} height={120} patternUnits="userSpaceOnUse">
+          <Rect width={390} height={60} fill={colors.stripe} />
+        </Pattern>
+      </Defs>
+      <Rect width="100%" height="100%" fill="url(#mow)" />
+    </>
   );
 }
 
-/** Dark mown-turf stripes (Welcome, MatchPublished). */
-export function TurfBackground() {
-  const stripes = Array.from({ length: 14 }, (_, i) => i);
+export function TacticsBackdrop() {
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.turfA }]} pointerEvents="none">
-      <Svg width="100%" height="100%" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
-        {stripes.map((i) => (i % 2 === 1 ? <Rect key={i} x={0} y={i * 64} width={390} height={64} fill={colors.turfB} /> : null))}
-        <Line x1={0} y1={422} x2={390} y2={422} stroke={colors.turfLine} strokeWidth={2} />
-        <Circle cx={195} cy={422} r={66} stroke={colors.turfLine} strokeWidth={2} fill="none" />
-        <Rect x={95} y={-2} width={200} height={120} stroke={colors.turfLine} strokeWidth={2} fill="none" />
-        <Rect x={95} y={726} width={200} height={120} stroke={colors.turfLine} strokeWidth={2} fill="none" />
-        <Circle cx={195} cy={422} r={5} fill={colors.accent} />
-      </Svg>
-    </View>
-  );
-}
-
-/** Default page backdrop: faint, blurred green mown stripes and pitch lines behind every Screen. */
-export function FieldBackdrop() {
-  const stripes = Array.from({ length: 14 }, (_, i) => i);
-  return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} pointerEvents="none">
-      <Svg width="100%" height="100%" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" fill="none">
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.board }]} pointerEvents="none">
+      <Svg width="100%" height="100%">
         <Defs>
-          <Filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
-            <FeGaussianBlur stdDeviation={1.5} />
-          </Filter>
+          <Pattern id="dots" width={22} height={22} patternUnits="userSpaceOnUse">
+            <Circle cx={11} cy={11} r={1.5} fill={colors.dot} />
+          </Pattern>
         </Defs>
-        <G filter="url(#soft)">
-          {stripes.map((i) => (i % 2 === 1 ? <Rect key={i} x={0} y={i * 64} width={390} height={64} fill={colors.fieldStripe} /> : null))}
-          <Rect x={16} y={24} width={358} height={796} rx={12} stroke={colors.fieldLine} strokeWidth={2} />
-          <Line x1={16} y1={422} x2={374} y2={422} stroke={colors.fieldLine} strokeWidth={2} />
-          <Circle cx={195} cy={422} r={66} stroke={colors.fieldLine} strokeWidth={2} />
-          <Rect x={95} y={24} width={200} height={120} stroke={colors.fieldLine} strokeWidth={2} />
-          <Rect x={95} y={700} width={200} height={120} stroke={colors.fieldLine} strokeWidth={2} />
-        </G>
+        <Rect width="100%" height="100%" fill="url(#dots)" />
+      </Svg>
+      {/* Chalk moves sit in the lower part of the screen, behind the content. */}
+      <Svg style={StyleSheet.absoluteFill} viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" fill="none" stroke={colors.chalk} strokeWidth={2.5} strokeLinecap="round">
+        <Path d="M300 560l14 14M314 560l-14 14M330 640l14 14M344 640l-14 14" />
+        <Circle cx={60} cy={600} r={9} /><Circle cx={110} cy={680} r={9} /><Circle cx={40} cy={720} r={9} />
+        <Path d="M70 605q60 20 80 70" strokeDasharray="6 6" /><Path d="M146 668l6 9 4-11" /><Path d="M310 600q-40 30-20 80" strokeDasharray="6 6" />
+      </Svg>
+    </View>
+  );
+}
+
+export function LinesBackdrop() {
+  return (
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} pointerEvents="none">
+      <Svg width="100%" height="100%"><Stripes /></Svg>
+      <Svg style={StyleSheet.absoluteFill} viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" fill="none" stroke={colors.chalk} strokeWidth={2}>
+        <Rect x={20} y={30} width={350} height={784} /><Path d="M20 422h350" />
+        <Circle cx={195} cy={422} r={70} /><Circle cx={195} cy={422} r={3} fill={colors.chalk} />
+        <Rect x={95} y={30} width={200} height={110} /><Rect x={145} y={30} width={100} height={44} /><Path d="M150 140a50 50 0 0 0 90 0" />
+        <Rect x={95} y={704} width={200} height={110} /><Rect x={145} y={770} width={100} height={44} /><Path d="M150 704a50 50 0 0 1 90 0" />
+        <Path d="M20 44a14 14 0 0 0 14-14M356 30a14 14 0 0 0 14 14M20 800a14 14 0 0 1 14 14M356 814a14 14 0 0 1 14-14" />
+      </Svg>
+    </View>
+  );
+}
+
+// react-native-svg ignores the alpha of an rgba() stopColor; pass it as stopOpacity instead.
+function stop(c: string) {
+  const m = c.match(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/);
+  return m ? { stopColor: `rgb(${m[1]},${m[2]},${m[3]})`, stopOpacity: Number(m[4]) } : { stopColor: c, stopOpacity: 1 };
+}
+
+export function NightBackdrop() {
+  const beam = stop(colors.beam);
+  return (
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} pointerEvents="none">
+      <Svg width="100%" height="100%"><Stripes /></Svg>
+      <Svg style={StyleSheet.absoluteFill} viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice">
+        <Defs>
+          <LinearGradient id="beamL" x1="0" y1="0" x2="0.6" y2="1">
+            <Stop offset="0" {...beam} /><Stop offset="0.7" stopColor={beam.stopColor} stopOpacity={0} />
+          </LinearGradient>
+          <LinearGradient id="beamR" x1="1" y1="0" x2="0.4" y2="1">
+            <Stop offset="0" {...beam} /><Stop offset="0.7" stopColor={beam.stopColor} stopOpacity={0} />
+          </LinearGradient>
+          <RadialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+            <Stop offset="0" {...beam} /><Stop offset="1" stopColor={beam.stopColor} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        {/* Beams fan out from the two lamps, as the design's rotated gradients do. */}
+        <G transform="rotate(-18 -60 -40)"><Rect x={-60} y={-40} width={300} height={520} fill="url(#beamL)" /></G>
+        <G transform="rotate(18 450 -40)"><Rect x={150} y={-40} width={300} height={520} fill="url(#beamR)" /></G>
+        <Rect x={-16} y={-22} width={106} height={72} fill="url(#glow)" />
+        <Rect x={300} y={-22} width={106} height={72} fill="url(#glow)" />
+        <Rect x={14} y={8} width={46} height={12} fill={colors.lamp} />
+        <Rect x={330} y={8} width={46} height={12} fill={colors.lamp} />
       </Svg>
     </View>
   );

@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Button, Icon, Logo, T, TurfBackground, type IconName } from '@/components';
+import { Button, Icon, Logo, T, NightBackdrop, type IconName } from '@/components';
 import { colors, radii, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 
@@ -12,7 +12,7 @@ export default function Welcome() {
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.root}>
-      <TurfBackground />
+      <NightBackdrop />
       <View style={[styles.content, { paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.xxl }]}>
         <Logo />
         <View style={{ gap: 22 }}>

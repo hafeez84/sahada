@@ -1,21 +1,22 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, fonts, radii, sizes, space, themed } from '@/theme/tokens';
+import { colors, sizes, space, themed } from '@/theme/tokens';
+import { AngledBox } from './Angled';
 import { Icon, type IconName } from './Icon';
 import { T } from './T';
 
 export function Chip({ label, selected, onPress, icon }: { label: string; selected?: boolean; onPress?: () => void; icon?: IconName }) {
+  // Selected = gold fill with dark ink; otherwise a hairline parallelogram.
   const fg = selected ? colors.onAccent : colors.text;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: !!selected }}
-      onPress={onPress}
-      style={[styles.chip, selected ? styles.on : styles.off]}
-    >
-      <View style={styles.row}>
-        {icon ? <Icon name={icon} size={16} color={fg} /> : null}
-        <T v="chip" color={fg} style={selected ? { fontFamily: fonts.bodyBold } : undefined}>{label}</T>
-      </View>
+    <Pressable accessibilityRole="button" accessibilityState={{ selected: !!selected }} onPress={onPress} hitSlop={{ top: 5, bottom: 5 }}
+      style={({ pressed }) => pressed && { opacity: 0.85 }}>
+      <AngledBox cut="button" gradient={selected ? [colors.cardGoldA, colors.goldFillB] : undefined} fill={selected ? undefined : colors.panel}
+        stroke={selected ? undefined : colors.borderStrong} style={styles.chip}>
+        <View style={styles.row}>
+          {icon ? <Icon name={icon} size={16} color={fg} /> : null}
+          <T v="chip" color={fg}>{label}</T>
+        </View>
+      </AngledBox>
     </Pressable>
   );
 }
@@ -27,10 +28,10 @@ export function StatusChip({ label, tone = 'success', icon }: { label: string; t
   const c = TONE[tone];
   const ic = icon === undefined ? (tone === 'success' ? 'check' : null) : icon;
   return (
-    <View style={[styles.status, { borderColor: c }]}>
+    <AngledBox cut="button" stroke={c} style={styles.status}>
       {ic ? <Icon name={ic} size={13} color={c} strokeWidth={2.5} /> : null}
-      <T v="smallBold" color={c}>{label}</T>
-    </View>
+      <T v="chip" color={c} style={{ fontSize: 13 }}>{label}</T>
+    </AngledBox>
   );
 }
 
@@ -39,9 +40,7 @@ export function ChipRow({ children, wrap }: { children: React.ReactNode; wrap?: 
 }
 
 const styles = themed(() => StyleSheet.create({
-  chip: { height: sizes.chip, paddingHorizontal: 14, borderRadius: radii.pill, justifyContent: 'center' },
-  on: { backgroundColor: colors.accent },
-  off: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  chip: { height: sizes.chip + 2, paddingHorizontal: 16, justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  status: { height: sizes.statusChip, paddingHorizontal: 10, borderRadius: radii.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start' },
+  status: { height: sizes.statusChip, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start' },
 }));

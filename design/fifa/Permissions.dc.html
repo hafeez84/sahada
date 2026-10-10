@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Son bir adım</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; justify-content: flex-end; gap: 4px; align-items: center; padding: 66px 22px 0 22px">
+    <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; color: {{t.muted}}; margin-right: 6px">ADIM 3/3</span>
+    <div style="width: 26px; height: 6px; background: #F6DB8C; clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%)"></div>
+    <div style="width: 26px; height: 6px; background: #F6DB8C; clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%)"></div>
+    <div style="width: 26px; height: 6px; background: #F6DB8C; clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%)"></div>
+  </div>
+  <h1 style="margin: 26px 22px 0 22px; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 44px; line-height: 42px">SON BİR ADIM</h1>
+  <p style="margin: 8px 22px 0 22px; font-size: 15px; line-height: 22px; color: {{t.muted}}">Sahada en iyi bu ikisiyle çalışır. İstediğin zaman ayarlardan değiştirebilirsin.</p>
+
+  <div style="margin: 26px 22px 0 22px; display: flex; flex-direction: column; gap: 12px">
+    <sc-for list="{{perms}}" as="p" hint-placeholder-count="2">
+      <div style="padding: 18px 16px; background: {{t.panel}}; border: 1px solid {{t.line}}; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); display: flex; gap: 14px; align-items: flex-start">
+        <div style="width: 50px; height: 50px; flex-shrink: 0; background: linear-gradient(160deg, #F6DB8C, #B98A2C); color: #22190A; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: flex; align-items: center; justify-content: center">
+          <sc-if value="{{p.isPin}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></sc-if>
+          <sc-if value="{{p.isBell}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></sc-if>
+        </div>
+        <div style="flex: 1">
+          <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 20px">{{p.title}}</div>
+          <div style="font-size: 13px; line-height: 19px; color: {{t.muted}}; margin-top: 2px">{{p.body}}</div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="flex: 1"></div>
+  <div style="padding: 0 22px 12px 22px">
+    <a href="Explore.dc.html" style="height: 60px; background: linear-gradient(100deg, #F6DB8C, #D4A645); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">İZİN VER VE BAŞLA</a>
+  </div>
+  <div style="padding: 0 22px 34px 22px; text-align: center">
+    <a href="Explore.dc.html" style="display: inline-block; padding: 12px; color: {{t.muted}}; font-weight: 700; font-size: 15px; text-decoration: none">Şimdi değil</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', panel: 'rgba(0,0,0,0.38)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', panel: '#FFFFFF' },
+    };
+    return {
+      t: PAL[this.props.theme === 'light' ? 'light' : 'dark'],
+      perms: [
+        { isPin: true, isBell: false, title: 'KONUM', body: 'Yakınındaki maçları ve mesafeyi göstermek, sahada konumla check-in yapmak için. Konumun kimseye gösterilmez.' },
+        { isPin: false, isBell: true, title: 'BİLDİRİMLER', body: 'Maçın onaylandığında, son yer kaldığında ve maçtan 1 saat önce haber verelim.' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

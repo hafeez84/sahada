@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ayarlar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px; padding: 54px 18px 0 18px">
+    <a href="Profile.dc.html" aria-label="Geri" style="width: 44px; height: 44px; border: 1px solid {{t.line}}; background: {{t.btn}}; color: {{t.gold}}; clip-path: polygon(20% 0, 100% 0, 80% 100%, 0 100%); display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 32px">AYARLAR</div>
+  </div>
+
+  <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+    <div style="margin: 14px 18px 0 18px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">{{g.title}}</div>
+    <div style="margin: 6px 18px 0 18px; background: {{t.panel}}; border: 1px solid {{t.line}}; clip-path: polygon(0 0, 100% 0, 98% 100%, 0 100%)">
+      <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-bottom: 1px solid {{t.lineSoft}}">
+          <span style="flex: 1; font-weight: 600; font-size: 15px; color: {{r.color}}">{{r.label}}</span>
+          <span style="font-size: 13px; color: {{t.muted}}">{{r.value}}</span>
+          <sc-if value="{{r.toggle}}" hint-placeholder-val="{{false}}">
+            <span role="switch" aria-checked="true" aria-label="{{r.label}}" style="width: 46px; height: 26px; background: #FF5733; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); position: relative"><span style="position: absolute; right: 5px; top: 4px; width: 18px; height: 18px; background: #0D0D0F"></span></span>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </sc-for>
+
+  <div style="margin: 14px 18px 0 18px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">GÖRÜNÜM</div>
+  <div style="margin: 6px 18px 0 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+    <sc-for list="{{themes}}" as="m" hint-placeholder-count="3">
+      <button aria-pressed="{{m.on}}" style="height: 44px; border: {{m.border}}; background: {{m.bg}}; color: {{m.fg}}; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px">{{m.label}}</button>
+    </sc-for>
+  </div>
+  <div style="flex: 1"></div>
+  <div style="padding: 0 18px 34px 18px; display: flex; gap: 8px">
+    <a href="Main.dc.html" style="flex: 1; height: 48px; border: 1px solid {{t.line}}; color: {{t.text}}; clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px">ÇIKIŞ YAP</a>
+    <a href="#" style="flex: 1; height: 48px; border: 1px solid {{t.danger}}; color: {{t.danger}}; clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px">HESABI SİL</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const light = this.props.theme === 'light';
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', stripe: 'rgba(46,140,80,0.10)', line: 'rgba(246,219,140,0.25)', lineSoft: 'rgba(255,255,255,0.08)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', success: '#3DDC97', danger: '#FF8A6B', btn: 'rgba(0,0,0,0.35)', panel: 'rgba(0,0,0,0.42)', chipLine: 'rgba(255,255,255,0.22)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', stripe: 'rgba(46,140,80,0.08)', line: 'rgba(138,100,22,0.30)', lineSoft: 'rgba(18,20,18,0.08)', text: '#121412', muted: '#5A5852', gold: '#7A5710', success: '#137048', danger: '#B8341A', btn: '#FFFFFF', panel: '#FFFFFF', chipLine: 'rgba(18,20,18,0.2)' },
+    };
+    const t = PAL[light ? 'light' : 'dark'];
+    const r = (label, value, toggle, color) => ({ label, value: value || '', toggle: !!toggle, color: color || t.text });
+    const th = (label, on) => ({ label, on: on ? 'true' : 'false', bg: on ? '#F6DB8C' : t.btn, fg: on ? '#0D0D0F' : t.text, border: on ? '0' : '1px solid ' + t.chipLine });
+    return {
+      t,
+      groups: [
+        { title: 'HESAP', rows: [r('Oyuncu kartını düzenle', 'Emre A.'), r('Telefon numarası', '+90 532 ••• •• 01'), r('Doğrulama', 'Doğrulanmış', false, t.text)] },
+        { title: 'BİLDİRİMLER', rows: [r('Maç hatırlatmaları', '', true), r('Yakındaki yeni maçlar', '', true)] },
+        { title: 'GİZLİLİK VE YASAL', rows: [r('KVKK Aydınlatma Metni'), r('Kullanım Koşulları'), r('Engellenen kullanıcılar', '1')] },
+      ],
+      themes: [th('KOYU', !light), th('AÇIK', light), th('SİSTEM', false)],
+    };
+  }
+}
+</script>
+</body>
+</html>
