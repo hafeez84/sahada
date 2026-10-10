@@ -60,7 +60,7 @@ export const tr = {
     toConfirm: (n: number) => `Onay için ${n} kişi daha`, keeperWanted: 'Kaleci aranıyor', womenOnly: 'Kadın maçı',
     morePlayers: (n: number) => `+${n} oyuncu`, list: 'Liste', map: 'Harita', mapSearch: 'Semt veya saha ara',
     confirmed: 'Onaylandı', empty: 'Yakında maç yok. İlk maçı sen kur.', yours: 'Senin maçın', cash: 'sahada nakit',
-    mapWebOnly: 'Harita yalnızca iOS ve Android uygulamasında görünür.',
+    mapWebOnly: 'Harita burada gösterilemiyor; listeyi kullan.',
   },
   filters: {
     title: 'Filtreler', when: 'Ne zaman', whenOptions: ['Bugün', 'Yarın', 'Hafta sonu'], format: 'Format',

@@ -3,12 +3,18 @@ import { StyleSheet, View } from 'react-native';
 import MapView, { Marker, type LatLng as MapLatLng } from 'react-native-maps';
 import { colors, currentScheme, radii, themed } from '@/theme/tokens';
 import type { LatLng } from '@/lib/location';
+import { mapsAvailable } from '@/lib/maps';
+import { LocationPicker as NoMapPicker } from './LocationPicker.web';
 
 /**
  * A map with one pin: tap anywhere or drag the pin to move it. Follows `value` when it changes.
  * `readOnly`: a still preview (admin review).
  */
-export function LocationPicker({ value, onChange, label, readOnly, height = 220 }: {
+export function LocationPicker(props: Parameters<typeof NativeLocationPicker>[0]) {
+  return mapsAvailable ? <NativeLocationPicker {...props} /> : <NoMapPicker />;
+}
+
+function NativeLocationPicker({ value, onChange, label, readOnly, height = 220 }: {
   value: LatLng; onChange?: (v: LatLng) => void; label: string; readOnly?: boolean; height?: number;
 }) {
   const map = useRef<MapView>(null);
