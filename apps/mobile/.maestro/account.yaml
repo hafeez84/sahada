@@ -45,7 +45,7 @@ appId: app.sahada.mobile
     timeout: 15000
 # Signed out, a link to a match screen lands on Welcome instead of an empty screen.
 - stopApp
-- openLink: app.sahada.mobile://match/66666666-6666-4666-8666-000000000001/manage
+- openLink: sahada://match/66666666-6666-4666-8666-000000000001/manage
 - extendedWaitUntil:
     visible: "Telefonla devam et"
     timeout: 60000

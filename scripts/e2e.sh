@@ -117,9 +117,9 @@ local)
   run -e STEP=admin $F/trust_admin.yaml
   [ "$(sql "select (not p.is_on_hold)::text || '/' || (rs.cleared_at is not null)::text from profiles p join risk_scores rs on rs.user_id = p.id where p.id = '11111111-1111-4111-8111-000000000003';" | tr -d ' ')" = "true/true" ] || { echo 'hold not lifted'; exit 1; }
   # Deep links: by match id and by share code (sahada://m/CODE).
-  run -e LINK=app.sahada.mobile://match/66666666-6666-4666-8666-000000000002 $F/deeplink.yaml
+  run -e LINK=sahada://match/66666666-6666-4666-8666-000000000002 $F/deeplink.yaml
   code=$(sql "select share_code from matches where id = '66666666-6666-4666-8666-000000000002';" | tr -d ' ')
-  run -e LINK="app.sahada.mobile://m/$code" $F/deeplink.yaml
+  run -e LINK="sahada://m/$code" $F/deeplink.yaml
   # Light theme: the system switches to light and the main tabs still render and work.
   appearance light
   run $F/explore.yaml

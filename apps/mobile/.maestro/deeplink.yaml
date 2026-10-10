@@ -1,5 +1,5 @@
 # A link opened from outside the app: the screen opens directly and "Geri" falls back to Explore.
-# Signed in (any seeded user). env: LINK — app.sahada.mobile://match/<id> or the share link app.sahada.mobile://m/<code>
+# Signed in (any seeded user). env: LINK — sahada://match/<id> or the share link sahada://m/<code>
 appId: app.sahada.mobile
 ---
 - stopApp

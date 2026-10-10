@@ -7,7 +7,7 @@ appId: app.sahada.mobile
       true: ${STEP == 'down'}
     commands:
       - stopApp
-      - openLink: app.sahada.mobile://match/66666666-6666-4666-8666-000000000002
+      - openLink: sahada://match/66666666-6666-4666-8666-000000000002
       - extendedWaitUntil:
           visible: "Yüklenemedi"
           timeout: 60000
