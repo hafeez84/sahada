@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AvatarStack, Button, Card, Chip, ChipRow, FavoriteButton, Icon, IconButton, MatchCard, Screen, Sheet, T } from '@/components';
-import { colors, radii, space, sizes } from '@/theme/tokens';
+import { AngledBox, AvatarStack, Button, Card, Chip, ChipRow, FavoriteButton, Icon, IconButton, Screen, Sheet, T } from '@/components';
+import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { formatKm, initials } from '@/lib/format';
+import { formatDayTime, formatKm, initials } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
 import { CLUBS } from '@/lib/profileOptions';
 import {
@@ -25,61 +25,77 @@ export default function Favorites() {
   const toggleCrew = useToggleFavoriteCrew();
   const setClub = useSetFavClub();
   const [clubSheet, setClubSheet] = useState(false);
-  const favIds = new Set(pitches.map((p) => p.id));
-  const atFavorites = matches.filter((m) => favIds.has(m.pitch.id));
+  // Each favorite pitch tile shows its next open match (lists come sorted by start time).
+  const nextAt = (pitchId: string) => matches.find((m) => m.pitch.id === pitchId && m.status === 'open');
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen bottomSpace={sizes.tabBar} style={{ gap: 12 }}>
         <T v="h1" style={{ marginTop: space.md }}>{tr.favorites.title}</T>
 
-        <T v="title">{tr.favorites.club}</T>
-        <Card onPress={() => setClubSheet(true)} accessibilityLabel={`${tr.favorites.club}: ${profile?.favClub ?? tr.favorites.noClub}`}
-          style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
-          <View style={{ width: 40, height: 40, borderRadius: radii.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="shield" size={20} color={colors.accent} />
-          </View>
-          <T v="bodyBold" style={{ flex: 1 }}>{profile?.favClub ?? tr.favorites.pickClub}</T>
-          <Icon name="chevron" size={18} color={colors.textMuted} />
-        </Card>
-
-        <T v="title" style={{ marginTop: space.sm }}>{tr.favorites.pitches}</T>
-        <T v="small">{tr.favorites.pitchesNote}</T>
-        {pitches.length === 0 ? <T v="muted">{tr.favorites.pitchesEmpty}</T> : pitches.map((p) => (
-          <Card key={p.id} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
-            <View style={{ width: 40, height: 40, borderRadius: radii.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="pin" size={20} color={colors.accent} />
-            </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <T v="bodyBold">{p.name}</T>
-              <T v="small">{[formatKm(p.distanceKm), p.district || null].filter(Boolean).join(' · ')}</T>
-            </View>
-            <FavoriteButton on label={tr.favorites.fav(p.name)} onPress={() => togglePitch.mutate({ pitchId: p.id, on: false })} />
-          </Card>
-        ))}
-        <Button small variant="secondary" icon="plus" label={tr.favorites.addPitch} onPress={() => router.push('/create/pitch?fav=1')} />
-
-        {atFavorites.length > 0 ? <T v="title" style={{ marginTop: space.sm }}>{tr.favorites.matchesAt}</T> : null}
-        {atFavorites.map((m) => <MatchCard key={m.id} match={m} onPress={() => router.push(`/match/${m.id}`)} />)}
-
-        <T v="title" style={{ marginTop: space.sm }}>{tr.favorites.crews}</T>
+        <T v="kicker" style={{ marginTop: space.xs }}>{tr.favorites.crews}</T>
         <T v="small">{crews.length ? tr.favorites.crewsNote : tr.crews.empty}</T>
         {crews.map((c) => {
           const on = favCrews.has(c.id);
           return (
-            <Card key={c.id}>
+            <Card key={c.id} style={{ gap: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+                {/* Gold crest with the crew's initials, like a club badge. */}
+                <AngledBox cut="shield" gradient={[colors.cardGoldA, colors.cardGoldB]} gradientAngle="diag" style={styles.crest}>
+                  <T v="condensed" color={colors.cardInk}>{c.name.split(' ').slice(0, 2).map((w) => w[0]).join('')}</T>
+                </AngledBox>
                 <View style={{ gap: 2, flex: 1 }}>
-                  <T v="title">{c.name}</T>
-                  <T v="small">{c.meta}</T>
+                  <T v="condensed" style={{ fontSize: 20, lineHeight: 22 }}>{c.name}</T>
+                  <T v="small" style={{ fontSize: 12 }}>{c.meta}</T>
                 </View>
                 <FavoriteButton on={on} label={on ? tr.favorites.fav(c.name) : tr.favorites.notFav(c.name)} onPress={() => toggleCrew.mutate({ crewId: c.id, on: !on })} />
               </View>
-              <AvatarStack items={c.members.map((m) => initials(m.firstName, m.lastName))} />
-              <Button small label={tr.crews.createWith} onPress={() => router.push('/create')} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <AvatarStack items={c.members.map((m) => initials(m.firstName, m.lastName))} />
+                <Pressable accessibilityRole="button" accessibilityLabel={tr.crews.createWith} onPress={() => router.push('/create')}>
+                  <AngledBox cut="button" gradient={[colors.accentFill, colors.accentFillDeep]} style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
+                    <T v="chip" color={colors.onAccent} style={{ fontSize: 14 }}>{tr.favorites.createWithShort}</T>
+                  </AngledBox>
+                </Pressable>
+              </View>
             </Card>
           );
         })}
+
+        <T v="kicker" style={{ marginTop: space.sm }}>{tr.favorites.pitches}</T>
+        <T v="small">{tr.favorites.pitchesNote}</T>
+        {pitches.length === 0 ? <T v="muted">{tr.favorites.pitchesEmpty}</T> : (
+          <View style={styles.grid}>
+            {pitches.map((p) => {
+              const next = nextAt(p.id);
+              return (
+                <Pressable key={p.id} style={styles.cell} disabled={!next} onPress={() => next && router.push(`/match/${next.id}`)}
+                  accessibilityRole={next ? 'button' : undefined} accessibilityLabel={`${p.name}, ${next ? tr.favorites.next(formatDayTime(next.startsAt)) : tr.favorites.noNext}`}>
+                  <AngledBox cut="panel" fill={colors.panel} stroke={colors.line} style={styles.pitch}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <Icon name="pin" size={20} color={colors.gold} />
+                      <FavoriteButton on label={tr.favorites.fav(p.name)} onPress={() => togglePitch.mutate({ pitchId: p.id, on: false })} />
+                    </View>
+                    <T v="condensed" style={{ fontSize: 17, lineHeight: 18 }} numberOfLines={2}>{p.name.replace(' Halı Saha', '')}</T>
+                    <T v="small" style={{ fontSize: 12 }} numberOfLines={1}>{[formatKm(p.distanceKm), p.district || null].filter(Boolean).join(' · ')}</T>
+                    <T v="condensed" color={next ? colors.accent : colors.textMuted} style={{ fontSize: 13, lineHeight: 15 }} numberOfLines={1}>
+                      {next ? tr.favorites.next(formatDayTime(next.startsAt)) : tr.favorites.noNext}
+                    </T>
+                  </AngledBox>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+        <Button small variant="secondary" icon="plus" label={tr.favorites.addPitch} onPress={() => router.push('/create/pitch?fav=1')} />
+
+        <T v="kicker" style={{ marginTop: space.sm }}>{tr.favorites.club}</T>
+        <Card onPress={() => setClubSheet(true)} accessibilityLabel={`${tr.favorites.club}: ${profile?.favClub ?? tr.favorites.noClub}`}
+          style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
+          <AngledBox cut="shield" fill={colors.surface2} style={[styles.crest, { width: 40, height: 44 }]}><Icon name="shield" size={20} color={colors.gold} /></AngledBox>
+          <T v="condensed" style={{ flex: 1, fontSize: 18 }}>{profile?.favClub ?? tr.favorites.pickClub}</T>
+          <Icon name="chevron" size={18} color={colors.textMuted} />
+        </Card>
       </Screen>
       {clubSheet ? (
         <Sheet onClose={() => setClubSheet(false)} label={tr.common.close} top={160}>
@@ -96,3 +112,10 @@ export default function Favorites() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  crest: { width: 48, height: 54, alignItems: 'center', justifyContent: 'center', paddingBottom: 6 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.sm },
+  cell: { width: '48.5%' },
+  pitch: { padding: 12, paddingRight: 16, gap: 4 },
+});
