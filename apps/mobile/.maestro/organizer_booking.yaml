@@ -50,6 +50,14 @@ appId: app.sahada.mobile
     visible: "Bildirimin alındı. Ekibimiz inceleyecek."
     timeout: 10000
 - tapOn: "OK"
-- scrollUntilVisible:
-    element: "Check-in kodu"
-    direction: UP
+# Let the alert close before scrolling back up (Android flaked when the scroll started mid-dismiss).
+- extendedWaitUntil:
+    notVisible: "Bildirimin alındı. Ekibimiz inceleyecek."
+    timeout: 10000
+- swipe:
+    direction: DOWN
+- swipe:
+    direction: DOWN
+- extendedWaitUntil:
+    visible: "Check-in kodu"
+    timeout: 15000
