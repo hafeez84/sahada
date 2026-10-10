@@ -5,7 +5,7 @@ import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { AngledBox, Button, Card, Checkbox, Chip, ChipRow, Field, Header, Icon, IconButton, InfoRow, Screen, Sheet, Stack, StatusChip, StepTabs, StickyBottomBar, Switch, T, Loading } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, timeRange, type MatchFormat } from '@/lib/format';
+import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatDayTime, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, timeRange, type MatchFormat } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
 import { useCreateMatch, usePitch } from '@/lib/queries';
 import { setSelectedPitchId, useSelectedPitchId } from '@/lib/pitchSelection';
@@ -52,15 +52,6 @@ const HOURS = Array.from({ length: 16 }, (_, i) => i + 8);
 const DEADLINES = [1, 3, 6, 24] as const;
 // Must match create_match's allowed p_duration_minutes (0039).
 const DURATIONS = [60, 90, 120] as const;
-
-function SummaryRow({ label, value, accent, last }: { label: string; value: string; accent?: boolean; last?: boolean }) {
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.border }}>
-      <T v="small">{label}</T>
-      <T v="bodySemi" color={accent ? colors.accent : colors.text} style={{ flexShrink: 1, textAlign: 'right' }}>{value}</T>
-    </View>
-  );
-}
 
 export default function CreateMatch() {
   const router = useRouter();
@@ -251,19 +242,35 @@ export default function CreateMatch() {
 
         {step === 2 ? (
           <>
-            <Field sectionLabel label={tr.create.note} value={note} onChangeText={setNote} placeholder={tr.create.notePlaceholder}
-              multiline maxLength={500} style={{ height: 110, paddingTop: 12, textAlignVertical: 'top' }} />
+            {/* The match as players will see it: a volt match card (design/fifa CreateSummary). */}
             <Stack gap={6}>
               <T v="kicker">{tr.create.summaryTitle}</T>
-              <Card style={{ padding: 0, gap: 0, borderRadius: radii.lg }}>
-                <SummaryRow label={tr.create.pitch} value={pitch.name} />
-                <SummaryRow label={tr.create.when} value={`${formatLongDate(date)} · ${timeRange(hour, duration)}`} />
-                <SummaryRow label={tr.create.format} value={`${FORMAT_LABEL[FORMATS[fmt]]} · ${durationLabel}`} />
-                <SummaryRow label={tr.create.costTitle} value={seatLabel} accent />
-                <SummaryRow label={tr.create.deadline} value={tr.create.deadlineValue(deadlineH)} />
-                <SummaryRow label={tr.create.visibility} value={isPrivate ? tr.create.privateMatch : tr.create.publicMatch} last />
-              </Card>
+              <View accessible accessibilityLabel={[pitch.name, `${formatLongDate(date)} ${timeRange(hour, duration)}`, `${FORMAT_LABEL[FORMATS[fmt]]} · ${durationLabel}`, seatLabel,
+                tr.create.cardConfirm(threshold, cap), `${tr.create.deadline}: ${tr.create.deadlineValue(deadlineH)}`, isPrivate ? tr.create.privateMatch : tr.create.publicMatch].join(', ')}>
+                <AngledBox cut="panel" gradient={[colors.accentFill, colors.accentFillDeep]} gradientAngle="diag" style={{ padding: space.lg, paddingRight: 26, gap: 6 }}>
+                  <T v="kicker" color={colors.onAccent} style={{ fontSize: 12 }} numberOfLines={1}>
+                    {[pitch.name.replace(' Halı Saha', ''), pitch.indoor ? tr.explore.indoorShort : tr.explore.outdoorShort, pitch.isPublic ? tr.create.publicShort : pitch.isPartner ? tr.match.autoBooking : tr.create.byPhone].join(' · ')}
+                  </T>
+                  <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.md }}>
+                    <View style={{ flex: 1 }}>
+                      <T v="h1" color={colors.onAccent} style={{ fontSize: 32, lineHeight: 32 }} numberOfLines={1} adjustsFontSizeToFit>{formatDayTime(date)}</T>
+                      <T v="h1" color={colors.onAccent} style={{ fontSize: 32, lineHeight: 32 }}>{`${FORMATS[fmt].toUpperCase()} · ${durationLabel}`}</T>
+                    </View>
+                    <View style={{ alignItems: 'flex-end' }}>
+                      <T v="condensed" color={colors.onAccent} style={{ fontSize: 28, lineHeight: 30 }}>{freePitch ? tr.create.freePitchValue : formatTRY(Number.isFinite(priceKurus) ? seatPriceKurus(priceKurus, cap) : 0)}</T>
+                      <T v="label" color={colors.onAccent} style={{ fontSize: 10, lineHeight: 12 }}>{tr.create.cardPerHead}</T>
+                    </View>
+                  </View>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 2, marginTop: 4 }}>
+                    <T v="condensed" color={colors.onAccent} style={{ fontSize: 13 }}>{tr.create.cardConfirm(threshold, cap)}</T>
+                    <T v="condensed" color={colors.onAccent} style={{ fontSize: 13 }}>{`${tr.create.deadline}: ${tr.create.deadlineValue(deadlineH)}`}</T>
+                    <T v="condensed" color={colors.onAccent} style={{ fontSize: 13 }}>{isPrivate ? tr.create.privateMatch : tr.create.publicMatch}</T>
+                  </View>
+                </AngledBox>
+              </View>
             </Stack>
+            <Field sectionLabel label={tr.create.note} value={note} onChangeText={setNote} placeholder={tr.create.notePlaceholder}
+              multiline maxLength={500} style={{ height: 110, paddingTop: 12, textAlignVertical: 'top' }} />
             {!asOwner ? (
               <Card highlight style={{ gap: space.sm, borderRadius: radii.lg }}>
                 <T v="bodyBold" color={colors.accent}>{tr.create.confirmTitle}</T>
