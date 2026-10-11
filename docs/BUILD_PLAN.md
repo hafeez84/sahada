@@ -310,7 +310,9 @@ Acceptance
   - [x] Re-run the iOS suite after the Android changes (keyboard scroll in `Screen` is Android-only; flow tweaks in organizer_booking/checkin_code).
   - [ ] Maps on Android need the Google Maps key (below).
 - [ ] **Phase 8 accounts (you)** — plan approved 2026-10-03.
-  - [ ] Sentry account (EU, de.sentry.io), React Native project → send the DSN; create an auth token and store it yourself with `! npx eas-cli env:create` (secret, never in chat/git).
+  - [x] Sentry account (EU, de.sentry.io), project `hafizullah-qasemi/sahada-mobile` (2026-10-11). `Sentry.init` in `src/app/_layout.tsx`: release builds only, no account or IP (Sentry adds a random install id), phone numbers masked (`maskPhones`). Verified on Sup: a JS event and a native crash both arrive. The Sentry MCP is connected for reading issues.
+  - [ ] You: Sentry → Settings → Security & Privacy → Advanced Data Scrubbing: `[Remove] [Anything] from [$user.geo.**]` (Sentry derives a city from the connection even without an IP).
+  - [ ] Before store builds: you create a Sentry auth token and store it yourself with `! npx eas-cli env:create` (secret, never in chat/git); me: add the `@sentry/react-native` config plugin (organization, project, `url: https://de.sentry.io/`) and `getSentryExpoConfig` in metro.config.js so stack traces upload readable, then prebuild. Privacy labels: Crash Data + Diagnostics, not linked to the user.
   - [ ] Google Play Console ($25) → create the app.
   - [ ] Google Cloud: Maps SDK for Android API key (restricted to app.sahada.mobile + signing cert).
   - [ ] Firebase project for Android push (FCM): google-services.json + V1 service account key via `eas credentials -p android`.

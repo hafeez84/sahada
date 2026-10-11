@@ -1,4 +1,4 @@
-import { formatSeat, inTR, maskPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR, pitchNameQuery, timeRange, formatMonthYear } from './format';
+import { formatSeat, inTR, maskPhone, maskPhones, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR, pitchNameQuery, timeRange, formatMonthYear } from './format';
 
 describe('formatTRY', () => {
   it('formats whole lira without decimals', () => {
@@ -74,6 +74,18 @@ describe('maskPhone', () => {
   it('keeps the operator prefix and last two digits', () => {
     expect(maskPhone('905321234567')).toBe('+90 532 ••• •• 67');
     expect(maskPhone('+90 532 000 00 47')).toBe('+90 532 ••• •• 47');
+  });
+});
+
+describe('maskPhones', () => {
+  it('masks every mobile number in text, whatever its prefix and spacing', () => {
+    expect(maskPhones('To: +905321234567, from 0532 123 45 68 or 5321234569.'))
+      .toBe('To: +90 532 ••• •• 67, from +90 532 ••• •• 68 or +90 532 ••• •• 69.');
+    expect(maskPhones('{"phone":"905320000002"}')).toBe('{"phone":"+90 532 ••• •• 02"}');
+  });
+  it('leaves ids, timestamps and longer digit runs alone', () => {
+    const text = '11111111-1111-4111-8111-000000000002 1760187600.123 53212345678 x5321234567 kuruş 15000';
+    expect(maskPhones(text)).toBe(text);
   });
 });
 

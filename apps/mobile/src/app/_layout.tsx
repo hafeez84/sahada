@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import * as Sentry from '@sentry/react-native';
 // Per-weight imports keep unused font files out of the bundle.
 import { Barlow_400Regular } from '@expo-google-fonts/barlow/400Regular';
 import { Barlow_500Medium } from '@expo-google-fonts/barlow/500Medium';
@@ -19,11 +20,30 @@ import { BarlowCondensed_800ExtraBold_Italic } from '@expo-google-fonts/barlow-c
 import { T } from '@/components';
 import { colors, setScheme, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { maskPhones } from '@/lib/format';
 import { useAuthState } from '@/lib/auth';
 import { registerDevice } from '@/lib/device';
 import { registerPush, usePushTaps } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 import { themeLoaded } from '@/lib/theme';
+
+// Crash reports go to Sentry (EU), from release builds only. The DSN is public by design: it can
+// only send events. No account, IP or phone number goes along (Sentry adds its own random install
+// id); phone numbers inside messages are masked first. A breadcrumb that can't be serialized (a
+// console log of a circular object) is dropped unchecked.
+const scrub = (x: object) => {
+  try {
+    return JSON.parse(maskPhones(JSON.stringify(x)));
+  } catch {
+    return null;
+  }
+};
+Sentry.init({
+  dsn: 'https://10813f3d828290f3b778818ac338f022@o4512239020802048.ingest.de.sentry.io/4512239055798352',
+  enabled: !__DEV__,
+  beforeSend: scrub,
+  beforeBreadcrumb: scrub,
+});
 
 SplashScreen.preventAutoHideAsync();
 // Harmless dev notices whose banner covers the sticky bottom buttons: native-driver animations, and
