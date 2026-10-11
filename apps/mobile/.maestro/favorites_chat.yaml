@@ -47,10 +47,11 @@ appId: app.sahada.mobile
     commands:
       - assertVisible: "Henüz mesaj yok. İlk mesajı sen yaz."
       - tapOn: "Mesaj yaz.*"
-      - inputText: "Kim forma getiriyor?"
+      # One word: on Android, Maestro typing hangs once the keyboard autocorrects after a space.
+      - inputText: "Formalar?"
       - tapOn: "Gönder"
       - extendedWaitUntil:
-          visible: "Kim forma getiriyor.*"
+          visible: "Formalar.*"
           timeout: 15000
       - assertNotVisible: "Henüz mesaj yok. İlk mesajı sen yaz."
 - runFlow:
@@ -58,6 +59,6 @@ appId: app.sahada.mobile
       true: ${STEP == 'read'}
     commands:
       - extendedWaitUntil:
-          visible: "Kim forma getiriyor.*"
+          visible: "Formalar.*"
           timeout: 15000
       - assertVisible: "Can D."
