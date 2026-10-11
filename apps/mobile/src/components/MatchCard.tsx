@@ -89,7 +89,7 @@ export function MatchHero({ match, onPress }: { match: Match; onPress: () => voi
           <T v="condensed" color={ink} style={{ fontSize: 15 }}>{count}/{match.capacity}</T>
         </View>
         <AngledBox cut="button" fill={ink} style={styles.heroCta}>
-          <T v="button" color={colors.cardGoldA} style={{ fontSize: 20 }}>{tr.explore.enterLobby}</T>
+          <T v="button" color={colors.cardGoldA} style={{ fontSize: 20 }} numberOfLines={1}>{tr.explore.enterLobby}</T>
         </AngledBox>
       </AngledBox>
     </Pressable>

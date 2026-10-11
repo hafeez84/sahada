@@ -165,6 +165,8 @@ export function themed<S extends object>(make: () => S): S {
 export const fonts = {
   display: 'BarlowCondensed_700Bold',
   /** Big italic headings, button labels and scores (the FIFA look). */
+  // Android measures this italic face narrower than it draws: a content-sized label with spaces loses its
+  // last word to a hidden second line. Give such single-line labels numberOfLines={1}.
   displayItalic: 'BarlowCondensed_800ExtraBold_Italic',
   displayHeavy: 'BarlowCondensed_800ExtraBold',
   displaySemi: 'BarlowCondensed_600SemiBold',

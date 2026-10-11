@@ -50,7 +50,7 @@ export default function MyMatches() {
           style={({ pressed }) => pressed && { opacity: 0.85 }}>
           <AngledBox cut="button" fill={colors.onAccent} style={styles.bandCta}>
             <Icon name="qr" size={18} color={colors.cardGoldA} />
-            <T v="button" color={colors.cardGoldA} style={{ fontSize: 20 }}>{tr.myMatches.checkIn}</T>
+            <T v="button" color={colors.cardGoldA} style={{ fontSize: 20 }} numberOfLines={1}>{tr.myMatches.checkIn}</T>
           </AngledBox>
         </Pressable>
         {/* The organizer also runs the code and the cash list from the manage screen. */}

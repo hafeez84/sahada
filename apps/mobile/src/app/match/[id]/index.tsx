@@ -71,7 +71,7 @@ export default function MatchDetail() {
         <AngledBox cut="panel" gradient={[colors.accentFill, colors.accentFillDeep]} style={styles.hero}>
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
-              <T v="h1" color={colors.onAccent} style={{ fontSize: 42, lineHeight: 42 }}>{FORMAT_LABEL[m.format]}</T>
+              <T v="h1" color={colors.onAccent} style={{ fontSize: 42, lineHeight: 42 }} numberOfLines={1}>{FORMAT_LABEL[m.format]}</T>
               {empties > 0 ? <AngledBox cut="button" fill={colors.onAccent} style={styles.tag}><T v="chip" color={colors.accentFill} style={{ fontSize: 12 }}>{tr.match.spotsLeft(empties)}</T></AngledBox> : null}
               {m.isPrivate ? <AngledBox cut="button" fill={colors.onAccent} style={styles.tag}><T v="chip" color={colors.accentFill} style={{ fontSize: 12 }}>{tr.match.privateBadge}</T></AngledBox> : null}
             </View>

@@ -55,7 +55,7 @@ export function JoinToast({ label, onDone }: { label: string; onDone: () => void
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
       <Animated.View entering={ZoomIn.springify().damping(12)} exiting={FadeOut} accessibilityLiveRegion="polite">
         <AngledBox cut="button" fill={colors.cardGoldA} style={{ paddingHorizontal: 28, paddingVertical: 12 }}>
-          <T v="hero" color={colors.onAccent} style={{ fontSize: 30, lineHeight: 32 }}>{label}</T>
+          <T v="hero" color={colors.onAccent} style={{ fontSize: 30, lineHeight: 32 }} numberOfLines={1}>{label}</T>
         </AngledBox>
       </Animated.View>
     </View>
