@@ -108,11 +108,16 @@ export function inTR(place: string): string {
   return `${place}'${d}${v}`;
 }
 
-/** "905321234567" -> "+90 532 ••• •• 67" */
-export const maskPhone = (e164: string) => {
-  const d = e164.replace(/\D/g, '').replace(/^90/, '');
+/** "905321234567" (or "0532 123 45 67") -> "+90 532 ••• •• 67" */
+export const maskPhone = (phone: string) => {
+  const d = phone.replace(/\D/g, '').slice(-10);
   return `+90 ${d.slice(0, 3)} ••• •• ${d.slice(-2)}`;
 };
+
+// A Turkish mobile number inside free text: +90 / 90 / 0 / no prefix, digits grouped by spaces or not.
+const MOBILE = /(?:\+?\b90\s?|\b0\s?|\b)5\d{2}\s?\d{3}\s?\d{2}\s?\d{2}\b/g;
+/** Masks every mobile number in free text, e.g. crash reports before they leave the phone. */
+export const maskPhones = (text: string) => text.replace(MOBILE, maskPhone);
 
 /** "Mert K." */
 export const publicName = (first: string, last: string) => `${first} ${upperTR(last.charAt(0))}.`;
