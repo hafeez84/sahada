@@ -27,6 +27,12 @@ appId: app.sahada.mobile
     text: "Şehir ara"
     index: 1
 - inputText: "izmir"
+# Android: the keyboard's suggestions also match the city name; hide them first.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 # Index 0 is the typed text in the search field; 1 is the list row.
 - tapOn:
     text: "İzmir"
@@ -42,6 +48,11 @@ appId: app.sahada.mobile
     text: "Şehir ara"
     index: 1
 - inputText: ${CITY}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn:
     text: ${CITY}
     index: 1
