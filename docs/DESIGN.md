@@ -85,6 +85,9 @@ Icons: lucide-react-native via `Icon`, size 16–22, stroke 2.
 | Ödeme (iyzico, later) | `payment/*` | — |
 | Component gallery (dev) | `dev/components.tsx` | — |
 
+PitchPick differs from its design on purpose: "Saha ekle" is the + icon button next to Harita/Liste
+(2026-10-12; as a bottom bar it covered the map and the list), not an inline button under the list.
+
 ## 4. Logo, icon, splash
 
 Mark: map pin with a pitch centre circle + halfway line + centre dot. In the app it is volt
