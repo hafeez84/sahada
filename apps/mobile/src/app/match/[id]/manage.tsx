@@ -51,7 +51,9 @@ export default function OrganizerManage() {
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.manage.title} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         {chip}
-        <T v="bodySemi">{[m.pitch.name.replace(' Halı Saha', ''), m.fieldLabel, formatDayTime(m.startsAt)].filter(Boolean).join(' · ')}</T>
+        <T v="bodySemi" style={{ flex: 1 }}>{[m.pitch.name.replace(' Halı Saha', ''), m.fieldLabel, formatDayTime(m.startsAt)].filter(Boolean).join(' · ')}</T>
+        {/* Public pitches have no phone. */}
+        {m.pitch.phone ? <IconButton icon="phone" label={tr.admin.callPitch} onPress={() => Linking.openURL(`tel:${m.pitch.phone}`)} /> : null}
       </View>
       {live ? (
       <Card style={{ alignItems: 'center', gap: space.sm, padding: 14 }}>
