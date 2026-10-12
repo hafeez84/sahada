@@ -319,7 +319,7 @@ Acceptance
   - [ ] App Store Connect app record (after the Apple enrollment).
   - [ ] Supabase Auth → test phone number with a fixed OTP for App Store / Play reviewers.
 - [x] **OTP on Twilio Verify** (2026-10-02; Vonage's upgrade cost €200). Sign-in SMS through Supabase Auth → Twilio Verify, Turkish wording, Email/anonymous sign-ins off, SMS rate limit raised. The "Saha ekle" pitch-phone SMS was dropped instead of moved (0034/0035); Vonage keys deleted.
-  - [x] Delete the retired `pitch-phone-otp` stub (410) and its `TWILIO_*` Edge Function secrets from the dashboard.
+  - [ ] Delete the retired `pitch-phone-otp` stub (410) and its `TWILIO_*` Edge Function secrets from the dashboard. (2026-10-12: the function is still deployed; the secrets weren't checked, the CLI isn't logged in.)
 
 ## Later (not v1)
 Owner web panel (partner pitches publish slots) · pay pitch fee in app (iyzico marketplace, pitch as sub-merchant, release after check-in) · hire-a-goalkeeper marketplace · waitlist · in-app chat · lunch/coffee groups · more cities.
