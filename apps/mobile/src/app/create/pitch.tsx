@@ -1,7 +1,7 @@
 import { useDeferredValue, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AngledBox, Button, Card, Chip, ChipRow, ErrorState, Header, Icon, Screen, SearchInput, Segmented, StatusChip, StepTabs, StickyBottomBar, T } from '@/components';
+import { AngledBox, Card, Chip, ChipRow, ErrorState, Header, Icon, IconButton, Screen, SearchInput, Segmented, StatusChip, StepTabs, T } from '@/components';
 import { PitchMap } from '@/components/PitchMap';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
@@ -68,30 +68,28 @@ export function PitchPicker({ first, fav }: { first?: boolean; fav?: boolean }) 
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Screen scroll={view === 1} bottomSpace={fav ? 0 : 110} style={{ gap: 12 }}>
-        <Header onBack={() => router.back()} backIcon={first ? 'x' : 'back'} backLabel={first ? tr.common.close : tr.common.back}
-          right={<View style={{ width: 190 }}><Segmented compact items={[tr.explore.map, tr.explore.list]} value={view} onChange={setView} /></View>} />
-        <T v="h1">{fav ? tr.favorites.addPitch : tr.create.title}</T>
-        {fav ? null : <StepTabs steps={tr.create.steps} step={0} />}
-        {fav ? null : <T v="small" style={{ marginTop: -4 }}>{tr.create.pickTitle}</T>}
-        <SearchInput label={tr.create.pickSearch} placeholder={tr.create.pickSearch} value={q} onChangeText={setQ} left={<Icon name="search" size={18} color={colors.textMuted} />} />
-        <ChipRow wrap>{tr.create.pickChips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(i)} />)}</ChipRow>
-        {isError && pitches.length === 0 ? <ErrorState onRetry={refetch} /> : null}
-        {!isLoading && !isError && pitches.length === 0 ? <T v="muted" style={{ textAlign: 'center', marginTop: space.lg }}>{tr.create.pickEmpty}</T> : null}
-        {view === 0 ? <PitchMap pitches={pitches} loc={loc} onPick={pick} /> : pitches.map((p) => (
-          <Card key={p.id} onPress={() => pick(p)} accessibilityLabel={a11y(p)} style={{ paddingVertical: space.md }}>
-            <PitchDetails p={p} />
-          </Card>
-        ))}
-      </Screen>
-      {fav ? null : (
-        <StickyBottomBar row>
-          <T v="small" style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>{tr.create.notListed}</T>
-          <Button small variant="secondary" label={tr.create.addPitch} onPress={() => router.push('/create/add-pitch')} />
-        </StickyBottomBar>
-      )}
-    </View>
+    <Screen scroll={view === 1} style={{ gap: 12 }}>
+      {/* "Saha ekle" sits up here, not in a bottom bar, so it never covers the map or the list. */}
+      <Header onBack={() => router.back()} backIcon={first ? 'x' : 'back'} backLabel={first ? tr.common.close : tr.common.back}
+        right={
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <View style={{ width: 170 }}><Segmented compact items={[tr.explore.map, tr.explore.list]} value={view} onChange={setView} /></View>
+            {fav ? null : <IconButton icon="plus" label={tr.create.addPitch} onPress={() => router.push('/create/add-pitch')} />}
+          </View>
+        } />
+      <T v="h1">{fav ? tr.favorites.addPitch : tr.create.title}</T>
+      {fav ? null : <StepTabs steps={tr.create.steps} step={0} />}
+      {fav ? null : <T v="small" style={{ marginTop: -4 }}>{tr.create.pickTitle}</T>}
+      <SearchInput label={tr.create.pickSearch} placeholder={tr.create.pickSearch} value={q} onChangeText={setQ} left={<Icon name="search" size={18} color={colors.textMuted} />} />
+      <ChipRow wrap>{tr.create.pickChips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(i)} />)}</ChipRow>
+      {isError && pitches.length === 0 ? <ErrorState onRetry={refetch} /> : null}
+      {!isLoading && !isError && pitches.length === 0 ? <T v="muted" style={{ textAlign: 'center', marginTop: space.lg }}>{tr.create.pickEmpty}</T> : null}
+      {view === 0 ? <PitchMap pitches={pitches} loc={loc} onPick={pick} /> : pitches.map((p) => (
+        <Card key={p.id} onPress={() => pick(p)} accessibilityLabel={a11y(p)} style={{ paddingVertical: space.md }}>
+          <PitchDetails p={p} />
+        </Card>
+      ))}
+    </Screen>
   );
 }
 

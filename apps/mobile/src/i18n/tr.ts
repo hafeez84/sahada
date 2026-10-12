@@ -213,7 +213,7 @@ export const tr = {
     pickTitle: 'Stadyumunu seç', choosePitch: 'Bu sahayı seç', choose: 'Seç', publicShort: 'Halka açık', publicFree: 'Halka açık · ücretsiz', youAreHere: 'Konumun', pickSearch: 'Saha adı veya semt', pickChips: ['Yakınımdakiler', 'Otomatik rezervasyon', 'Kapalı'],
     asOwner: 'Saha sahibi olarak kur', asOwnerNote: 'Saha sahibi olarak maça dahil olmazsın; tüm yerler oyunculara açılır. Yeterli oyuncu toplanınca maç doğrudan onaylanır.',
     whichField: 'Hangi saha?', fieldN: (n: number) => `Saha ${n}`,
-    pickEmpty: 'Bu aramayla eşleşen saha yok. Listede yoksa ekleyebilirsin.', unverified: 'Doğrulanmamış', pendingReview: 'İncelemede',
+    pickEmpty: 'Bu aramayla eşleşen saha yok. Listede yoksa sağ üstteki + ile ekleyebilirsin.', unverified: 'Doğrulanmamış', pendingReview: 'İncelemede',
     addName: 'Saha adı', addNamePlaceholder: 'Örn. Yıldız Halı Saha', addDistrict: 'Semt', addDistrictPlaceholder: 'Örn. Battalgazi',
     addPhone: 'Saha telefonu', addSubmit: 'İncelemeye gönder',
     addSent: 'Sahan incelemeye gönderildi. Ekibimiz onaylayınca listede görünür ve maç kurabilirsin.',
