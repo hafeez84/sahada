@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Chip, ChipRow, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, MatchHero, Screen, SearchInput, T } from '@/components';
+import { AngledBox, Chip, ChipRow, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, MatchHero, Screen, SearchInput, T } from '@/components';
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
-import { useMatches, useMyProfile, type MatchFilters } from '@/lib/queries';
+import { useMatches, useMyCityHasMatches, useMyProfile, type MatchFilters } from '@/lib/queries';
 import { useExploreFilters } from '@/lib/exploreFilters';
-import { formatDayTime, istanbulDateAt } from '@/lib/format';
+import { formatDayTime, inTR, istanbulDateAt } from '@/lib/format';
 import { foldTR } from '@/lib/cities';
 
 // Quick chips (tr.explore.chips): today, next 7 days, 7v7. Applied on top of the Filters sheet.
@@ -33,6 +33,11 @@ export default function Explore() {
   const hero = matches.filter((m) => m.status === 'open' && confirmedCount(m) > 0).sort((a, b) => need(a) - need(b))[0];
   const rest = matches.filter((m) => m !== hero);
   const open = all.filter((m) => m.status === 'open').length;
+  const city = profile?.city;
+  // With no chip or filter on, an empty list means my city has no open public match at all.
+  const unfiltered = chip === -1 && !Object.values(filters).some((v) => v != null && v !== false);
+  const cityEmpty = unfiltered && !isPending && !isError && all.length === 0;
+  const { data: cityHasMatches } = useMyCityHasMatches(city, cityEmpty);
 
   return (
     <Screen bottomSpace={sizes.tabBar} style={{ gap: 14 }}>
@@ -49,7 +54,9 @@ export default function Explore() {
         {tr.explore.chips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(chip === i ? -1 : i)} />)}
         <Chip label={tr.common.filter} icon="filter" onPress={() => router.push('/filters')} />
       </ChipRow>
-      {isPending ? [0, 1, 2].map((i) => <MatchCardSkeleton key={i} />) : matches.length === 0 ? (isError ? <ErrorState onRetry={refetch} /> : <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.explore.empty}</T>) : null}
+      {isPending ? [0, 1, 2].map((i) => <MatchCardSkeleton key={i} />)
+        : cityEmpty && city ? <FirstMatchCard city={city} gift={cityHasMatches === false} onPress={() => router.push('/create')} />
+        : matches.length === 0 ? (isError ? <ErrorState onRetry={refetch} /> : <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.explore.empty}</T>) : null}
       {hero ? <MatchHero match={hero} onPress={() => router.push(`/match/${hero.id}`)} /> : null}
       {rest.length > 0 ? <T v="kicker" style={{ marginTop: space.xs }}>{tr.explore.thisWeek}</T> : null}
       {rest.map((m) => <MatchCard key={m.id} match={m} onPress={() => router.push(`/match/${m.id}`)} />)}
@@ -57,6 +64,36 @@ export default function Explore() {
   );
 }
 
+/** My city has no open match: invite me to open the first one, in the volt look of the hero tile. */
+function FirstMatchCard({ city, gift, onPress }: { city: string; gift: boolean; onPress: () => void }) {
+  const ink = colors.onAccent;
+  const body = tr.explore.firstBody(inTR(city));
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${tr.explore.firstTitle}. ${body}${gift ? ` ${tr.explore.firstGift}` : ''}`}
+      style={({ pressed }) => pressed && { opacity: 0.92 }}>
+      <AngledBox cut="panel" gradient={[colors.accentFill, colors.accentFillDeep]} gradientAngle="diag" style={styles.first}>
+        <AngledBox cut="button" fill={ink} style={styles.firstTag}>
+          <T v="kicker" color={colors.accentFill} style={{ fontSize: 12 }}>{tr.explore.firstTag}</T>
+        </AngledBox>
+        <T v="h1" color={ink} style={{ fontSize: 40, lineHeight: 40 }} numberOfLines={1} adjustsFontSizeToFit>{tr.explore.firstTitle}</T>
+        <T v="body" color={ink}>{body}</T>
+        {gift ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <Icon name="gift" size={20} color={ink} />
+            <T v="bodySemi" color={ink} style={{ flex: 1 }}>{tr.explore.firstGift}</T>
+          </View>
+        ) : null}
+        <AngledBox cut="button" fill={ink} style={styles.firstCta}>
+          <T v="button" color={colors.cardGoldA} style={{ fontSize: 20 }} numberOfLines={1}>{tr.create.title}</T>
+        </AngledBox>
+      </AngledBox>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
+  first: { padding: space.lg, paddingRight: 26, gap: 10 },
+  firstTag: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 3 },
+  firstCta: { height: 46, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
 });

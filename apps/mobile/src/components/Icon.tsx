@@ -1,13 +1,13 @@
 import {
   Banknote, Bell, Calendar, Camera, Check, ChevronLeft, ChevronRight, Clock, Compass, Copy, CreditCard, EllipsisVertical,
-  File, Flag, Heart, ImagePlus, Info, ListFilter, MessageCircle, Send, Lock, LogOut, Map, MapPin, Minus, Phone, Plus, QrCode, Repeat, RotateCcw, Search,
+  File, Flag, Gift, Heart, ImagePlus, Info, ListFilter, MessageCircle, Send, Lock, LogOut, Map, MapPin, Minus, Phone, Plus, QrCode, Repeat, RotateCcw, Search,
   Share, ShieldCheck, Shirt, SlidersHorizontal, Star, Trash2, User, Users, X,
 } from 'lucide-react-native';
 import { colors } from '@/theme/tokens';
 
 const ICONS = {
   banknote: Banknote, bell: Bell, calendar: Calendar, camera: Camera, check: Check, back: ChevronLeft, chevron: ChevronRight,
-  clock: Clock, compass: Compass, copy: Copy, card: CreditCard, more: EllipsisVertical, doc: File, flag: Flag, heart: Heart, image: ImagePlus, info: Info, chat: MessageCircle, send: Send,
+  clock: Clock, compass: Compass, copy: Copy, card: CreditCard, more: EllipsisVertical, doc: File, flag: Flag, gift: Gift, heart: Heart, image: ImagePlus, info: Info, chat: MessageCircle, send: Send,
   lock: Lock, logout: LogOut, map: Map, pin: MapPin, minus: Minus, phone: Phone, plus: Plus, qr: QrCode, repeat: Repeat,
   refund: RotateCcw, search: Search, share: Share, shield: ShieldCheck, shirt: Shirt, filter: ListFilter, settings: SlidersHorizontal, star: Star, trash: Trash2,
   user: User, users: Users, x: X,

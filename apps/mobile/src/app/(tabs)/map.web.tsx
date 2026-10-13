@@ -10,7 +10,7 @@ import { useMatches } from '@/lib/queries';
 export default function MapWeb() {
   const router = useRouter();
   const loc = useMyLocation();
-  const { data: matches = [] } = useMatches(loc);
+  const { data: matches = [] } = useMatches(loc, { allCities: true });
   return (
     <Screen>
       <View style={{ width: 190 }}>
