@@ -4,11 +4,12 @@ import { AngledBox } from './Angled';
 import { Icon, type IconName } from './Icon';
 
 /** Angled square with a gold icon (back, close, share…). `square` is kept for old call sites; all are angled now. */
-export function IconButton({ icon, label, onPress, size = sizes.touch }: {
-  icon: IconName; label: string; onPress?: () => void; size?: number; square?: boolean;
+export function IconButton({ icon, label, onPress, size = sizes.touch, disabled }: {
+  icon: IconName; label: string; onPress?: () => void; size?: number; square?: boolean; disabled?: boolean;
 }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={6} onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.8 }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} hitSlop={6} disabled={disabled}
+      onPress={onPress} style={({ pressed }) => (disabled ? { opacity: 0.35 } : pressed && { opacity: 0.8 })}>
       <AngledBox cut="icon" fill={colors.panel} stroke={colors.line} style={[styles.btn, { width: size, height: size }]}>
         <Icon name={icon} size={20} color={colors.gold} />
       </AngledBox>

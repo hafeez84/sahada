@@ -119,6 +119,9 @@ const MOBILE = /(?:\+?\b90\s?|\b0\s?|\b)5\d{2}\s?\d{3}\s?\d{2}\s?\d{2}\b/g;
 /** Masks every mobile number in free text, e.g. crash reports before they leave the phone. */
 export const maskPhones = (text: string) => text.replace(MOBILE, maskPhone);
 
+/** A pitch's number for reading: "+904220000001" -> "+90 422 000 00 01" (anything else as stored). */
+export const formatPhone = (e164: string) => e164.replace(/^\+90(\d{3})(\d{3})(\d{2})(\d{2})$/, '+90 $1 $2 $3 $4');
+
 /** "Mert K." */
 export const publicName = (first: string, last: string) => `${first} ${upperTR(last.charAt(0))}.`;
 export const initials = (first: string, last: string) => upperTR(`${first.charAt(0)}${last.charAt(0)}`);

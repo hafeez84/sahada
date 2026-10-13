@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Share, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Image } from 'expo-image';
+import * as WebBrowser from 'expo-web-browser';
 import {
   AngledBox, Avatar, Button, Card, ConfirmedStamp, FavoriteButton, FlipReveal, FutMini, GoldWipe, Icon, IconButton, InfoRow, JoinToast, ProgressBar, Rays, Screen,
   StatusChip, StickyBottomBar, T, TeamRoster, Loading, useBecameTrue,
 } from '@/components';
-import { colors, space } from '@/theme/tokens';
+import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayLabel, formatDayTime, formatDuration, formatKm, formatTime, formatTRY, initials, publicName } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
-import { useFavoritePitches, useMatch, useMatchCards, useMatchMvp, useSetTeam, useToggleFavoritePitch } from '@/lib/queries';
+import { useFavoritePitches, useMatch, useMatchCards, useMatchMedia, useMatchMvp, useSetTeam, useToggleFavoritePitch } from '@/lib/queries';
 import { useOnce } from '@/lib/seen';
 import { useAuthState } from '@/lib/auth';
 
@@ -24,6 +26,8 @@ export default function MatchDetail() {
   const toggleFav = useToggleFavoritePitch();
   const setTeam = useSetTeam();
   const { data: cards } = useMatchCards(id, m?.participants.length);
+  const { data: media = [] } = useMatchMedia(id);
+  const [viewing, setViewing] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
@@ -140,8 +144,28 @@ export default function MatchDetail() {
             {m.pitch.ratingCount ? <StatusChip tone="accent" icon={null} label={tr.match.pitchRating(m.pitch.ratingAvg!.toFixed(1).replace('.', ','), m.pitch.ratingCount)} /> : null}
             {m.pitch.verified === false ? <StatusChip tone="muted" icon={null} label={tr.create.unverified} /> : null}
           </View>
+          <T v="smallBold" color={colors.accent} style={{ textDecorationLine: 'underline' }} accessibilityRole="button" onPress={() => router.push(`/pitch/${m.pitch.id}`)}>{tr.match.pitchDetails}</T>
           <T v="small" color={colors.textMuted} style={{ textDecorationLine: 'underline' }} accessibilityRole="button" onPress={() => router.push(`/report-pitch/${m.pitch.id}`)}>{tr.reportPitch.link}</T>
         </View>
+        {media.length ? (
+          <View style={{ gap: space.sm }}>
+            <T v="kicker">{tr.match.media}</T>
+            {/* Photos open here, as in the chat; videos play in the in-app browser. */}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
+              {media.map((x, i) => (
+                <Pressable key={x.url} accessibilityRole={x.type === 'video' ? 'button' : 'imagebutton'}
+                  accessibilityLabel={x.type === 'video' ? tr.match.videoN(i + 1) : tr.match.photoN(i + 1)}
+                  onPress={() => (x.type === 'video' ? WebBrowser.openBrowserAsync(x.url) : setViewing(x.url))}>
+                  {x.type === 'image' ? <Image source={{ uri: x.url }} style={styles.media} contentFit="cover" transition={150} /> : (
+                    <View style={[styles.media, { backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }]}>
+                      <Icon name="play" size={28} color={colors.gold} />
+                    </View>
+                  )}
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        ) : null}
         <View style={{ gap: space.sm }}>
           <T v="kicker">{tr.match.gameInfo}</T>
           <Card style={{ gap: space.md }}>
@@ -192,6 +216,11 @@ export default function MatchDetail() {
       {joined ? <JoinToast label={tr.match.joinedToast} onDone={clearJoined} /> : null}
       {stamp && !joined ? <ConfirmedStamp title={tr.match.confirmedStamp} sub={tr.match.confirmedSub} onDone={markStamp} /> : null}
       <GoldWipe />
+      <Modal visible={!!viewing} transparent animationType="fade" onRequestClose={() => setViewing(null)}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.chat.photoClose} onPress={() => setViewing(null)} style={{ flex: 1, backgroundColor: colors.bg }}>
+          <Image source={viewing ? { uri: viewing } : undefined} style={StyleSheet.absoluteFill} contentFit="contain" />
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -201,4 +230,5 @@ const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'flex-end', paddingVertical: space.md, paddingLeft: space.lg, paddingRight: space.xl, gap: space.sm },
   tag: { paddingHorizontal: 10, paddingVertical: 2 },
   rule: { flex: 1, paddingHorizontal: 10, paddingVertical: 6 },
+  media: { width: 112, height: 112, borderRadius: radii.md },
 });

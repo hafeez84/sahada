@@ -1,4 +1,4 @@
-import { formatSeat, inTR, maskPhone, maskPhones, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR, pitchNameQuery, timeRange, formatMonthYear } from './format';
+import { formatSeat, inTR, maskPhone, maskPhones, formatPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR, pitchNameQuery, timeRange, formatMonthYear } from './format';
 
 describe('formatTRY', () => {
   it('formats whole lira without decimals', () => {
@@ -74,6 +74,13 @@ describe('maskPhone', () => {
   it('keeps the operator prefix and last two digits', () => {
     expect(maskPhone('905321234567')).toBe('+90 532 ••• •• 67');
     expect(maskPhone('+90 532 000 00 47')).toBe('+90 532 ••• •• 47');
+  });
+});
+
+describe('formatPhone', () => {
+  it('groups a Turkish number, leaves anything else alone', () => {
+    expect(formatPhone('+904220000001')).toBe('+90 422 000 00 01');
+    expect(formatPhone('+4930123456')).toBe('+4930123456');
   });
 });
 

@@ -77,6 +77,8 @@ Icons: lucide-react-native via `Icon`, size 16–22, stroke 2.
 | Maçı yönet, Rezervasyon | `match/[id]/manage.tsx`, `match/[id]/booking.tsx` | Manage, Booking |
 | Maç kur 1/2/3, Saha ekle, Maç kuruldu | `create/pitch.tsx`, `create/index.tsx`, `create/add-pitch.tsx`, `create/published.tsx` | PitchPick, CreateDetails, CreateSummary, AddPitch, Published |
 | Oyuncu profili | `player/[id].tsx` | Player |
+| Kartını ayarla (after Oyuncunu oluştur, and from Kartım) | `card.tsx` | — (card as in ProfileSetup/Profile) |
+| Saha detayları | `pitch/[id].tsx` | — |
 | Bildirimler, Filtreler (sheet) | `notifications.tsx`, `filters.tsx` | Notifications, Filters |
 | Oyuncu bildir, Saha bildir (sheets) | `report/[userId].tsx`, `report-pitch/[pitchId].tsx` | Report |
 | Ayarlar (+ rıza, engellenenler, sahalarım, talep, ödemeler) | `settings/*` | Settings |
@@ -90,6 +92,10 @@ Deliberate differences from the designs (keep them when comparing):
   covered the map and the list), not an inline button under the list.
 - Manage: a phone icon button at the end of the pitch line calls the pitch when it has a number
   (2026-10-12).
+- CreateSummary: an optional "Fotoğraf ve video" picker (up to 6) under the note (2026-10-13).
+- Lobby: "Saha detayları ve harita" link under the pitch chips, and a "Fotoğraf ve video" strip
+  under Saha bilgisi when the organizer added any (2026-10-13).
+- Profile: a "Kartını ayarla" link under the card caption (2026-10-13).
 
 ## 4. Logo, icon, splash
 

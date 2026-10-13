@@ -43,6 +43,10 @@ export default function Profile() {
             {profile.verified ? <T v="smallBold" color={colors.success} style={{ fontSize: 13 }}>{` · ${tr.profile.verifiedShort}`}</T> : null}
           </T>
         ) : null}
+        {card ? (
+          <T v="smallBold" color={colors.accent} style={{ fontSize: 13, textDecorationLine: 'underline', paddingVertical: space.xs }}
+            accessibilityRole="button" onPress={() => router.push('/card')}>{tr.card.adjust}</T>
+        ) : null}
         <T v="kicker" color={colors.text} style={{ fontSize: 15, letterSpacing: 1, textAlign: 'center' }}>
           {[pub?.age != null ? tr.match.ageShort(pub.age) : null, tr.profile.inCity(positionsText, inTR(profile.city), profile.monthsSinceJoined)].filter(Boolean).join(' · ')}
         </T>

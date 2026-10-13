@@ -133,7 +133,8 @@ export default function ProfileSetup() {
     });
     setBusy(false);
     if (saveError) { setError(tr.auth.profileSaveFailed); return; }
-    router.replace('/permissions');
+    // Next: tune the card the level just gave (it goes on to permissions).
+    router.replace('/card?next=1');
   };
 
   return (
