@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Alert, Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { AngledBox, Button, Card, Checkbox, Chip, ChipRow, Field, Header, Icon, IconButton, InfoRow, Screen, Sheet, Stack, StatusChip, StepTabs, StickyBottomBar, Switch, T, Loading } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatDayTime, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, timeRange, type MatchFormat } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { useCreateMatch, usePitch } from '@/lib/queries';
+import { uploadMatchMedia, useCreateMatch, usePitch, type MediaPick } from '@/lib/queries';
 import { setSelectedPitchId, useSelectedPitchId } from '@/lib/pitchSelection';
 import { PitchPicker } from './pitch';
 
@@ -52,6 +54,9 @@ const HOURS = Array.from({ length: 16 }, (_, i) => i + 8);
 const DEADLINES = [1, 3, 6, 24] as const;
 // Must match create_match's allowed p_duration_minutes (0039).
 const DURATIONS = [60, 90, 120] as const;
+// match_media_slot (0043) allows as many per match.
+const MAX_MEDIA = 6;
+const TILE = 96;
 
 export default function CreateMatch() {
   const router = useRouter();
@@ -74,6 +79,8 @@ export default function CreateMatch() {
   const [duration, setDuration] = useState<(typeof DURATIONS)[number]>(60);
   const [isPrivate, setIsPrivate] = useState(false);
   const [note, setNote] = useState('');
+  const [media, setMedia] = useState<MediaPick[]>([]);
+  const [mediaError, setMediaError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const cap = FORMAT_CAPACITY[FORMATS[fmt]];
@@ -114,7 +121,13 @@ export default function CreateMatch() {
       { pitchId: pitch.id, startsAt: date, format: FORMATS[fmt], pitchPriceKurus: priceKurus, minPlayers: threshold, deadlineHours: deadlineH, womenOnly: women, asOwner, fieldLabel: asOwner ? pickedField : undefined,
         durationMinutes: duration, isPrivate, note: note.trim() },
       {
-        onSuccess: (id) => router.replace(`/create/published?id=${id}`),
+        // The match exists now (the upload path needs its id); a failed upload doesn't undo it.
+        onSuccess: async (id) => {
+          let failed = false;
+          for (const m of media) await uploadMatchMedia(id, m).catch(() => { failed = true; });
+          if (failed) Alert.alert(tr.create.mediaFailed);
+          router.replace(`/create/published?id=${id}`);
+        },
         onError: (err: Error) => {
           setBusy(false);
           const key = err.message as keyof typeof tr.create.errors;
@@ -122,6 +135,21 @@ export default function CreateMatch() {
         },
       },
     );
+  };
+
+  // Up to 6; iOS converts videos to 720p H.264 MP4 (small, plays on Android too). Over 30 s or 50 MB is left out.
+  const pickMedia = async () => {
+    setMediaError(null);
+    const picked = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images', 'videos'], allowsMultipleSelection: true, selectionLimit: MAX_MEDIA - media.length, quality: 1,
+      videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720,
+    });
+    if (picked.canceled) return;
+    const fits = (a: ImagePicker.ImagePickerAsset) => a.type !== 'video' || ((a.duration ?? 0) <= 31_000 && (a.fileSize ?? 0) <= 50 * 1024 * 1024);
+    if (!picked.assets.every(fits)) setMediaError(tr.create.mediaTooBig);
+    setMedia([...media, ...picked.assets.filter(fits).map((a): MediaPick => ({
+      uri: a.uri, type: a.type === 'video' ? 'video' : 'image', width: a.width, height: a.height, mimeType: a.mimeType,
+    }))].slice(0, MAX_MEDIA));
   };
 
   if (!selectedPitchId) return <PitchPicker first />;
@@ -271,6 +299,37 @@ export default function CreateMatch() {
             </Stack>
             <Field sectionLabel label={tr.create.note} value={note} onChangeText={setNote} placeholder={tr.create.notePlaceholder}
               multiline maxLength={500} style={{ height: 110, paddingTop: 12, textAlignVertical: 'top' }} />
+            <Stack gap={6}>
+              <T v="kicker">{tr.create.media}</T>
+              <T v="small">{tr.create.mediaHint}</T>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: 4 }}>
+                {media.map((m, i) => (
+                  <View key={m.uri} style={{ width: TILE, height: TILE }}>
+                    {m.type === 'image' ? (
+                      <Image source={{ uri: m.uri }} style={{ flex: 1, borderRadius: radii.md }} contentFit="cover" accessibilityIgnoresInvertColors />
+                    ) : (
+                      <View style={{ flex: 1, borderRadius: radii.md, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                        <Icon name="play" size={26} color={colors.gold} />
+                        <T v="small" style={{ fontSize: 12 }}>{tr.create.mediaVideo}</T>
+                      </View>
+                    )}
+                    <Pressable accessibilityRole="button" accessibilityLabel={tr.create.mediaRemove(i + 1)} hitSlop={10}
+                      onPress={() => setMedia(media.filter((x) => x !== m))}
+                      style={{ position: 'absolute', top: 4, right: 4, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name="x" size={14} color={colors.text} />
+                    </Pressable>
+                  </View>
+                ))}
+                {media.length < MAX_MEDIA ? (
+                  <Pressable accessibilityRole="button" accessibilityLabel={tr.create.mediaAdd} onPress={pickMedia}
+                    style={({ pressed }) => [{ width: TILE, height: TILE, borderRadius: radii.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.line,
+                      alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.8 }]}>
+                    <Icon name="image" size={26} color={colors.gold} />
+                  </Pressable>
+                ) : null}
+              </View>
+              {mediaError ? <T v="smallBold" color={colors.danger}>{mediaError}</T> : null}
+            </Stack>
             {!asOwner ? (
               <Card highlight style={{ gap: space.sm, borderRadius: radii.lg }}>
                 <T v="bodyBold" color={colors.accent}>{tr.create.confirmTitle}</T>

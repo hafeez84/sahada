@@ -1,4 +1,4 @@
-# First-time sign-up: OTP, profile setup (GPS city), permissions, Explore.
+# First-time sign-up: OTP, profile setup (GPS city), card adjustment, permissions, Explore.
 # Local stack only — needs a test-OTP number with no profile (seed: 5320000099 / 123456).
 # Reset the simulator keychain first (run.sh does this).
 appId: app.sahada.mobile
@@ -24,6 +24,21 @@ appId: app.sahada.mobile
 # The year sheet closes with an animation; a tap during it is lost.
 - waitForAnimationToEnd
 - tapOn: "Devam"
+# Next: tune the card. Points only move between attributes, so saving waits until they balance.
+- extendedWaitUntil:
+    visible: "KARTINI AYARLA"
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn: "Hız artır"
+- tapOn: "Hız artır"
+- assertVisible: "2 puan fazla, birinden azalt"
+- assertVisible:
+    text: "Kartı kaydet"
+    enabled: false
+- tapOn: "Şut azalt"
+- tapOn: "Şut azalt"
+- assertVisible: "Puanlar dengede"
+- tapOn: "Kartı kaydet"
 - extendedWaitUntil:
     visible: "Son bir adım"
     timeout: 15000

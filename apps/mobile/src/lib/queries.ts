@@ -532,6 +532,8 @@ export interface MyProfile {
   /** Push for match reminders (1 h before, check-in open) / favorites (new match, 1 seat left). */
   pushReminders: boolean;
   pushNearby: boolean;
+  /** Points I moved between my card's attributes (0043): each -10..10, summing to 0. */
+  cardAdjust: Partial<Record<CardAttr, number>>;
 }
 
 /** The signed-in user's own profile row. RLS (profiles_self_read) already scopes this. */
@@ -544,7 +546,7 @@ export function useMyProfile() {
       const row = data as {
         first_name: string; last_name: string; city: string; trust: string; fav_club: string | null; positions: string[]; position: string; level: string; gender: string; marketing_consent: boolean; is_admin: boolean; photo_path: string | null;
         matches_played: number; reliability: number | null; fair_play_avg: number | null; created_at: string;
-        push_reminders: boolean; push_nearby: boolean;
+        push_reminders: boolean; push_nearby: boolean; card_adjust: Partial<Record<CardAttr, number>> | null;
       };
       return {
         firstName: row.first_name,
@@ -564,6 +566,7 @@ export function useMyProfile() {
         positions: row.positions ?? [],
         pushReminders: row.push_reminders,
         pushNearby: row.push_nearby,
+        cardAdjust: row.card_adjust ?? {},
         monthsSinceJoined: Math.max(0, Math.floor((Date.now() - new Date(row.created_at).getTime()) / (30 * 24 * 3600_000))),
       };
     },
@@ -900,6 +903,22 @@ export function useSetPushPrefs() {
   });
 }
 
+/** My card adjustment; the profiles check (card_adjust_ok) refuses anything but a zero-sum -10..10 move. */
+export function useSaveCardAdjust() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (adjust: Partial<Record<CardAttr, number>>) => {
+      const userId = await myUserId();
+      const { error } = await supabase.from('profiles').update({ card_adjust: adjust }).eq('id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['my-profile'] });
+      queryClient.invalidateQueries({ queryKey: ['player-card'] });
+    },
+  });
+}
+
 export function useSetFavClub() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -962,16 +981,52 @@ export function useSendMessage() {
  * WebP at 0.7 — typically 150–350 KB instead of several MB, with no visible loss on a phone.
  * Stored privately under <match>/<me>/ (only that match's chat can read it, 0037).
  */
-export async function uploadChatPhoto(matchId: string, uri: string, width: number, height: number): Promise<string> {
+async function webpBytes(uri: string, width: number, height: number): Promise<Uint8Array> {
   const { manipulateAsync, SaveFormat } = await import('expo-image-manipulator');
   const long = Math.max(width, height);
   const resize = long > 1600 ? [{ resize: width >= height ? { width: 1600 } : { height: 1600 } }] : [];
   const out = await manipulateAsync(uri, resize, { compress: 0.7, format: SaveFormat.WEBP });
-  const bytes = new Uint8Array(await (await fetch(out.uri)).arrayBuffer());
-  const path = `${matchId}/${await myUserId()}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
+  return new Uint8Array(await (await fetch(out.uri)).arrayBuffer());
+}
+
+const fileName = (ext: string) => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+export async function uploadChatPhoto(matchId: string, uri: string, width: number, height: number): Promise<string> {
+  const bytes = await webpBytes(uri, width, height);
+  const path = `${matchId}/${await myUserId()}/${fileName('webp')}`;
   const { error } = await supabase.storage.from('chat').upload(path, bytes, { contentType: 'image/webp' });
   if (error) throw new Error('invalid_image');
   return path;
+}
+
+// ---------------------------------------------------------------- match photos and videos (0043)
+export interface MediaPick { uri: string; type: 'image' | 'video'; width: number; height: number; mimeType?: string | null }
+export interface MatchMedia { url: string; type: 'image' | 'video' }
+
+/** Organizer only (storage policy), right after create_match: photos shrink to WebP, videos go as picked. */
+export async function uploadMatchMedia(matchId: string, m: MediaPick): Promise<void> {
+  const video = m.type === 'video';
+  const contentType = video ? (m.mimeType === 'video/quicktime' || m.uri.toLowerCase().endsWith('.mov') ? 'video/quicktime' : 'video/mp4') : 'image/webp';
+  const bytes = video ? new Uint8Array(await (await fetch(m.uri)).arrayBuffer()) : await webpBytes(m.uri, m.width, m.height);
+  const ext = contentType === 'video/quicktime' ? 'mov' : video ? 'mp4' : 'webp';
+  const { error } = await supabase.storage.from('match-media').upload(`${matchId}/${fileName(ext)}`, bytes, { contentType });
+  if (error) throw error;
+}
+
+/** A match's photos and videos, oldest first. match_media() names them; the bucket can't be listed. */
+export function useMatchMedia(matchId: string | undefined) {
+  return useQuery({
+    queryKey: ['match-media', matchId],
+    queryFn: async (): Promise<MatchMedia[]> => {
+      const { data, error } = await supabase.rpc('match_media', { p_match_id: matchId });
+      if (error) throw error;
+      return (data as string[]).map((name) => ({
+        url: supabase.storage.from('match-media').getPublicUrl(name).data.publicUrl,
+        type: /\.(mp4|mov)$/i.test(name) ? 'video' : 'image',
+      }));
+    },
+    enabled: !!matchId,
+  });
 }
 
 /** Short-lived links for the chat's photos (private bucket). */
