@@ -25,7 +25,8 @@ function NativeMapScreen() {
   const insets = useSafeAreaInsets();
   const loc = useMyLocation();
   const [q, setQ] = useState('');
-  const { data: matches = [] } = useMatches(loc);
+  // Other cities show up when the map is zoomed out; the Explore list stays on the user's city.
+  const { data: matches = [] } = useMatches(loc, { allCities: true });
   const open = matches.filter((m) => foldTR(`${m.pitch.name} ${m.pitch.district}`).includes(foldTR(q)));
   const [selected, setSelected] = useState<string | undefined>(open[0]?.id);
   // matches load asynchronously, so the useState initializer above runs before any data exists —

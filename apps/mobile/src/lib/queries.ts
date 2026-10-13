@@ -27,6 +27,8 @@ export interface MatchFilters {
   womenOnly?: boolean;
   nearThreshold?: boolean;
   partnerOnly?: boolean;
+  /** Every city, not just the caller's (the map). */
+  allCities?: boolean;
 }
 
 export function useMatches(loc: LatLng, filters: MatchFilters = {}) {
@@ -44,10 +46,24 @@ export function useMatches(loc: LatLng, filters: MatchFilters = {}) {
         p_women_only: filters.womenOnly ?? false,
         p_near_threshold: filters.nearThreshold ?? false,
         p_partner_only: filters.partnerOnly ?? false,
+        p_all_cities: filters.allCities ?? false,
       });
       if (error) throw error;
       return (data as Record<string, unknown>[]).map(parseMatch);
     },
+  });
+}
+
+/** Has my city ever had a match? Until it has, Explore offers the first organizer a gift (0044). */
+export function useMyCityHasMatches(city: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ['my-city-has-matches', city],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('my_city_has_matches');
+      if (error) throw error;
+      return data as boolean;
+    },
+    enabled: enabled && !!city,
   });
 }
 

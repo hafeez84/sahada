@@ -1,7 +1,7 @@
 -- create_match (0001_init.sql) and list_matches (0004_matches.sql) — BUILD_PLAN Phase 3.
 -- Run with: supabase test db
 begin;
-select plan(19);
+select plan(23);
 
 -- Seeded users/pitches from supabase/seed.sql.
 -- new_user = Tolga (trust=new), verified_user = Burak (trust=verified), female_user = Deniz,
@@ -146,6 +146,32 @@ select ok(
   exists (select 1 from public.list_matches(:lat, :lng, null, null, null, 0.5::numeric) m where (m ->> 'id') = '88888888-8888-4888-8888-000000000001'),
   'a max-distance filter keeps a match within that radius'
 );
+
+-- A public match in another city (0044): the map asks for every city, the list never shows it.
+reset role;
+insert into public.pitches (id, name, lat, lng, city) values ('22222222-2222-4222-8222-0000000000aa', 'İzmir Test Halı Saha', 38.42, 27.14, 'İzmir');
+insert into public.matches (id, organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players, pitch_price_kurus, seat_price_kurus, service_fee_kurus, join_deadline)
+values ('88888888-8888-4888-8888-0000000000aa', '11111111-1111-4111-8111-000000000001', '22222222-2222-4222-8222-0000000000aa',
+        now() + interval '2 days', now() + interval '2 days 1 hour', '5v5', 10, 8, 200000, 20000, 0, now() + interval '1 day');
+set local role authenticated;
+select ok(
+  not exists (select 1 from public.list_matches(:lat, :lng) m where (m ->> 'id') = '88888888-8888-4888-8888-0000000000aa'),
+  'the list only shows the caller''s own city'
+);
+select ok(
+  exists (select 1 from public.list_matches(:lat, :lng, p_all_cities => true) m where (m ->> 'id') = '88888888-8888-4888-8888-0000000000aa'),
+  'the map (p_all_cities) shows matches in other cities too'
+);
+
+-- The first-match gift line (0044) shows only while the caller's city has never had a match.
+select ok(public.my_city_has_matches(), 'a city with matches does not offer the first-match gift');
+reset role;
+update public.profiles set city = 'Bayburt' where id = :'male_user';
+set local role authenticated;
+select ok(not public.my_city_has_matches(), 'a city that never had a match offers the first-match gift');
+reset role;
+update public.profiles set city = 'Malatya' where id = :'male_user';
+set local role authenticated;
 
 -- Onur (male_user) blocks Emre (organizer of match 1); list_matches must hide that organizer's match.
 insert into public.blocks (blocker_id, blocked_id) values (:'male_user', '11111111-1111-4111-8111-000000000001');
