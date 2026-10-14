@@ -300,6 +300,34 @@ Acceptance
 - Yönetim: call buttons for claimants, pitch phones and adders; sign-in OTP gate hardened (0028).
 - FIFA-style player card on Profil from the signup level + teammates' optional skill ratings; multiple positions; KVKK box pre-ticked; OTP resend after 180 s, no voice call; organizers cancel upcoming matches before deleting the account (0033).
 
+## Phase 10 — Backlog from UserTodoList.txt (proposed 2026-10-14, waiting for approval)
+
+Order: app quick wins first, then items that need a decision, research alongside, paid features once the company and iyzico exist.
+
+### 10a — App quick wins (no open decisions)
+- [ ] **Calendar date picker** (Maç kur step 2): a month grid to pick the day, then the existing time chips. Our own component, no new library; past days and days beyond the booking window disabled.
+- [ ] **Substitutes**: after 5v5 / 6v6 / 7v7, "Yedek oyuncu" yes/no and how many (1–3). Migration for bench seats; join, roster and RPCs count them apart from the confirmation threshold; the lobby shows a bench row. pgTAP + e2e.
+- [ ] **Invite friends to a match**: a "Davet et" button beside sharing, opening WhatsApp (prefilled Turkish message + match link), SMS, copy link and the system share sheet. Sent from the user's own phone: no SMS cost, no İYS. Picking phone contacts (expo-contacts, a permission prompt) only if this proves clumsy.
+- [ ] **Club colours instead of crests**: the favourite-club picker shows each club as a two-colour shield with its initials. Real crests are trademarks; use them only with the clubs' permission.
+- [ ] **Live view link per pitch** (varsistemi.com): a live-stream link on the pitch, shown as "Canlı izle" on pitch details; admins and owners set it. Replays per match need a partnership or API from varsistemi.
+
+### 10b — Needs a decision first
+- [ ] **Legend avatars**: real players' faces and names (Ronaldo, Messi) and FIFA/eFootball looks need licences. Proposal: an original illustrated set of iconic moves (rövaşata, panenka, rabona, kafa golü, kaleci uçuşu) with no real people. Decide: illustrator or AI-generated and cleaned up.
+- [ ] **"Oyunda"**: PlayStation / Xbox / Steam / EA FC usernames on the profile to find people to play online with. Needs a UX pass; decide whether it belongs before launch, since it pulls attention away from real pitches.
+- [ ] **Prize-money tournaments with partner pitches**: skill tournaments need no lottery permit, but entry fees, prize money, tax and who holds the money need the company and a finance plan. Start with non-cash prizes (jerseys, free pitch hours).
+
+### 10c — Research and marketing (no app changes)
+- [ ] **Altıpas teardown**: product, store listing, reviews, social accounts and growth, and the weaknesses to attack. Apify needs the user's Apify account and API token (added by the user, never in chat).
+- [ ] **University page campaigns**: student pages such as omugiller (OMÜ, Samsun) and İnönü University's in Malatya; a plan per university; consider Samsun for wave 2.
+- [ ] **Keeping users active**: football is weekly, so aim for a weekly habit (tonight's matches, card progress, a city leaderboard, MVP, crew chat) rather than a daily one; decide "Oyunda" with it.
+- [ ] **UGC and AI video ads**: compare real creator UGC with AI video tools such as Higgsfield. The August 2026 advertising rules also cover AI-generated ads; check the labelling rule before running any.
+
+### 10d — Paid features (after the company and iyzico)
+- [ ] **Pitch owners**: "Halı saha işletmecisiyim" at sign-up; when a match reaches its minimum the owner approves it or proposes another time; owners pay to create matches; invite owners with the city's match numbers.
+- [ ] **Auto-booking (paid)**: at the minimum, book the pitch automatically (partner pitches in the app, others later by an AI phone agent), then tell players by push, WhatsApp and SMS (WhatsApp Business API and İYS needed).
+- [ ] **Pitch fee online once the minimum is reached**, so nobody drops out at the last minute (iyzico).
+- [ ] **Finance plan**: who pays what (organizer free, players' service fee, owners' fee), written after the first 2–3 pilot matches.
+
 ## Open to-dos
 - [ ] **Push on real phones** (code done, 0036 on hosted; EAS project `@h.qasemy/sahada` linked 2026-10-03).
   - [ ] You: Apple Developer Program (individual) approved.
