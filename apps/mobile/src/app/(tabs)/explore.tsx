@@ -6,7 +6,7 @@ import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
-import { useLeaderboard, useMatches, useMyCityHasMatches, useMyProfile, useTournaments, type MatchFilters } from '@/lib/queries';
+import { useLeaderboard, useMatches, useMyProfile, useTournaments, type MatchFilters } from '@/lib/queries';
 import { useExploreFilters } from '@/lib/exploreFilters';
 import { formatDayTime, formatMonthYear, inTR, istanbulDateAt, publicName } from '@/lib/format';
 import { foldTR } from '@/lib/cities';
@@ -37,7 +37,6 @@ export default function Explore() {
   // With no chip or filter on, an empty list means my city has no open public match at all.
   const unfiltered = chip === -1 && !Object.values(filters).some((v) => v != null && v !== false);
   const cityEmpty = unfiltered && !isPending && !isError && all.length === 0;
-  const { data: cityHasMatches } = useMyCityHasMatches(city, cityEmpty);
   // The next cup in my city that hasn't happened yet sits above the matches.
   const { data: cups = [] } = useTournaments();
   const cup = cups.find((c) => (c.status === 'open' || c.status === 'closed') && c.startsAt.getTime() > Date.now());
@@ -61,7 +60,7 @@ export default function Explore() {
         <Chip label={tr.common.filter} icon="filter" onPress={() => router.push('/filters')} />
       </ChipRow>
       {isPending ? [0, 1, 2].map((i) => <MatchCardSkeleton key={i} />)
-        : cityEmpty && city ? <FirstMatchCard city={city} gift={cityHasMatches === false} onPress={() => router.push('/create')} />
+        : cityEmpty && city ? <FirstMatchCard city={city} onPress={() => router.push('/create')} />
         : matches.length === 0 ? (isError ? <ErrorState onRetry={refetch} /> : <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.explore.empty}</T>) : null}
       {cup ? (
         <>
@@ -91,11 +90,11 @@ export default function Explore() {
 }
 
 /** My city has no open match: invite me to open the first one, in the volt look of the hero tile. */
-function FirstMatchCard({ city, gift, onPress }: { city: string; gift: boolean; onPress: () => void }) {
+function FirstMatchCard({ city, onPress }: { city: string; onPress: () => void }) {
   const ink = colors.onAccent;
   const body = tr.explore.firstBody(inTR(city));
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${tr.explore.firstTitle}. ${body}${gift ? ` ${tr.explore.firstGift}` : ''}`}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${tr.explore.firstTitle}. ${body}`}
       style={({ pressed }) => pressed && { opacity: 0.92 }}>
       <AngledBox cut="panel" gradient={[colors.accentFill, colors.accentFillDeep]} gradientAngle="diag" style={styles.first}>
         <AngledBox cut="button" fill={ink} style={styles.firstTag}>
@@ -103,12 +102,6 @@ function FirstMatchCard({ city, gift, onPress }: { city: string; gift: boolean; 
         </AngledBox>
         <T v="h1" color={ink} style={{ fontSize: 40, lineHeight: 40 }} numberOfLines={1} adjustsFontSizeToFit>{tr.explore.firstTitle}</T>
         <T v="body" color={ink}>{body}</T>
-        {gift ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <Icon name="gift" size={20} color={ink} />
-            <T v="bodySemi" color={ink} style={{ flex: 1 }}>{tr.explore.firstGift}</T>
-          </View>
-        ) : null}
         <AngledBox cut="button" fill={ink} style={styles.firstCta}>
           <T v="button" color={colors.cardGoldA} style={{ fontSize: 20 }} numberOfLines={1}>{tr.create.title}</T>
         </AngledBox>

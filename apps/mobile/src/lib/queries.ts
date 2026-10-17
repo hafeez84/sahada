@@ -54,19 +54,6 @@ export function useMatches(loc: LatLng, filters: MatchFilters = {}) {
   });
 }
 
-/** Has my city ever had a match? Until it has, Explore offers the first organizer a gift (0044). */
-export function useMyCityHasMatches(city: string | undefined, enabled: boolean) {
-  return useQuery({
-    queryKey: ['my-city-has-matches', city],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('my_city_has_matches');
-      if (error) throw error;
-      return data as boolean;
-    },
-    enabled: enabled && !!city,
-  });
-}
-
 /** Live match detail: refetches whenever a participant row for this match changes (join/cancel/check-in). */
 export function useMatch(id: string | undefined, loc: LatLng) {
   const queryClient = useQueryClient();
