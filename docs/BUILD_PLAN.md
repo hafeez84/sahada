@@ -313,11 +313,11 @@ Order: app quick wins first, then items that need a decision, research alongside
 
 ### 10b — Decided 2026-10-17
 - [x] **Legend avatars**: real players' faces and names (Ronaldo, Messi) and FIFA/eFootball looks need licences. Proposal: an original illustrated set of iconic moves (rövaşata, panenka, rabona, kafa golü, kaleci uçuşu) with no real people. **Decided:** AI-generated in one consistent style, then cleaned up; no real people, no FIFA/eFootball look. Built 2026-10-17: 8 avatars (Figma AI drafts, cropped to 512 px WebP in `assets/avatars/`), picker in profile edit, shown on every card (0047).
-- [ ] **"Oyunda"**: PlayStation / Xbox / Steam / EA FC usernames on the profile to find people to play online with. Needs a UX pass; **Decided:** after launch; revisit with the weekly-habit research (10c).
+- [x] **"Oyunda"**: PlayStation / Xbox / Steam / EA FC usernames on the profile to find people to play online with. First decided for after launch; built 2026-10-17 as 10f.
 - [x] **Prize-money tournaments with partner pitches**: skill tournaments need no lottery permit, but entry fees, prize money, tax and who holds the money need the company and a finance plan. **Decided:** start with non-cash prizes (jerseys, free pitch hours from partner pitches), no entry fees; cash prizes wait for the company and a finance plan. Built 2026-10-17 as Sahada Kupası v1 (0047, SPEC §7.8): admin creates, crew owners register, admin records the result; brackets and scores later.
 
 ### 10c — Research and marketing (no app changes)
-First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](https://claude.ai/artifact/Hcth8UMkbFKYLhijW9KbNY). Altıpas reviews and social numbers added via Apify. Still open: İnönü student page handles, omugiller's ad price.
+First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](https://claude.ai/artifact/Hcth8UMkbFKYLhijW9KbNY). Altıpas reviews and social numbers added via Apify. Malatya student, city and halı saha pages listed 2026-10-17. Still open: omugiller's ad price.
 - [ ] **Altıpas teardown**: product, store listing, reviews, social accounts and growth, and the weaknesses to attack. Apify needs the user's Apify account and API token (added by the user, never in chat).
 - [ ] **University page campaigns**: student pages such as omugiller (OMÜ, Samsun) and İnönü University's in Malatya; a plan per university; consider Samsun for wave 2.
 - [ ] **Keeping users active**: football is weekly, so aim for a weekly habit (tonight's matches, card progress, a city leaderboard, MVP, crew chat) rather than a daily one; decide "Oyunda" with it.
@@ -326,6 +326,9 @@ First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](h
 ### 10e — Weekly habit (approved and built 2026-10-17)
 - [x] Monday "this week" push, "card moved" push, monthly "Şehrin enleri" leaderboard (migration 0048, SPEC §7.9).
 - [x] Marketing: Altıpas's weak spots turned into the "Neden Sahada" table, two campaigns and copy in the launch marketing plan.
+
+### 10f — Oyunda (approved and built 2026-10-17)
+- [x] Games and account names on the profile, visible to every signed-in user, copy per name (migration 0049, SPEC §7.10). Skipped: a "who plays EA FC in my city" list, until people fill this in.
 
 ### 10d — Paid features (after the company and iyzico)
 - [ ] **Pitch owners**: "Halı saha işletmecisiyim" at sign-up; when a match reaches its minimum the owner approves it or proposes another time; owners pay to create matches; invite owners with the city's match numbers.

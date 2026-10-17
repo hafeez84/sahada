@@ -27,3 +27,4 @@ export * from './Calendar';
 export * from './InviteSheet';
 export * from './ClubCrest';
 export * from './CupTile';
+export * from './OyundaCard';

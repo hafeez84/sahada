@@ -193,6 +193,11 @@ Football is weekly, so the app aims for one match a week, not daily opens.
 - **Card moved:** daily 11:00 Istanbul (`sahada-card-moves`). Players rated in the last 24 h whose card overall differs from the one they last heard about get "Kartın yükseldi: 72 → 73" (or "güncellendi" when it dropped); tapping opens Kartım. A player's first value is stored silently.
 - **Şehrin enleri:** my city's month (this or last, Istanbul months), top 10 each by check-ins, MVP awards (most votes in a match, ties count) and average fair play received (3+ ratings that month); my own place under the list. Deleted players and anyone in a block with me are left out. A tile on Keşfet shows the month's match leader; Kartım links to the board.
 
+### 7.10 Oyunda (0049)
+- A player lists the games they play (EA FC, eFootball, Valorant, CS2, LoL, PUBG Mobile, Fortnite, Rocket League; at most 8) and their account names (PSN, Xbox, Steam, EA ID, Riot ID, Epic, Konami ID). Edited from Kartım ("Oynadığın oyunları ekle" / "Düzenle"), stored on `profiles.games` / `profiles.gamer_tags`.
+- Every signed-in user sees them on the player's profile (public_profile), with a copy button per name; blocked pairs see nothing, as for the rest of the profile.
+- The database checks are the rule: known games and accounts only, each name 2–40 characters, no control characters or line breaks. Offensive names go through "Bu oyuncuyu bildir".
+
 ### 7.7 Match chat
 - Each match has a group chat. Members: the organizer and everyone holding a seat (held/reserved/checked-in). Leaving the match removes access.
 - Members see all earlier messages and new ones live. Messages are 1–1000 chars, max 20 per minute per user, written via `send_match_message`; no chat in a cancelled match.

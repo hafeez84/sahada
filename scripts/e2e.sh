@@ -76,6 +76,10 @@ local)
   login 5320000001 123456
   run $F/explore.yaml
   run $F/leaderboard.yaml
+  # Oyunda (0049): Emre adds his own; Mert's are seeded so his profile has names to copy.
+  sql "update profiles set games='{}', gamer_tags='{}' where id='11111111-1111-4111-8111-000000000001'; update profiles set games='{cs2}', gamer_tags='{\"steam\":\"mert_k\"}' where id='11111111-1111-4111-8111-000000000002';" >/dev/null
+  run $F/oyunda.yaml
+  [ "$(sql "select games::text || (gamer_tags ->> 'psn') from profiles where id='11111111-1111-4111-8111-000000000001';" | tr -d ' ')" = "{eafc}e2e_emre" ] || { echo 'oyunda not saved'; exit 1; }
   # Server unreachable: the match screen offers a retry, which works once it is back.
   docker stop supabase_kong_sahada >/dev/null
   run -e STEP=down $F/load_error.yaml || { docker start supabase_kong_sahada >/dev/null; exit 1; }

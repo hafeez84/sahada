@@ -18,3 +18,14 @@ export const CLUB_SHORT: Record<string, string> = {
   Kocaelispor: 'KOC', Gençlerbirliği: 'GB', 'Fatih Karagümrük': 'FKG', 'Yeni Malatyaspor': 'YMS', Sivasspor: 'SİV', Bursaspor: 'BUR',
   Ankaragücü: 'MKE', 'Adana Demirspor': 'ADS',
 };
+
+/** "Oyunda" (0049): games and the accounts players add them by. Brand names, so not in tr.ts; keys match the DB checks.
+ *  Game names are already uppercase: they only show in chips, whose Turkish uppercasing would print "FORTNİTE". */
+export const GAMES = {
+  eafc: 'EA FC', efootball: 'EFOOTBALL', valorant: 'VALORANT', cs2: 'CS2', lol: 'LOL', pubgm: 'PUBG MOBILE', fortnite: 'FORTNITE', rocketleague: 'ROCKET LEAGUE',
+} as const;
+export type Game = keyof typeof GAMES;
+export const GAMER_ACCOUNTS = {
+  psn: 'PSN', xbox: 'Xbox', steam: 'Steam', ea: 'EA ID', riot: 'Riot ID', epic: 'Epic', konami: 'Konami ID',
+} as const;
+export type GamerAccount = keyof typeof GAMER_ACCOUNTS;
