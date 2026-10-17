@@ -330,6 +330,13 @@ First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](h
 ### 10f — Oyunda (approved and built 2026-10-17)
 - [x] Games and account names on the profile, visible to every signed-in user, copy per name (migration 0049, SPEC §7.10). Skipped: a "who plays EA FC in my city" list, until people fill this in.
 
+### 10g — Sahada+ (digital subscription; possible before the company)
+**Decided 2026-10-17:** launch free. Joining stays free (0006, "Şimdilik hizmet bedeli alınmıyor"); the pitch fee is cash at the pitch. The 15 ₺ per-seat fee waits for the company and iyzico (10d).
+- [ ] **Sahada+**: a monthly subscription sold through Apple/Google in-app purchase, which an individual developer can sell under GVK 20/B (dedicated bank account, 15% bank withholding, tax-free up to 5.3M TL in 2026; confirm with an accountant).
+- Only digital features, never anything tied to one match: card stats and history, organizer tools (recurring matches, team balancing), priority on waiting lists, profile badges. A per-match fee, a seat price or match credits through IAP breaks Apple 3.1.3(e) and Google's billing policy (real-world services must not use IAP).
+- Rough take on a 49.99 TL price: about 28–29 TL after VAT, Turkey's digital service tax, the 15% store fee and the 15% bank withholding.
+- Before building: decide the feature list and price; Apple Small Business Program and Google's 15% tier; the store payout account; an 20/B istisna belgesi from Dijital Vergi Dairesi. Build with a store-IAP library (e.g. RevenueCat or expo-iap) and server-side receipt checks.
+
 ### 10d — Paid features (after the company and iyzico)
 - [ ] **Pitch owners**: "Halı saha işletmecisiyim" at sign-up; when a match reaches its minimum the owner approves it or proposes another time; owners pay to create matches; invite owners with the city's match numbers.
 - [ ] **Auto-booking (paid)**: at the minimum, book the pitch automatically (partner pitches in the app, others later by an AI phone agent), then tell players by push, WhatsApp and SMS (WhatsApp Business API and İYS needed).
