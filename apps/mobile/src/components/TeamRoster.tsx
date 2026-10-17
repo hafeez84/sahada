@@ -42,7 +42,7 @@ export function TeamRoster({ participants, capacity, benchSlots = 0, myId, cards
       <Pressable key={p.person.id} style={cell} disabled={!onPlayer} onPress={() => onPlayer?.(p.person.id)}
         accessibilityRole={onPlayer ? 'button' : undefined} accessibilityLabel={tr.match.playerA11y(who, [ovr, meta].filter(Boolean).join(' · '))}
         accessibilityHint={onPlayer ? tr.player.openA11y(who) : undefined}>
-        <FutMini overall={ovr} pos={pos} initials={initials(p.person.firstName, p.person.lastName)} name={who} age={p.person.age} highlight={p.person.id === myId} />
+        <FutMini overall={ovr} pos={pos} initials={initials(p.person.firstName, p.person.lastName)} name={who} age={p.person.age} highlight={p.person.id === myId} avatar={p.person.avatar} />
       </Pressable>
     );
   };

@@ -64,7 +64,7 @@ export default function Checkout() {
           <View style={{ width: 130 }}>
             {me ? (
               <FutMini scale={1.36} overall={me.card?.overall} pos={me.card?.position ? tr.card.positions[me.card.position] : undefined}
-                initials={initials(me.firstName, me.lastName)} name={publicName(me.firstName, me.lastName)} age={me.age} />
+                initials={initials(me.firstName, me.lastName)} name={publicName(me.firstName, me.lastName)} age={me.age} avatar={me.avatar} />
             ) : <View style={{ height: 136 }} />}
           </View>
           <Icon name="chevron" size={28} color={colors.gold} />

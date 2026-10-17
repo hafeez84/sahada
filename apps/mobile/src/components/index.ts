@@ -26,3 +26,4 @@ export * from './Motion';
 export * from './Calendar';
 export * from './InviteSheet';
 export * from './ClubCrest';
+export * from './CupTile';

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AngledBox, Chip, ChipRow, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, MatchHero, Screen, SearchInput, T } from '@/components';
+import { AngledBox, Chip, ChipRow, CupTile, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, MatchHero, Screen, SearchInput, T } from '@/components';
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
-import { useMatches, useMyCityHasMatches, useMyProfile, type MatchFilters } from '@/lib/queries';
+import { useMatches, useMyCityHasMatches, useMyProfile, useTournaments, type MatchFilters } from '@/lib/queries';
 import { useExploreFilters } from '@/lib/exploreFilters';
 import { formatDayTime, inTR, istanbulDateAt } from '@/lib/format';
 import { foldTR } from '@/lib/cities';
@@ -38,6 +38,9 @@ export default function Explore() {
   const unfiltered = chip === -1 && !Object.values(filters).some((v) => v != null && v !== false);
   const cityEmpty = unfiltered && !isPending && !isError && all.length === 0;
   const { data: cityHasMatches } = useMyCityHasMatches(city, cityEmpty);
+  // The next cup in my city that hasn't happened yet sits above the matches.
+  const { data: cups = [] } = useTournaments();
+  const cup = cups.find((c) => (c.status === 'open' || c.status === 'closed') && c.startsAt.getTime() > Date.now());
 
   return (
     <Screen bottomSpace={sizes.tabBar} style={{ gap: 14 }}>
@@ -57,6 +60,15 @@ export default function Explore() {
       {isPending ? [0, 1, 2].map((i) => <MatchCardSkeleton key={i} />)
         : cityEmpty && city ? <FirstMatchCard city={city} gift={cityHasMatches === false} onPress={() => router.push('/create')} />
         : matches.length === 0 ? (isError ? <ErrorState onRetry={refetch} /> : <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.explore.empty}</T>) : null}
+      {cup ? (
+        <>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.xs }}>
+            <T v="kicker">{tr.cup.listTitle}</T>
+            {cups.length > 1 ? <T v="kicker" color={colors.gold} accessibilityRole="link" onPress={() => router.push('/tournaments')}>{tr.cup.seeAll}</T> : null}
+          </View>
+          <CupTile cup={cup} onPress={() => router.push(`/tournament/${cup.id}`)} />
+        </>
+      ) : null}
       {hero ? <MatchHero match={hero} onPress={() => router.push(`/match/${hero.id}`)} /> : null}
       {rest.length > 0 ? <T v="kicker" style={{ marginTop: space.xs }}>{tr.explore.thisWeek}</T> : null}
       {rest.map((m) => <MatchCard key={m.id} match={m} onPress={() => router.push(`/match/${m.id}`)} />)}

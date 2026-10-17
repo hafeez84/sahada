@@ -3,6 +3,7 @@ import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { colors, fonts } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { CARD_ATTRS, type PlayerCardData } from '@/lib/queries';
+import { avatarSource } from '@/lib/avatars';
 import { AngledBox } from './Angled';
 import { T } from './T';
 
@@ -14,9 +15,9 @@ const INNER = 'M34 10 H266 L290 32 V348 Q290 364 277 371 L150 408 L23 371 Q10 36
 export const tier = (ovr: number): [string, string] =>
   ovr >= 75 ? [colors.cardGoldA, colors.cardGoldB] : ovr >= 65 ? [colors.cardSilverA, colors.cardSilverB] : [colors.cardBronzeA, colors.cardBronzeB];
 
-/** FIFA-style player card: overall + position, photo or initials, name, six attributes. */
-export function PlayerCard({ card, name, initials, photoUri, width = 300 }: {
-  card: PlayerCardData; name: string; initials: string; photoUri?: string | null; width?: number;
+/** FIFA-style player card: overall + position, avatar, photo or initials (in that order), name, six attributes. */
+export function PlayerCard({ card, name, initials, photoUri, avatar, width = 300 }: {
+  card: PlayerCardData; name: string; initials: string; photoUri?: string | null; avatar?: string | null; width?: number;
 }) {
   const k = width / 300;
   const [top, bottom] = tier(card.overall);
@@ -51,8 +52,8 @@ export function PlayerCard({ card, name, initials, photoUri, width = 300 }: {
       {/* Photo or initials */}
       <View style={{ position: 'absolute', right: 34 * k, top: 34 * k, width: 150 * k, height: 150 * k, borderRadius: 75 * k, overflow: 'hidden',
         backgroundColor: colors.cardInk, alignItems: 'center', justifyContent: 'center', borderWidth: 3 * k, borderColor: colors.cardInkMuted }}>
-        {photoUri ? (
-          <Image source={{ uri: photoUri }} style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
+        {avatarSource(avatar) || photoUri ? (
+          <Image source={avatarSource(avatar) ?? { uri: photoUri! }} style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
         ) : (
           <T style={{ fontFamily: fonts.display, fontSize: 56 * k, lineHeight: 60 * k, color: top }}>{initials}</T>
         )}
@@ -98,9 +99,10 @@ export function MiniCard({ overall, label, a11y, onPress, width = 76 }: { overal
  * Small FUT card with overall + position, initials, name and age (lobby slots, Kadroya gir).
  * Fills its container's width; `scale` sizes the type and height (1 = the 100pt lobby slot).
  */
-export function FutMini({ overall, pos, initials, name, age, scale = 1, highlight }: {
-  overall?: number; pos?: string; initials: string; name: string; age?: number | null; scale?: number; highlight?: boolean;
+export function FutMini({ overall, pos, initials, name, age, scale = 1, highlight, avatar }: {
+  overall?: number; pos?: string; initials: string; name: string; age?: number | null; scale?: number; highlight?: boolean; avatar?: string | null;
 }) {
+  const pic = avatarSource(avatar);
   const k = scale;
   return (
     <AngledBox cut="card" gradient={tier(overall ?? 70)} gradientAngle="diag" stroke={highlight ? colors.accentFill : undefined} strokeWidth={2.5}
@@ -109,8 +111,9 @@ export function FutMini({ overall, pos, initials, name, age, scale = 1, highligh
         <T v="condensed" color={colors.cardInk} style={{ fontSize: 17 * k, lineHeight: 17 * k }}>{overall ?? ''}</T>
         <T v="condensed" color={colors.cardInk} style={{ fontSize: 10 * k, lineHeight: 12 * k }}>{pos ?? ''}</T>
       </View>
-      <View style={{ width: 36 * k, height: 36 * k, borderRadius: 18 * k, marginLeft: 18 * k, backgroundColor: colors.cardInk, alignItems: 'center', justifyContent: 'center' }}>
-        <T v="condensed" color={colors.cardGoldA} style={{ fontSize: 15 * k, lineHeight: 17 * k }}>{initials}</T>
+      <View style={{ width: 36 * k, height: 36 * k, borderRadius: 18 * k, marginLeft: 18 * k, backgroundColor: colors.cardInk, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        {pic ? <Image source={pic} style={{ width: '100%', height: '100%' }} accessibilityIgnoresInvertColors />
+          : <T v="condensed" color={colors.cardGoldA} style={{ fontSize: 15 * k, lineHeight: 17 * k }}>{initials}</T>}
       </View>
       <T v="condensed" color={colors.cardInk} numberOfLines={1} style={{ fontSize: 13 * k, lineHeight: 15 * k, marginTop: 3 * k, paddingHorizontal: 6 }}>{name}</T>
       {age != null ? <T v="label" color={colors.cardInk} style={{ fontSize: 10 * k, lineHeight: 12 * k, letterSpacing: 0 }}>{tr.match.ageShort(age)}</T> : null}

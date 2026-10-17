@@ -10,6 +10,7 @@ import { avatarUrl, supabase } from '@/lib/supabase';
 import { useQueryClient } from '@tanstack/react-query';
 import { CITIES, foldTR, provinceFrom } from '@/lib/cities';
 import { GENDERS, LEVELS, POSITIONS } from '@/lib/profileOptions';
+import { AVATARS, AVATAR_KEYS, type AvatarKey } from '@/lib/avatars';
 
 // 16+ (SPEC §3); the server checks the same range (0039 check_birth_year).
 const THIS_YEAR = new Date().getFullYear();
@@ -30,6 +31,7 @@ export default function ProfileSetup() {
   const [gender, setGender] = useState(1);
   const [photo, setPhoto] = useState<string | null>(null);
   const [photoB64, setPhotoB64] = useState<string | null>(null);
+  const [avatar, setAvatar] = useState<AvatarKey | null>(null);
   const [city, setCity] = useState('Malatya');
   const cityTouched = useRef(false);
   const [cityOpen, setCityOpen] = useState(false);
@@ -41,12 +43,13 @@ export default function ProfileSetup() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => session && supabase.from('profiles')
-      .select('first_name, last_name, city, positions, level, gender, photo_path, birth_year').eq('id', session.user.id).maybeSingle()
+      .select('first_name, last_name, city, positions, level, gender, photo_path, birth_year, avatar').eq('id', session.user.id).maybeSingle()
       .then(({ data }) => {
       if (!data) return;
       setExisting(true);
       setBirthYear(data.birth_year);
       if (data.photo_path) setPhoto(avatarUrl(data.photo_path));
+      setAvatar(data.avatar);
       cityTouched.current = true;
       setName(`${data.first_name} ${data.last_name}`);
       setCity(data.city);
@@ -107,7 +110,7 @@ export default function ProfileSetup() {
     }
 
     if (editing || existing) {
-      const fields = { first_name: firstName, last_name: lastName, city, positions: positionValues, level: LEVELS[level], gender: GENDERS[gender], birth_year: birthYear };
+      const fields = { first_name: firstName, last_name: lastName, city, positions: positionValues, level: LEVELS[level], gender: GENDERS[gender], birth_year: birthYear, avatar };
       const { error: updError } = await supabase.from('profiles').update(photoPath ? { ...fields, photo_path: photoPath } : fields).eq('id', userId);
       setBusy(false);
       if (updError) { setError(tr.auth.profileSaveFailed); return; }
@@ -127,6 +130,7 @@ export default function ProfileSetup() {
       gender: GENDERS[gender],
       birth_year: birthYear,
       photo_path: photoPath,
+      avatar,
       kvkk_accepted_at: new Date().toISOString(),
       marketing_consent: marketing === '1',
       marketing_consent_at: marketing === '1' ? new Date().toISOString() : null,
@@ -147,7 +151,7 @@ export default function ProfileSetup() {
           <View style={{ width: 124 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <FutMini scale={1.45} overall={START_OVR[level]} pos={tr.card.positions[POSITIONS[positions[0] ?? 0]]}
               initials={name.trim().split(/\s+/).slice(0, 2).map((w) => w[0] ?? '').join('').toLocaleUpperCase('tr') || '?'}
-              name={name.trim().split(/\s+/)[0] || tr.auth.newPlayer} age={birthYear ? THIS_YEAR - birthYear : null} />
+              name={name.trim().split(/\s+/)[0] || tr.auth.newPlayer} age={birthYear ? THIS_YEAR - birthYear : null} avatar={avatar} />
           </View>
           <View style={{ flex: 1, gap: space.sm, alignItems: 'flex-start' }}>
             <Pressable accessibilityRole="button" accessibilityLabel={tr.auth.addPhoto} onPress={pickPhoto} style={styles.photo}>
@@ -156,6 +160,21 @@ export default function ProfileSetup() {
             <T v="small" style={{ fontSize: 13, lineHeight: 18 }}>{tr.auth.photoNote}</T>
           </View>
         </View>
+        <Stack gap={6}>
+          <T v="label">{tr.avatars.title}</T>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            {[null, ...AVATAR_KEYS].map((k) => {
+              const on = avatar === k;
+              return (
+                <Pressable key={k ?? 'none'} accessibilityRole="button" accessibilityLabel={k ? tr.avatars.labels[k] : tr.avatars.none} accessibilityState={{ selected: on }}
+                  onPress={() => setAvatar(k)} style={[styles.avatar, on && { borderColor: colors.accent, borderWidth: 2.5 }]}>
+                  {k ? <Image source={AVATARS[k]} style={{ width: '100%', height: '100%' }} /> : <T v="label" style={{ fontSize: 11 }}>{tr.avatars.noneShort}</T>}
+                </Pressable>
+              );
+            })}
+          </View>
+          <T v="small">{avatar ? tr.avatars.labels[avatar] : tr.avatars.note}</T>
+        </Stack>
         <Field sectionLabel label={tr.auth.fullName} value={name} onChangeText={setName} placeholder={tr.auth.fullNamePlaceholder} autoComplete="name" textContentType="name" note={tr.auth.fullNameNote} />
         <Stack gap={6}>
           <T v="label">{tr.auth.birthYear}</T>
@@ -235,6 +254,7 @@ export default function ProfileSetup() {
 
 const styles = themed(() => StyleSheet.create({
   photoImage: { width: 80, height: 80, borderRadius: 40 },
+  avatar: { width: 56, height: 56, borderRadius: 28, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   photo: { width: 80, height: 80, borderRadius: 40, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.accent, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   cityRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.divider },
   select: { height: 50, paddingHorizontal: 14, backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 10 },

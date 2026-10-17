@@ -75,7 +75,7 @@ export default function Intro() {
         ))}
       </View>
     </View>,
-    // 3: a small bracket, tournaments coming soon.
+    // 3: a small bracket and the Sahada Kupası badge.
     <View key="3" style={{ height: art, paddingHorizontal: 22, justifyContent: 'center' }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {[0, 1].map((side) => (
@@ -99,7 +99,7 @@ export default function Intro() {
         <T v="h1Sm" color={colors.gold}>{tr.intro.vs}</T>
       </View>
       <Animated.View entering={ZoomIn.delay(900)} style={{ position: 'absolute', left: 0, right: 0, bottom: 16, alignItems: 'center' }}>
-        <AngledBox cut="button" fill={colors.accentFill} style={{ paddingHorizontal: 12, paddingVertical: 4 }}><T v="kicker" color={colors.onAccent} style={{ fontSize: 13 }}>{tr.intro.soon}</T></AngledBox>
+        <AngledBox cut="button" fill={colors.accentFill} style={{ paddingHorizontal: 12, paddingVertical: 4 }}><T v="kicker" color={colors.onAccent} style={{ fontSize: 13 }}>{tr.intro.cupBadge}</T></AngledBox>
       </Animated.View>
     </View>,
   ];

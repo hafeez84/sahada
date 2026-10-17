@@ -53,6 +53,7 @@ keys; `colors` is swapped in place by `setScheme`, module-level styles use `them
 | `TeamRoster` | two squads of `FutMini` cards with KATIL / GEÇ slots, plus a YEDEKLER bench row when the match has bench seats |
 | `Calendar` | month grid date picker (Monday first, Istanbul days, disabled days dimmed), used in Maç kur |
 | `InviteSheet` | "Davet et": WhatsApp, SMS, copy link, system share — sent from the user's own phone |
+| `CupTile` | Sahada Kupası tile: gold gradient (matches use volt), trophy, prize line, teams x/y bar; on Keşfet, Kupalar and the cup screen |
 | `ClubCrest` | favourite club as a two-colour shield with initials (`clubColors` in tokens; no real crests) |
 | `TacticsBackdrop` / `LinesBackdrop` / `NightBackdrop` | the three grounds (`Screen backdrop=`) |
 | `Motion` | `GoldWipe`, `JoinToast`, `ConfirmedStamp`, `CheckBurst`, `FlipReveal` + `Rays`, haptics, `useBecameTrue` |
@@ -76,6 +77,7 @@ Icons: lucide-react-native via `Icon`, size 16–22, stroke 2.
 | Yerinden vazgeç (sheet) | `match/[id]/cancel.tsx` | CancelSeat |
 | Maç günü / check-in | `match/[id]/checkin.tsx` | CheckIn |
 | Maç sonu (puanla + MVP) | `match/[id]/rate.tsx` | RateMvp |
+| Kupalar, Sahada Kupası, Kupa oluştur (admin) | `tournaments.tsx`, `tournament/[id].tsx`, `admin/tournament.tsx` | — (built from `CupTile`, crew crests, `Calendar`; no canvas design yet) |
 | Maç sohbeti | `match/[id]/chat.tsx` | Chat |
 | Maçı yönet, Rezervasyon | `match/[id]/manage.tsx`, `match/[id]/booking.tsx` | Manage, Booking |
 | Maç kur 1/2/3, Saha ekle, Maç kuruldu | `create/pitch.tsx`, `create/index.tsx`, `create/add-pitch.tsx`, `create/published.tsx` | PitchPick, CreateDetails, CreateSummary, AddPitch, Published |

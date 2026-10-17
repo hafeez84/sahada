@@ -28,7 +28,7 @@ export default function PlayerProfile() {
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.player.title} />
       {p.card ? (
         <PlayerCard card={p.card} name={name} initials={initials(p.firstName, p.lastName)}
-          photoUri={p.photoPath ? avatarUrl(p.photoPath) : null} width={Math.min(240, width - 2 * sizes.screenPad)} />
+          photoUri={p.photoPath ? avatarUrl(p.photoPath) : null} avatar={p.avatar} width={Math.min(240, width - 2 * sizes.screenPad)} />
       ) : null}
       <View style={{ alignItems: 'center', gap: 4 }}>
         <T v="h1Sm">{p.age != null ? tr.player.nameAge(name, p.age) : name}</T>

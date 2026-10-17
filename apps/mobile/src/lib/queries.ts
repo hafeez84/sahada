@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { tr } from '@/i18n/tr';
 import { distanceKm, type LatLng } from './location';
-import type { Crew, Match, NotificationItem, Pitch } from './types';
+import type { Crew, Match, NotificationItem, Pitch, Tournament } from './types';
 import { formatDayLabel, formatDuration, type MatchFormat } from './format';
 
 /** RPC rows are already shaped like `Match`, camelCase — only the date strings need parsing. */
@@ -343,6 +343,9 @@ const NOTIFICATION_KIND = {
   fav_match: 'favorite',
   seat_left: 'spot',
   bench_promoted: 'confirmed',
+  tournament_registered: 'cup',
+  tournament_finished: 'cup',
+  tournament_cancelled: 'cancelled',
   match_soon: 'reminder',
   checkin_open: 'reminder',
   account_hold: 'account',
@@ -359,6 +362,10 @@ export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (
   fav_match: (id) => `/match/${id}`,
   seat_left: (id) => `/match/${id}`,
   bench_promoted: (id) => `/match/${id}`,
+  // Cup rows carry the cup id where match rows carry the match id (0047).
+  tournament_registered: (id) => `/tournament/${id}`,
+  tournament_finished: (id) => `/tournament/${id}`,
+  tournament_cancelled: (id) => `/tournament/${id}`,
   match_soon: (id) => `/match/${id}`,
   checkin_open: (id) => `/match/${id}/checkin`,
 };
@@ -368,13 +375,13 @@ function parseNotification(row: {
   type: string;
   title: string;
   body: string;
-  data: { match_id?: string };
+  data: { match_id?: string; tournament_id?: string };
   read_at: string | null;
   created_at: string;
 }): NotificationItem {
   const createdAt = new Date(row.created_at);
   const kind = (NOTIFICATION_KIND as Record<string, NotificationItem['kind']>)[row.type] ?? 'confirmed';
-  const matchId = row.data?.match_id;
+  const matchId = row.data?.match_id ?? row.data?.tournament_id;
   const hrefFor = NOTIFICATION_HREF[row.type as keyof typeof NOTIFICATION_KIND];
   return {
     id: row.id,
@@ -524,6 +531,7 @@ export interface MyProfile {
   marketingConsent: boolean;
   isAdmin: boolean;
   photoPath: string | null;
+  avatar: string | null;
   verified: boolean;
   matchesPlayed: number;
   reliabilityPct: number | null;
@@ -548,7 +556,7 @@ export function useMyProfile() {
       const { data, error } = await supabase.from('profiles').select('*').single();
       if (error) throw error;
       const row = data as {
-        first_name: string; last_name: string; city: string; trust: string; fav_club: string | null; positions: string[]; position: string; level: string; gender: string; marketing_consent: boolean; is_admin: boolean; photo_path: string | null;
+        first_name: string; last_name: string; city: string; trust: string; fav_club: string | null; positions: string[]; position: string; level: string; gender: string; marketing_consent: boolean; is_admin: boolean; photo_path: string | null; avatar: string | null;
         matches_played: number; reliability: number | null; fair_play_avg: number | null; created_at: string;
         push_reminders: boolean; push_nearby: boolean; card_adjust: Partial<Record<CardAttr, number>> | null;
       };
@@ -562,6 +570,7 @@ export function useMyProfile() {
         marketingConsent: row.marketing_consent,
         isAdmin: row.is_admin,
         photoPath: row.photo_path,
+        avatar: row.avatar,
         verified: row.trust !== 'new',
         matchesPlayed: row.matches_played,
         reliabilityPct: row.reliability == null ? null : Math.round(row.reliability * 100),
@@ -1096,7 +1105,7 @@ export interface PlayerCardData { overall: number; position: string | null; attr
 /** Another player's profile as anyone may see it (public_profile, 0040): short name, age, card, counters. */
 export interface PublicProfile {
   id: string; firstName: string; lastName: string; age: number | null; positions: string[]; city: string;
-  photoPath: string | null; joinedAt: string; verified: boolean; matchesPlayed: number; organizedCount: number;
+  photoPath: string | null; avatar: string | null; joinedAt: string; verified: boolean; matchesPlayed: number; organizedCount: number;
   mvpCount: number; fairPlayAvg: number | null; card: PlayerCardData | null;
 }
 
@@ -1152,3 +1161,56 @@ export function usePlayerCard(userId: string | undefined) {
     enabled: !!userId,
   });
 }
+
+// ---------------------------------------------------------------- Sahada Kupası (0047)
+const parseTournament = (row: Record<string, unknown>) =>
+  ({ ...row, startsAt: new Date(row.startsAt as string), registrationDeadline: new Date(row.registrationDeadline as string) }) as Tournament;
+
+/** My city's cups: upcoming first, then those finished in the last 30 days. */
+export function useTournaments() {
+  return useQuery({
+    queryKey: ['tournaments'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('list_tournaments');
+      if (error) throw error;
+      return (data as Record<string, unknown>[]).map(parseTournament);
+    },
+  });
+}
+
+export function useTournament(id: string | undefined) {
+  return useQuery({
+    queryKey: ['tournament', id],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('get_tournament', { p_id: id });
+      if (error) throw error;
+      return data ? parseTournament(data as Record<string, unknown>) : null;
+    },
+    enabled: !!id,
+  });
+}
+
+/** register_crew / withdraw_crew and the admin calls; each refreshes the cup and the list. */
+function useTournamentRpc<I>(fn: string, args: (i: I) => Record<string, unknown>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (i: I) => {
+      const { data, error } = await supabase.rpc(fn, args(i));
+      if (error) throw error;
+      return data as string | null;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tournament'] });
+      queryClient.invalidateQueries({ queryKey: ['tournaments'] });
+    },
+  });
+}
+
+export const useRegisterCrew = () => useTournamentRpc<{ tournamentId: string; crewId: string }>('register_crew', (i) => ({ p_tournament_id: i.tournamentId, p_crew_id: i.crewId }));
+export const useWithdrawCrew = () => useTournamentRpc<{ tournamentId: string; crewId: string }>('withdraw_crew', (i) => ({ p_tournament_id: i.tournamentId, p_crew_id: i.crewId }));
+export const useFinishTournament = () => useTournamentRpc<{ tournamentId: string; champion: string; runnerUp: string | null }>('admin_finish_tournament',
+  (i) => ({ p_tournament_id: i.tournamentId, p_champion: i.champion, p_runner_up: i.runnerUp }));
+export const useCancelTournament = () => useTournamentRpc<{ tournamentId: string }>('admin_cancel_tournament', (i) => ({ p_tournament_id: i.tournamentId }));
+export const useCreateTournament = () => useTournamentRpc<{ pitchId: string; title: string; startsAt: Date; format: MatchFormat; teamCount: 4 | 8; deadline: Date; prize: string }>(
+  'admin_create_tournament', (i) => ({ p_pitch_id: i.pitchId, p_title: i.title, p_starts_at: i.startsAt.toISOString(), p_format: i.format,
+    p_team_count: i.teamCount, p_registration_deadline: i.deadline.toISOString(), p_prize: i.prize }));
