@@ -1,6 +1,6 @@
 -- Avatars and Sahada Kupası (0047). Run with: supabase test db
 begin;
-select plan(23);
+select plan(24);
 
 \set emre  '11111111-1111-4111-8111-000000000001'
 \set mert  '11111111-1111-4111-8111-000000000002'
@@ -15,6 +15,7 @@ select plan(23);
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000002","role":"authenticated"}';
 select throws_ok($$update public.profiles set avatar = 'messi' where id = '11111111-1111-4111-8111-000000000002'$$, '23514', null, 'only the set avatars');
+select lives_ok($$update public.profiles set avatar = 'scorpion' where id = '11111111-1111-4111-8111-000000000002'$$, 'the 0050 avatars are allowed');
 select lives_ok($$update public.profiles set avatar = 'rabona' where id = '11111111-1111-4111-8111-000000000002'$$, 'a player picks an avatar');
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000003","role":"authenticated"}';
 select is(public.public_profile(:'mert') ->> 'avatar', 'rabona', 'others see it on the profile');
