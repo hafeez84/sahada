@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AngledBox, AvatarStack, Button, Card, Chip, ChipRow, FavoriteButton, Icon, IconButton, Screen, Sheet, T } from '@/components';
+import { AngledBox, AvatarStack, Button, Card, Chip, ChipRow, ClubCrest, FavoriteButton, Icon, IconButton, Screen, Sheet, T } from '@/components';
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, formatKm, initials } from '@/lib/format';
@@ -95,7 +95,7 @@ export default function Favorites() {
         <T v="kicker" style={{ marginTop: space.sm }}>{tr.favorites.club}</T>
         <Card onPress={() => setClubSheet(true)} accessibilityLabel={`${tr.favorites.club}: ${profile?.favClub ?? tr.favorites.noClub}`}
           style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
-          <AngledBox cut="shield" fill={colors.surface2} style={[styles.crest, { width: 40, height: 44 }]}><Icon name="shield" size={20} color={colors.gold} /></AngledBox>
+          <ClubCrest club={profile?.favClub} />
           <T v="condensed" style={{ flex: 1, fontSize: 18 }}>{profile?.favClub ?? tr.favorites.pickClub}</T>
           <Icon name="chevron" size={18} color={colors.textMuted} />
         </Card>
@@ -107,7 +107,7 @@ export default function Favorites() {
             <IconButton icon="x" label={tr.common.close} onPress={() => setClubSheet(false)} />
           </View>
           <ChipRow wrap>
-            {CLUBS.map((c) => <Chip key={c} label={c} selected={profile?.favClub === c} onPress={() => { setClub.mutate(c); setClubSheet(false); }} />)}
+            {CLUBS.map((c) => <Chip key={c} label={c} leading={<ClubCrest club={c} size={18} />} selected={profile?.favClub === c} onPress={() => { setClub.mutate(c); setClubSheet(false); }} />)}
           </ChipRow>
           {profile?.favClub ? <Button small variant="secondary" label={tr.favorites.clearClub} onPress={() => { setClub.mutate(null); setClubSheet(false); }} /> : null}
         </Sheet>

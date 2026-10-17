@@ -1,11 +1,14 @@
+import { useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, FavoriteButton, Header, Icon, IconButton, InfoRow, Loading, Screen, StatusChip, T } from '@/components';
+import { Button, Card, FavoriteButton, Field, Header, Icon, IconButton, InfoRow, Loading, Screen, StatusChip, T } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatKm, formatPhone } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { useFavoritePitches, usePitch, useToggleFavoritePitch } from '@/lib/queries';
+import { useFavoritePitches, useMyProfile, usePitch, useSetPitchLiveUrl, useToggleFavoritePitch } from '@/lib/queries';
+import type { Pitch } from '@/lib/types';
 
 /** A pitch's details: address and maps, phone, fields, players' rating (get_pitch). */
 export default function PitchDetails() {
@@ -15,6 +18,7 @@ export default function PitchDetails() {
   const { data: p, isError, refetch } = usePitch(id, loc);
   const { data: favs = [] } = useFavoritePitches(loc);
   const toggleFav = useToggleFavoritePitch();
+  const { data: me } = useMyProfile();
 
   if (!p) return <Loading error={isError} onRetry={refetch} />;
   const isFav = favs.some((f) => f.id === p.id);
@@ -58,10 +62,28 @@ export default function PitchDetails() {
           </View>
         ) : null}
       </Card>
+      {p.liveUrl ? <Button icon="play" label={tr.match.watchLive} onPress={() => WebBrowser.openBrowserAsync(p.liveUrl!)} /> : null}
       <Button variant="secondary" icon="map" label={tr.match.openGoogleMaps} onPress={() => Linking.openURL(google)} />
       {Platform.OS === 'ios' ? <Button variant="secondary" icon="map" label={tr.match.openAppleMaps} onPress={() => Linking.openURL(apple)} /> : null}
+      {p.iOwn || me?.isAdmin ? <LiveUrlEditor pitch={p} /> : null}
       <T v="small" color={colors.textMuted} style={{ textDecorationLine: 'underline', textAlign: 'center', marginTop: space.sm }} accessibilityRole="button"
         onPress={() => router.push(`/report-pitch/${p.id}`)}>{tr.reportPitch.link}</T>
     </Screen>
+  );
+}
+
+/** Owners and admins set the "Canlı izle" link here; the server re-checks who may. */
+function LiveUrlEditor({ pitch }: { pitch: Pitch }) {
+  const save = useSetPitchLiveUrl();
+  const [url, setUrl] = useState(pitch.liveUrl ?? '');
+  const ok = !url.trim() || /^https:\/\/\S+$/.test(url.trim());
+  return (
+    <Card style={{ gap: space.sm }}>
+      <Field sectionLabel label={tr.match.liveUrl} value={url} onChangeText={(v) => { setUrl(v); save.reset(); }}
+        placeholder="https://" autoCapitalize="none" autoCorrect={false} keyboardType="url" maxLength={300} />
+      <T v="small" color={ok && !save.isError ? colors.textMuted : colors.danger}>{ok && !save.isError ? tr.match.liveUrlNote : tr.match.liveUrlInvalid}</T>
+      <Button small variant="secondary" icon={save.isSuccess ? 'check' : undefined} label={save.isSuccess ? tr.match.liveUrlSaved : tr.match.liveUrlSave}
+        disabled={!ok || url.trim() === (pitch.liveUrl ?? '')} loading={save.isPending} onPress={() => save.mutate({ pitchId: pitch.id, url })} />
+    </Card>
   );
 }

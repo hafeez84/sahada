@@ -22,6 +22,22 @@ const istDayNumber = (d: Date) => Math.floor(ist(d).getTime() / DAY_MS);
 export const istanbulDateAt = (dayOffset: number, hour: number, now: Date = new Date()) =>
   new Date((istDayNumber(now) + dayOffset) * DAY_MS + hour * 3600e3 - ISTANBUL_OFFSET_MS);
 
+/** Monday-first grid of the Istanbul month `monthOffset` months after now's; each day is its offset from today, null pads week one. */
+export function monthGrid(monthOffset: number, now: Date = new Date()) {
+  const x = ist(now);
+  const first = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + monthOffset, 1));
+  const days = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  const start = first.getTime() / DAY_MS - istDayNumber(now);
+  const pad: null[] = Array((first.getUTCDay() + 6) % 7).fill(null);
+  return { title: `${MONTHS[first.getUTCMonth()]} ${first.getUTCFullYear()}`, cells: [...pad, ...Array.from({ length: days }, (_, i) => ({ day: i + 1, offset: start + i }))] };
+}
+
+/** How many Istanbul months ahead of now's month the day `dayOffset` days from today falls. */
+export function monthOffsetOf(dayOffset: number, now: Date = new Date()) {
+  const a = ist(now), b = ist(new Date(now.getTime() + dayOffset * DAY_MS));
+  return (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth();
+}
+
 /** One-hour slot label: "21:00–22:00". */
 const hhmm = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 /** "21:00–22:30" for a match starting at hour h lasting `minutes`. */

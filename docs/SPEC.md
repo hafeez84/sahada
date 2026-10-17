@@ -67,6 +67,7 @@ Screens: Splash → Welcome → PhoneEntry → OtpVerify → ProfileSetup → Pe
 - `pitch_price_kurus`: organizer enters the hourly pitch price. `seat_price_kurus = ceil(pitch_price / capacity)`, rounded up to the next 5 ₺ for easy cash.
 - `service_fee_kurus`: from `app_config.service_fee_kurus` (1500) at creation time; stored on the match so later price changes do not affect it.
 - `join_deadline`: default starts_at − 3 h. Options: 1 h, 3 h, 6 h, 24 h before.
+- `bench_slots` ("Yedek oyuncu", 0–3, default 0): bench seats on top of capacity. They open only when the field is full; bench players have no side, don't count toward `min_players` or capacity, and pay the same seat price in cash. When a field seat frees before kick-off, the earliest bench player moves up to the emptier side and is notified ("Kadroya girdin").
 - `women_only`: only profiles with gender = female can reserve.
 - `level`: optional hint, not enforced.
 - `share_code`: 6-char code for links `sahada.app/m/{code}` (deep link `sahada://m/{code}`).

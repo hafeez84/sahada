@@ -39,6 +39,8 @@ export interface Pitch {
   iOwn?: boolean;
   claimPending?: boolean;
   claimStatus?: 'pending' | 'verified';
+  /** "Canlı izle": the pitch's live camera stream, set by its owner or an admin (0045). */
+  liveUrl?: string | null;
   /** get_pitch only: the latest non-cancelled match here, used to pre-fill the create form. */
   lastMatch?: { format: MatchFormat; pitchPriceKurus: number } | null;
 }
@@ -51,6 +53,8 @@ export interface Participant {
   cashCollected?: boolean;
   /** 1 = koyu (dark) side, 2 = açık (light) side (0039). */
   team?: 1 | 2 | null;
+  /** "Yedek": a bench seat on no side, outside capacity and the threshold (0046). */
+  bench?: boolean;
 }
 
 export interface Match {
@@ -76,6 +80,8 @@ export interface Match {
   isPrivate?: boolean;
   /** Organizer's note to players. */
   note?: string | null;
+  /** Bench seats (0–3) on top of the two sides (0046). */
+  benchSlots?: number;
   keeperWanted?: boolean;
   status: MatchStatus;
   participants: Participant[];

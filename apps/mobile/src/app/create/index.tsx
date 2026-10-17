@@ -4,10 +4,10 @@ import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
-import { AngledBox, Button, Card, Checkbox, Chip, ChipRow, Field, Header, Icon, IconButton, InfoRow, Screen, Sheet, Stack, StatusChip, StepTabs, StickyBottomBar, Switch, T, Loading } from '@/components';
+import { AngledBox, Button, Calendar, Card, Checkbox, Chip, ChipRow, Field, Header, Icon, IconButton, InfoRow, Screen, Sheet, Stack, StatusChip, StepTabs, StickyBottomBar, Switch, T, Loading } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatDayTime, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, timeRange, type MatchFormat } from '@/lib/format';
+import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayTime, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, timeRange, type MatchFormat } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
 import { uploadMatchMedia, useCreateMatch, usePitch, type MediaPick } from '@/lib/queries';
 import { setSelectedPitchId, useSelectedPitchId } from '@/lib/pitchSelection';
@@ -48,7 +48,8 @@ function FormatTile({ format, on, onPress }: { format: MatchFormat; on: boolean;
   );
 }
 
-const DAYS = Array.from({ length: 14 }, (_, i) => i);
+// How far ahead the calendar lets a match be set (create_match has no upper limit).
+const MAX_DAY = 30;
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 8);
 // Must match create_match's allowed p_deadline_hours.
 const DEADLINES = [1, 3, 6, 24] as const;
@@ -78,6 +79,7 @@ export default function CreateMatch() {
   const [step, setStep] = useState(0);
   const [duration, setDuration] = useState<(typeof DURATIONS)[number]>(60);
   const [isPrivate, setIsPrivate] = useState(false);
+  const [bench, setBench] = useState(0);
   const [note, setNote] = useState('');
   const [media, setMedia] = useState<MediaPick[]>([]);
   const [mediaError, setMediaError] = useState<string | null>(null);
@@ -119,7 +121,7 @@ export default function CreateMatch() {
     setBusy(true);
     createMatch.mutate(
       { pitchId: pitch.id, startsAt: date, format: FORMATS[fmt], pitchPriceKurus: priceKurus, minPlayers: threshold, deadlineHours: deadlineH, womenOnly: women, asOwner, fieldLabel: asOwner ? pickedField : undefined,
-        durationMinutes: duration, isPrivate, note: note.trim() },
+        durationMinutes: duration, isPrivate, note: note.trim(), benchSlots: bench },
       {
         // The match exists now (the upload path needs its id); a failed upload doesn't undo it.
         onSuccess: async (id) => {
@@ -213,6 +215,15 @@ export default function CreateMatch() {
               <T v="kicker">{tr.create.format}</T>
               <View style={{ flexDirection: 'row', gap: space.sm }}>{FORMATS.map((f, i) => <FormatTile key={f} format={f} on={i === fmt} onPress={() => changeFormat(i)} />)}</View>
             </Stack>
+            <Card style={{ gap: space.sm, borderRadius: radii.lg, paddingVertical: space.xs }}>
+              <Switch label={tr.create.bench} value={bench > 0} onValueChange={(v) => setBench(v ? 1 : 0)} />
+              {bench > 0 ? (
+                <View style={{ gap: space.sm, paddingBottom: space.sm }}>
+                  <ChipRow>{[1, 2, 3].map((n) => <Chip key={n} label={tr.create.benchN(n)} selected={n === bench} onPress={() => setBench(n)} />)}</ChipRow>
+                  <T v="small">{tr.create.benchNote}</T>
+                </View>
+              ) : null}
+            </Card>
             <Card style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderRadius: radii.lg }}>
               <View style={{ gap: 2 }}>
                 <T v="small">{tr.create.hourly}</T>
@@ -274,7 +285,7 @@ export default function CreateMatch() {
             <Stack gap={6}>
               <T v="kicker">{tr.create.summaryTitle}</T>
               <View accessible accessibilityLabel={[pitch.name, `${formatLongDate(date)} ${timeRange(hour, duration)}`, `${FORMAT_LABEL[FORMATS[fmt]]} · ${durationLabel}`, seatLabel,
-                tr.create.cardConfirm(threshold, cap), `${tr.create.deadline}: ${tr.create.deadlineValue(deadlineH)}`, isPrivate ? tr.create.privateMatch : tr.create.publicMatch].join(', ')}>
+                tr.create.cardConfirm(threshold, cap), bench ? tr.create.benchN(bench) : '', `${tr.create.deadline}: ${tr.create.deadlineValue(deadlineH)}`, isPrivate ? tr.create.privateMatch : tr.create.publicMatch].filter(Boolean).join(', ')}>
                 <AngledBox cut="panel" gradient={[colors.accentFill, colors.accentFillDeep]} gradientAngle="diag" style={{ padding: space.lg, paddingRight: 26, gap: 6 }}>
                   <T v="kicker" color={colors.onAccent} style={{ fontSize: 12 }} numberOfLines={1}>
                     {[pitch.name.replace(' Halı Saha', ''), pitch.indoor ? tr.explore.indoorShort : tr.explore.outdoorShort, pitch.isPublic ? tr.create.publicShort : pitch.isPartner ? tr.match.autoBooking : tr.create.byPhone].join(' · ')}
@@ -291,6 +302,7 @@ export default function CreateMatch() {
                   </View>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 2, marginTop: 4 }}>
                     <T v="condensed" color={colors.onAccent} style={{ fontSize: 13 }}>{tr.create.cardConfirm(threshold, cap)}</T>
+                    {bench ? <T v="condensed" color={colors.onAccent} style={{ fontSize: 13 }}>{tr.create.benchN(bench)}</T> : null}
                     <T v="condensed" color={colors.onAccent} style={{ fontSize: 13 }}>{`${tr.create.deadline}: ${tr.create.deadlineValue(deadlineH)}`}</T>
                     <T v="condensed" color={colors.onAccent} style={{ fontSize: 13 }}>{isPrivate ? tr.create.privateMatch : tr.create.publicMatch}</T>
                   </View>
@@ -353,21 +365,20 @@ export default function CreateMatch() {
         )}
       </StickyBottomBar>
       {picker ? (
-        <Sheet onClose={() => setPicker(null)} label={tr.common.close} top={picker === 'deadline' ? 420 : 220}>
+        <Sheet onClose={() => setPicker(null)} label={tr.common.close} top={picker === 'deadline' ? 420 : picker === 'date' ? 150 : 220}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <T v="titleLg">{picker === 'date' ? tr.create.date : picker === 'time' ? tr.create.time : tr.create.deadline}</T>
             <IconButton icon="x" label={tr.common.close} onPress={() => setPicker(null)} />
           </View>
-          <ChipRow wrap>
-            {picker === 'date'
-              ? DAYS.map((d) => {
-                  const at = istanbulDateAt(d, hour);
-                  return <Chip key={d} label={d < 2 ? formatDayLabel(at) : formatLongDate(at)} selected={d === day} onPress={() => { setDay(d); setPicker(null); }} />;
-                })
-              : picker === 'time'
+          {picker === 'date' ? (
+            <Calendar value={day} maxDay={MAX_DAY} enabled={(d) => HOURS.some((h) => startsOk(d, h))} onPick={(d) => { setDay(d); setPicker(null); }} />
+          ) : (
+            <ChipRow wrap>
+              {picker === 'time'
                 ? HOURS.filter((h) => startsOk(day, h)).map((h) => <Chip key={h} label={timeRange(h, duration)} selected={h === hour} onPress={() => { setHour(h); setPicker(null); }} />)
                 : DEADLINES.map((h) => <Chip key={h} label={tr.create.deadlineValue(h)} selected={h === deadlineH} onPress={() => { setDeadlineH(h); setPicker(null); }} />)}
-          </ChipRow>
+            </ChipRow>
+          )}
         </Sheet>
       ) : null}
     </View>

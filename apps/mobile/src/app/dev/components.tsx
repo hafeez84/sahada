@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
-  AngledBox, Avatar, AvatarStack, Button, Card, Checkbox, Chip, ChipRow, Field, Header, IconButton, Logo, LogoMark, MatchCard, NoticeBox,
+  AngledBox, Avatar, AvatarStack, Button, Calendar, Card, Checkbox, Chip, ChipRow, ClubCrest, Field, Header, IconButton, Logo, LogoMark, MatchCard, NoticeBox,
   MiniCard, OtpInput, ProgressBar, Radio, Screen, Segmented, StatusChip, StepIndicator, Switch, T,
 } from '@/components';
 import { colors, space } from '@/theme/tokens';
@@ -17,6 +17,7 @@ export default function ComponentGallery() {
   const [cb, setCb] = useState(true);
   const [otp, setOtp] = useState('4819');
   const [ground, setGround] = useState(0);
+  const [day, setDay] = useState(1);
   const grounds: Backdrop[] = ['tactics', 'lines', 'night'];
   const section = (title: string) => <T v="label" style={{ marginTop: space.md }}>{title}</T>;
   return (
@@ -46,6 +47,7 @@ export default function ComponentGallery() {
       <Field label="Field" placeholder="Placeholder" />
       <OtpInput value={otp} onChange={setOtp} label="OTP" />
       <StepIndicator step={2} />
+      <Calendar value={day} maxDay={30} onPick={setDay} />
       {section('Data')}
       <ProgressBar value={11 / 14} markerAt={12 / 14} height={8} />
       <ProgressBar value={0.43} color={colors.success} />
@@ -60,6 +62,9 @@ export default function ComponentGallery() {
         {(['panel', 'button', 'icon', 'hex', 'card', 'shield', 'tab'] as const).map((c) => (
           <AngledBox key={c} cut={c} fill={colors.panel} stroke={colors.line} style={{ width: 70, height: 70, alignItems: 'center', justifyContent: 'center' }}><T v="small">{c}</T></AngledBox>
         ))}
+      </View>
+      <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
+        <ClubCrest club="Galatasaray" /><ClubCrest club="Fenerbahçe" /><ClubCrest club="Beşiktaş" /><ClubCrest club="Trabzonspor" /><ClubCrest club="Başakşehir" /><ClubCrest club={null} /><ClubCrest club="Bursaspor" size={18} />
       </View>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <MiniCard overall={84} label="EA" a11y="EA 84" /><MiniCard overall={72} label="SEN" a11y="Sen 72" /><MiniCard overall={61} label="BY" a11y="BY 61" /><MiniCard label="KATIL" a11y="Katıl" onPress={() => {}} />

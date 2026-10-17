@@ -4,7 +4,7 @@ import { AngledBox } from './Angled';
 import { Icon, type IconName } from './Icon';
 import { T } from './T';
 
-export function Chip({ label, selected, onPress, icon }: { label: string; selected?: boolean; onPress?: () => void; icon?: IconName }) {
+export function Chip({ label, selected, onPress, icon, leading }: { label: string; selected?: boolean; onPress?: () => void; icon?: IconName; leading?: React.ReactNode }) {
   // Selected = gold fill with dark ink; otherwise a hairline parallelogram.
   const fg = selected ? colors.onAccent : colors.text;
   return (
@@ -14,6 +14,7 @@ export function Chip({ label, selected, onPress, icon }: { label: string; select
         stroke={selected ? undefined : colors.borderStrong} style={styles.chip}>
         <View style={styles.row}>
           {icon ? <Icon name={icon} size={16} color={fg} /> : null}
+          {leading}
           <T v="chip" color={fg}>{label}</T>
         </View>
       </AngledBox>

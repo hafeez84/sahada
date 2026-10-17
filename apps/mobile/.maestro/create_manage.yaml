@@ -25,6 +25,13 @@ appId: app.sahada.mobile
 - tapOn: "90 dk"
 - assertVisible: "Saat: 20:00–21:30"
 - tapOn: "60 dk"
+# Substitutes: two bench seats on top of the field.
+- scrollUntilVisible:
+    element: "Yedek oyuncu"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Yedek oyuncu"
+- tapOn: "\\+2 yedek"
 # Deadline sheet
 - scrollUntilVisible:
     element: "Son katılım: .*"
@@ -35,6 +42,8 @@ appId: app.sahada.mobile
 - assertVisible: "Son katılım: Maçtan 6 saat önce"
 - tapOn: "Devam"
 - assertVisible: "Maç özeti"
+# The summary card reads as one label.
+- assertVisible: ".*\\+2 yedek.*"
 - tapOn: "Oyunculara not \\(isteğe bağlı\\)"
 - inputText: "Topu getirin"
 - hideKeyboard

@@ -300,16 +300,16 @@ Acceptance
 - Yönetim: call buttons for claimants, pitch phones and adders; sign-in OTP gate hardened (0028).
 - FIFA-style player card on Profil from the signup level + teammates' optional skill ratings; multiple positions; KVKK box pre-ticked; OTP resend after 180 s, no voice call; organizers cancel upcoming matches before deleting the account (0033).
 
-## Phase 10 — Backlog from UserTodoList.txt (proposed 2026-10-14, waiting for approval)
+## Phase 10 — Backlog from UserTodoList.txt (proposed 2026-10-14; 10a approved 2026-10-15, built 2026-10-17)
 
 Order: app quick wins first, then items that need a decision, research alongside, paid features once the company and iyzico exist.
 
 ### 10a — App quick wins (no open decisions)
-- [ ] **Calendar date picker** (Maç kur step 2): a month grid to pick the day, then the existing time chips. Our own component, no new library; past days and days beyond the booking window disabled.
-- [ ] **Substitutes**: after 5v5 / 6v6 / 7v7, "Yedek oyuncu" yes/no and how many (1–3). Migration for bench seats; join, roster and RPCs count them apart from the confirmation threshold; the lobby shows a bench row. pgTAP + e2e.
-- [ ] **Invite friends to a match**: a "Davet et" button beside sharing, opening WhatsApp (prefilled Turkish message + match link), SMS, copy link and the system share sheet. Sent from the user's own phone: no SMS cost, no İYS. Picking phone contacts (expo-contacts, a permission prompt) only if this proves clumsy.
-- [ ] **Club colours instead of crests**: the favourite-club picker shows each club as a two-colour shield with its initials. Real crests are trademarks; use them only with the clubs' permission.
-- [ ] **Live view link per pitch** (varsistemi.com): a live-stream link on the pitch, shown as "Canlı izle" on pitch details; admins and owners set it. Replays per match need a partnership or API from varsistemi.
+- [x] **Calendar date picker** (Maç kur step 2): a month grid to pick the day, then the existing time chips. Our own component, no new library; past days and days beyond the booking window disabled. (`Calendar`, 30 days ahead; the manage screen's "change time" still uses day chips.)
+- [x] **Substitutes**: after 5v5 / 6v6 / 7v7, "Yedek oyuncu" yes/no and how many (1–3). Migration for bench seats; join, roster and RPCs count them apart from the confirmation threshold; the lobby shows a bench row. pgTAP + e2e. (0046: bench opens once the field is full, same seat price in cash, first bench player moves up when a field seat frees; SPEC §5.1.)
+- [x] **Invite friends to a match**: a "Davet et" button beside sharing, opening WhatsApp (prefilled Turkish message + match link), SMS, copy link and the system share sheet. Sent from the user's own phone: no SMS cost, no İYS. Picking phone contacts (expo-contacts, a permission prompt) only if this proves clumsy.
+- [x] **Club colours instead of crests**: the favourite-club picker shows each club as a two-colour shield with its initials. Real crests are trademarks; use them only with the clubs' permission.
+- [x] **Live view link per pitch** (varsistemi.com): a live-stream link on the pitch, shown as "Canlı izle" on pitch details; admins and owners set it (on pitch details; 0045). Replays per match need a partnership or API from varsistemi.
 
 ### 10b — Needs a decision first
 - [ ] **Legend avatars**: real players' faces and names (Ronaldo, Messi) and FIFA/eFootball looks need licences. Proposal: an original illustrated set of iconic moves (rövaşata, panenka, rabona, kafa golü, kaleci uçuşu) with no real people. Decide: illustrator or AI-generated and cleaned up.

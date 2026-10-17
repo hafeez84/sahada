@@ -186,6 +186,7 @@ export interface CreateMatchInput {
   durationMinutes?: 60 | 90 | 120;
   isPrivate?: boolean;
   note?: string;
+  benchSlots?: number;
 }
 
 export function useCreateMatch() {
@@ -205,6 +206,7 @@ export function useCreateMatch() {
         p_duration_minutes: input.durationMinutes ?? 60,
         p_is_private: input.isPrivate ?? false,
         p_note: input.note || null,
+        p_bench_slots: input.benchSlots ?? 0,
       });
       if (error) throw error;
       return data as string;
@@ -340,6 +342,7 @@ const NOTIFICATION_KIND = {
   match_rescheduled: 'rescheduled',
   fav_match: 'favorite',
   seat_left: 'spot',
+  bench_promoted: 'confirmed',
   match_soon: 'reminder',
   checkin_open: 'reminder',
   account_hold: 'account',
@@ -355,6 +358,7 @@ export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (
   match_rescheduled: (id) => `/match/${id}`,
   fav_match: (id) => `/match/${id}`,
   seat_left: (id) => `/match/${id}`,
+  bench_promoted: (id) => `/match/${id}`,
   match_soon: (id) => `/match/${id}`,
   checkin_open: (id) => `/match/${id}/checkin`,
 };
@@ -736,6 +740,18 @@ export function useUpdateOwnedPitch() {
       queryClient.invalidateQueries({ queryKey: ['pitch'] });
       queryClient.invalidateQueries({ queryKey: ['pitches'] });
     },
+  });
+}
+
+/** Owner or admin sets (or clears with '') the pitch's live stream link (set_pitch_live_url, 0045). */
+export function useSetPitchLiveUrl() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (i: { pitchId: string; url: string }) => {
+      const { error } = await supabase.rpc('set_pitch_live_url', { p_pitch_id: i.pitchId, p_url: i.url });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pitch'] }),
   });
 }
 

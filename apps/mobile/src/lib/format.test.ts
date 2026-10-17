@@ -1,4 +1,4 @@
-import { formatSeat, inTR, maskPhone, maskPhones, formatPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR, pitchNameQuery, timeRange, formatMonthYear } from './format';
+import { formatSeat, inTR, maskPhone, maskPhones, formatPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR, pitchNameQuery, timeRange, formatMonthYear, monthGrid, monthOffsetOf } from './format';
 
 describe('formatTRY', () => {
   it('formats whole lira without decimals', () => {
@@ -18,6 +18,18 @@ describe('dates (Europe/Istanbul, UTC+3)', () => {
     expect(istanbulDateAt(1, 21, now).toISOString()).toBe('2026-09-27T18:00:00.000Z');
     // 01:30 Istanbul is still the previous UTC day — must count from the Istanbul date.
     expect(istanbulDateAt(0, 8, new Date('2026-09-25T22:30:00Z')).toISOString()).toBe('2026-09-26T05:00:00.000Z');
+  });
+  it('builds a Monday-first month grid of day offsets', () => {
+    const sep = monthGrid(0, now); // 1 Sep 2026 is a Tuesday
+    expect(sep.title).toBe('Eylül 2026');
+    expect(sep.cells[0]).toBeNull();
+    expect(sep.cells[1]).toEqual({ day: 1, offset: -25 });
+    expect(sep.cells.at(-1)).toEqual({ day: 30, offset: 4 });
+    const oct = monthGrid(1, now); // 1 Oct is a Thursday
+    expect(oct.cells.slice(0, 4)).toEqual([null, null, null, { day: 1, offset: 5 }]);
+    expect([monthOffsetOf(4, now), monthOffsetOf(5, now)]).toEqual([0, 1]);
+    // 01:30 on 1 Oct in Istanbul is still 30 Sep in UTC: the grid starts in October.
+    expect(monthGrid(0, new Date('2026-09-30T22:30:00Z')).cells[3]).toEqual({ day: 1, offset: 0 });
   });
   it('formats time in Istanbul', () => {
     expect(formatTime(new Date('2026-09-26T17:00:00Z'))).toBe('20:00');

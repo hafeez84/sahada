@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import * as WebBrowser from 'expo-web-browser';
 import {
-  AngledBox, Avatar, Button, Card, ConfirmedStamp, FavoriteButton, FlipReveal, FutMini, GoldWipe, Icon, IconButton, InfoRow, JoinToast, ProgressBar, Rays, Screen,
+  AngledBox, Avatar, Button, Card, ConfirmedStamp, FavoriteButton, FlipReveal, FutMini, GoldWipe, Icon, IconButton, InfoRow, InviteSheet, JoinToast, ProgressBar, Rays, Screen,
   StatusChip, StickyBottomBar, T, TeamRoster, Loading, useBecameTrue,
 } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
@@ -28,6 +28,7 @@ export default function MatchDetail() {
   const { data: cards } = useMatchCards(id, m?.participants.length);
   const { data: media = [] } = useMatchMedia(id);
   const [viewing, setViewing] = useState<string | null>(null);
+  const [inviting, setInviting] = useState(false);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
@@ -48,6 +49,7 @@ export default function MatchDetail() {
   const iAmIn = m.participants.some((p) => p.person.id === myId);
   const iOrganize = m.organizer.id === myId;
   const empties = m.capacity - count;
+  const benchLeft = (m.benchSlots ?? 0) - m.participants.filter((p) => p.bench && p.status !== 'no_show').length;
   const isFav = favs.some((f) => f.id === m.pitch.id);
   const inChat = (iAmIn || iOrganize) && m.status !== 'cancelled';
   // An owner hosting at their own pitch holds no seat and has no side to pick.
@@ -69,14 +71,14 @@ export default function MatchDetail() {
           <T v="kicker" color={colors.gold} style={{ letterSpacing: 3 }}>{tr.match.lobby}</T>
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             {inChat ? <IconButton icon="chat" label={tr.chat.open} onPress={() => router.push(`/match/${m.id}/chat`)} /> : null}
-            <IconButton icon="share" label={tr.common.share} onPress={() => Share.share({ message: `https://sahada.app/m/${m.shareCode}` })} />
+            <IconButton icon="share" label={tr.invite.button} onPress={() => setInviting(true)} />
           </View>
         </View>
         <AngledBox cut="panel" gradient={[colors.accentFill, colors.accentFillDeep]} style={styles.hero}>
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
               <T v="h1" color={colors.onAccent} style={{ fontSize: 42, lineHeight: 42 }} numberOfLines={1}>{FORMAT_LABEL[m.format]}</T>
-              {empties > 0 ? <AngledBox cut="button" fill={colors.onAccent} style={styles.tag}><T v="chip" color={colors.accentFill} style={{ fontSize: 12 }}>{tr.match.spotsLeft(empties)}</T></AngledBox> : null}
+              {empties > 0 || benchLeft > 0 ? <AngledBox cut="button" fill={colors.onAccent} style={styles.tag}><T v="chip" color={colors.accentFill} style={{ fontSize: 12 }}>{empties > 0 ? tr.match.spotsLeft(empties) : tr.match.benchLeft(benchLeft)}</T></AngledBox> : null}
               {m.isPrivate ? <AngledBox cut="button" fill={colors.onAccent} style={styles.tag}><T v="chip" color={colors.accentFill} style={{ fontSize: 12 }}>{tr.match.privateBadge}</T></AngledBox> : null}
             </View>
             <T v="kicker" color={colors.onAccent} style={{ fontSize: 15, letterSpacing: 1 }} numberOfLines={2}>
@@ -95,7 +97,8 @@ export default function MatchDetail() {
             <Button small variant="outlineAccent" label={tr.match.leaveFree} onPress={() => router.push(`/match/${m.id}/cancel`)} />
           </Card>
         ) : null}
-        <TeamRoster participants={m.participants} capacity={m.capacity} myId={myId} cards={cards} onSlot={onSlot} onPlayer={(uid) => router.push(`/player/${uid}`)} />
+        <TeamRoster participants={m.participants} capacity={m.capacity} benchSlots={m.benchSlots} myId={myId} cards={cards} onSlot={onSlot}
+          onBench={!joinable || iOrganizeOnly ? undefined : () => router.push(`/match/${m.id}/checkout`)} onPlayer={(uid) => router.push(`/player/${uid}`)} />
         <View style={{ gap: 6 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
             <T v="kicker" color={colors.gold} style={{ fontSize: 14, letterSpacing: 1 }}>{tr.match.squad(count, m.capacity)}</T>
@@ -216,6 +219,7 @@ export default function MatchDetail() {
       {joined ? <JoinToast label={tr.match.joinedToast} onDone={clearJoined} /> : null}
       {stamp && !joined ? <ConfirmedStamp title={tr.match.confirmedStamp} sub={tr.match.confirmedSub} onDone={markStamp} /> : null}
       <GoldWipe />
+      {inviting ? <InviteSheet match={m} onClose={() => setInviting(false)} /> : null}
       <Modal visible={!!viewing} transparent animationType="fade" onRequestClose={() => setViewing(null)}>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.chat.photoClose} onPress={() => setViewing(null)} style={{ flex: 1, backgroundColor: colors.bg }}>
           <Image source={viewing ? { uri: viewing } : undefined} style={StyleSheet.absoluteFill} contentFit="contain" />
