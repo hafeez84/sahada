@@ -1,0 +1,80 @@
+# Sahada Kupası (0047). Local stack.
+# env: STEP = create (admin) | register (crew owner) | result (admin; the cup has started) | avatar (any player)
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- runFlow:
+    when:
+      true: ${STEP == 'create'}
+    commands:
+      - tapOn: "Kartım"
+      - tapOn: "Ayarlar"
+      - tapOn: "Yönetim"
+      - tapOn: "Kupa oluştur"
+      - scrollUntilVisible:
+          element: "Ödül \\(nakit değil\\)"
+          direction: DOWN
+          centerElement: true
+      # The input reads as its label plus the placeholder.
+      - tapOn: "Ödül \\(nakit değil\\) .*"
+      - inputText: "Forma seti"
+      # hideKeyboard can't close a multi-line input; tapping a label outside it does.
+      - tapOn: "Takım sayısı"
+      - tapOn: "Kupayı yayınla"
+      - extendedWaitUntil:
+          visible: "Takımlar"
+          timeout: 15000
+      - assertVisible: "0/4 takım"
+- runFlow:
+    when:
+      true: ${STEP == 'register'}
+    commands:
+      - tapOn: "Sahada Kupası, .*"
+      - scrollUntilVisible:
+          element: "Perşembe Ekibi ekibini kaydet"
+          direction: DOWN
+          centerElement: true
+      - tapOn: "Perşembe Ekibi ekibini kaydet"
+      - extendedWaitUntil:
+          visible: "1/4 takım"
+          timeout: 15000
+      - assertVisible: "Perşembe Ekibi kaydını geri çek"
+- runFlow:
+    when:
+      true: ${STEP == 'result'}
+    commands:
+      # A cup that has started is off Keşfet; admins reach it from Yönetim → Kupalar.
+      - tapOn: "Kartım"
+      - tapOn: "Ayarlar"
+      - tapOn: "Yönetim"
+      - tapOn: "Kupalar"
+      - tapOn: "Sahada Kupası, .*"
+      - scrollUntilVisible:
+          element: "Sonucu kaydet"
+          direction: DOWN
+          centerElement: true
+      - tapOn:
+          text: "Perşembe Ekibi"
+          below: "Şampiyon"
+      - tapOn: "Sonucu kaydet"
+      - scrollUntilVisible:
+          element: "Şampiyon: Perşembe Ekibi"
+          direction: UP
+          timeout: 15000
+- runFlow:
+    when:
+      true: ${STEP == 'avatar'}
+    commands:
+      - tapOn: "Kartım"
+      - tapOn: "Ayarlar"
+      - tapOn: "Profili düzenle"
+      - tapOn: "Rabona"
+      - assertVisible: "Rabona"
+      - tapOn: "Kaydet"
+      - extendedWaitUntil:
+          visible: "Ayarlar"
+          timeout: 15000

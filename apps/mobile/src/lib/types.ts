@@ -12,6 +12,8 @@ export interface Person {
   /** Current year − birth year (0039); null for profiles that haven't given one yet. */
   age?: number | null;
   positions?: string[];
+  /** Illustrated card picture key (0047), shown before the photo. */
+  avatar?: string | null;
 }
 
 export interface Pitch {
@@ -91,6 +93,24 @@ export interface Match {
   canLeaveFree?: boolean;
 }
 
+/** "Sahada Kupası" (0047): a non-cash cup at a partner pitch that crews register for. */
+export interface Tournament {
+  id: string;
+  title: string;
+  startsAt: Date;
+  format: MatchFormat;
+  teamCount: number;
+  registrationDeadline: Date;
+  prize: string;
+  status: 'open' | 'closed' | 'finished' | 'cancelled';
+  pitch: { id: string; name: string; district: string | null; city: string };
+  champion: { id: string; name: string } | null;
+  runnerUp: { id: string; name: string } | null;
+  teams: { crewId: string; name: string; members: number; mine: boolean }[];
+  /** get_tournament only: the crews I own and whether each may register. */
+  myCrews?: { id: string; name: string; members: number; registered: boolean; bigEnough: boolean }[];
+}
+
 export interface Crew {
   id: string;
   name: string;
@@ -103,7 +123,7 @@ export interface Crew {
 
 export interface NotificationItem {
   id: string;
-  kind: 'confirmed' | 'spot' | 'booking' | 'refund' | 'rating' | 'crew' | 'cancelled' | 'rescheduled' | 'favorite' | 'account' | 'reminder';
+  kind: 'confirmed' | 'spot' | 'booking' | 'refund' | 'rating' | 'crew' | 'cancelled' | 'rescheduled' | 'favorite' | 'account' | 'reminder' | 'cup';
   title: string;
   body: string;
   time: string;

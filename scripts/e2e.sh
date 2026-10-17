@@ -139,6 +139,17 @@ local)
   login 5320000001 123456
   run -e STEP=reject $F/admin_review.yaml
   [ "$(sql "select (select status from pitches where name = 'Test Park Sahası') || '/' || (select o.status from pitch_owners o join pitches p on p.id = o.pitch_id where p.name = 'Test Park Sahası') || '/' || (select status from reports where reporter_id = '11111111-1111-4111-8111-000000000002' and reported_id = '11111111-1111-4111-8111-000000000003') || '/' || (select is_banned::text from profiles where id = '11111111-1111-4111-8111-000000000007');" | tr -d ' ')" = "rejected/rejected/dismissed/true" ] || { echo 'admin rejections/ban not stored'; exit 1; }
+  # Sahada Kupası: Emre (admin) creates a cup, Mert registers his 5-player crew, Emre enters the result.
+  sql "insert into crews (id, name, owner_id) values ('eeeeeeee-eeee-4eee-8eee-000000000001', 'Perşembe Ekibi', '11111111-1111-4111-8111-000000000002'); insert into crew_members (crew_id, user_id) select 'eeeeeeee-eeee-4eee-8eee-000000000001', ('11111111-1111-4111-8111-0000000000' || lpad(n::text, 2, '0'))::uuid from generate_series(2, 6) n;" >/dev/null
+  run -e STEP=create $F/tournament.yaml
+  login 5320000002 123456
+  run -e STEP=register $F/tournament.yaml
+  run -e STEP=avatar $F/tournament.yaml
+  [ "$(sql "select avatar from profiles where id = '11111111-1111-4111-8111-000000000002';" | tr -d ' ')" = "rabona" ] || { echo 'avatar not saved'; exit 1; }
+  sql "update tournaments set starts_at = now() - interval '1 hour', registration_deadline = now() - interval '1 day';" >/dev/null
+  login 5320000001 123456
+  run -e STEP=result $F/tournament.yaml
+  [ "$(sql "select status || '/' || (select name from crews where id = champion_crew_id) from tournaments;" | tr -d ' ')" = "finished/PerşembeEkibi" ] || { echo 'cup result not stored'; exit 1; }
   login 5320000099 123456
   run -e PHONE=5320000099 -e OTP=123456 $F/account.yaml
   ;;

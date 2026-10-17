@@ -311,10 +311,10 @@ Order: app quick wins first, then items that need a decision, research alongside
 - [x] **Club colours instead of crests**: the favourite-club picker shows each club as a two-colour shield with its initials. Real crests are trademarks; use them only with the clubs' permission.
 - [x] **Live view link per pitch** (varsistemi.com): a live-stream link on the pitch, shown as "Canlı izle" on pitch details; admins and owners set it (on pitch details; 0045). Replays per match need a partnership or API from varsistemi.
 
-### 10b — Needs a decision first
-- [ ] **Legend avatars**: real players' faces and names (Ronaldo, Messi) and FIFA/eFootball looks need licences. Proposal: an original illustrated set of iconic moves (rövaşata, panenka, rabona, kafa golü, kaleci uçuşu) with no real people. Decide: illustrator or AI-generated and cleaned up.
-- [ ] **"Oyunda"**: PlayStation / Xbox / Steam / EA FC usernames on the profile to find people to play online with. Needs a UX pass; decide whether it belongs before launch, since it pulls attention away from real pitches.
-- [ ] **Prize-money tournaments with partner pitches**: skill tournaments need no lottery permit, but entry fees, prize money, tax and who holds the money need the company and a finance plan. Start with non-cash prizes (jerseys, free pitch hours).
+### 10b — Decided 2026-10-17
+- [x] **Legend avatars**: real players' faces and names (Ronaldo, Messi) and FIFA/eFootball looks need licences. Proposal: an original illustrated set of iconic moves (rövaşata, panenka, rabona, kafa golü, kaleci uçuşu) with no real people. **Decided:** AI-generated in one consistent style, then cleaned up; no real people, no FIFA/eFootball look. Built 2026-10-17: 8 avatars (Figma AI drafts, cropped to 512 px WebP in `assets/avatars/`), picker in profile edit, shown on every card (0047).
+- [ ] **"Oyunda"**: PlayStation / Xbox / Steam / EA FC usernames on the profile to find people to play online with. Needs a UX pass; **Decided:** after launch; revisit with the weekly-habit research (10c).
+- [x] **Prize-money tournaments with partner pitches**: skill tournaments need no lottery permit, but entry fees, prize money, tax and who holds the money need the company and a finance plan. **Decided:** start with non-cash prizes (jerseys, free pitch hours from partner pitches), no entry fees; cash prizes wait for the company and a finance plan. Built 2026-10-17 as Sahada Kupası v1 (0047, SPEC §7.8): admin creates, crew owners register, admin records the result; brackets and scores later.
 
 ### 10c — Research and marketing (no app changes)
 - [ ] **Altıpas teardown**: product, store listing, reviews, social accounts and growth, and the weaknesses to attack. Apify needs the user's Apify account and API token (added by the user, never in chat).

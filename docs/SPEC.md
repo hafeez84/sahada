@@ -39,7 +39,7 @@ Screens: Splash → Welcome → PhoneEntry → OtpVerify → ProfileSetup → Pe
 - OTP: 6 digits, "Kodu tekrar gönder" after 180 s (no voice-call fallback). After 3 wrong codes → 10 min lockout (server-side).
 - Required at sign-up: KVKK Aydınlatma Metni acknowledgement + Terms acceptance (store `kvkk_accepted_at`, terms version). The box starts ticked (product decision; confirm with a lawyer that a pre-ticked acknowledgement is acceptable).
 - Optional: commercial message consent (ETK / İYS). Store `marketing_consent` + timestamp. Default false.
-- ProfileSetup: first name, last name (shown as "Mert K."), city, positions (Kaleci/Defans/Orta saha/Forvet — at least one, any number; the first picked is the primary, `profiles.positions`, 0033), level (Yeni başladım/Orta/İddialıyım), gender (Kadın/Erkek/Belirtmek istemiyorum — used only for women-only matches), photo (optional at sign-up, required for Verified).
+- ProfileSetup: first name, last name (shown as "Mert K."), city, positions (Kaleci/Defans/Orta saha/Forvet — at least one, any number; the first picked is the primary, `profiles.positions`, 0033), level (Yeni başladım/Orta/İddialıyım), gender (Kadın/Erkek/Belirtmek istemiyorum — used only for women-only matches), photo (optional at sign-up, required for Verified). Optional "Kart görseli" (`profiles.avatar`, 0047): one of 8 illustrated faceless moves (rövaşata, panenka, rabona, kafa golü, kaleci uçuşu, frikik, kayarak müdahale, diz kayarak sevinç), bundled in the app; cards show avatar → photo → initials. No real players or game looks (licences). The photo still decides Verified.
 - Birth year (required, 16+, 0039): others see the age only (current year − birth year), never the year. Profiles from before 0039 are sent back to ProfileSetup once to add it.
 - Public player profile (`/player/[id]`, `public_profile`, 0040): "Mert K.", age, positions, city, join month, player card, matches played, matches organized (played), MVP count, fair play. Blocked pairs can't open each other.
 - MVP ("Maçın oyuncusu", 0040): on the rating screen each checked-in player may vote for one other checked-in player; most votes wins, ties count for everyone tied.
@@ -180,6 +180,12 @@ On OrganizerManage each player row has "Nakit al / Nakit alındı". Header: "6/1
 - Favorite pitches (heart on a match's pitch, or "Favori saha ekle" → pitch picker). Upcoming matches at favorite pitches are listed.
 - Favorite crews: a heart on any crew the user is in.
 - A new match at a favorite pitch, or opened by the owner of a favorite crew, notifies the user — at most **one such notification per user per hour**, however many matches open (`notify_favorites` trigger). Not across blocks; women-only matches only notify women; never the organizer.
+
+### 7.8 Sahada Kupası (0047, non-cash v1)
+- Admins create a cup at an approved **partner** pitch: title, start, format, 4 or 8 teams, registration deadline (after now, before the start), prize as text. **Prizes are non-cash** (jerseys, free pitch hours); no entry fees. Cash prizes wait for the company and a finance plan.
+- Teams are crews. A crew's owner registers it while the cup is open and before the deadline; the crew needs at least one side's players (5v5 → 5 members). Full cups close; withdrawing before the deadline reopens a spot. Owners on hold can't register.
+- The day runs at the pitch (fixtures decided there; no in-app bracket or scores in v1). After the start an admin records the champion and optionally the runner-up, or cancels the cup.
+- Members of registered crews get notifications on registration (their crew), result and cancellation. Keşfet shows the next upcoming cup in my city; "Kupalar" lists upcoming cups and those finished in the last 30 days.
 
 ### 7.7 Match chat
 - Each match has a group chat. Members: the organizer and everyone holding a seat (held/reserved/checked-in). Leaving the match removes access.

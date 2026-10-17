@@ -34,7 +34,7 @@ export default function Profile() {
       </View>
       {card ? (
         <PlayerCard card={card} name={publicName(profile.firstName, profile.lastName)} initials={initials(profile.firstName, profile.lastName)}
-          photoUri={profile.photoPath ? avatarUrl(profile.photoPath) : null} width={Math.min(240, width - 2 * sizes.screenPad)} />
+          photoUri={profile.photoPath ? avatarUrl(profile.photoPath) : null} avatar={profile.avatar} width={Math.min(240, width - 2 * sizes.screenPad)} />
       ) : null}
       <View style={{ alignItems: 'center', gap: 2 }}>
         {card ? (

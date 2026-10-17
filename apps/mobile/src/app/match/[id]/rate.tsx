@@ -169,7 +169,7 @@ export default function RateMatch() {
                 <Pressable key={p.person.id} accessibilityRole="button" accessibilityLabel={who} accessibilityState={{ selected: on }} style={{ width: 76, opacity: mvp && !on ? 0.6 : 1 }}
                   onPress={() => setMvp((cur) => (cur === p.person.id ? null : p.person.id))}>
                   <FutMini scale={0.92} overall={cards?.[p.person.id]} pos={p.person.positions?.[0] ? tr.card.positions[p.person.positions[0]] : undefined}
-                    initials={initials(p.person.firstName, p.person.lastName)} name={who} highlight={on} />
+                    initials={initials(p.person.firstName, p.person.lastName)} name={who} highlight={on} avatar={p.person.avatar} />
                 </Pressable>
               );
             })}

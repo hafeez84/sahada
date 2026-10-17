@@ -52,7 +52,7 @@ export default function CardAdjust() {
         <T v="h1">{tr.card.adjustTitle}</T>
         <T v="small">{tr.card.adjustBody}</T>
         <PlayerCard card={preview} name={publicName(profile.firstName, profile.lastName)} initials={initials(profile.firstName, profile.lastName)}
-          photoUri={profile.photoPath ? avatarUrl(profile.photoPath) : null} width={Math.min(240, width - 2 * sizes.screenPad)} />
+          photoUri={profile.photoPath ? avatarUrl(profile.photoPath) : null} avatar={profile.avatar} width={Math.min(240, width - 2 * sizes.screenPad)} />
         <T v="smallBold" color={left === 0 ? colors.success : colors.accent} style={{ textAlign: 'center' }} accessibilityLiveRegion="polite">
           {tr.card.pointsLeft(left)}
         </T>

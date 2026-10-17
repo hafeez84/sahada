@@ -12,7 +12,7 @@ export const tr = {
     ],
     steps: [['Maçı bul', 'Yakınındaki maçları gör: saat, saha, kaç kişi eksik.'], ['Takımını seç', 'Koyu ya da açık formada boş yere dokun, kadroya gir.'], ['Sahada buluş', 'Kodu okut, maçını oyna, saha payını nakit ver.']] as const,
     growth: [['Pas', '+4'], ['Fair play', '4,8'], ['Maçın oyuncusu', '×2']] as const,
-    you: 'Sen', yourCard: 'Kartın', mvpTimes: 'MVP ×2', vs: 'VS', soon: 'Turnuvalar yakında',
+    you: 'Sen', yourCard: 'Kartın', mvpTimes: 'MVP ×2', vs: 'VS', cupBadge: 'Sahada Kupası',
     teams: ['Kayısı FC', 'Kuzey Spor', 'Vadi 34', 'Senin ekibin'] as const,
   },
   common: {
@@ -354,6 +354,42 @@ export const tr = {
     errors: {
       invalid_phone: 'Telefon numarası geçersiz.', invalid_field_labels: 'Saha adları birbirinden farklı olmalı.',
       not_owner: 'Bu sahanın onaylı sahibi değilsin.', generic: 'Kaydedilemedi. Tekrar dene.',
+    },
+  },
+  avatars: {
+    title: 'Kart görseli', none: 'Avatar yok, fotoğraf ya da baş harfler', noneShort: 'Yok',
+    note: 'Kartında fotoğrafın yerine efsane bir hareket göster. Fotoğrafın yine doğrulama için kalır.',
+    labels: { bicycle: 'Rövaşata', panenka: 'Panenka', rabona: 'Rabona', header: 'Kafa golü', keeper: 'Kaleci uçuşu',
+      freekick: 'Frikik', tackle: 'Kayarak müdahale', kneeslide: 'Dizlerin üstünde gol sevinci' },
+  },
+  cup: {
+    name: 'Sahada Kupası', listTitle: 'Kupalar', seeAll: 'Tümünü gör', empty: 'Şehrinde şu an kupa yok. Duyurular burada görünür.',
+    kicker: (fmt: string) => `Kupa · ${fmt}`, regClosed: 'Kayıt kapandı', teams: (a: number, b: number) => `${a}/${b} takım`, prize: 'Ödül',
+    deadline: (t: string) => `Son kayıt ${t}`, open: 'Kupaya git', a11y: (title: string, when: string, teams: string) => `${title}, ${when}, ${teams}`,
+    status: { open: 'Kayıt açık', closed: 'Kadro tamam', finished: 'Sonuçlandı', cancelled: 'İptal edildi' },
+    teamsTitle: 'Takımlar', openSpot: 'Boş yer', yourTeam: 'Senin ekibin', champion: 'Şampiyon', runnerUp: 'İkinci',
+    howItWorks: 'Kupa günü fikstür sahada belirlenir; maçlar o gün oynanır. Ödül nakit değildir, kayıt ücretsizdir.',
+    register: 'Ekibini kaydet', registerA11y: (n: string) => `${n} ekibini kaydet`, withdraw: (n: string) => `${n} kaydını geri çek`,
+    registered: 'Kayıtlı', tooSmall: (n: number) => `Kayıt için ekipte en az ${n} kişi olmalı`,
+    noCrew: 'Kayıt için kurduğun bir ekip olmalı. Oynadığın bir maçtan sonra "Bu grubu ekip olarak kaydet" ile kurabilirsin.',
+    errors: {
+      tournament_full: 'Kupa doldu.', registration_closed: 'Kayıt süresi bitti.', crew_too_small: 'Ekibinde yeterli oyuncu yok.',
+      already_registered: 'Ekibin zaten kayıtlı.', not_crew_owner: 'Ekibi sadece kurucusu kaydedebilir.', not_registered: 'Ekibin bu kupada değil.',
+      account_on_hold: 'Hesabın incelemede.', generic: 'Olmadı. Tekrar dene.',
+    },
+    admin: {
+      create: 'Kupa oluştur', title: 'Kupa adı', titlePlaceholder: 'Örn. Sahada Kupası · Malatya', pitch: 'Partner saha', noPartner: 'Bu şehirde partner saha yok.',
+      date: 'Tarih', time: 'Başlama saati', format: 'Format', teamCount: 'Takım sayısı', teamN: (n: number) => `${n} takım`,
+      deadline: 'Son kayıt', deadlineValue: (d: number) => `Kupadan ${d} gün önce`,
+      prize: 'Ödül (nakit değil)', prizePlaceholder: 'Örn. Şampiyona forma seti + 1 saat ücretsiz saha', publish: 'Kupayı yayınla',
+      result: 'Sonucu gir', pickChampion: 'Şampiyon', pickRunnerUp: 'İkinci (isteğe bağlı)', saveResult: 'Sonucu kaydet',
+      cancel: 'Kupayı iptal et', cancelTitle: 'Kupa iptal edilsin mi?', cancelBody: 'Kayıtlı ekiplerdeki herkese bildirim gider.',
+      errors: {
+        pitch_not_partner: 'Kupa sadece partner sahada yapılabilir.', starts_in_past: 'Başlangıç ileri bir tarih olmalı.',
+        invalid_deadline: 'Son kayıt şimdiden sonra ve kupadan önce olmalı.', invalid_title: 'Kupa adı 3–60 karakter olmalı.',
+        invalid_prize: 'Ödülü yaz (en fazla 200 karakter).', not_started: 'Kupa henüz başlamadı.', invalid_result: 'Şampiyon ve ikinci kayıtlı ve farklı ekipler olmalı.',
+        generic: 'Kaydedilemedi. Tekrar dene.',
+      },
     },
   },
   admin: {

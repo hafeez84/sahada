@@ -53,6 +53,10 @@ export default function Admin() {
   return (
     <Screen style={{ gap: 14 }}>
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.admin.title} />
+      <View style={row}>
+        <Button small icon="trophy" label={tr.cup.admin.create} onPress={() => router.push('/admin/tournament')} style={{ flex: 1 }} />
+        <Button small variant="secondary" label={tr.cup.listTitle} onPress={() => router.push('/tournaments')} style={{ flex: 1 }} />
+      </View>
       {/* Six tabs don't fit a segmented control: wrapping chips keep the counts readable. */}
       <ChipRow wrap>
         {[tr.admin.claims(claims.length), tr.admin.pitches(pitches.length), tr.admin.reports(reports.length + userReports.length), tr.admin.accounts(accounts.length), tr.admin.coverage, tr.admin.metrics]
