@@ -18,11 +18,15 @@ appId: app.sahada.mobile
 - tapOn: "Doğum yılı: Seç"
 - tapOn: "1998"
 - assertVisible: "Doğum yılı: 1998"
-# Positions are multi-select (Orta saha is preselected): add Kaleci.
-- tapOn: "Kaleci"
-- runFlow: dismiss_banner.yaml
 # The year sheet closes with an animation; a tap during it is lost.
 - waitForAnimationToEnd
+# Positions are multi-select (Orta saha is preselected): add Kaleci. The avatar grid (0047) above the
+# name pushes the chips toward the bottom bar, so scroll them into view first.
+- scrollUntilVisible:
+    element: "Kaleci"
+    centerElement: true
+- tapOn: "Kaleci"
+- runFlow: dismiss_banner.yaml
 - tapOn: "Devam"
 # Next: tune the card. Points only move between attributes, so saving waits until they balance.
 - extendedWaitUntil:

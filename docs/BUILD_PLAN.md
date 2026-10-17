@@ -317,6 +317,7 @@ Order: app quick wins first, then items that need a decision, research alongside
 - [x] **Prize-money tournaments with partner pitches**: skill tournaments need no lottery permit, but entry fees, prize money, tax and who holds the money need the company and a finance plan. **Decided:** start with non-cash prizes (jerseys, free pitch hours from partner pitches), no entry fees; cash prizes wait for the company and a finance plan. Built 2026-10-17 as Sahada Kupası v1 (0047, SPEC §7.8): admin creates, crew owners register, admin records the result; brackets and scores later.
 
 ### 10c — Research and marketing (no app changes)
+First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](https://claude.ai/artifact/Hcth8UMkbFKYLhijW9KbNY). Still open there: Altıpas reviews/downloads (Apify), the student page handles, Higgsfield and UGC prices.
 - [ ] **Altıpas teardown**: product, store listing, reviews, social accounts and growth, and the weaknesses to attack. Apify needs the user's Apify account and API token (added by the user, never in chat).
 - [ ] **University page campaigns**: student pages such as omugiller (OMÜ, Samsun) and İnönü University's in Malatya; a plan per university; consider Samsun for wave 2.
 - [ ] **Keeping users active**: football is weekly, so aim for a weekly habit (tonight's matches, card progress, a city leaderboard, MVP, crew chat) rather than a daily one; decide "Oyunda" with it.
