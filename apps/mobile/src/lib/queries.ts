@@ -5,6 +5,7 @@ import { tr } from '@/i18n/tr';
 import { distanceKm, type LatLng } from './location';
 import type { Crew, LeaderCategory, LeaderRow, Leaderboard, Match, NotificationItem, Pitch, Tournament } from './types';
 import { formatDayLabel, formatDuration, type MatchFormat } from './format';
+import type { Game, GamerAccount } from './profileOptions';
 
 /** RPC rows are already shaped like `Match`, camelCase — only the date strings need parsing. */
 function parseMatch(row: Record<string, unknown>): Match {
@@ -540,6 +541,9 @@ export interface MyProfile {
   pushNearby: boolean;
   /** Points I moved between my card's attributes (0043): each -10..10, summing to 0. */
   cardAdjust: Partial<Record<CardAttr, number>>;
+  /** Oyunda (0049): games I play and my account names, shown on my public profile. */
+  games: Game[];
+  gamerTags: Partial<Record<GamerAccount, string>>;
 }
 
 /** The signed-in user's own profile row. RLS (profiles_self_read) already scopes this. */
@@ -553,6 +557,7 @@ export function useMyProfile() {
         first_name: string; last_name: string; city: string; trust: string; fav_club: string | null; positions: string[]; position: string; level: string; gender: string; marketing_consent: boolean; is_admin: boolean; photo_path: string | null; avatar: string | null;
         matches_played: number; reliability: number | null; fair_play_avg: number | null; created_at: string;
         push_reminders: boolean; push_nearby: boolean; card_adjust: Partial<Record<CardAttr, number>> | null;
+        games: Game[] | null; gamer_tags: Partial<Record<GamerAccount, string>> | null;
       };
       return {
         firstName: row.first_name,
@@ -574,6 +579,8 @@ export function useMyProfile() {
         pushReminders: row.push_reminders,
         pushNearby: row.push_nearby,
         cardAdjust: row.card_adjust ?? {},
+        games: row.games ?? [],
+        gamerTags: row.gamer_tags ?? {},
         monthsSinceJoined: Math.max(0, Math.floor((Date.now() - new Date(row.created_at).getTime()) / (30 * 24 * 3600_000))),
       };
     },
@@ -1101,6 +1108,7 @@ export interface PublicProfile {
   id: string; firstName: string; lastName: string; age: number | null; positions: string[]; city: string;
   photoPath: string | null; avatar: string | null; joinedAt: string; verified: boolean; matchesPlayed: number; organizedCount: number;
   mvpCount: number; fairPlayAvg: number | null; card: PlayerCardData | null;
+  games: Game[]; gamerTags: Partial<Record<GamerAccount, string>>;
 }
 
 export function usePublicProfile(userId: string | undefined) {
@@ -1112,6 +1120,23 @@ export function usePublicProfile(userId: string | undefined) {
       return data as PublicProfile | null;
     },
     enabled: !!userId,
+  });
+}
+
+/** Save my Oyunda games and account names: blanks dropped, the profiles checks (0049) hold the rule. */
+export function useSaveOyunda() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ games, tags }: { games: Game[]; tags: Partial<Record<GamerAccount, string>> }) => {
+      const userId = await myUserId();
+      const gamer_tags = Object.fromEntries(Object.entries(tags).map(([k, v]) => [k, (v ?? '').trim()]).filter(([, v]) => v));
+      const { error } = await supabase.from('profiles').update({ games, gamer_tags }).eq('id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['my-profile'] });
+      queryClient.invalidateQueries({ queryKey: ['public-profile'] });
+    },
   });
 }
 

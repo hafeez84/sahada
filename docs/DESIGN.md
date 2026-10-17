@@ -79,6 +79,7 @@ Icons: lucide-react-native via `Icon`, size 16–22, stroke 2.
 | Maç sonu (puanla + MVP) | `match/[id]/rate.tsx` | RateMvp |
 | Kupalar, Sahada Kupası, Kupa oluştur (admin) | `tournaments.tsx`, `tournament/[id].tsx`, `admin/tournament.tsx` | — (built from `CupTile`, crew crests, `Calendar`; no canvas design yet) |
 | Şehrin enleri | `leaderboard.tsx` (+ tile on Keşfet, link on Kartım) | — (built from `Card`, `Chip`, avatars; gold rank numbers; no canvas design yet) |
+| Oyunda | `oyunda.tsx` (+ `OyundaCard` on Kartım and player profile) | — (built from `Card`, `Chip`, `StatusChip`, `Field`; no canvas design yet) |
 | Maç sohbeti | `match/[id]/chat.tsx` | Chat |
 | Maçı yönet, Rezervasyon | `match/[id]/manage.tsx`, `match/[id]/booking.tsx` | Manage, Booking |
 | Maç kur 1/2/3, Saha ekle, Maç kuruldu | `create/pitch.tsx`, `create/index.tsx`, `create/add-pitch.tsx`, `create/published.tsx` | PitchPick, CreateDetails, CreateSummary, AddPitch, Published |

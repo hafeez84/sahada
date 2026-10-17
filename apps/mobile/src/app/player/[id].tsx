@@ -1,6 +1,6 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Header, Icon, PlayerCard, Screen, StatTile, T, Loading } from '@/components';
+import { Header, Icon, OyundaCard, PlayerCard, Screen, StatTile, T, Loading } from '@/components';
 import { colors, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatMonthYear, initials, inTR, publicName } from '@/lib/format';
@@ -47,6 +47,7 @@ export default function PlayerProfile() {
         <StatTile value={p.fairPlayAvg == null ? tr.player.new : p.fairPlayAvg.toFixed(1).replace('.', ',')} label={tr.profile.fairPlay} color={colors.gold} />
         <StatTile value={formatMonthYear(new Date(p.joinedAt))} label={tr.player.joined} />
       </View>
+      <OyundaCard games={p.games ?? []} tags={p.gamerTags ?? {}} />
       {!isMe ? (
         <T v="small" color={colors.textMuted} style={{ textAlign: 'center', textDecorationLine: 'underline' }} accessibilityRole="button"
           onPress={() => router.push(`/report/${p.id}`)}>{tr.player.report}</T>

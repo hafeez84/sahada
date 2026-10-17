@@ -1,0 +1,26 @@
+appId: app.sahada.mobile
+# "Oyunda" (0049): add a game and a PSN name from Kartım, then see Mert's names (seeded by e2e.sh) and copy one.
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 20000
+- tapOn: "Kartım"
+- scrollUntilVisible:
+    element: "Oynadığın oyunları ekle"
+    centerElement: true
+- tapOn: "Oynadığın oyunları ekle"
+- tapOn: "EA FC"
+- tapOn: "PSN kullanıcı adı"
+- inputText: "e2e_emre"
+- hideKeyboard
+- tapOn: "Kaydet"
+- scrollUntilVisible:
+    element: "PSN · e2e_emre"
+    centerElement: true
+- assertVisible: "Oyunda bilgilerini düzenle"
+- openLink: sahada://player/11111111-1111-4111-8111-000000000002
+- scrollUntilVisible:
+    element: "Steam adını kopyala"
+- tapOn: "Steam adını kopyala"
+- assertVisible: "Kopyalandı"

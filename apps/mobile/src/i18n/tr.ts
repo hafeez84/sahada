@@ -354,6 +354,14 @@ export const tr = {
       not_owner: 'Bu sahanın onaylı sahibi değilsin.', generic: 'Kaydedilemedi. Tekrar dene.',
     },
   },
+  oyunda: {
+    title: 'Oyunda', games: 'Oynadığın oyunlar', accounts: 'Kullanıcı adların',
+    note: 'Profilini açan herkes görür. Sadece oyunlarda kullandığın adı yaz.',
+    placeholder: (account: string) => `${account} kullanıcı adı`, riotPlaceholder: 'Riot ID (Ad#TR1)',
+    add: 'Oynadığın oyunları ekle', edit: 'Düzenle', editA11y: 'Oyunda bilgilerini düzenle',
+    copied: 'Kopyalandı', copyA11y: (account: string) => `${account} adını kopyala`,
+    saveError: 'Kaydedilemedi. Adlar 2–40 karakter olmalı.',
+  },
   leaderboard: {
     title: 'Şehrin enleri', thisMonth: 'Bu ay', lastMonth: 'Geçen ay',
     cats: { matches: 'Maç', mvp: 'MVP', fairPlay: 'Fair play' },

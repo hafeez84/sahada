@@ -1,6 +1,6 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AngledBox, Button, Card, Icon, IconButton, PlayerCard, Screen, StatTile, StatusChip, T, Loading } from '@/components';
+import { AngledBox, Button, Card, Icon, IconButton, OyundaCard, PlayerCard, Screen, StatTile, StatusChip, T, Loading } from '@/components';
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { inTR, initials, publicName } from '@/lib/format';
@@ -49,6 +49,10 @@ export default function Profile() {
         ) : null}
         <T v="smallBold" color={colors.gold} style={{ fontSize: 13, textDecorationLine: 'underline', paddingVertical: space.xs }}
           accessibilityRole="link" onPress={() => router.push('/leaderboard')}>{tr.leaderboard.open}</T>
+        {profile.games.length === 0 && Object.keys(profile.gamerTags).length === 0 ? (
+          <T v="smallBold" color={colors.gold} style={{ fontSize: 13, textDecorationLine: 'underline', paddingVertical: space.xs }}
+            accessibilityRole="button" onPress={() => router.push('/oyunda')}>{tr.oyunda.add}</T>
+        ) : null}
         <T v="kicker" color={colors.text} style={{ fontSize: 15, letterSpacing: 1, textAlign: 'center' }}>
           {[pub?.age != null ? tr.match.ageShort(pub.age) : null, tr.profile.inCity(positionsText, inTR(profile.city), profile.monthsSinceJoined)].filter(Boolean).join(' · ')}
         </T>
@@ -67,6 +71,7 @@ export default function Profile() {
         {stat(pub ? String(pub.mvpCount) : '–', tr.player.mvp, colors.gold)}
         {stat(String(crews.length), tr.profile.crews)}
       </View>
+      <OyundaCard games={profile.games} tags={profile.gamerTags} onEdit={() => router.push('/oyunda')} />
       {crews.length > 0 ? <View style={{ gap: 10 }}>
         <T v="kicker">{tr.profile.yourCrews}</T>
         {crews.map((c) => (
