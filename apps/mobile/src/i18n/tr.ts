@@ -61,11 +61,9 @@ export const tr = {
     morePlayers: (n: number) => `+${n} oyuncu`, list: 'Liste', map: 'Harita', mapSearch: 'Semt veya saha ara',
     confirmed: 'Onaylandı', empty: 'Yakında maç yok. İlk maçı sen kur.', yours: 'Senin maçın', cash: 'sahada nakit',
     mapWebOnly: 'Harita burada gösterilemiyor; listeyi kullan.',
-    // No open match in my city: invite me to open one. The gift line is a promotion for the city's
-    // first organizer (shown only until that match exists), never a draw: no lottery wording.
+    // No open match in my city: invite me to open one.
     firstTag: 'İlk düdük senden', firstTitle: 'İlk maçı sen kur',
     firstBody: (inCity: string) => `${inCity} şu an açık maç yok. Maç arayanlar seni bekliyor olabilir; ilk adımı sen at.`,
-    firstGift: 'Şehrinde ilk maçı kurana sürpriz bir hediyemiz var.',
   },
   filters: {
     title: 'Filtreler', when: 'Ne zaman', whenOptions: ['Bugün', 'Yarın', 'Hafta sonu'], format: 'Format',
