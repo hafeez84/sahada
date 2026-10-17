@@ -383,7 +383,9 @@ export const tr = {
     title: 'Kart görseli', none: 'Avatar yok, fotoğraf ya da baş harfler', noneShort: 'Yok',
     note: 'Kartında fotoğrafın yerine efsane bir hareket göster. Fotoğrafın yine doğrulama için kalır.',
     labels: { bicycle: 'Rövaşata', panenka: 'Panenka', rabona: 'Rabona', header: 'Kafa golü', keeper: 'Kaleci uçuşu',
-      freekick: 'Frikik', tackle: 'Kayarak müdahale', kneeslide: 'Dizlerin üstünde gol sevinci' },
+      freekick: 'Frikik', tackle: 'Kayarak müdahale', kneeslide: 'Dizlerin üstünde gol sevinci',
+      knuckle: 'Falsosuz frikik', dribble: 'Dar alanda çalım', rainbow: 'Gökkuşağı', longshot: 'Uzaktan füze', roulette: 'Marsilya dönüşü',
+      elastico: 'Elastiko', scorpion: 'Akrep vuruşu', stepover: 'Makas', cruyff: 'Cruyff dönüşü', chip: 'Aşırtma' },
   },
   cup: {
     name: 'Sahada Kupası', listTitle: 'Kupalar', seeAll: 'Tümünü gör', empty: 'Şehrinde şu an kupa yok. Duyurular burada görünür.',
