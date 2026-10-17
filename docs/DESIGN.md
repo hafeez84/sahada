@@ -50,7 +50,10 @@ keys; `colors` is swapped in place by `setScheme`, module-level styles use `them
 | `TabBar` | angled bar, KEŞFET · MAÇLARIM · football (Maç kur) · FAVORİ · KARTIM |
 | `MatchCard` / `MatchHero` | list tile with format badge and fill bar / volt "dolmak üzere" hero |
 | `PlayerCard` / `FutMini` / `MiniCard` | full FUT card / small card with OVR, position, initials, name, age / open slot |
-| `TeamRoster` | two squads of `FutMini` cards with KATIL / GEÇ slots |
+| `TeamRoster` | two squads of `FutMini` cards with KATIL / GEÇ slots, plus a YEDEKLER bench row when the match has bench seats |
+| `Calendar` | month grid date picker (Monday first, Istanbul days, disabled days dimmed), used in Maç kur |
+| `InviteSheet` | "Davet et": WhatsApp, SMS, copy link, system share — sent from the user's own phone |
+| `ClubCrest` | favourite club as a two-colour shield with initials (`clubColors` in tokens; no real crests) |
 | `TacticsBackdrop` / `LinesBackdrop` / `NightBackdrop` | the three grounds (`Screen backdrop=`) |
 | `Motion` | `GoldWipe`, `JoinToast`, `ConfirmedStamp`, `CheckBurst`, `FlipReveal` + `Rays`, haptics, `useBecameTrue` |
 | `Sheet`, `Header`, `Screen`, `StickyBottomBar`, `NoticeBox`, `InfoRow`, `Avatar`, `Switch`, `Checkbox` | layout and small controls |

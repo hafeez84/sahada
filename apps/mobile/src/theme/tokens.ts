@@ -133,6 +133,20 @@ const light: typeof dark = {
   thumb: '#FFFFFF',
 };
 
+/** Favourite-club shields (two club colours, same in both themes). Real crests are trademarks, so colours only. */
+export const clubColors: Record<string, readonly [string, string]> = {
+  Galatasaray: ['#A90432', '#FDB912'], Fenerbahçe: ['#163962', '#FFED00'], Beşiktaş: ['#000000', '#FFFFFF'],
+  Trabzonspor: ['#7A1E33', '#6CACE4'], Başakşehir: ['#F26522', '#1D2A5A'], Samsunspor: ['#E30613', '#FFFFFF'],
+  Göztepe: ['#FFD200', '#E30613'], Kasımpaşa: ['#1B3C7A', '#FFFFFF'], Eyüpspor: ['#6A1B9A', '#FFD200'],
+  Konyaspor: ['#00843D', '#FFFFFF'], Antalyaspor: ['#E30613', '#FFFFFF'], Alanyaspor: ['#F58220', '#009A44'],
+  'Gaziantep FK': ['#D71920', '#000000'], Kayserispor: ['#FFD200', '#E30613'], 'Çaykur Rizespor': ['#00843D', '#1E5AA8'],
+  Kocaelispor: ['#00843D', '#000000'], Gençlerbirliği: ['#E30613', '#000000'], 'Fatih Karagümrük': ['#E30613', '#000000'],
+  'Yeni Malatyaspor': ['#FFD200', '#000000'], Sivasspor: ['#E30613', '#FFFFFF'], Bursaspor: ['#00843D', '#FFFFFF'],
+  Ankaragücü: ['#001F5B', '#FFD200'], 'Adana Demirspor': ['#13294B', '#6CACE4'],
+};
+/** Initials on a club shield: white with a dark outline, readable on any club colour. */
+export const clubInk = { fill: '#FFFFFF', outline: '#0D0D0F' } as const;
+
 export type Scheme = 'light' | 'dark';
 const palettes: Record<Scheme, typeof dark> = { dark, light };
 

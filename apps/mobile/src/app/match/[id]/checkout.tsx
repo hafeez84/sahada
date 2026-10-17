@@ -25,11 +25,15 @@ export default function Checkout() {
   if (!m) return <Loading error={isError} onRetry={refetch} />;
 
   // Same side rule as the server (assign_team): the asked side, else the emptier one.
-  const active = m.participants.filter((p) => p.status !== 'no_show');
+  const active = m.participants.filter((p) => p.status !== 'no_show' && !p.bench);
+  // A full field means the server puts this seat on the bench (reserve_seat, 0046).
+  const toBench = active.length >= m.capacity;
+  const benchTaken = m.participants.filter((p) => p.bench && p.status !== 'no_show').length;
   const sideCount = (s: 1 | 2) => active.filter((p, i) => (p.team ?? (i % 2 === 0 ? 1 : 2)) === s).length;
   const side: 1 | 2 = team === '1' ? 1 : team === '2' ? 2 : sideCount(1) <= sideCount(2) ? 1 : 2;
   const perSide = Math.ceil(m.capacity / 2);
-  const slotText = tr.checkout.slot(Math.min(perSide, sideCount(side) + 1), perSide);
+  const slotText = toBench ? tr.checkout.slot(benchTaken + 1, m.benchSlots ?? 0) : tr.checkout.slot(Math.min(perSide, sideCount(side) + 1), perSide);
+  const slotName = toBench ? tr.checkout.benchShort : tr.checkout.teamShort[side - 1];
 
   const confirm = () => {
     setError(null);
@@ -56,7 +60,7 @@ export default function Checkout() {
           <IconButton icon="back" label={tr.common.back} onPress={() => router.back()} />
           <T v="h1Sm">{tr.checkout.title}</T>
         </View>
-        <View style={styles.move} accessible accessibilityLabel={tr.checkout.moveA11y(`${tr.match.teams[side - 1]}, ${slotText}`)}>
+        <View style={styles.move} accessible accessibilityLabel={tr.checkout.moveA11y(`${toBench ? tr.match.bench : tr.match.teams[side - 1]}, ${slotText}`)}>
           <View style={{ width: 130 }}>
             {me ? (
               <FutMini scale={1.36} overall={me.card?.overall} pos={me.card?.position ? tr.card.positions[me.card.position] : undefined}
@@ -66,7 +70,7 @@ export default function Checkout() {
           <Icon name="chevron" size={28} color={colors.gold} />
           <AngledBox cut="card" fill={colors.slotBg} stroke={colors.accentFill} strokeWidth={2} dashed style={styles.slot}>
             <Icon name="plus" size={20} color={colors.accent} />
-            <T v="condensed" color={colors.accent} style={{ fontSize: 15 }}>{tr.checkout.teamShort[side - 1]}</T>
+            <T v="condensed" color={colors.accent} style={{ fontSize: 15 }}>{slotName}</T>
             <T v="condensed" color={colors.accent} style={{ fontSize: 12 }}>{slotText}</T>
           </AngledBox>
         </View>

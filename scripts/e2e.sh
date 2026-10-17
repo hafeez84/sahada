@@ -129,6 +129,7 @@ local)
   sql "insert into matches (organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players, pitch_price_kurus, seat_price_kurus, service_fee_kurus, join_deadline) select '11111111-1111-4111-8111-000000000005', '22222222-2222-4222-8222-000000000001', t, t + interval '1 hour', '5v5', 10, 8, 200000, 20000, 0, t - interval '3 hours' from (select ((now() at time zone 'Europe/Istanbul')::date + 1 + time '18:00') at time zone 'Europe/Istanbul' as t) x;" >/dev/null
   login 5320000005 123456
   run -e TAKEN_TIME="18:00–19:00" $F/create_manage.yaml
+  [ "$(sql "select bench_slots from matches where organizer_id = '11111111-1111-4111-8111-000000000005' order by created_at desc limit 1;" | tr -d ' ')" = "2" ] || { echo 'bench seats not saved'; exit 1; }
   run -e CITY=Malatya $F/profile_settings.yaml
   # A public pitch added from Profil → Sahalarım: no phone, pinned on the map, claimed, pending.
   run $F/add_public_pitch.yaml

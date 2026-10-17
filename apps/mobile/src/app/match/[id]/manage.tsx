@@ -86,7 +86,7 @@ export default function OrganizerManage() {
           const other = p.team === 2 ? 1 : 2;
           // Row menu: move to the other side, or report (blocking lives on the report screen).
           const openMenu = () => Alert.alert(name, undefined, [
-            ...(p.id ? [{ text: tr.match.switchTeam(tr.match.teams[other - 1]), onPress: () => setTeam.mutate({ participantId: p.id!, matchId: m.id, team: other }) }] : []),
+            ...(p.id && !p.bench ? [{ text: tr.match.switchTeam(tr.match.teams[other - 1]), onPress: () => setTeam.mutate({ participantId: p.id!, matchId: m.id, team: other }) }] : []),
             { text: tr.manage.report, onPress: () => router.push(`/report/${p.person.id}`) },
             { text: tr.common.cancel, style: 'cancel' as const },
           ]);
@@ -96,7 +96,7 @@ export default function OrganizerManage() {
               <Avatar text={initials(p.person.firstName, p.person.lastName)} size={34} tone={i} />
               <Pressable style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={tr.player.openA11y(name)} onPress={() => router.push(`/player/${p.person.id}`)}>
                 <T v="bodySemi" numberOfLines={1}>{name}</T>
-                <T v="small" style={{ fontSize: 12 }} numberOfLines={1}>{[tr.match.teams[(p.team ?? 1) - 1], meta].filter(Boolean).join(' · ')}</T>
+                <T v="small" style={{ fontSize: 12 }} numberOfLines={1}>{[p.bench ? tr.checkout.benchShort : tr.match.teams[(p.team ?? 1) - 1], meta].filter(Boolean).join(' · ')}</T>
               </Pressable>
               {p.status === 'checked_in' ? <StatusChip label={tr.manage.arrived} /> : <T v="small">{tr.manage.waiting}</T>}
               {phones?.[p.person.id] ? (

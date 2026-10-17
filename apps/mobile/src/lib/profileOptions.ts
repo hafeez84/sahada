@@ -10,3 +10,11 @@ export const CLUBS = [
   'Kocaelispor', 'Gençlerbirliği', 'Fatih Karagümrük', 'Yeni Malatyaspor', 'Sivasspor', 'Bursaspor',
   'Ankaragücü', 'Adana Demirspor', 'Diğer',
 ];
+
+/** Initials on the club's colour shield (ClubCrest). */
+export const CLUB_SHORT: Record<string, string> = {
+  Galatasaray: 'GS', Fenerbahçe: 'FB', Beşiktaş: 'BJK', Trabzonspor: 'TS', Başakşehir: 'İBFK', Samsunspor: 'SAM', Göztepe: 'GÖZ', Kasımpaşa: 'KAS',
+  Eyüpspor: 'EYÜ', Konyaspor: 'KON', Antalyaspor: 'ANT', Alanyaspor: 'ALA', 'Gaziantep FK': 'GFK', Kayserispor: 'KAY', 'Çaykur Rizespor': 'RİZ',
+  Kocaelispor: 'KOC', Gençlerbirliği: 'GB', 'Fatih Karagümrük': 'FKG', 'Yeni Malatyaspor': 'YMS', Sivasspor: 'SİV', Bursaspor: 'BUR',
+  Ankaragücü: 'MKE', 'Adana Demirspor': 'ADS',
+};

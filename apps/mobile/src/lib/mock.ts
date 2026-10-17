@@ -84,7 +84,8 @@ export const matches: Match[] = [
 ];
 
 export const findMatch = (id?: string) => matches.find((m) => m.id === id) ?? matches[0];
-export const confirmedCount = (m: Match) => m.participants.filter((p) => p.status === 'reserved' || p.status === 'checked_in').length;
+/** Field seats taken; bench seats count apart (like seats_confirmed, 0046). */
+export const confirmedCount = (m: Match) => m.participants.filter((p) => (p.status === 'reserved' || p.status === 'checked_in') && !p.bench).length;
 
 export const crews: Crew[] = [
   { id: 'c-1', name: 'Perşembe 21:00 Ekibi', meta: '9 kişi · Kuzey Park · her hafta', members: [people.emre, people.mert, people.burak, people.onur, people.selim], nextMatchId: 'm-4', nextLabel: 'Perşembe 21:00 · 7/12', recurring: true },
