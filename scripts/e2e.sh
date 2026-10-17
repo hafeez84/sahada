@@ -58,16 +58,24 @@ local)
   run $F/checkin_gps.yaml
   loc 38.3552 38.3095
   # After the match: rate, crew, repeat.
+  # The daily card job has run before (it stores everyone's starting overall; seed players come after the migrations).
+  sql "select public.run_card_moves();" >/dev/null
   sql "update matches set starts_at=now()-interval '2 hours', ends_at=now()-interval '1 hour', join_deadline=now()-interval '3 hours', status='played' where id='$M5';"
   login 5320000002 123456
   run $F/rate_crew_repeat.yaml
   [ "$(sql "select rating_count from pitches where id='22222222-2222-4222-8222-000000000003';" | tr -d ' ')" = 1 ] || { echo 'pitch rating not saved'; exit 1; }
   [ "$(sql "select phone from pitches where id='22222222-2222-4222-8222-000000000003';" | tr -d ' ')" = "+904223330000" ] || { echo 'phone correction not saved'; exit 1; }
   [ "$(sql "select passing from ratings where rater_id='11111111-1111-4111-8111-000000000002' and ratee_id='11111111-1111-4111-8111-000000000003' order by created_at desc limit 1;" | tr -d ' ')" = 5 ] || { echo 'skill rating not saved'; exit 1; }
+  # The next morning's card job: Burak hears about his new overall exactly when it moved (0048).
+  B=11111111-1111-4111-8111-000000000003
+  moved=$(sql "select card_seen_overall <> (public.player_card(id) ->> 'overall')::int from profiles where id='$B';" | tr -d ' ')
+  sql "select public.run_card_moves();" >/dev/null
+  [ "$(sql "select count(*) > 0 from notifications where user_id='$B' and type='card_moved';" | tr -d ' ')" = "$moved" ] || { echo 'card_moved push wrong'; exit 1; }
   # Explore/map and links on seeded data, then the throwaway account signs out, back in, deletes
   # itself, and a signed-out link is sent to Welcome.
   login 5320000001 123456
   run $F/explore.yaml
+  run $F/leaderboard.yaml
   # Server unreachable: the match screen offers a retry, which works once it is back.
   docker stop supabase_kong_sahada >/dev/null
   run -e STEP=down $F/load_error.yaml || { docker start supabase_kong_sahada >/dev/null; exit 1; }

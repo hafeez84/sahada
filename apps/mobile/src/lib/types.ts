@@ -111,6 +111,28 @@ export interface Tournament {
   myCrews?: { id: string; name: string; members: number; registered: boolean; bigEnough: boolean }[];
 }
 
+/** One player on the city leaderboard (city_leaderboard, 0048). `value`: check-ins, MVP awards or fair-play average. */
+export interface LeaderRow {
+  id: string;
+  firstName: string;
+  lastName: string;
+  avatar: string | null;
+  photoPath: string | null;
+  value: number;
+  rank: number;
+  me: boolean;
+}
+
+export type LeaderCategory = 'matches' | 'mvp' | 'fairPlay';
+
+/** My city's month: top 10 per category, and my own row in each (null when I'm not on it). */
+export interface Leaderboard {
+  month: Date;
+  city: string | null;
+  lists: Record<LeaderCategory, LeaderRow[]>;
+  mine: Record<LeaderCategory, LeaderRow | null>;
+}
+
 export interface Crew {
   id: string;
   name: string;
@@ -123,7 +145,7 @@ export interface Crew {
 
 export interface NotificationItem {
   id: string;
-  kind: 'confirmed' | 'spot' | 'booking' | 'refund' | 'rating' | 'crew' | 'cancelled' | 'rescheduled' | 'favorite' | 'account' | 'reminder' | 'cup';
+  kind: 'confirmed' | 'spot' | 'booking' | 'refund' | 'rating' | 'crew' | 'cancelled' | 'rescheduled' | 'favorite' | 'account' | 'reminder' | 'cup' | 'week' | 'card';
   title: string;
   body: string;
   time: string;

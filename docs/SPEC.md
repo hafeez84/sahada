@@ -187,6 +187,12 @@ On OrganizerManage each player row has "Nakit al / Nakit alındı". Header: "6/1
 - The day runs at the pitch (fixtures decided there; no in-app bracket or scores in v1). After the start an admin records the champion and optionally the runner-up, or cancels the cup.
 - Members of registered crews get notifications on registration (their crew), result and cancellation. Keşfet shows the next upcoming cup in my city; "Kupalar" lists upcoming cups and those finished in the last 30 days.
 
+### 7.9 Weekly habit (0048)
+Football is weekly, so the app aims for one match a week, not daily opens.
+- **Monday digest:** Monday 19:00 Istanbul (pg_cron `sahada-weekly-digest`). Players with "Yakındaki yeni maçlar" on, a city, no seat in any match before next Monday and at least one joinable match in their city that week (the `list_matches` rules: public, open/booking/confirmed, before the join deadline, a field seat left, women-only and blocks respected) get one push naming the soonest one. Once per ISO week.
+- **Card moved:** daily 11:00 Istanbul (`sahada-card-moves`). Players rated in the last 24 h whose card overall differs from the one they last heard about get "Kartın yükseldi: 72 → 73" (or "güncellendi" when it dropped); tapping opens Kartım. A player's first value is stored silently.
+- **Şehrin enleri:** my city's month (this or last, Istanbul months), top 10 each by check-ins, MVP awards (most votes in a match, ties count) and average fair play received (3+ ratings that month); my own place under the list. Deleted players and anyone in a block with me are left out. A tile on Keşfet shows the month's match leader; Kartım links to the board.
+
 ### 7.7 Match chat
 - Each match has a group chat. Members: the organizer and everyone holding a seat (held/reserved/checked-in). Leaving the match removes access.
 - Members see all earlier messages and new ones live. Messages are 1–1000 chars, max 20 per minute per user, written via `send_match_message`; no chat in a cancelled match.
@@ -263,11 +269,13 @@ ReportUser sheet reasons: Maça gelmedi · Sahte maç veya dolandırıcılık ·
 | refund done | user | "15 ₺ iade edildi" |
 | added to crew | user | "{name} seni ekibe ekledi" |
 | new match at a favorite pitch / by a favorite crew's owner | user (max 1 per hour) | "Favorilerinde yeni maç · {pitch} · {dd.mm hh:mm}" |
+| Monday 19:00, no seat this week (§7.9) | user | "Bu hafta şehrinde {n} maç var · {day} {hh:mm} · {pitch} · {k} yer boş" |
+| card overall moved after ratings (§7.9) | user | "Kartın yükseldi: {a} → {b}" / "Kartın güncellendi: {a} → {b}" |
 
 Delivery (0036): every row also goes to the user's phones through the Expo push service (pg_net,
 sent after commit; tapping opens the same screen as the in-app row). Ayarlar → Bildirimler:
 "Maç hatırlatmaları" off skips the pushes for 1 h before / check-in open, "Yakındaki yeni maçlar"
-off skips favorites + 1 seat left; the in-app list always gets the row. 1 h before, check-in open
+off skips favorites, 1 seat left and the Monday digest; the in-app list always gets the row. 1 h before, check-in open
 (`checkin_open_minutes_before`) and 1 seat left are sent once per match; reminders run every
 5 min (pg_cron `sahada-reminders`). "1 seat left" goes to the favorites audience (favorite pitch
 or favorite crew's owner), not to people already in the match. Refund-done waits on payments.

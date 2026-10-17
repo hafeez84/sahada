@@ -323,6 +323,10 @@ First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](h
 - [ ] **Keeping users active**: football is weekly, so aim for a weekly habit (tonight's matches, card progress, a city leaderboard, MVP, crew chat) rather than a daily one; decide "Oyunda" with it.
 - [ ] **UGC and AI video ads**: compare real creator UGC with AI video tools such as Higgsfield. The August 2026 advertising rules also cover AI-generated ads; check the labelling rule before running any.
 
+### 10e — Weekly habit (approved and built 2026-10-17)
+- [x] Monday "this week" push, "card moved" push, monthly "Şehrin enleri" leaderboard (migration 0048, SPEC §7.9).
+- [x] Marketing: Altıpas's weak spots turned into the "Neden Sahada" table, two campaigns and copy in the launch marketing plan.
+
 ### 10d — Paid features (after the company and iyzico)
 - [ ] **Pitch owners**: "Halı saha işletmecisiyim" at sign-up; when a match reaches its minimum the owner approves it or proposes another time; owners pay to create matches; invite owners with the city's match numbers.
 - [ ] **Auto-booking (paid)**: at the minimum, book the pitch automatically (partner pitches in the app, others later by an AI phone agent), then tell players by push, WhatsApp and SMS (WhatsApp Business API and İYS needed).

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { tr } from '@/i18n/tr';
 import { distanceKm, type LatLng } from './location';
-import type { Crew, Match, NotificationItem, Pitch, Tournament } from './types';
+import type { Crew, LeaderCategory, LeaderRow, Leaderboard, Match, NotificationItem, Pitch, Tournament } from './types';
 import { formatDayLabel, formatDuration, type MatchFormat } from './format';
 
 /** RPC rows are already shaped like `Match`, camelCase — only the date strings need parsing. */
@@ -346,6 +346,8 @@ const NOTIFICATION_KIND = {
   tournament_registered: 'cup',
   tournament_finished: 'cup',
   tournament_cancelled: 'cancelled',
+  weekly_digest: 'week',
+  card_moved: 'card',
   match_soon: 'reminder',
   checkin_open: 'reminder',
   account_hold: 'account',
@@ -366,9 +368,14 @@ export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (
   tournament_registered: (id) => `/tournament/${id}`,
   tournament_finished: (id) => `/tournament/${id}`,
   tournament_cancelled: (id) => `/tournament/${id}`,
+  weekly_digest: (id) => `/match/${id}`,
+  card_moved: () => '/profile',
   match_soon: (id) => `/match/${id}`,
   checkin_open: (id) => `/match/${id}/checkin`,
 };
+
+/** Notifications whose screen needs no id (the card push opens Kartım). */
+export const ID_FREE = new Set(['card_moved']);
 
 function parseNotification(row: {
   id: string;
@@ -391,7 +398,7 @@ function parseNotification(row: {
     time: Date.now() - createdAt.getTime() < 24 * 3600_000 ? formatDuration(Date.now() - createdAt.getTime()) : formatDayLabel(createdAt),
     unread: !row.read_at,
     section: formatDayLabel(createdAt) === 'Bugün' ? 'today' : 'week',
-    href: matchId && hrefFor ? hrefFor(matchId) : undefined,
+    href: hrefFor && (matchId || ID_FREE.has(row.type)) ? hrefFor(matchId ?? '') : undefined,
   };
 }
 
@@ -1214,3 +1221,24 @@ export const useCancelTournament = () => useTournamentRpc<{ tournamentId: string
 export const useCreateTournament = () => useTournamentRpc<{ pitchId: string; title: string; startsAt: Date; format: MatchFormat; teamCount: 4 | 8; deadline: Date; prize: string }>(
   'admin_create_tournament', (i) => ({ p_pitch_id: i.pitchId, p_title: i.title, p_starts_at: i.startsAt.toISOString(), p_format: i.format,
     p_team_count: i.teamCount, p_registration_deadline: i.deadline.toISOString(), p_prize: i.prize }));
+
+const LEADER_CATS: LeaderCategory[] = ['matches', 'mvp', 'fairPlay'];
+
+/** "Şehrin enleri": my city's month (0 = this month, -1 = last), city_leaderboard (0048). */
+export function useLeaderboard(monthOffset: 0 | -1) {
+  return useQuery({
+    queryKey: ['leaderboard', monthOffset],
+    queryFn: async (): Promise<Leaderboard> => {
+      const { data, error } = await supabase.rpc('city_leaderboard', { p_month_offset: monthOffset });
+      if (error) throw error;
+      const j = data as Record<string, unknown> & { mine: Record<string, LeaderRow | null> };
+      const row = (r: LeaderRow) => ({ ...r, value: Number(r.value) });
+      return {
+        month: new Date(`${j.month as string}T12:00:00+03:00`),
+        city: (j.city as string | null) ?? null,
+        lists: Object.fromEntries(LEADER_CATS.map((c) => [c, ((j[c] as LeaderRow[]) ?? []).map(row)])) as Leaderboard['lists'],
+        mine: Object.fromEntries(LEADER_CATS.map((c) => [c, j.mine?.[c] ? row(j.mine[c] as LeaderRow) : null])) as Leaderboard['mine'],
+      };
+    },
+  });
+}

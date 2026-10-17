@@ -47,6 +47,8 @@ export default function Profile() {
           <T v="smallBold" color={colors.accent} style={{ fontSize: 13, textDecorationLine: 'underline', paddingVertical: space.xs }}
             accessibilityRole="button" onPress={() => router.push('/card')}>{tr.card.adjust}</T>
         ) : null}
+        <T v="smallBold" color={colors.gold} style={{ fontSize: 13, textDecorationLine: 'underline', paddingVertical: space.xs }}
+          accessibilityRole="link" onPress={() => router.push('/leaderboard')}>{tr.leaderboard.open}</T>
         <T v="kicker" color={colors.text} style={{ fontSize: 15, letterSpacing: 1, textAlign: 'center' }}>
           {[pub?.age != null ? tr.match.ageShort(pub.age) : null, tr.profile.inCity(positionsText, inTR(profile.city), profile.monthsSinceJoined)].filter(Boolean).join(' · ')}
         </T>

@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AngledBox, Chip, ChipRow, CupTile, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, MatchHero, Screen, SearchInput, T } from '@/components';
+import { AngledBox, Card, Chip, ChipRow, CupTile, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, MatchHero, Screen, SearchInput, T } from '@/components';
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
-import { useMatches, useMyCityHasMatches, useMyProfile, useTournaments, type MatchFilters } from '@/lib/queries';
+import { useLeaderboard, useMatches, useMyCityHasMatches, useMyProfile, useTournaments, type MatchFilters } from '@/lib/queries';
 import { useExploreFilters } from '@/lib/exploreFilters';
-import { formatDayTime, inTR, istanbulDateAt } from '@/lib/format';
+import { formatDayTime, formatMonthYear, inTR, istanbulDateAt, publicName } from '@/lib/format';
 import { foldTR } from '@/lib/cities';
 
 // Quick chips (tr.explore.chips): today, next 7 days, 7v7. Applied on top of the Filters sheet.
@@ -41,6 +41,9 @@ export default function Explore() {
   // The next cup in my city that hasn't happened yet sits above the matches.
   const { data: cups = [] } = useTournaments();
   const cup = cups.find((c) => (c.status === 'open' || c.status === 'closed') && c.startsAt.getTime() > Date.now());
+  // This month's most active player in my city, once anyone has checked in (0048).
+  const { data: board } = useLeaderboard(0);
+  const leader = board?.lists.matches[0];
 
   return (
     <Screen bottomSpace={sizes.tabBar} style={{ gap: 14 }}>
@@ -70,6 +73,17 @@ export default function Explore() {
         </>
       ) : null}
       {hero ? <MatchHero match={hero} onPress={() => router.push(`/match/${hero.id}`)} /> : null}
+      {board && leader ? (
+        <Card onPress={() => router.push('/leaderboard')} style={styles.board}
+          accessibilityLabel={tr.leaderboard.tileA11y(tr.leaderboard.leader(publicName(leader.firstName, leader.lastName), tr.leaderboard.value.matches(leader.value)))}>
+          <AngledBox cut="icon" fill={colors.surface2} style={styles.boardIcon}><Icon name="trophy" size={20} color={colors.gold} /></AngledBox>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T v="kicker" color={colors.gold} style={{ fontSize: 12 }}>{tr.leaderboard.tile(formatMonthYear(board.month))}</T>
+            <T v="bodyBold" numberOfLines={1}>{tr.leaderboard.leader(publicName(leader.firstName, leader.lastName), tr.leaderboard.value.matches(leader.value))}</T>
+          </View>
+          <Icon name="chevron" size={18} color={colors.textMuted} />
+        </Card>
+      ) : null}
       {rest.length > 0 ? <T v="kicker" style={{ marginTop: space.xs }}>{tr.explore.thisWeek}</T> : null}
       {rest.map((m) => <MatchCard key={m.id} match={m} onPress={() => router.push(`/match/${m.id}`)} />)}
     </Screen>
@@ -108,4 +122,6 @@ const styles = StyleSheet.create({
   first: { padding: space.lg, paddingRight: 26, gap: 10 },
   firstTag: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 3 },
   firstCta: { height: 46, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  board: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
+  boardIcon: { width: 44, height: 40, alignItems: 'center', justifyContent: 'center' },
 });

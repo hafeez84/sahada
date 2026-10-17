@@ -20,6 +20,8 @@ const KIND: Record<NotificationItem['kind'], { icon: IconName; color: 'success' 
   account: { icon: 'shield', color: 'textMuted' },
   reminder: { icon: 'clock', color: 'accent' },
   cup: { icon: 'trophy', color: 'gold' },
+  week: { icon: 'calendar', color: 'accent' },
+  card: { icon: 'trending', color: 'gold' },
 };
 
 export default function Notifications() {
