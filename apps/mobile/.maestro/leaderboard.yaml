@@ -1,0 +1,18 @@
+appId: app.sahada.mobile
+# "Şehrin enleri" (0048): Keşfet tile → this month's board, my city. Burak checked in at the e2e match.
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Şehrin enleri.*"
+    centerElement: true
+- tapOn: "Şehrin enleri.*"
+- extendedWaitUntil:
+    visible: ".*sıra, Burak Y\\., \\d+ maç"
+    timeout: 10000
+- tapOn: "MVP"
+- tapOn: "Geçen ay"
+- assertVisible: "Bu ay"
+- tapOn: "Geri"

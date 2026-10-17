@@ -356,6 +356,23 @@ export const tr = {
       not_owner: 'Bu sahanın onaylı sahibi değilsin.', generic: 'Kaydedilemedi. Tekrar dene.',
     },
   },
+  leaderboard: {
+    title: 'Şehrin enleri', thisMonth: 'Bu ay', lastMonth: 'Geçen ay',
+    cats: { matches: 'Maç', mvp: 'MVP', fairPlay: 'Fair play' },
+    value: { matches: (n: number) => `${n} maç`, mvp: (n: number) => `${n} MVP`, fairPlay: (n: number) => n.toFixed(1).replace('.', ',') },
+    empty: {
+      matches: 'Bu ay henüz check-in yapılan maç yok. İlk sen ol.',
+      mvp: 'Bu ay henüz maçın oyuncusu seçilmedi.',
+      fairPlay: 'Bu ay en az 3 puan alan oyuncu yok.',
+    },
+    note: 'Check-in yapılan maçlar sayılır. Fair play için ayda en az 3 puan gerekir.',
+    you: 'Sen', yourPlace: (rank: number) => `Senin sıran: ${rank}.`, notOn: 'Bu listede henüz yoksun. Bir maça katıl, check-in yap.',
+    tile: (month: string) => `Şehrin enleri · ${month}`,
+    leader: (name: string, value: string) => `${name} önde · ${value}`,
+    tileA11y: (leader: string) => `Şehrin enleri. ${leader}. Listeyi aç`,
+    row: (rank: number, name: string, value: string) => `${rank}. sıra, ${name}, ${value}`,
+    open: 'Şehrin enleri',
+  },
   avatars: {
     title: 'Kart görseli', none: 'Avatar yok, fotoğraf ya da baş harfler', noneShort: 'Yok',
     note: 'Kartında fotoğrafın yerine efsane bir hareket göster. Fotoğrafın yine doğrulama için kalır.',
