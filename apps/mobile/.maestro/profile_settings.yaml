@@ -22,6 +22,10 @@ appId: app.sahada.mobile
 # Edit profile: change city through the picker, check the profile, then restore it.
 - tapOn: "Profili düzenle"
 - assertVisible: "Kaydet"
+# The avatar grid (0047) pushes the city row under the Kaydet bar: scroll it into view first.
+- scrollUntilVisible:
+    element: "Şehir: ${CITY}"
+    centerElement: true
 - tapOn: "Şehir: ${CITY}"
 - tapOn:
     text: "Şehir ara"
@@ -43,6 +47,10 @@ appId: app.sahada.mobile
 - assertVisible: ".*İzmir'de.*aydır"
 - tapOn: "Ayarlar"
 - tapOn: "Profili düzenle"
+# The avatar grid (0047) pushes the city row under the Kaydet bar: scroll it into view first.
+- scrollUntilVisible:
+    element: "Şehir: İzmir"
+    centerElement: true
 - tapOn: "Şehir: İzmir"
 - tapOn:
     text: "Şehir ara"
