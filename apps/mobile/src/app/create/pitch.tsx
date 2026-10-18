@@ -17,7 +17,7 @@ const ratingText = (p: Pitch) => `★ ${p.ratingAvg!.toFixed(1).replace('.', ','
 // The card is one accessible element, so it has to say everything the badges show.
 const a11y = (p: Pitch) =>
   [p.name, p.district || null, formatKm(p.distanceKm), p.ratingCount ? ratingText(p) : null,
-   p.isPublic ? tr.create.publicFree : null, !p.verified ? tr.create.unverified : null].filter(Boolean).join(', ');
+   p.isPublic ? tr.create.publicFree : null, p.liveUrl ? tr.pitch.liveA11y : null, !p.verified ? tr.create.unverified : null].filter(Boolean).join(', ');
 
 /** Icon + name, distance, rating and badges for the list cards. */
 function PitchDetails({ p }: { p: Pitch }) {
@@ -39,6 +39,7 @@ function PitchDetails({ p }: { p: Pitch }) {
               <T v="small" style={{ fontSize: 12 }}>{tr.create.byPhone}</T>
             </View>
           )}
+          {p.liveUrl ? <StatusChip tone="live" icon="video" label={tr.pitch.live} /> : null}
           {!p.verified ? <StatusChip tone="muted" icon={null} label={tr.create.unverified} /> : null}
         </View>
       </View>

@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AngledBox, Card, Chip, ChipRow, CupTile, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, MatchHero, Screen, SearchInput, T } from '@/components';
+import { AngledBox, Card, Chip, ChipRow, CupTile, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, MatchHero, Screen, SearchInput, StatusChip, T } from '@/components';
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
-import { useLeaderboard, useMatches, useMyProfile, useTournaments, type MatchFilters } from '@/lib/queries';
+import { useLeaderboard, useMatches, useMyProfile, usePitchSearch, useTournaments, type MatchFilters } from '@/lib/queries';
 import { useExploreFilters } from '@/lib/exploreFilters';
-import { formatDayTime, formatMonthYear, inTR, istanbulDateAt, publicName } from '@/lib/format';
+import { formatDayTime, formatKm, formatMonthYear, inTR, istanbulDateAt, publicName } from '@/lib/format';
 import { foldTR } from '@/lib/cities';
 
 // Quick chips (tr.explore.chips): today, next 7 days, 7v7. Applied on top of the Filters sheet.
@@ -43,6 +43,9 @@ export default function Explore() {
   // This month's most active player in my city, once anyone has checked in (0048).
   const { data: board } = useLeaderboard(0);
   const leader = board?.lists.matches[0];
+  // The nearest pitches in my city with a live camera (0045/0051), like Altıpas's varsistemi row.
+  const { data: pitches = [] } = usePitchSearch(loc);
+  const cams = pitches.filter((p) => p.liveUrl).slice(0, 3);
 
   return (
     <Screen bottomSpace={sizes.tabBar} style={{ gap: 14 }}>
@@ -82,6 +85,25 @@ export default function Explore() {
           </View>
           <Icon name="chevron" size={18} color={colors.textMuted} />
         </Card>
+      ) : null}
+      {cams.length ? (
+        <>
+          <View style={{ gap: 2, marginTop: space.xs }}>
+            <T v="kicker">{tr.pitch.cameraPitches}</T>
+            <T v="small">{tr.pitch.cameraPitchesNote}</T>
+          </View>
+          {cams.map((p) => (
+            <Card key={p.id} onPress={() => router.push(`/pitch/${p.id}`)} style={styles.board}
+              accessibilityLabel={[p.name, p.district, formatKm(p.distanceKm), tr.pitch.liveA11y].filter(Boolean).join(', ')}>
+              <AngledBox cut="icon" fill={colors.surface2} style={styles.boardIcon}><Icon name="video" size={20} color={colors.danger} /></AngledBox>
+              <View style={{ flex: 1, gap: 2 }}>
+                <T v="bodyBold" numberOfLines={1}>{p.name}</T>
+                <T v="small" numberOfLines={1}>{[p.district, formatKm(p.distanceKm)].filter(Boolean).join(' · ')}</T>
+              </View>
+              <StatusChip tone="live" icon={null} label={tr.pitch.live} />
+            </Card>
+          ))}
+        </>
       ) : null}
       {rest.length > 0 ? <T v="kicker" style={{ marginTop: space.xs }}>{tr.explore.thisWeek}</T> : null}
       {rest.map((m) => <MatchCard key={m.id} match={m} onPress={() => router.push(`/match/${m.id}`)} />)}

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { tr } from '@/i18n/tr';
 import { distanceKm, type LatLng } from './location';
-import type { Crew, LeaderCategory, LeaderRow, Leaderboard, Match, NotificationItem, Pitch, Tournament } from './types';
+import type { Amenity, Crew, LeaderCategory, LeaderRow, Leaderboard, Match, NotificationItem, Pitch, Tournament } from './types';
 import { formatDayLabel, formatDuration, type MatchFormat } from './format';
 import type { Game, GamerAccount } from './profileOptions';
 
@@ -101,7 +101,8 @@ export function useMatchByCode(code: string | undefined, loc: LatLng) {
 }
 
 const parsePitch = (row: Record<string, unknown>) =>
-  ({ ...row, district: (row.district as string | null) ?? '', phone: (row.phone as string | null) ?? '', ratingAvg: row.ratingAvg == null ? null : Number(row.ratingAvg) }) as Pitch;
+  ({ ...row, district: (row.district as string | null) ?? '', phone: (row.phone as string | null) ?? '', ratingAvg: row.ratingAvg == null ? null : Number(row.ratingAvg),
+     photos: ((row.photos as string[] | undefined) ?? []).map((name) => supabase.storage.from('pitch-photos').getPublicUrl(name).data.publicUrl) }) as Pitch;
 
 export interface PitchSearch {
   q?: string;
@@ -763,6 +764,45 @@ export function useSetPitchLiveUrl() {
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pitch'] }),
   });
+}
+
+/** Owner or admin: the pitch's facilities (set_pitch_amenities, 0051). */
+export function useSetPitchAmenities() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (i: { pitchId: string; amenities: Amenity[] }) => {
+      const { error } = await supabase.rpc('set_pitch_amenities', { p_pitch_id: i.pitchId, p_amenities: i.amenities });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['pitch'] });
+      queryClient.invalidateQueries({ queryKey: ['pitches'] });
+    },
+  });
+}
+
+/** Owner or admin: add photos (WebP, like the chat's) or remove one; storage allows 5 per pitch (0051). */
+export function usePitchPhotos(pitchId: string) {
+  const queryClient = useQueryClient();
+  const done = () => queryClient.invalidateQueries({ queryKey: ['pitch', pitchId] });
+  const add = useMutation({
+    mutationFn: async (picks: { uri: string; width: number; height: number }[]) => {
+      for (const p of picks) {
+        const { error } = await supabase.storage.from('pitch-photos')
+          .upload(`${pitchId}/${fileName('webp')}`, await webpBytes(p.uri, p.width, p.height), { contentType: 'image/webp' });
+        if (error) throw error;
+      }
+    },
+    onSettled: done,
+  });
+  const remove = useMutation({
+    mutationFn: async (url: string) => {
+      const { error } = await supabase.storage.from('pitch-photos').remove([decodeURIComponent(url.split('/pitch-photos/')[1])]);
+      if (error) throw error;
+    },
+    onSettled: done,
+  });
+  return { add, remove };
 }
 
 export type PitchReportReason = 'closed' | 'wrong_location' | 'wrong_phone' | 'not_a_pitch' | 'duplicate' | 'other';

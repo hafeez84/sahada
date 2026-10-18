@@ -12,7 +12,7 @@ import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayLabel, formatDayTime, formatDuration, formatKm, formatTime, formatTRY, initials, publicName } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
-import { useFavoritePitches, useMatch, useMatchCards, useMatchMedia, useMatchMvp, useSetTeam, useToggleFavoritePitch } from '@/lib/queries';
+import { useFavoritePitches, useMatch, useMatchCards, useMatchMedia, useMatchMvp, usePitch, useSetTeam, useToggleFavoritePitch } from '@/lib/queries';
 import { useOnce } from '@/lib/seen';
 import { useAuthState } from '@/lib/auth';
 
@@ -27,6 +27,8 @@ export default function MatchDetail() {
   const setTeam = useSetTeam();
   const { data: cards } = useMatchCards(id, m?.participants.length);
   const { data: media = [] } = useMatchMedia(id);
+  // The pitch's live camera link (0045) comes with its details, not with the match.
+  const { data: pitchInfo } = usePitch(m?.pitch.id, loc);
   const [viewing, setViewing] = useState<string | null>(null);
   const [inviting, setInviting] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -142,11 +144,13 @@ export default function MatchDetail() {
           <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
             {m.fieldLabel ? <StatusChip tone="light" icon={null} label={m.fieldLabel} /> : null}
             <StatusChip tone="light" icon={null} label={m.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor} />
+            {pitchInfo?.liveUrl ? <StatusChip tone="live" icon="video" label={tr.pitch.live} /> : null}
             {m.pitch.isPartner ? <StatusChip label={tr.match.autoBooking} /> : null}
             {m.pitch.isPublic ? <StatusChip tone="light" icon={null} label={tr.create.publicFree} /> : null}
             {m.pitch.ratingCount ? <StatusChip tone="accent" icon={null} label={tr.match.pitchRating(m.pitch.ratingAvg!.toFixed(1).replace('.', ','), m.pitch.ratingCount)} /> : null}
             {m.pitch.verified === false ? <StatusChip tone="muted" icon={null} label={tr.create.unverified} /> : null}
           </View>
+          {pitchInfo?.liveUrl ? <Button small icon="play" label={tr.match.watchLive} onPress={() => WebBrowser.openBrowserAsync(pitchInfo.liveUrl!)} /> : null}
           <T v="smallBold" color={colors.accent} style={{ textDecorationLine: 'underline' }} accessibilityRole="button" onPress={() => router.push(`/pitch/${m.pitch.id}`)}>{tr.match.pitchDetails}</T>
           <T v="small" color={colors.textMuted} style={{ textDecorationLine: 'underline' }} accessibilityRole="button" onPress={() => router.push(`/report-pitch/${m.pitch.id}`)}>{tr.reportPitch.link}</T>
         </View>
