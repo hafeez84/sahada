@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
-import { AngledBox, Button, Calendar, Card, Checkbox, Chip, ChipRow, Field, Header, Icon, IconButton, InfoRow, Screen, Sheet, Stack, StatusChip, StepTabs, StickyBottomBar, Switch, T, Loading } from '@/components';
+import { AngledBox, Button, Calendar, Card, Checkbox, Chip, ChipRow, Field, Header, Icon, IconButton, InfoRow, Screen, Sheet, Stack, StepTabs, StickyBottomBar, Switch, T, Loading } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayTime, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, timeRange, type MatchFormat } from '@/lib/format';
@@ -163,7 +163,7 @@ export default function CreateMatch() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen bottomSpace={130} style={{ gap: 14 }}>
-        <Header onBack={() => router.back()} backIcon="x" backLabel={tr.common.close} title={tr.create.title} bigTitle right={<View style={{ paddingRight: space.sm }}><StatusChip label={tr.create.free} icon={null} /></View>} />
+        <Header onBack={() => router.back()} backIcon="x" backLabel={tr.common.close} title={tr.create.title} bigTitle />
         {/* Every field has a default, so any step can be opened. */}
         <StepTabs steps={tr.create.steps} step={step} onStep={setStep} />
 
@@ -358,10 +358,7 @@ export default function CreateMatch() {
       </Screen>
       <StickyBottomBar>
         {step < 2 ? <Button label={tr.create.next} onPress={() => setStep(step + 1)} /> : (
-          <>
-            <Button label={tr.create.publish} disabled={!canPublish} loading={busy} onPress={publish} />
-            <T v="small" style={{ textAlign: 'center', fontSize: 12 }}>{tr.create.publishNote}</T>
-          </>
+          <Button label={tr.create.publish} disabled={!canPublish} loading={busy} onPress={publish} />
         )}
       </StickyBottomBar>
       {picker ? (

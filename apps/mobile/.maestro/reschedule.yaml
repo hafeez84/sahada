@@ -46,8 +46,8 @@ appId: app.sahada.mobile
       true: ${STEP == 'player'}
     commands:
       - assertVisible: "Maç saati değişti"
-      - tapOn: "Ücretsiz ayrıl"
-      - assertVisible: "Maçın saati değiştiği için ücretsiz ayrılabilirsin.*"
+      - tapOn: "Cezasız ayrıl"
+      - assertVisible: "Maçın saati değiştiği için cezasız ayrılabilirsin.*"
       - tapOn: "Yerimi iptal et"
       - extendedWaitUntil:
           visible: "Maçlarım"

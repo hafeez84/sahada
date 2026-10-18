@@ -50,7 +50,6 @@ export default function Checkout() {
     [tr.checkout.rowTime, `${formatDayTime(m.startsAt)}–${formatTime(m.endsAt)}`],
     [tr.checkout.rowPitch, `${FORMAT_LABEL[m.format]} · ${m.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor}`],
     [tr.checkout.rowCash, formatSeat(m.seatPriceKurus)],
-    [tr.checkout.rowNow, tr.checkout.nowFree, colors.success],
   ];
 
   return (
@@ -83,7 +82,7 @@ export default function Checkout() {
             </View>
           ))}
         </AngledBox>
-        <NoticeBox icon="info">{`${tr.checkout.freeNotice} ${tr.checkout.policy}`}</NoticeBox>
+        <NoticeBox icon="info">{tr.checkout.policy}</NoticeBox>
         <Checkbox checked={legal} onChange={setLegal} accessibilityLabel={`${tr.checkout.legalA} ${tr.checkout.legalC}`}>
           <T v="body" style={{ fontSize: 14, lineHeight: 20 }}>
             <T v="bodyBold" style={{ fontSize: 14, textDecorationLine: 'underline' }} accessibilityRole="link" onPress={() => router.push('/legal/distance')}>{tr.checkout.legalA}</T>{tr.checkout.legalB}

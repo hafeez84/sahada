@@ -25,7 +25,7 @@ appId: app.sahada.mobile
 - tapOn: "Ticari ileti ve öneriler"
 - tapOn: "Açık rıza metnini oku"
 - extendedWaitUntil:
-    visible: ".*İleti Yönetim Sistemi.*"
+    visible: ".*yalnızca uygulama içi anlık bildirim.*"
     timeout: 15000
 - tapOn: "Geri"
 - tapOn: "Geri"
