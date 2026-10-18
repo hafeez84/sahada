@@ -467,7 +467,7 @@ export const tr = {
     sent: 'Teşekkürler, bildirimin alındı.', failed: 'Bildirim gönderilemedi. Tekrar dene.',
   },
   consent: {
-    intro: 'Maç önerileri ve kampanyalar için sana SMS ve bildirim göndermemize izin verebilirsin. İsteğe bağlıdır; istediğin zaman kapatabilirsin.',
+    intro: 'Maç önerileri ve kampanyalar için sana uygulama bildirimi göndermemize izin verebilirsin. SMS veya e-posta ile ticari ileti göndermeyiz. İsteğe bağlıdır; istediğin zaman kapatabilirsin.',
     marketing: 'Ticari ileti ve öneriler', serviceNote: 'Maç onayı, iptal ve hatırlatma gibi maçınla ilgili bildirimler bu ayardan bağımsız gönderilir.',
     readText: 'Açık rıza metnini oku', failed: 'Tercihin kaydedilemedi. Tekrar dene.',
   },
