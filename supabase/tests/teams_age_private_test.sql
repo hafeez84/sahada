@@ -1,4 +1,4 @@
--- Age (16+), two teams, private matches, duration and note (0039). Run with: supabase test db
+-- Age (18+ since 0052), two teams, private matches, duration and note (0039). Run with: supabase test db
 begin;
 select plan(17);
 
@@ -8,10 +8,10 @@ select plan(17);
 \set kayisi '22222222-2222-4222-8222-000000000001'
 
 -- ---------------------------------------------------------------- age
-select throws_ok(format('update public.profiles set birth_year = %s where id = %L', extract(year from now())::int - 15, :'onur'),
-  'invalid_birth_year', 'under 16 is refused');
+select throws_ok(format('update public.profiles set birth_year = %s where id = %L', extract(year from now())::int - 17, :'onur'),
+  'invalid_birth_year', 'under 18 is refused');
 select lives_ok(format('update public.profiles set birth_year = %s where id = %L', extract(year from now())::int - 24, :'onur'),
-  '16+ is fine');
+  '18+ is fine');
 -- A profile from before 0039 (no birth year) can still be updated otherwise.
 set local session_replication_role = replica;
 update public.profiles set birth_year = null where id = :'burak';
