@@ -332,7 +332,7 @@ First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](h
 
 ### 10h — Pitch details like Altıpas (approved and built 2026-10-18)
 - [x] Pitch photos (owners/admins, max 5), "Tesis özellikleri", CANLI badge (pitch picker, match page, pitch page), "Kameralı sahalar" on Keşfet, WhatsApp button, the pitch's open matches + "Bu sahada maç kur" (migration 0051, SPEC §4).
-- [ ] Camera links for Malatya's 6 varsistemi camera pitches (Ayyıldız Kapalı, Malatya Spor, Pınarbaşı, Şampiyon, Lider, Vip Arena İkiz), set as data on hosted with the kamera facility.
+- [x] Camera links + kamera facility on hosted (2026-10-18) for 4 of Malatya's 6 varsistemi camera pitches: Ayyıldız Kapalı, Pınarbaşı, Şampiyon, VIP Arena İkiz. Open: Lider (varsistemi says Yeşilyurt, ours is "Lider Kapalı" in Battalgazi; confirm it's the same place) and Malatya Spor (not in our list yet; add it, then set the link).
 - Research (Sup, 2026-10-18): Altıpas's "Canlı izle" just opens the pitch's varsistemi.com page; its "Bu sahada maç kur" promises goal clips and a summary video, which needs a varsistemi deal. Altıpas also sells camera installs to owners ("Sahanda kamera yok mu?").
 - [ ] Business: ask varsistemi about an API or partnership for per-match goal clips.
 
