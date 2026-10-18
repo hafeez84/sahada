@@ -16,6 +16,10 @@ export interface Person {
   avatar?: string | null;
 }
 
+/** Pitch facility keys (0051 column check); labels in tr.pitch.amenities. */
+export const AMENITIES = ['shower', 'locker', 'parking', 'cafe', 'boots', 'wifi', 'camera'] as const;
+export type Amenity = (typeof AMENITIES)[number];
+
 export interface Pitch {
   id: string;
   name: string;
@@ -43,6 +47,10 @@ export interface Pitch {
   claimStatus?: 'pending' | 'verified';
   /** "Canlı izle": the pitch's live camera stream, set by its owner or an admin (0045). */
   liveUrl?: string | null;
+  /** "Tesis özellikleri", set by its owner or an admin (0051). */
+  amenities?: Amenity[];
+  /** get_pitch only: public photo URLs, oldest first, at most 5 (0051). */
+  photos?: string[];
   /** get_pitch only: the latest non-cancelled match here, used to pre-fill the create form. */
   lastMatch?: { format: MatchFormat; pitchPriceKurus: number } | null;
 }

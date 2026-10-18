@@ -9,7 +9,8 @@ appId: app.sahada.mobile
     timeout: 20000
 - tapOn: "Adın ve soyadın"
 - inputText: "Test Oyuncu"
-- tapOn: "Oyuncunu oluştur"
+# Return closes the keyboard (the 18-avatar grid of 0050 pushed the old tap target, the title, off screen).
+- pressKey: Enter
 # City comes from the simulator's GPS position (Malatya).
 - extendedWaitUntil:
     visible: "Şehir: Malatya"

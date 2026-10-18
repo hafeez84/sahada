@@ -56,6 +56,7 @@ Screens: Splash → Welcome → PhoneEntry → OtpVerify → ProfileSetup → Pe
 - "Halka açık saha" (public pitch, e.g. parks/municipal fields): no phone needed; matches there are always free (`create_match` sets the price to 0) and confirm at the threshold without the booking step, like partner pitches.
 - Adding a non-public pitch requires its phone (no SMS code since 0034: the adder's own number is verified at sign-in, and admins call the pitch before approving). It is stored unverified (`phone_verified_at` null) until an owner verifies it.
 - Seed data: we enter Malatya pitches manually (name, phone, location). Do not scrape Google Maps data into the DB (terms of service).
+- Pitch page (0045/0051, like Altıpas): photos (up to 5, verified owners and admins upload; everyone sees), "Canlı izle" link to the pitch's camera stream (e.g. varsistemi.com) with a red CANLI badge on pitch cards, the pitch picker and the match page, "Tesis özellikleri" (duş, soyunma odası, otopark, kafeterya, krampon kiralama, Wi-Fi, kamera / maç kaydı; owners and admins set them), WhatsApp + call, the pitch's open matches and "Bu sahada maç kur". Keşfet lists the nearest camera pitches ("Kameralı sahalar"). Only facts we checked go in: varsistemi's facility lists are a template (every Malatya page shows the same five), so we take only its camera flag and link. Per-match goal clips need a varsistemi partnership (not built).
 
 ---
 

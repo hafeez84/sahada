@@ -1,7 +1,7 @@
 import {
-  Banknote, Bell, Calendar, Camera, Check, ChevronLeft, ChevronRight, Clock, Compass, Copy, CreditCard, EllipsisVertical,
-  File, Flag, Gamepad2, Gift, Heart, ImagePlus, Info, ListFilter, MessageCircle, Send, Lock, LogOut, Map, MapPin, Minus, Phone, Play, Plus, QrCode, Repeat, RotateCcw, Search,
-  Share, ShieldCheck, Shirt, SlidersHorizontal, Star, Trash2, TrendingUp, Trophy, User, Users, X,
+  Banknote, Bell, Calendar, Camera, Check, ChevronLeft, ChevronRight, Clock, Coffee, Compass, Copy, CreditCard, DoorOpen, EllipsisVertical,
+  File, Flag, Footprints, Gamepad2, Gift, Heart, ImagePlus, Info, ListFilter, MessageCircle, Send, Lock, LogOut, Map, MapPin, Minus, Phone, Play, Plus, QrCode, Repeat, RotateCcw, Search,
+  Share, ShieldCheck, Shirt, ShowerHead, SlidersHorizontal, SquareParking, Star, Trash2, TrendingUp, Trophy, User, Users, Video, Wifi, X,
 } from 'lucide-react-native';
 import { colors } from '@/theme/tokens';
 
@@ -11,6 +11,8 @@ const ICONS = {
   lock: Lock, logout: LogOut, map: Map, pin: MapPin, minus: Minus, phone: Phone, play: Play, plus: Plus, qr: QrCode, repeat: Repeat,
   refund: RotateCcw, search: Search, share: Share, shield: ShieldCheck, shirt: Shirt, filter: ListFilter, settings: SlidersHorizontal, star: Star, trash: Trash2, trending: TrendingUp, trophy: Trophy,
   user: User, users: Users, x: X,
+  // Pitch facilities (0051).
+  shower: ShowerHead, locker: DoorOpen, parking: SquareParking, cafe: Coffee, boots: Footprints, wifi: Wifi, video: Video,
 } as const;
 
 export type IconName = keyof typeof ICONS;

@@ -447,6 +447,18 @@ export const tr = {
     coverageA11y: (c: { city: string; pitches: number; verified: number; withPhone: number; rated: number; owned: number; matches: number }) =>
       `${c.city}: ${c.pitches} saha, ${c.verified} onaylı, ${c.withPhone} telefonlu, ${c.rated} puanlı, ${c.owned} sahipli, ${c.matches} maç`,
   },
+  pitch: {
+    // 10h (0051): facilities, photos, camera pitches, matches here.
+    amenitiesTitle: 'Tesis özellikleri', noAmenities: 'Henüz eklenmedi.',
+    amenities: { shower: 'Duş', locker: 'Soyunma odası', parking: 'Otopark', cafe: 'Kafeterya', boots: 'Krampon kiralama', wifi: 'Wi-Fi', camera: 'Kamera / maç kaydı' },
+    editAmenities: 'Düzenle', editAmenitiesA11y: 'Tesis özelliklerini düzenle', amenitiesSave: 'Özellikleri kaydet', amenitiesError: 'Kaydedilemedi, tekrar dene.',
+    photos: 'Fotoğraflar', addPhoto: 'Fotoğraf ekle', photosNote: 'En fazla 5 fotoğraf; herkes görür.', photoError: 'Fotoğraf yüklenemedi, tekrar dene.',
+    photoN: (n: number) => `Saha fotoğrafı ${n}, büyüt`, removePhoto: (n: number) => `${n}. fotoğrafı sil`,
+    live: 'CANLI', liveA11y: 'Kameralı saha, canlı yayın var',
+    whatsapp: 'WhatsApp', whatsappA11y: (name: string) => `${name} ile WhatsApp'tan yaz`,
+    upcoming: 'Bu sahadaki maçlar', noUpcoming: 'Bu sahada şu an açık maç yok.', createHere: 'Bu sahada maç kur',
+    cameraPitches: 'Kameralı sahalar', cameraPitchesNote: 'Maçını sahanın kamerasından canlı izle.',
+  },
   reportPitch: {
     link: 'Saha bilgisi yanlış mı?', title: 'Saha bilgisini bildir',
     intro: 'Sahayı ekibimiz kontrol eder; kapanan sahalar listeden kaldırılır.',

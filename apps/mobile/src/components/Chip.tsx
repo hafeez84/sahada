@@ -22,8 +22,9 @@ export function Chip({ label, selected, onPress, icon, leading }: { label: strin
   );
 }
 
-type Tone = 'success' | 'accent' | 'muted' | 'light';
-const TONE: Record<Tone, string> = themed(() => ({ success: colors.success, accent: colors.accent, muted: colors.textMuted, light: colors.text }));
+// live = the red "CANLI" badge of camera pitches (0045/0051).
+type Tone = 'success' | 'accent' | 'muted' | 'light' | 'live';
+const TONE: Record<Tone, string> = themed(() => ({ success: colors.success, accent: colors.accent, muted: colors.textMuted, light: colors.text, live: colors.danger }));
 
 export function StatusChip({ label, tone = 'success', icon }: { label: string; tone?: Tone; icon?: IconName | null }) {
   const c = TONE[tone];
