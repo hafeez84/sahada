@@ -109,7 +109,7 @@ export default function MatchDetail() {
             </T>
           </View>
           <ProgressBar value={count / m.capacity} height={8} color={colors.goldFillB} markerAt={m.minPlayers / m.capacity} />
-          <T v="small" style={{ fontSize: 12 }}>{tr.match.deadline(formatTime(m.joinDeadline), formatDuration(m.joinDeadline.getTime() - now))} · {tr.match.noFeeNote}</T>
+          <T v="small" style={{ fontSize: 12 }}>{tr.match.deadline(formatTime(m.joinDeadline), formatDuration(m.joinDeadline.getTime() - now))}</T>
           <View style={{ flexDirection: 'row', gap: 6, marginTop: 2 }}>
             {[tr.match.ruleOnTimeShort, tr.match.ruleJerseyShort].map((r) => (
               <AngledBox key={r} cut="button" stroke={colors.line} style={styles.rule}><T v="smallBold" style={{ fontSize: 12 }} numberOfLines={1}>{r}</T></AngledBox>
@@ -216,7 +216,7 @@ export default function MatchDetail() {
         ) : iAmIn ? (
           <Button variant="secondary" label={tr.myMatches.leave} onPress={() => router.push(`/match/${m.id}/cancel`)} />
         ) : (
-          <Button variant="gold" label={tr.match.reserve} sub={`${tr.match.freeNow} · ${m.seatPriceKurus ? tr.match.cashAtPitch(formatTRY(m.seatPriceKurus)) : tr.match.freePitch}`}
+          <Button variant="gold" label={tr.match.reserve} sub={m.seatPriceKurus ? tr.match.cashAtPitch(formatTRY(m.seatPriceKurus)) : tr.match.freePitch}
             onPress={() => router.push(`/match/${m.id}/checkout`)} />
         )}
       </StickyBottomBar>

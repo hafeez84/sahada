@@ -268,7 +268,7 @@ ReportUser sheet reasons: Maça gelmedi · Sahte maç veya dolandırıcılık ·
 | booking confirmed | all | "Maç onaylandı" |
 | 1 seat left | followers of the pitch/crew members | "{pitch}'da 1 yer kaldı" |
 | match cancelled | all | "Maç iptal edildi · 15 ₺ iade edilecek" |
-| organizer changed date/time | players already in | "Maç saati değişti · {pitch} · yeni saat {dd.mm hh:mm}. Uymuyorsa ücretsiz ayrılabilirsin (son: {join_deadline})." |
+| organizer changed date/time | players already in | "Maç saati değişti · {pitch} · yeni saat {dd.mm hh:mm}. Uymuyorsa cezasız ayrılabilirsin (son: {join_deadline})." |
 | 1 h before | participants | "Maçına 1 saat kaldı · 200 ₺ nakit getirmeyi unutma" |
 | check-in open | participants | "Check-in açıldı" |
 | played | participants | "Maç nasıldı? Takımını puanla" |
