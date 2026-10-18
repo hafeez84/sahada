@@ -41,7 +41,7 @@ export const tr = {
     otpDailyCap: 'Bu numaraya bugün daha fazla kod gönderemeyiz. Yarın tekrar dene.',
     otpSendFailed: 'Kod gönderilemedi. Bağlantını kontrol edip tekrar dene.',
     profileSaveFailed: 'Profilin kaydedilemedi. Tekrar dene.', photoUploadFailed: 'Fotoğraf yüklenemedi. Başka bir fotoğraf dene ya da fotoğrafsız devam et.',
-    birthYear: 'Doğum yılı', birthYearPick: 'Seç', birthYearNote: 'Diğer oyuncular sadece yaşını görür. Sahada 16 yaş ve üstü içindir.',
+    birthYear: 'Doğum yılı', birthYearPick: 'Seç', birthYearNote: 'Diğer oyuncular sadece yaşını görür. Sahada 18 yaş ve üstü içindir.',
     profileTitle: 'Oyuncunu oluştur', addPhoto: 'Fotoğraf ekle', photoNote: 'Gerçek bir fotoğraf güven verir. Doğrulanmış rozeti için gerekli.',
     fullName: 'Ad soyad', fullNamePlaceholder: 'Adın ve soyadın', fullNameNote: 'Diğer oyuncular seni "Mert K." gibi görür.',
     city: 'Şehir', citySearch: 'Şehir ara', position: 'Mevki', positionsHint: 'Oynadığın tüm mevkileri seç; ilk seçtiğin kartında görünür.', positions: ['Kaleci', 'Defans', 'Orta saha', 'Forvet'],

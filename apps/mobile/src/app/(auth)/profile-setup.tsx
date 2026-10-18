@@ -12,9 +12,9 @@ import { CITIES, foldTR, provinceFrom } from '@/lib/cities';
 import { GENDERS, LEVELS, POSITIONS } from '@/lib/profileOptions';
 import { AVATARS, AVATAR_KEYS, type AvatarKey } from '@/lib/avatars';
 
-// 16+ (SPEC §3); the server checks the same range (0039 check_birth_year).
+// 18+ (SPEC §3); the server checks the same range (0052 check_birth_year).
 const THIS_YEAR = new Date().getFullYear();
-const BIRTH_YEARS = Array.from({ length: 55 }, (_, i) => THIS_YEAR - 16 - i);
+const BIRTH_YEARS = Array.from({ length: 55 }, (_, i) => THIS_YEAR - 18 - i);
 // Starting overall per level, as player_card() starts it (0033): the preview shows the real first card.
 const START_OVR = [55, 70, 82];
 

@@ -15,7 +15,7 @@ appId: app.sahada.mobile
 - extendedWaitUntil:
     visible: "Şehir: Malatya"
     timeout: 15000
-# Birth year is required (16+): pick one from the sheet.
+# Birth year is required (18+): pick one from the sheet.
 - tapOn: "Doğum yılı: Seç"
 - tapOn: "1998"
 - assertVisible: "Doğum yılı: 1998"
