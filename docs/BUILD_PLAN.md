@@ -337,6 +337,12 @@ First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](h
 - Research (Sup, 2026-10-18): Altıpas's "Canlı izle" just opens the pitch's varsistemi.com page; its "Bu sahada maç kur" promises goal clips and a summary video, which needs a varsistemi deal. Altıpas also sells camera installs to owners ("Sahanda kamera yok mu?").
 - [ ] Business: ask varsistemi about an API or partnership for per-match goal clips.
 
+### 10i — Sign-up and location (asked 2026-10-19, not started)
+- [ ] **"Halı saha işletmecisiyim" at sign-up** (free; the paid owner features stay in 10d): a yes/no on profile setup. Yes → pick the pitch(es) they run from the catalogue (`claim_pitch`, admin verifies as today) or add a new one, then at least one field (Saha 1, A, …; `field_labels`), with "+ saha ekle" for more. More pitches later from Sahalarım.
+- [ ] **Default city İstanbul** on sign-up (now Malatya). GPS still prefills the city when allowed; the no-permission fallback position (`MALATYA_CENTER` in `lib/location.ts`) moves to İstanbul too.
+- [ ] **Matches around my live location** on Keşfet and in Maç kur's pitch picker. Today `list_matches` only shows the profile city, sorted by a one-time position read. Show what is near where I am now (a radius, e.g. 15 km, across city lines) and refresh the position when the tab opens; fall back to the profile city when location is off.
+- [ ] **Tap outside closes the keyboard** on every screen with an input (search bars, forms, chat), and scrolling a list closes it too.
+
 ### 10g — Sahada+ (digital subscription; possible before the company)
 **Decided 2026-10-17:** launch free. Joining stays free (0006, "Şimdilik hizmet bedeli alınmıyor"); the pitch fee is cash at the pitch. The 15 ₺ per-seat fee waits for the company and iyzico (10d).
 - [ ] **Sahada+**: a monthly subscription sold through Apple/Google in-app purchase, which an individual developer can sell under GVK 20/B (dedicated bank account, 15% bank withholding, tax-free up to 5.3M TL in 2026; confirm with an accountant).
@@ -345,7 +351,7 @@ First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](h
 - Before building: decide the feature list and price; Apple Small Business Program and Google's 15% tier; the store payout account; an 20/B istisna belgesi from Dijital Vergi Dairesi. Build with a store-IAP library (e.g. RevenueCat or expo-iap) and server-side receipt checks.
 
 ### 10d — Paid features (after the company and iyzico)
-- [ ] **Pitch owners**: "Halı saha işletmecisiyim" at sign-up; when a match reaches its minimum the owner approves it or proposes another time; owners pay to create matches; invite owners with the city's match numbers.
+- [ ] **Pitch owners**: "Halı saha işletmecisiyim" at sign-up (the free sign-up part is 10i); when a match reaches its minimum the owner approves it or proposes another time; owners pay to create matches; invite owners with the city's match numbers.
 - [ ] **Auto-booking (paid)**: at the minimum, book the pitch automatically (partner pitches in the app, others later by an AI phone agent), then tell players by push, WhatsApp and SMS (WhatsApp Business API and İYS needed).
 - [ ] **Pitch fee online once the minimum is reached**, so nobody drops out at the last minute (iyzico).
 - [ ] **Finance plan**: who pays what (organizer free, players' service fee, owners' fee), written after the first 2–3 pilot matches.
