@@ -5,7 +5,7 @@ import { AngledBox, Card, Chip, ChipRow, CupTile, ErrorState, Icon, IconButton, 
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { confirmedCount } from '@/lib/mock';
-import { useMyLocation } from '@/lib/location';
+import { hasFix, NEAR_KM, useMyLocation } from '@/lib/location';
 import { useLeaderboard, useMatches, useMyProfile, usePitchSearch, useTournaments, type MatchFilters } from '@/lib/queries';
 import { useExploreFilters } from '@/lib/exploreFilters';
 import { formatDayTime, formatKm, formatMonthYear, inTR, istanbulDateAt, publicName } from '@/lib/format';
@@ -26,7 +26,11 @@ export default function Explore() {
   const loc = useMyLocation();
   const { data: profile } = useMyProfile();
   const filters = useExploreFilters();
-  const { data: all = [], isError, isPending, refetch } = useMatches(loc, { ...filters, ...quickFilter(chip) });
+  // With a position fix: everything within NEAR_KM of where I am now, across city lines; else my city.
+  const near = hasFix(loc);
+  const { data: all = [], isError, isPending, refetch } = useMatches(loc, {
+    ...filters, ...quickFilter(chip), ...(near ? { allCities: true, maxDistanceKm: filters.maxDistanceKm ?? NEAR_KM } : {}),
+  });
   const matches = all.filter((m) => foldTR(`${m.pitch.name} ${m.pitch.district} ${formatDayTime(m.startsAt)}`).includes(foldTR(q)));
   // The open match closest to confirming (with someone already in) gets the volt hero tile.
   const need = (m: (typeof matches)[number]) => m.minPlayers - confirmedCount(m);
@@ -34,7 +38,8 @@ export default function Explore() {
   const rest = matches.filter((m) => m !== hero);
   const open = all.filter((m) => m.status === 'open').length;
   const city = profile?.city;
-  // With no chip or filter on, an empty list means my city has no open public match at all.
+  const where = near ? tr.explore.nearby : city;
+  // With no chip or filter on, an empty list means nothing open near me (or in my city) at all.
   const unfiltered = chip === -1 && !Object.values(filters).some((v) => v != null && v !== false);
   const cityEmpty = unfiltered && !isPending && !isError && all.length === 0;
   // The next cup in my city that hasn't happened yet sits above the matches.
@@ -43,7 +48,7 @@ export default function Explore() {
   // This month's most active player in my city, once anyone has checked in (0048).
   const { data: board } = useLeaderboard(0);
   const leader = board?.lists.matches[0];
-  // The nearest pitches in my city with a live camera (0045/0051), like Altıpas's varsistemi row.
+  // The nearest pitches (near me, else in my city) with a live camera (0045/0051), like Altıpas's varsistemi row.
   const { data: pitches = [] } = usePitchSearch(loc);
   const cams = pitches.filter((p) => p.liveUrl).slice(0, 3);
 
@@ -51,7 +56,7 @@ export default function Explore() {
     <Screen bottomSpace={sizes.tabBar} style={{ gap: 14 }}>
       <View style={styles.head}>
         <View style={{ gap: 2, flex: 1 }}>
-          <T v="kicker" color={colors.gold} style={{ fontSize: 12, letterSpacing: 3 }} numberOfLines={1}>{profile?.city ? tr.explore.openCount(profile.city, open) : ' '}</T>
+          <T v="kicker" color={colors.gold} style={{ fontSize: 12, letterSpacing: 3 }} numberOfLines={1}>{where ? tr.explore.openCount(where, open) : ' '}</T>
           <T v="h1">{tr.explore.title}</T>
         </View>
         <IconButton icon="map" label={tr.explore.mapA11y} onPress={() => router.push('/map')} />
@@ -63,7 +68,7 @@ export default function Explore() {
         <Chip label={tr.common.filter} icon="filter" onPress={() => router.push('/filters')} />
       </ChipRow>
       {isPending ? [0, 1, 2].map((i) => <MatchCardSkeleton key={i} />)
-        : cityEmpty && city ? <FirstMatchCard city={city} onPress={() => router.push('/create')} />
+        : cityEmpty && where ? <FirstMatchCard inCity={near ? tr.explore.nearby : inTR(where)} onPress={() => router.push('/create')} />
         : matches.length === 0 ? (isError ? <ErrorState onRetry={refetch} /> : <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.explore.empty}</T>) : null}
       {cup ? (
         <>
@@ -112,9 +117,9 @@ export default function Explore() {
 }
 
 /** My city has no open match: invite me to open the first one, in the volt look of the hero tile. */
-function FirstMatchCard({ city, onPress }: { city: string; onPress: () => void }) {
+function FirstMatchCard({ inCity, onPress }: { inCity: string; onPress: () => void }) {
   const ink = colors.onAccent;
-  const body = tr.explore.firstBody(inTR(city));
+  const body = tr.explore.firstBody(inCity);
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${tr.explore.firstTitle}. ${body}`}
       style={({ pressed }) => pressed && { opacity: 0.92 }}>

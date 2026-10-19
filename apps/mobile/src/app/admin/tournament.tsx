@@ -16,7 +16,7 @@ const DEADLINE_DAYS = [1, 2, 3, 7] as const;
 export default function CreateTournament() {
   const router = useRouter();
   const loc = useMyLocation();
-  const { data: pitches } = usePitchSearch(loc, { partnerOnly: true });
+  const { data: pitches } = usePitchSearch(loc, { partnerOnly: true, cityOnly: true });
   const create = useCreateTournament();
   const [title, setTitle] = useState<string>(tr.cup.name);
   const [pitchId, setPitchId] = useState<string>();

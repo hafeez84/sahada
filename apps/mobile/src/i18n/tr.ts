@@ -53,7 +53,7 @@ export const tr = {
     notifCta: 'Bildirimlere izin ver', showMatches: 'Maçları göster', granted: 'İzin verildi',
   },
   explore: {
-    title: 'Maç seç', openCount: (city: string, n: number) => `${city} · ${n} maç açık`, spotsLeft: (n: number) => `Dolmak üzere · ${n} kişi kaldı`,
+    title: 'Maç seç', nearby: 'Yakınında', openCount: (city: string, n: number) => `${city} · ${n} maç açık`, spotsLeft: (n: number) => `Dolmak üzere · ${n} kişi kaldı`,
     enterLobby: 'Lobiye gir', cashAtPitch: 'Sahada nakit', searchPlaceholder: 'Saha, semt veya saat ara', searchA11y: 'Maç ara', mapA11y: 'Harita görünümü',
     chips: ['Bugün', 'Bu hafta', "7'ye 7"], thisWeek: 'Bu hafta',
     closes: (t: string) => `Kapanış ${t}`, partner: 'Partner saha', outdoor: 'Açık saha', indoor: 'Kapalı saha', outdoorShort: 'Açık', indoorShort: 'Kapalı',
