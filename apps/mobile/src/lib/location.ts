@@ -6,8 +6,8 @@ export interface LatLng {
   lng: number;
 }
 
-/** Malatya city centre — used when location permission is denied or unavailable. */
-export const MALATYA_CENTER: LatLng = { lat: 38.3552, lng: 38.3095 };
+/** İstanbul (Taksim), the sign-up default city — used when location permission is denied or unavailable. */
+export const FALLBACK_CENTER: LatLng = { lat: 41.0369, lng: 28.985 };
 
 /** Great-circle distance in km — mirrors haversine_m() in supabase/migrations/0001_init.sql. */
 export function distanceKm(a: LatLng, b: LatLng): number {
@@ -20,11 +20,11 @@ export function distanceKm(a: LatLng, b: LatLng): number {
 }
 
 /**
- * The device's current coordinates, falling back to Malatya's centre. Permission was already
+ * The device's current coordinates, falling back to İstanbul (FALLBACK_CENTER). Permission was already
  * requested on the (auth)/permissions screen, so this only reads whatever the OS already knows.
  */
 export function useMyLocation(): LatLng {
-  const [loc, setLoc] = useState<LatLng>(MALATYA_CENTER);
+  const [loc, setLoc] = useState<LatLng>(FALLBACK_CENTER);
 
   useEffect(() => {
     let active = true;

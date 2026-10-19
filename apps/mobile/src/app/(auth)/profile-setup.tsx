@@ -32,7 +32,7 @@ export default function ProfileSetup() {
   const [photo, setPhoto] = useState<string | null>(null);
   const [photoB64, setPhotoB64] = useState<string | null>(null);
   const [avatar, setAvatar] = useState<AvatarKey | null>(null);
-  const [city, setCity] = useState('Malatya');
+  const [city, setCity] = useState('İstanbul');
   const cityTouched = useRef(false);
   const [cityOpen, setCityOpen] = useState(false);
   const [citySearch, setCitySearch] = useState('');
@@ -62,7 +62,7 @@ export default function ProfileSetup() {
     }));
   }, []);
 
-  // Prefill from GPS; Malatya stays if permission is denied or the place isn't a known province.
+  // Prefill from GPS; İstanbul stays if permission is denied or the place isn't a known province.
   useEffect(() => {
     if (editing) return;
     let active = true;
