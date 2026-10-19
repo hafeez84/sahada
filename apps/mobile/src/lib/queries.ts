@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { tr } from '@/i18n/tr';
-import { distanceKm, type LatLng } from './location';
+import { distanceKm, hasFix, NEAR_KM, type LatLng } from './location';
 import type { Amenity, Crew, LeaderCategory, LeaderRow, Leaderboard, Match, NotificationItem, Pitch, Tournament } from './types';
 import { formatDayLabel, formatDuration, type MatchFormat } from './format';
 import type { Game, GamerAccount } from './profileOptions';
@@ -108,9 +108,11 @@ export interface PitchSearch {
   q?: string;
   partnerOnly?: boolean;
   indoorOnly?: boolean;
+  /** Profile city only, even with a position fix (admin cup setup). */
+  cityOnly?: boolean;
 }
 
-/** Pitch picker: server-side search in my city, nearest first (search_pitches, 0018). */
+/** Pitch picker: server-side search, nearest first (search_pitches): within NEAR_KM of my position fix, else my city (0055). */
 export function usePitchSearch(loc: LatLng, search: PitchSearch = {}) {
   return useQuery({
     queryKey: ['pitches', loc, search],
@@ -118,6 +120,7 @@ export function usePitchSearch(loc: LatLng, search: PitchSearch = {}) {
       const { data, error } = await supabase.rpc('search_pitches', {
         p_lat: loc.lat, p_lng: loc.lng, p_q: search.q?.trim() || null,
         p_partner_only: !!search.partnerOnly, p_indoor_only: !!search.indoorOnly,
+        p_near_km: hasFix(loc) && !search.cityOnly ? NEAR_KM : null,
       });
       if (error) throw error;
       return (data as Record<string, unknown>[]).map(parsePitch);

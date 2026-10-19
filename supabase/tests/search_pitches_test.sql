@@ -38,7 +38,7 @@ select is(public.get_pitch('dddddddd-dddd-4ddd-8ddd-000000000001', 38.3552, 38.3
 reset role;
 reset request.jwt.claims;
 
-select ok(not has_function_privilege('anon', 'public.search_pitches(float8, float8, text, boolean, boolean, int)', 'execute'), 'signed-out users cannot search');
+select ok(not has_function_privilege('anon', 'public.search_pitches(float8, float8, text, boolean, boolean, int, numeric)', 'execute'), 'signed-out users cannot search');
 
 select * from finish();
 rollback;
