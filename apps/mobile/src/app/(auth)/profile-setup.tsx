@@ -3,7 +3,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import { Button, Chip, ChipRow, Field, FutMini, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StepIndicator, StickyBottomBar, T } from '@/components';
+import { Button, Chip, ChipRow, Field, FutMini, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StepIndicator, StickyBottomBar, Switch, T } from '@/components';
 import { colors, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { avatarUrl, supabase } from '@/lib/supabase';
@@ -40,6 +40,8 @@ export default function ProfileSetup() {
   const [yearOpen, setYearOpen] = useState(false);
   // A profile from before birth years were asked (0039) lands here once; it is updated, not inserted.
   const [existing, setExisting] = useState(false);
+  // "Halı saha işletmecisiyim": a new profile goes on to claim its pitch(es) before the card step (10i).
+  const [owner, setOwner] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => session && supabase.from('profiles')
@@ -137,8 +139,8 @@ export default function ProfileSetup() {
     });
     setBusy(false);
     if (saveError) { setError(tr.auth.profileSaveFailed); return; }
-    // Next: tune the card the level just gave (it goes on to permissions).
-    router.replace('/card?next=1');
+    // Next: owners claim their pitch first; then tune the card the level just gave (then permissions).
+    router.replace(owner ? '/settings/claim?onboarding=1' : '/card?next=1');
   };
 
   return (
@@ -207,6 +209,12 @@ export default function ProfileSetup() {
           <ChipRow wrap>{tr.auth.genders.map((g, i) => <Chip key={g} label={g} selected={i === gender} onPress={() => setGender(i)} />)}</ChipRow>
           <T v="small">{tr.auth.genderNote}</T>
         </Stack>
+        {editing || existing ? null : (
+          <Stack gap={6}>
+            <Switch label={tr.owner.signupToggle} value={owner} onValueChange={setOwner} />
+            {owner ? <T v="small">{tr.owner.signupNote}</T> : null}
+          </Stack>
+        )}
         {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
       </Screen>
       <StickyBottomBar>
