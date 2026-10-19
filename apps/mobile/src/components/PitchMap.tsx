@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import { colors, currentScheme, radii, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { MALATYA_CENTER, type LatLng } from '@/lib/location';
+import { FALLBACK_CENTER, type LatLng } from '@/lib/location';
 import type { Pitch } from '@/lib/types';
 import { formatKm } from '@/lib/format';
 import { mapsAvailable } from '@/lib/maps';
@@ -21,8 +21,8 @@ export function PitchMap({ pitches, loc, onPick }: { pitches: Pitch[]; loc: LatL
   const [selected, setSelected] = useState<string>();
   // Search/filters replace the list; fall back to the nearest result.
   const sel = pitches.find((p) => p.id === selected) ?? pitches[0];
-  // useMyLocation hands back the MALATYA_CENTER object itself when there is no fix.
-  const me = loc === MALATYA_CENTER ? null : { latitude: loc.lat, longitude: loc.lng };
+  // useMyLocation hands back the FALLBACK_CENTER object itself when there is no fix.
+  const me = loc === FALLBACK_CENTER ? null : { latitude: loc.lat, longitude: loc.lng };
   const pin = sel ? { latitude: sel.lat, longitude: sel.lng } : null;
 
   const frame = () => {

@@ -339,7 +339,7 @@ First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](h
 
 ### 10i — Sign-up and location (asked 2026-10-19, not started)
 - [x] **"Halı saha işletmecisiyim" at sign-up** (built 2026-10-19, 0054; e2e `owner_signup.yaml`) (free; the paid owner features stay in 10d): a yes/no on profile setup. Yes → pick the pitch(es) they run from the catalogue (`claim_pitch`, admin verifies as today) or add a new one, then at least one field (Saha 1, A, …; `field_labels`), with "+ saha ekle" for more. More pitches later from Sahalarım.
-- [ ] **Default city İstanbul** on sign-up (now Malatya). GPS still prefills the city when allowed; the no-permission fallback position (`MALATYA_CENTER` in `lib/location.ts`) moves to İstanbul too.
+- [x] **Default city İstanbul** on sign-up (built 2026-10-19) (now Malatya). GPS still prefills the city when allowed; the no-permission fallback position (`MALATYA_CENTER` in `lib/location.ts`) moves to İstanbul too.
 - [ ] **Matches around my live location** on Keşfet and in Maç kur's pitch picker. Today `list_matches` only shows the profile city, sorted by a one-time position read. Show what is near where I am now (a radius, e.g. 15 km, across city lines) and refresh the position when the tab opens; fall back to the profile city when location is off.
 - [ ] **Tap outside closes the keyboard** on every screen with an input (search bars, forms, chat), and scrolling a list closes it too.
 

@@ -6,7 +6,7 @@ import { askAnotherPitch, Button, Card, Field, FieldNames, fieldLabelsOf, fieldL
 import { LocationPicker } from '@/components/LocationPicker';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { MALATYA_CENTER, useMyLocation, type LatLng } from '@/lib/location';
+import { FALLBACK_CENTER, useMyLocation, type LatLng } from '@/lib/location';
 import { formatKm, pitchNameQuery } from '@/lib/format';
 import { setSelectedPitchId } from '@/lib/pitchSelection';
 import { useAddPitch, useClaimPitch, useMyProfile, usePitchSearch } from '@/lib/queries';
@@ -62,7 +62,7 @@ export default function AddPitch() {
       .catch(() => {});
   const movePin = (next: LatLng) => { setPin(next); fillAddress(next); };
   useEffect(() => {
-    if (!pin && here !== MALATYA_CENTER) fillAddress(here);
+    if (!pin && here !== FALLBACK_CENTER) fillAddress(here);
   }, [here]); // eslint-disable-line react-hooks/exhaustive-deps -- once, when my position arrives
   const findAddress = async () => {
     setError(null);
