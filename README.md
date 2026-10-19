@@ -1,34 +1,62 @@
 # Sahada
 
-Starter kit + Phase 1 app: all screens built with mock data (`apps/mobile`), plus everything Claude Code needs for the next phases.
+Mobile app for pickup halı saha football in Türkiye: find a match near you, take a seat, meet people, keep playing together.
+Expo (React Native) app in `apps/mobile`, Supabase backend (Postgres + RLS + RPC, phone OTP auth) in `supabase/`.
 
+## Run the app against the deployed backend
+You need a Mac with Xcode (or Android Studio with an emulator) and Node 20+.
+Expo Go does not work (the app uses native modules), so build it once with `expo run`.
+
+```bash
+git clone git@github.com:hafeez84/sahada.git
+cd sahada/apps/mobile
+# put the .env you got from Hafiz here (apps/mobile/.env); it is not in git
+npm install
+npx expo run:ios        # or: npx expo run:android   (first build takes a while)
 ```
-apps/mobile/                    Expo app — all 30 screens, components, tokens, mock data (runs today)
-CLAUDE.md                       project rules (Claude Code reads this automatically)
-docs/SPEC.md                    business rules: lifecycle, payments, refunds, trust, fraud
-docs/BUILD_PLAN.md              8 phases with copy-paste prompts + acceptance criteria
-docs/DESIGN.md                  tokens, components, screen → route map, logo
-design/screens/*.png            the 34 approved screens as images (Claude Code can view them)
-design/html/*.html              same screens as plain HTML; open design/html/index.html in a browser
-supabase/migrations/0001_init.sql   schema, RLS, core RPCs (tested on Postgres 16)
-supabase/migrations/0002_cron.sql   lifecycle schedule (needs pg_cron)
-scripts/shot.sh                 screenshot the simulator next to a design
-.claude/commands/check-screen.md    /check-screen <Screen>: screenshot → compare → fix loop
-.env.example
+After the first build, `npx expo start` is enough (press `i` / `a`).
+
+`apps/mobile/.env` holds only two public values (the app bundle ships them anyway):
+```
+EXPO_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon key>
 ```
 
-## Start
-1. `cd apps/mobile && npm install && npx expo start`, press `i` (iOS) or `a` (Android) — the app runs with demo data.
-2. Do Phase 0 in `docs/BUILD_PLAN.md` (accounts, iyzico sandbox, Supabase project).
-3. From the repo root run `claude` and start with the Phase 1 prompt (device polish), then Phase 2.
-4. After each phase: check acceptance criteria, commit, `/clear`, next phase.
+**Signing in:** Turkish mobile numbers only (`5XX XXX XX XX`); the code comes by SMS. Without a Turkish number,
+ask Hafiz for a test number with a fixed code. You must be 18+.
 
-## Notes on 0001_init.sql
-- Written for Supabase (uses `auth.users`, `auth.uid()`, roles `authenticated`/`service_role`).
-- Smoke-tested on plain Postgres 16 with auth stubs: match creation + organizer limits, RLS blocking direct writes,
-  seat reservation, idempotent payment callbacks, late callback after hold expiry, booking window → confirmed,
-  refund on ≥24 h cancel, QR + GPS check-in (and far-GPS rejection), disputed/played transitions,
-  partner auto-confirm, not-filled cancellation with refunds.
-- After deploying, set the check-in secret once:
-  `insert into private.secrets values ('checkin_hmac', encode(gen_random_bytes(32), 'hex'));`
-- Later-phase RPCs (list_matches, ratings, crews, reports, risk, trust, delete_account) are listed as TODO at the bottom.
+**This is the live backend.** Matches you create are visible to real players in that city, so cancel test
+matches when you are done.
+
+**Android map:** stays blank unless `GOOGLE_MAPS_ANDROID_KEY` is set when building. iOS maps need no key.
+
+## Run everything locally instead (optional)
+Needs Docker and the Supabase CLI (`brew install supabase/tap/supabase`).
+```bash
+supabase start          # local DB with all migrations + demo data; prints the anon key
+# apps/mobile/.env: EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 and that anon key
+```
+Log in with 532 000 00 01 … 05, code `123456` (no SMS is sent).
+
+## Checks
+```bash
+cd apps/mobile && npm run typecheck && npm test     # TypeScript + unit tests
+supabase test db                                    # pgTAP tests (local DB)
+scripts/e2e.sh local                                # Maestro UI flows, see the script header
+```
+
+## Where things are
+```
+apps/mobile/src/app/         screens (Expo Router)
+apps/mobile/src/components/  shared UI
+apps/mobile/src/theme/       design tokens (all colors, fonts, sizes)
+apps/mobile/src/i18n/tr.ts   all Turkish copy
+supabase/migrations/         schema, RLS, RPC functions
+supabase/tests/              pgTAP tests
+docs/SPEC.md                 product rules (source of truth)
+docs/BUILD_PLAN.md           phases and status
+docs/DESIGN.md               tokens, components, screen map
+design/                      approved designs (fifa/ = current look)
+store/                       App Store / Play listing and screenshots
+CLAUDE.md                    rules for Claude Code
+```
