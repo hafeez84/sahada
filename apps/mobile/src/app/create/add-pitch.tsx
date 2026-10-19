@@ -2,7 +2,7 @@ import { useDeferredValue, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Field, Header, Screen, StickyBottomBar, Switch, T } from '@/components';
+import { askAnotherPitch, Button, Card, Field, FieldNames, fieldLabelsOf, fieldLabelsValid, Header, Screen, StickyBottomBar, Switch, T } from '@/components';
 import { LocationPicker } from '@/components/LocationPicker';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
@@ -19,7 +19,9 @@ const addressOf = (a: Location.LocationGeocodedAddress) =>
 export default function AddPitch() {
   const router = useRouter();
   // owner=1: opened from Profil → Sahalarım; the new pitch is claimed for me as well.
-  const { owner } = useLocalSearchParams<{ owner?: string }>();
+  // onboarding=1: pushed from the sign-up owner step (settings/claim), which stays underneath.
+  const { owner, onboarding } = useLocalSearchParams<{ owner?: string; onboarding?: string }>();
+  const [fields, setFields] = useState(['']);
   const { data: profile } = useMyProfile();
   const addPitch = useAddPitch();
   const claim = useClaimPitch();
@@ -46,7 +48,7 @@ export default function AddPitch() {
   const phoneDigits = phone.replace(/\D/g, '').replace(/^0/, '');
   const e164 = phoneDigits.length === 10 ? `+${toE164(phoneDigits)}` : undefined;
   // Public pitches need no phone; others need one (admins call it before approving).
-  const valid = name.trim().length >= 3 && (isPublic || !!e164) && !!profile;
+  const valid = name.trim().length >= 3 && (isPublic || !!e164) && !!profile && (owner !== '1' || fieldLabelsValid(fields));
 
   // The pin's spot fills in the address (and district) unless the user typed their own: where I
   // stand when the screen opens (people often add the pitch they're at), then wherever it moves.
@@ -79,8 +81,11 @@ export default function AddPitch() {
         onSuccess: (id) => {
           // Hidden from everyone, the adder too, until an admin approves it (0031).
           if (owner !== '1') { Alert.alert(tr.create.addSent); router.back(); return; }
-          claim.mutate({ pitchId: id, note: tr.owner.addedByMe }, {
-            onSuccess: () => { Alert.alert(tr.owner.claimSent); router.back(); },
+          claim.mutate({ pitchId: id, note: tr.owner.addedByMe, fieldLabels: fieldLabelsOf(fields) }, {
+            onSuccess: () => {
+              if (onboarding !== '1') { Alert.alert(tr.owner.claimSent); router.back(); return; }
+              askAnotherPitch(() => router.back(), () => router.replace('/card?next=1'));
+            },
             onError: () => setError(tr.owner.claimFailed),
           });
         },
@@ -108,7 +113,7 @@ export default function AddPitch() {
                 </View>
                 {owner === '1' ? (
                   <Button small variant="secondary" label={tr.create.dupClaim} accessibilityLabel={tr.create.dupClaimA11y(p.name)}
-                    onPress={() => router.replace(`/settings/claim?pitchId=${p.id}&name=${encodeURIComponent(p.name)}`)} />
+                    onPress={() => router.replace(`/settings/claim?pitchId=${p.id}&name=${encodeURIComponent(p.name)}${onboarding === '1' ? '&onboarding=1' : ''}`)} />
                 ) : (
                   <Button small variant="secondary" label={tr.create.dupPick} accessibilityLabel={tr.create.dupPickA11y(p.name)}
                     onPress={() => { setSelectedPitchId(p.id); router.dismissTo('/create'); }} />
@@ -130,6 +135,7 @@ export default function AddPitch() {
           <Field sectionLabel label={tr.create.addPhone} placeholder={tr.auth.phonePlaceholder} value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={13} />
         )}
         <Switch label={tr.explore.indoor} value={indoor} onValueChange={setIndoor} />
+        {owner === '1' ? <FieldNames value={fields} onChange={setFields} /> : null}
         <T v="small">{tr.create.notListed}</T>
         {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
       </Screen>

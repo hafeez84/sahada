@@ -716,8 +716,8 @@ export function useMyPitches(loc: LatLng) {
 export function useClaimPitch() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { pitchId: string; note: string }) => {
-      const { error } = await supabase.rpc('claim_pitch', { p_pitch_id: input.pitchId, p_note: input.note });
+    mutationFn: async (input: { pitchId: string; note: string; fieldLabels?: string[] }) => {
+      const { error } = await supabase.rpc('claim_pitch', { p_pitch_id: input.pitchId, p_note: input.note, p_field_labels: input.fieldLabels ?? [] });
       if (error) throw error;
     },
     onSuccess: () => {

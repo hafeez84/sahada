@@ -346,7 +346,12 @@ export const tr = {
     claimSubmit: 'Talep gönder', claimSent: 'Talebin alındı. Ekibimiz seninle iletişime geçecek.', claimFailed: 'Talep gönderilemedi. Tekrar dene.',
     phone: 'Saha telefonu', fieldCount: 'Saha sayısı', fieldNames: 'Saha adları',
     fieldNamesNote: 'Maç kurarken bu adlardan birini seçersin. Boş bırakırsan "Saha 1, Saha 2…" kullanılır.',
-    fieldNameA11y: (n: number) => `${n}. sahanın adı`, address: 'Adres', addressPlaceholder: 'Mahalle, sokak, no',
+    fieldNameA11y: (n: number) => `${n}. sahanın adı`,
+    signupToggle: 'Halı saha işletmecisiyim', signupNote: 'Sonraki adımda tesisini seçip içindeki sahaları ekleyeceksin. Ekibimiz seni arayıp doğrular.',
+    fieldsNote: 'Tesisindeki her saha için bir ad yaz (Saha 1, A, Kapalı…). Birden fazla sahan varsa ekle.',
+    addField: 'Bir saha daha ekle', removeFieldA11y: (n: number) => `${n}. sahayı kaldır`,
+    notListed: 'Tesisin listede yok mu? Yeni ekle',
+    anotherTitle: 'Talebin alındı', anotherBody: 'Başka bir tesisin daha var mı?', anotherYes: 'Başka tesis ekle', anotherNo: 'Devam et', address: 'Adres', addressPlaceholder: 'Mahalle, sokak, no',
     errors: {
       invalid_phone: 'Telefon numarası geçersiz.', invalid_field_labels: 'Saha adları birbirinden farklı olmalı.',
       not_owner: 'Bu sahanın onaylı sahibi değilsin.', generic: 'Kaydedilemedi. Tekrar dene.',

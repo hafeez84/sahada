@@ -1,0 +1,62 @@
+# Sign-up as a pitch owner (10i): profile → claim a pitch with two named fields → card step.
+# Local stack only — needs a test-OTP number with no profile (5320000098 / 123456).
+appId: app.sahada.mobile
+---
+- runFlow: login.yaml
+- extendedWaitUntil:
+    visible: "Oyuncunu oluştur"
+    timeout: 20000
+- tapOn: "Adın ve soyadın"
+- inputText: "Saha Sahibi"
+- pressKey: Enter
+- tapOn: "Doğum yılı: Seç"
+- tapOn: "1985"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "Halı saha işletmecisiyim"
+    centerElement: true
+- tapOn: "Halı saha işletmecisiyim"
+- assertVisible: "Sonraki adımda tesisini seçip.*"
+- runFlow: dismiss_banner.yaml
+- tapOn: "Devam"
+- extendedWaitUntil:
+    visible: "Sahanı talep et"
+    timeout: 15000
+# No way back: the owner step needs at least one claim.
+- assertNotVisible: "Geri"
+- tapOn: "Saha adı veya semt"
+- inputText: "Kuzey"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Kuzey Park Halı Saha"
+    timeout: 15000
+- tapOn: "Kuzey Park Halı Saha"
+- scrollUntilVisible:
+    element: "Saha 1"
+    centerElement: true
+# Tap the box (its placeholder), not the label above it.
+- tapOn: "Saha 1"
+- inputText: "A"
+- pressKey: Enter
+- tapOn: "Bir saha daha ekle"
+- tapOn: "Saha 2"
+- inputText: "a"
+- pressKey: Enter
+- assertVisible: "Saha adları birbirinden farklı olmalı."
+- assertVisible:
+    text: "Talep gönder"
+    enabled: false
+# Drop the duplicate and add the second field again.
+- tapOn: "2. sahayı kaldır"
+- tapOn: "Bir saha daha ekle"
+- tapOn: "Saha 2"
+- inputText: "B"
+- pressKey: Enter
+- tapOn: "Talep gönder"
+- extendedWaitUntil:
+    visible: "Başka bir tesisin daha var mı?"
+    timeout: 10000
+- tapOn: "Devam et"
+- extendedWaitUntil:
+    visible: "KARTINI AYARLA"
+    timeout: 15000

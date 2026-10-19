@@ -164,6 +164,10 @@ local)
   [ "$(sql "select status || '/' || (select name from crews where id = champion_crew_id) from tournaments;" | tr -d ' ')" = "finished/PerşembeEkibi" ] || { echo 'cup result not stored'; exit 1; }
   login 5320000099 123456
   run -e PHONE=5320000099 -e OTP=123456 $F/account.yaml
+  # Pitch owner sign-up (10i): the claim carries two field names, applied once an admin verifies it.
+  keyreset
+  run -e PHONE=5320000098 -e OTP=123456 $F/owner_signup.yaml
+  [ "$(sql "select o.field_labels::text || '/' || o.status from pitch_owners o join auth.users u on u.id = o.user_id where u.phone = '905320000098';" | tr -d ' ')" = "{A,B}/pending" ] || { echo 'owner sign-up claim not stored'; exit 1; }
   ;;
 hosted)
   phone=${2:?phone}; otp=${3:?otp}
