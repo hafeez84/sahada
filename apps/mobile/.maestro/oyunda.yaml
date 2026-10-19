@@ -10,6 +10,8 @@ appId: app.sahada.mobile
     element: "Oynadığın oyunları ekle"
     centerElement: true
 - tapOn: "Oynadığın oyunları ekle"
+# Let the screen slide in; a tap during it can be lost.
+- waitForAnimationToEnd
 - tapOn: "EA FC"
 - tapOn: "PSN kullanıcı adı"
 - inputText: "e2e_emre"

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import { colors, currentScheme, radii, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
@@ -44,6 +44,7 @@ export function PitchMap({ pitches, loc, onPick }: { pitches: Pitch[]; loc: LatL
             initialRegion={{ latitude: loc.lat, longitude: loc.lng, latitudeDelta: 0.06, longitudeDelta: 0.06 }}
             userInterfaceStyle={currentScheme()}
             onMapReady={frame}
+            onPress={Keyboard.dismiss}
             showsPointsOfInterests={false}
           >
             {me && pin ? <Polyline coordinates={[me, pin]} strokeColor={colors.accent} strokeWidth={2} lineDashPattern={[6, 6]} /> : null}

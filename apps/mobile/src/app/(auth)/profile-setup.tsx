@@ -20,7 +20,9 @@ const START_OVR = [55, 70, 82];
 
 export default function ProfileSetup() {
   const router = useRouter();
-  const { marketing, edit } = useLocalSearchParams<{ marketing?: string; edit?: string }>();
+  // owner=1: back from the sign-up owner step; the profile exists, the switch can still be turned off.
+  const { marketing, edit, owner: ownerBack } = useLocalSearchParams<{ marketing?: string; edit?: string; owner?: string }>();
+  const backFromOwner = ownerBack === '1';
   // Settings → "Profili düzenle" reuses this screen to update the existing row.
   const editing = edit === '1';
   const queryClient = useQueryClient();
@@ -41,7 +43,7 @@ export default function ProfileSetup() {
   // A profile from before birth years were asked (0039) lands here once; it is updated, not inserted.
   const [existing, setExisting] = useState(false);
   // "Halı saha işletmecisiyim": a new profile goes on to claim its pitch(es) before the card step (10i).
-  const [owner, setOwner] = useState(false);
+  const [owner, setOwner] = useState(backFromOwner);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => session && supabase.from('profiles')
@@ -118,6 +120,7 @@ export default function ProfileSetup() {
       if (updError) { setError(tr.auth.profileSaveFailed); return; }
       queryClient.invalidateQueries();
       if (editing) router.back();
+      else if (backFromOwner) router.replace(owner ? '/settings/claim?onboarding=1' : '/card?next=1');
       else router.replace('/explore');
       return;
     }
@@ -209,7 +212,7 @@ export default function ProfileSetup() {
           <ChipRow wrap>{tr.auth.genders.map((g, i) => <Chip key={g} label={g} selected={i === gender} onPress={() => setGender(i)} />)}</ChipRow>
           <T v="small">{tr.auth.genderNote}</T>
         </Stack>
-        {editing || existing ? null : (
+        {editing || (existing && !backFromOwner) ? null : (
           <Stack gap={6}>
             <Switch label={tr.owner.signupToggle} value={owner} onValueChange={setOwner} />
             {owner ? <T v="small">{tr.owner.signupNote}</T> : null}

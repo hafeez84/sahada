@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { LogBox, useColorScheme, View } from 'react-native';
+import { Keyboard, LogBox, useColorScheme, View } from 'react-native';
 import NetInfo, { useNetInfo } from '@react-native-community/netinfo';
 import { Stack, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -116,6 +116,8 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient} key={system}>
       <SafeAreaProvider>
         <StatusBar style={system === 'light' ? 'dark' : 'light'} />
+        {/* A tap nothing else takes (plain views, sheets, text) closes the keyboard, on every screen. */}
+        <View style={{ flex: 1 }} onStartShouldSetResponder={() => Keyboard.isVisible()} onResponderRelease={() => Keyboard.dismiss()}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'slide_from_right' }}>
           <Stack.Screen name="index" options={{ animation: 'none' }} />
           <Stack.Screen name="(auth)" />
@@ -126,6 +128,7 @@ export default function RootLayout() {
           <Stack.Screen name="report-pitch/[pitchId]" options={sheet} />
           <Stack.Screen name="payment/success" options={{ animation: 'fade', gestureEnabled: false }} />
         </Stack>
+        </View>
         <OfflineBanner />
       </SafeAreaProvider>
     </QueryClientProvider>

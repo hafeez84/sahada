@@ -16,7 +16,10 @@ appId: app.sahada.mobile
     when:
       true: ${STEP == 'up'}
     commands:
-      - tapOn: "Tekrar dene"
+      # A position update may already have refetched it once the gateway is back (useMyLocation re-reads on focus).
+      - tapOn:
+          text: "Tekrar dene"
+          optional: true
       - extendedWaitUntil:
           visible: "Koyu forma"
           timeout: 30000

@@ -11,7 +11,8 @@ export default function ClaimPitch() {
   const router = useRouter();
   const loc = useMyLocation();
   // Opened from the create form for a specific pitch: search for it and pre-select it.
-  // onboarding=1: the sign-up owner step (profile setup → here → card); no way back, at least one claim.
+  // onboarding=1: the sign-up owner step (profile setup → here → card). Back reopens profile setup, where
+  // the owner switch can be turned off; going on to the card step needs at least one claim.
   const params = useLocalSearchParams<{ pitchId?: string; name?: string; onboarding?: string }>();
   const onboarding = params.onboarding === '1';
   const [q, setQ] = useState(params.name ?? '');
@@ -23,7 +24,11 @@ export default function ClaimPitch() {
   const claim = useClaimPitch();
   // Kept once found, so typing a new search doesn't drop the pitch already picked.
   const [pickedPitch, setPickedPitch] = useState<(typeof pitches)[number]>();
-  if (picked && pickedPitch?.id !== picked) { const found = pitches.find((p) => p.id === picked); if (found) setPickedPitch(found); }
+  if (picked && pickedPitch?.id !== picked) {
+    const found = pitches.find((p) => p.id === picked);
+    // Start from the pitch's grounds as we know them, so an untouched claim keeps its count (0054 applies them).
+    if (found) { setPickedPitch(found); setFields(found.fieldLabels?.length ? found.fieldLabels : Array.from({ length: Math.max(1, found.pitchCount) }, () => '')); }
+  }
 
   const submit = () =>
     picked && claim.mutate(
@@ -40,7 +45,7 @@ export default function ClaimPitch() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen bottomSpace={110} style={{ gap: 12 }}>
-        <Header onBack={onboarding ? undefined : () => router.back()} backLabel={tr.common.back} title={tr.owner.claimTitle} />
+        <Header onBack={() => router.back()} backTo={onboarding ? '/profile-setup?owner=1' : undefined} backLabel={tr.common.back} title={tr.owner.claimTitle} />
         <T v="muted" style={{ fontSize: 14, lineHeight: 20 }}>{tr.owner.claimIntro}</T>
         <SearchInput label={tr.create.pickSearch} placeholder={tr.create.pickSearch} value={q} onChangeText={setQ} left={<Icon name="search" size={18} color={colors.textMuted} />} />
         {pitches.slice(0, 20).map((p) => (

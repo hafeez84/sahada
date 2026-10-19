@@ -115,7 +115,7 @@ export default function MatchChat() {
             keyExtractor={(msg) => msg.id}
             renderItem={bubble}
             contentContainerStyle={{ padding: sizes.screenPad, gap: space.xs, flexGrow: 1 }}
-            keyboardShouldPersistTaps="handled"
+            keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive"
           />
         )}
         {error ? <T v="smallBold" color={colors.danger} style={{ paddingHorizontal: sizes.screenPad }}>{error}</T> : null}

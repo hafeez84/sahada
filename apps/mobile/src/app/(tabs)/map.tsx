@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -38,8 +38,8 @@ function NativeMapScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.mapBg }}>
-      {/* Keyed on the location so the map recentres once GPS replaces the Malatya fallback. */}
-      <MapView key={`${loc.lat},${loc.lng}`} style={StyleSheet.absoluteFill} initialRegion={{ latitude: loc.lat, longitude: loc.lng, latitudeDelta: 0.06, longitudeDelta: 0.06 }} userInterfaceStyle={currentScheme()} showsPointsOfInterests={false}>
+      {/* Keyed on the location so the map recentres once GPS replaces the fallback (or I moved). */}
+      <MapView key={`${loc.lat},${loc.lng}`} style={StyleSheet.absoluteFill} initialRegion={{ latitude: loc.lat, longitude: loc.lng, latitudeDelta: 0.06, longitudeDelta: 0.06 }} userInterfaceStyle={currentScheme()} showsPointsOfInterests={false} onPress={Keyboard.dismiss}>
         {open.map((m) => {
           const on = m.id === selected;
           // Matches at the same pitch would stack exactly; fan them out slightly.
