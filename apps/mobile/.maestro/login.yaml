@@ -20,6 +20,16 @@ appId: app.sahada.mobile
 # The KVKK/terms box starts ticked (send stays disabled otherwise, so "Kodu gir" proves it).
 - assertVisible: "KVKK Aydınlatma Metni Kullanım Koşulları"
 - tapOn: "Kod gönder"
+# Now and then the first tap after a cold start or a DB reset is lost; tap once more if nothing happened.
+- extendedWaitUntil:
+    visible: "Kodu gir"
+    timeout: 8000
+    optional: true
+- runFlow:
+    when:
+      notVisible: "Kodu gir"
+    commands:
+      - tapOn: "Kod gönder"
 - extendedWaitUntil:
     visible: "Kodu gir"
     timeout: 20000

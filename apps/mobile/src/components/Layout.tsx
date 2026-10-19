@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Dimensions, Keyboard, Platform, ScrollView, StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { colors, sizes, space, themed } from '@/theme/tokens';
 import { AngledBox } from './Angled';
 import { Icon, type IconName } from './Icon';
@@ -34,7 +34,7 @@ export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomS
     <View style={styles.root}>
       <View style={StyleSheet.absoluteFill}>{background ?? <Ground kind={backdrop} />}</View>
       {scroll ? (
-        <ScrollView ref={scrollRef} contentContainerStyle={inner} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>{children}</ScrollView>
+        <ScrollView ref={scrollRef} contentContainerStyle={inner} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>{children}</ScrollView>
       ) : (
         <View style={[{ flex: 1 }, inner]}>{children}</View>
       )}
@@ -42,17 +42,18 @@ export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomS
   );
 }
 
-/** Top bar: round back/close button, optional title and right slot. */
-export function Header({ onBack, backIcon = 'back', title, right, backLabel, bigTitle }: {
-  onBack?: () => void; backIcon?: IconName; title?: React.ReactNode; right?: React.ReactNode; backLabel: string; bigTitle?: boolean;
+/** Top bar: round back/close button, optional title and right slot. `backTo` replaces the screen
+ * with that route instead (onboarding steps, where nothing is underneath to go back to). */
+export function Header({ onBack, backTo, backIcon = 'back', title, right, backLabel, bigTitle }: {
+  onBack?: () => void; backTo?: Href; backIcon?: IconName; title?: React.ReactNode; right?: React.ReactNode; backLabel: string; bigTitle?: boolean;
 }) {
   const router = useRouter();
   const centred = right ? ({ textAlign: 'center' } as const) : null;
   // Opened from a link there may be nothing to go back to; land on Explore instead of doing nothing.
-  const back = () => (router.canGoBack() ? onBack?.() : router.replace('/explore'));
+  const back = () => (backTo ? router.replace(backTo) : router.canGoBack() ? onBack?.() : router.replace('/explore'));
   return (
     <View style={styles.header}>
-      {onBack ? <IconButton icon={backIcon} label={backLabel} onPress={back} /> : null}
+      {onBack || backTo ? <IconButton icon={backIcon} label={backLabel} onPress={back} /> : null}
       {/* With an action on both sides the designs centre the title; otherwise it sits next to the back button. */}
       {typeof title !== 'string' && title ? (
         <View style={{ flex: 1 }}>{title}</View>

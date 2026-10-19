@@ -22,8 +22,19 @@ appId: app.sahada.mobile
 - extendedWaitUntil:
     visible: "Sahanı talep et"
     timeout: 15000
-# No way back: the owner step needs at least one claim.
-- assertNotVisible: "Geri"
+# Back reopens profile setup with the switch still on; Devam returns here.
+- tapOn: "Geri"
+- extendedWaitUntil:
+    visible: "Oyuncunu oluştur"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Halı saha işletmecisiyim"
+    centerElement: true
+- assertVisible: "Sonraki adımda tesisini seçip.*"
+- tapOn: "Devam"
+- extendedWaitUntil:
+    visible: "Sahanı talep et"
+    timeout: 15000
 - tapOn: "Saha adı veya semt"
 - inputText: "Kuzey"
 - hideKeyboard
@@ -38,7 +49,7 @@ appId: app.sahada.mobile
 - tapOn: "Saha 1"
 - inputText: "A"
 - pressKey: Enter
-- tapOn: "Bir saha daha ekle"
+# Kuzey Park has 2 grounds, so the claim starts with two boxes (Saha 1, Saha 2).
 - tapOn: "Saha 2"
 - inputText: "a"
 - pressKey: Enter

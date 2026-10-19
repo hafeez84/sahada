@@ -36,6 +36,8 @@ appId: app.sahada.mobile
 - takeScreenshot: map
 - tapOn: "Liste"
 - assertVisible: "Maç seç"
+# Let the slide back from the map finish; a tap during it can be lost.
+- waitForAnimationToEnd
 # Notifications and back.
 - tapOn: "Bildirimler"
 - assertVisible: "Tümünü okundu say"

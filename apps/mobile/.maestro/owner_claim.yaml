@@ -18,9 +18,13 @@ appId: app.sahada.mobile
     visible: "Kuzey Park Halı Saha"
     timeout: 15000
 - tapOn: "Kuzey Park Halı Saha"
+# The field names (0054) push the note box down; bring it on screen first.
+- scrollUntilVisible:
+    element: "Örn. Sahanın sahibiyim, işletmeyi ben yürütüyorum"
+    centerElement: true
 - tapOn: "Örn. Sahanın sahibiyim, işletmeyi ben yürütüyorum"
 - inputText: "Sahanın işletmecisiyim"
-- tapOn: "Sahanı talep et"
+- hideKeyboard
 - tapOn: "Talep gönder"
 - extendedWaitUntil:
     visible: "Talebin alındı. Ekibimiz seninle iletişime geçecek."

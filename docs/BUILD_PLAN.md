@@ -337,11 +337,11 @@ First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](h
 - Research (Sup, 2026-10-18): Altıpas's "Canlı izle" just opens the pitch's varsistemi.com page; its "Bu sahada maç kur" promises goal clips and a summary video, which needs a varsistemi deal. Altıpas also sells camera installs to owners ("Sahanda kamera yok mu?").
 - [ ] Business: ask varsistemi about an API or partnership for per-match goal clips.
 
-### 10i — Sign-up and location (asked 2026-10-19, not started)
+### 10i — Sign-up and location (asked and built 2026-10-19)
 - [x] **"Halı saha işletmecisiyim" at sign-up** (built 2026-10-19, 0054; e2e `owner_signup.yaml`) (free; the paid owner features stay in 10d): a yes/no on profile setup. Yes → pick the pitch(es) they run from the catalogue (`claim_pitch`, admin verifies as today) or add a new one, then at least one field (Saha 1, A, …; `field_labels`), with "+ saha ekle" for more. More pitches later from Sahalarım.
 - [x] **Default city İstanbul** on sign-up (built 2026-10-19) (now Malatya). GPS still prefills the city when allowed; the no-permission fallback position (`MALATYA_CENTER` in `lib/location.ts`) moves to İstanbul too.
 - [x] **Matches around my live location** (built 2026-10-19, 0055: 25 km) on Keşfet and in Maç kur's pitch picker. Today `list_matches` only shows the profile city, sorted by a one-time position read. Show what is near where I am now (a radius, e.g. 15 km, across city lines) and refresh the position when the tab opens; fall back to the profile city when location is off.
-- [ ] **Tap outside closes the keyboard** on every screen with an input (search bars, forms, chat), and scrolling a list closes it too.
+- [x] **Tap outside closes the keyboard** (built 2026-10-19: one root responder in `_layout`, map taps, drag-to-dismiss in `Screen` and chat) on every screen with an input (search bars, forms, chat), and scrolling a list closes it too.
 
 ### 10g — Sahada+ (digital subscription; possible before the company)
 **Decided 2026-10-17:** launch free. Joining stays free (0006, "Şimdilik hizmet bedeli alınmıyor"); the pitch fee is cash at the pitch. The 15 ₺ per-seat fee waits for the company and iyzico (10d).
