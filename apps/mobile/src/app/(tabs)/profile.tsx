@@ -43,10 +43,6 @@ export default function Profile() {
             {profile.verified ? <T v="smallBold" color={colors.success} style={{ fontSize: 13 }}>{` · ${tr.profile.verifiedShort}`}</T> : null}
           </T>
         ) : null}
-        {card ? (
-          <T v="smallBold" color={colors.accent} style={{ fontSize: 13, textDecorationLine: 'underline', paddingVertical: space.xs }}
-            accessibilityRole="button" onPress={() => router.push('/card')}>{tr.card.adjust}</T>
-        ) : null}
         <T v="smallBold" color={colors.gold} style={{ fontSize: 13, textDecorationLine: 'underline', paddingVertical: space.xs }}
           accessibilityRole="link" onPress={() => router.push('/leaderboard')}>{tr.leaderboard.open}</T>
         {profile.games.length === 0 && Object.keys(profile.gamerTags).length === 0 ? (

@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as WebBrowser from 'expo-web-browser';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Chip, ChipRow, FavoriteButton, Field, Header, Icon, IconButton, InfoRow, Loading, MatchCard, Screen, StatusChip, T } from '@/components';
+import { Button, Card, Chip, ChipRow, FavoriteButton, Field, Header, Icon, IconButton, InfoRow, Loading, MatchCard, pitchMapUrls, Screen, StatusChip, T } from '@/components';
 import { colors, radii, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatKm, formatPhone, pitchRating } from '@/lib/format';
@@ -35,9 +35,7 @@ export default function PitchDetails() {
   const here = matches.filter((m) => m.pitch.id === p.id).slice(0, 3);
   const r = pitchRating(p);
   const ratingLabel = !r ? tr.match.noPitchRating : r.google ? tr.pitch.googleRatingLong(r.text, r.count) : tr.match.pitchRatingLong(r.text, r.count);
-  // Coordinates are on every pitch; Apple Maps only where it is the phone's own map app.
-  const google = `https://www.google.com/maps/search/?api=1&query=${p.lat}%2C${p.lng}`;
-  const apple = `https://maps.apple.com/?ll=${p.lat},${p.lng}&q=${encodeURIComponent(p.name)}`;
+  const { google, apple } = pitchMapUrls(p);
 
   return (
     <Screen style={{ gap: 14 }}>
@@ -86,7 +84,7 @@ export default function PitchDetails() {
         <Button variant="secondary" icon="plus" label={tr.pitch.createHere} onPress={() => { setSelectedPitchId(p.id); router.push('/create'); }} />
       </View>
       <Button variant="secondary" icon="map" label={tr.match.openGoogleMaps} onPress={() => Linking.openURL(google)} />
-      {Platform.OS === 'ios' ? <Button variant="secondary" icon="map" label={tr.match.openAppleMaps} onPress={() => Linking.openURL(apple)} /> : null}
+      {apple ? <Button variant="secondary" icon="map" label={tr.match.openAppleMaps} onPress={() => Linking.openURL(apple)} /> : null}
       {manager ? <LiveUrlEditor pitch={p} /> : null}
       <T v="small" color={colors.textMuted} style={{ textDecorationLine: 'underline', textAlign: 'center', marginTop: space.sm }} accessibilityRole="button"
         onPress={() => router.push(`/report-pitch/${p.id}`)}>{tr.reportPitch.link}</T>

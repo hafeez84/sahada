@@ -29,3 +29,5 @@ export * from './ClubCrest';
 export * from './CupTile';
 export * from './OyundaCard';
 export * from './FieldNames';
+export * from './PitchMapCard';
+export * from './ViewToggle';

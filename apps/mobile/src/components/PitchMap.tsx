@@ -5,15 +5,14 @@ import { colors, currentScheme, radii, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FALLBACK_CENTER, type LatLng } from '@/lib/location';
 import type { Pitch } from '@/lib/types';
-import { formatKm, pitchRating } from '@/lib/format';
 import { mapsAvailable } from '@/lib/maps';
-import { Button } from './Button';
 import { Icon } from './Icon';
+import { PitchMapCard } from './PitchMapCard';
 import { T } from './T';
 
 /**
  * Pitch picker's map: nearest pitch pre-selected, tap a pin to look, "Seç" to pick. The map gets
- * the space; the selected pitch is a one-line strip under it. With a real GPS fix it shows me,
+ * the space; the selected pitch's card (rating, call, maps) sits under it. With a real GPS fix it shows me,
  * a dashed line to the selected pitch, and frames both.
  */
 export function PitchMap({ pitches, loc, onPick }: { pitches: Pitch[]; loc: LatLng; onPick: (p: Pitch) => void }) {
@@ -21,7 +20,6 @@ export function PitchMap({ pitches, loc, onPick }: { pitches: Pitch[]; loc: LatL
   const [selected, setSelected] = useState<string>();
   // Search/filters replace the list; fall back to the nearest result.
   const sel = pitches.find((p) => p.id === selected) ?? pitches[0];
-  const selRating = sel ? pitchRating(sel) : null;
   // useMyLocation hands back the FALLBACK_CENTER object itself when there is no fix.
   const me = loc === FALLBACK_CENTER ? null : { latitude: loc.lat, longitude: loc.lng };
   const pin = sel ? { latitude: sel.lat, longitude: sel.lng } : null;
@@ -70,27 +68,15 @@ export function PitchMap({ pitches, loc, onPick }: { pitches: Pitch[]; loc: LatL
       ) : (
         <View style={[styles.wrap, styles.noMap]}><T v="small">{tr.explore.mapWebOnly}</T></View>
       )}
-      {sel ? (
-        <View style={styles.card}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <T v="bodyBold" numberOfLines={1}>{sel.name}</T>
-            <T v="small" numberOfLines={1}>
-              {[formatKm(sel.distanceKm), sel.district || null, sel.isPublic ? tr.create.publicShort : sel.indoor ? tr.explore.indoorShort : tr.explore.outdoorShort,
-                selRating ? (selRating.google ? tr.pitch.googleRatingMap(selRating.text) : `★ ${selRating.text}`) : null].filter(Boolean).join(' · ')}
-            </T>
-          </View>
-          <Button small label={tr.create.choose} accessibilityLabel={`${tr.create.choosePitch}: ${sel.name}`} onPress={() => onPick(sel)} />
-        </View>
-      ) : null}
+      {sel ? <PitchMapCard pitch={sel} action={tr.create.choose} actionIcon="check" actionA11y={`${tr.create.choosePitch}: ${sel.name}`} onAction={() => onPick(sel)} /> : null}
     </View>
   );
 }
 
 const styles = themed(() => StyleSheet.create({
   noMap: { flex: 0, minHeight: 0, height: 96, alignItems: 'center', justifyContent: 'center' },
-  wrap: { flex: 1, minHeight: 320, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, backgroundColor: colors.mapBg },
+  wrap: { flex: 1, minHeight: 200, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, backgroundColor: colors.mapBg },
   pin: { width: 32, height: 32, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
   pinOn: { width: 40, height: 40, backgroundColor: colors.accent, borderWidth: 3, borderColor: colors.text },
   me: { width: 20, height: 20, borderRadius: radii.pill, backgroundColor: colors.success, borderWidth: 3, borderColor: colors.text },
-  card: { flexDirection: 'row', alignItems: 'center', padding: space.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, gap: space.md },
 }));

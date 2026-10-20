@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AngledBox, Card, Chip, ChipRow, CupTile, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, MatchHero, Screen, SearchInput, StatusChip, T } from '@/components';
+import { AngledBox, Card, Chip, ChipRow, CupTile, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, MatchHero, Screen, SearchInput, StatusChip, T, ViewToggle } from '@/components';
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { confirmedCount } from '@/lib/mock';
 import { hasFix, NEAR_KM, useMyLocation } from '@/lib/location';
-import { useLeaderboard, useMatches, useMyProfile, usePitchSearch, useTournaments, type MatchFilters } from '@/lib/queries';
+import { useAppFlag, useLeaderboard, useMatches, useMyProfile, usePitchSearch, useTournaments, type MatchFilters } from '@/lib/queries';
 import { useExploreFilters } from '@/lib/exploreFilters';
 import { formatDayTime, formatKm, formatMonthYear, inTR, istanbulDateAt, publicName } from '@/lib/format';
 import { foldTR } from '@/lib/cities';
@@ -45,74 +45,78 @@ export default function Explore() {
   // The next cup in my city that hasn't happened yet sits above the matches.
   const { data: cups = [] } = useTournaments();
   const cup = cups.find((c) => (c.status === 'open' || c.status === 'closed') && c.startsAt.getTime() > Date.now());
-  // This month's most active player in my city, once anyone has checked in (0048).
+  // "Şehrin enleri" tile: this month's most active player in my city (0048), or an invite while the list is
+  // empty. app_config.explore_leaderboard (0059) switches it off from Supabase.
+  const showBoard = useAppFlag('explore_leaderboard', true);
   const { data: board } = useLeaderboard(0);
   const leader = board?.lists.matches[0];
+  const boardLine = leader ? tr.leaderboard.leader(publicName(leader.firstName, leader.lastName), tr.leaderboard.value.matches(leader.value)) : tr.leaderboard.tileEmpty;
   // The nearest pitches (near me, else in my city) with a live camera (0045/0051), like Altıpas's varsistemi row.
   const { data: pitches = [] } = usePitchSearch(loc);
   const cams = pitches.filter((p) => p.liveUrl).slice(0, 3);
 
   return (
-    <Screen bottomSpace={sizes.tabBar} style={{ gap: 14 }}>
-      <View style={styles.head}>
-        <View style={{ gap: 2, flex: 1 }}>
-          <T v="kicker" color={colors.gold} style={{ fontSize: 12, letterSpacing: 3 }} numberOfLines={1}>{where ? tr.explore.openCount(where, open) : ' '}</T>
-          <T v="h1">{tr.explore.title}</T>
+    <View style={{ flex: 1 }}>
+      <Screen bottomSpace={sizes.tabBar + 60} style={{ gap: 14 }}>
+        <View style={styles.head}>
+          <View style={{ gap: 2, flex: 1 }}>
+            <T v="kicker" color={colors.gold} style={{ fontSize: 12, letterSpacing: 3 }} numberOfLines={1}>{where ? tr.explore.openCount(where, open) : ' '}</T>
+            <T v="h1">{tr.explore.title}</T>
+          </View>
+          <IconButton icon="bell" label={tr.common.notifications} onPress={() => router.push('/notifications')} />
         </View>
-        <IconButton icon="map" label={tr.explore.mapA11y} onPress={() => router.push('/map')} />
-        <IconButton icon="bell" label={tr.common.notifications} onPress={() => router.push('/notifications')} />
-      </View>
-      <SearchInput label={tr.explore.searchA11y} value={q} onChangeText={setQ} placeholder={tr.explore.searchPlaceholder} left={<Icon name="search" size={18} color={colors.textMuted} />} />
-      <ChipRow wrap>
-        {tr.explore.chips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(chip === i ? -1 : i)} />)}
-        <Chip label={tr.common.filter} icon="filter" onPress={() => router.push('/filters')} />
-      </ChipRow>
-      {isPending ? [0, 1, 2].map((i) => <MatchCardSkeleton key={i} />)
-        : cityEmpty && where ? <FirstMatchCard inCity={near ? tr.explore.nearby : inTR(where)} onPress={() => router.push('/create')} />
-        : matches.length === 0 ? (isError ? <ErrorState onRetry={refetch} /> : <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.explore.empty}</T>) : null}
-      {cup ? (
-        <>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.xs }}>
-            <T v="kicker">{tr.cup.listTitle}</T>
-            {cups.length > 1 ? <T v="kicker" color={colors.gold} accessibilityRole="link" onPress={() => router.push('/tournaments')}>{tr.cup.seeAll}</T> : null}
-          </View>
-          <CupTile cup={cup} onPress={() => router.push(`/tournament/${cup.id}`)} />
-        </>
-      ) : null}
-      {hero ? <MatchHero match={hero} onPress={() => router.push(`/match/${hero.id}`)} /> : null}
-      {board && leader ? (
-        <Card onPress={() => router.push('/leaderboard')} style={styles.board}
-          accessibilityLabel={tr.leaderboard.tileA11y(tr.leaderboard.leader(publicName(leader.firstName, leader.lastName), tr.leaderboard.value.matches(leader.value)))}>
-          <AngledBox cut="icon" fill={colors.surface2} style={styles.boardIcon}><Icon name="trophy" size={20} color={colors.gold} /></AngledBox>
-          <View style={{ flex: 1, gap: 2 }}>
-            <T v="kicker" color={colors.gold} style={{ fontSize: 12 }}>{tr.leaderboard.tile(formatMonthYear(board.month))}</T>
-            <T v="bodyBold" numberOfLines={1}>{tr.leaderboard.leader(publicName(leader.firstName, leader.lastName), tr.leaderboard.value.matches(leader.value))}</T>
-          </View>
-          <Icon name="chevron" size={18} color={colors.textMuted} />
-        </Card>
-      ) : null}
-      {cams.length ? (
-        <>
-          <View style={{ gap: 2, marginTop: space.xs }}>
-            <T v="kicker">{tr.pitch.cameraPitches}</T>
-            <T v="small">{tr.pitch.cameraPitchesNote}</T>
-          </View>
-          {cams.map((p) => (
-            <Card key={p.id} onPress={() => router.push(`/pitch/${p.id}`)} style={styles.board}
-              accessibilityLabel={[p.name, p.district, formatKm(p.distanceKm), tr.pitch.liveA11y].filter(Boolean).join(', ')}>
-              <AngledBox cut="icon" fill={colors.surface2} style={styles.boardIcon}><Icon name="video" size={20} color={colors.danger} /></AngledBox>
-              <View style={{ flex: 1, gap: 2 }}>
-                <T v="bodyBold" numberOfLines={1}>{p.name}</T>
-                <T v="small" numberOfLines={1}>{[p.district, formatKm(p.distanceKm)].filter(Boolean).join(' · ')}</T>
-              </View>
-              <StatusChip tone="live" icon={null} label={tr.pitch.live} />
-            </Card>
-          ))}
-        </>
-      ) : null}
-      {rest.length > 0 ? <T v="kicker" style={{ marginTop: space.xs }}>{tr.explore.thisWeek}</T> : null}
-      {rest.map((m) => <MatchCard key={m.id} match={m} onPress={() => router.push(`/match/${m.id}`)} />)}
-    </Screen>
+        <SearchInput label={tr.explore.searchA11y} value={q} onChangeText={setQ} placeholder={tr.explore.searchPlaceholder} left={<Icon name="search" size={18} color={colors.textMuted} />} />
+        <ChipRow wrap>
+          {tr.explore.chips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(chip === i ? -1 : i)} />)}
+          <Chip label={tr.common.filter} icon="filter" onPress={() => router.push('/filters')} />
+        </ChipRow>
+        {isPending ? [0, 1, 2].map((i) => <MatchCardSkeleton key={i} />)
+          : cityEmpty && where ? <FirstMatchCard inCity={near ? tr.explore.nearby : inTR(where)} onPress={() => router.push('/create')} />
+          : matches.length === 0 ? (isError ? <ErrorState onRetry={refetch} /> : <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.explore.empty}</T>) : null}
+        {cup ? (
+          <>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.xs }}>
+              <T v="kicker">{tr.cup.listTitle}</T>
+              {cups.length > 1 ? <T v="kicker" color={colors.gold} accessibilityRole="link" onPress={() => router.push('/tournaments')}>{tr.cup.seeAll}</T> : null}
+            </View>
+            <CupTile cup={cup} onPress={() => router.push(`/tournament/${cup.id}`)} />
+          </>
+        ) : null}
+        {hero ? <MatchHero match={hero} onPress={() => router.push(`/match/${hero.id}`)} /> : null}
+        {showBoard && board ? (
+          <Card onPress={() => router.push('/leaderboard')} style={styles.board} accessibilityLabel={tr.leaderboard.tileA11y(boardLine)}>
+            <AngledBox cut="icon" fill={colors.surface2} style={styles.boardIcon}><Icon name="trophy" size={20} color={colors.gold} /></AngledBox>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T v="kicker" color={colors.gold} style={{ fontSize: 12 }}>{tr.leaderboard.tile(formatMonthYear(board.month))}</T>
+              <T v="bodyBold" numberOfLines={1}>{boardLine}</T>
+            </View>
+            <Icon name="chevron" size={18} color={colors.textMuted} />
+          </Card>
+        ) : null}
+        {cams.length ? (
+          <>
+            <View style={{ gap: 2, marginTop: space.xs }}>
+              <T v="kicker">{tr.pitch.cameraPitches}</T>
+              <T v="small">{tr.pitch.cameraPitchesNote}</T>
+            </View>
+            {cams.map((p) => (
+              <Card key={p.id} onPress={() => router.push(`/pitch/${p.id}`)} style={styles.board}
+                accessibilityLabel={[p.name, p.district, formatKm(p.distanceKm), tr.pitch.liveA11y].filter(Boolean).join(', ')}>
+                <AngledBox cut="icon" fill={colors.surface2} style={styles.boardIcon}><Icon name="video" size={20} color={colors.danger} /></AngledBox>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <T v="bodyBold" numberOfLines={1}>{p.name}</T>
+                  <T v="small" numberOfLines={1}>{[p.district, formatKm(p.distanceKm)].filter(Boolean).join(' · ')}</T>
+                </View>
+                <StatusChip tone="live" icon={null} label={tr.pitch.live} />
+              </Card>
+            ))}
+          </>
+        ) : null}
+        {rest.length > 0 ? <T v="kicker" style={{ marginTop: space.xs }}>{tr.explore.thisWeek}</T> : null}
+        {rest.map((m) => <MatchCard key={m.id} match={m} onPress={() => router.push(`/match/${m.id}`)} />)}
+      </Screen>
+      <ViewToggle showing="list" onPress={() => router.push('/map')} />
+    </View>
   );
 }
 

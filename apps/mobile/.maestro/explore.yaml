@@ -30,11 +30,11 @@ appId: app.sahada.mobile
 - assertVisible: "20 km içinde"
 - tapOn: "Temizle"
 - tapOn: "Maçları göster"
-# Map and back.
+# Map and back with the bottom-right toggle (10k).
 - tapOn: "Harita görünümü"
-- assertVisible: "Liste"
+- assertVisible: "Liste görünümü"
 - takeScreenshot: map
-- tapOn: "Liste"
+- tapOn: "Liste görünümü"
 - assertVisible: "Maç seç"
 # Let the slide back from the map finish; a tap during it can be lost.
 - waitForAnimationToEnd

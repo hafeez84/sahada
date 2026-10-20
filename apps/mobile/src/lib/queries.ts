@@ -133,6 +133,41 @@ export function usePitchSearch(loc: LatLng, search: PitchSearch = {}) {
   });
 }
 
+/** The map's visible area; `cell` (degrees) groups pitches into count bubbles, 0 = one pin each. */
+export interface MapBox { minLat: number; minLng: number; maxLat: number; maxLng: number; cell: number }
+export interface MapCell { lat: number; lng: number; n: number; pitch: Pitch | null }
+
+/** Every listed pitch in the visible map area, Türkiye-wide (map_pitches, 0059). */
+export function useMapPitches(box: MapBox | null, loc: LatLng) {
+  return useQuery({
+    queryKey: ['map-pitches', box, loc],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('map_pitches', {
+        p_min_lat: box!.minLat, p_min_lng: box!.minLng, p_max_lat: box!.maxLat, p_max_lng: box!.maxLng,
+        p_cell: box!.cell, p_lat: loc.lat, p_lng: loc.lng,
+      });
+      if (error) throw error;
+      return (data as { lat: number; lng: number; n: number; pitch: Record<string, unknown> | null }[])
+        .map((c): MapCell => ({ lat: c.lat, lng: c.lng, n: c.n, pitch: c.pitch ? parsePitch(c.pitch) : null }));
+    },
+    enabled: !!box,
+  });
+}
+
+/** An on/off switch from app_config (e.g. explore_leaderboard); `fallback` until it loads or if the key is missing. */
+export function useAppFlag(key: string, fallback: boolean) {
+  const { data } = useQuery({
+    queryKey: ['app-config', key],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('app_config').select('value').eq('key', key).maybeSingle();
+      if (error) throw error;
+      return (data?.value ?? null) as unknown;
+    },
+    staleTime: 5 * 60_000,
+  });
+  return typeof data === 'boolean' ? data : fallback;
+}
+
 export function usePitch(id: string | undefined, loc: LatLng) {
   return useQuery({
     queryKey: ['pitch', id, loc],

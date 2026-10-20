@@ -351,6 +351,14 @@ First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](h
 - [x] **Organizer takes a player out** before kick-off ("Maçtan çıkar"); the roster shows each player's show-up rate and fair play, "Dikkat" under 70% / 3.0; removed players can't rejoin that match (SPEC §7.1a).
 - [ ] Later: drop the now-unused `expo-camera` and `react-native-qrcode-svg` (needs a native rebuild; App Store camera permission text goes with it).
 
+### 10k — Map, pitch cards, theme toggles (asked and built 2026-10-20, 0059)
+- [x] **Keşfet map shows all of Türkiye**: every pitch (catalogue) and every open match, not only near me. Pitches load for the visible area; zoomed out they group into count bubbles (tap to zoom in).
+- [x] **Map/list toggle bottom-right** on Keşfet (list and map), in the app's angled gold style; replaces the header map button and the top Liste/Harita switch.
+- [x] **Tap a pitch on the map → pitch card**: rating, phone (call), Google Maps / Apple Maps, "Burada maç kur", details. The same card in Maç kur's pitch map (with "Seç").
+- [x] **Other toggles match the theme**: the on/off `Switch` gets the angled look instead of the round iOS-style pill.
+- [x] **"Kartını ayarla" off Kartım**: the card is set once at sign-up; after that only teammates' ratings move it.
+- [x] **"Şehrin enleri" on Keşfet**, shown or hidden by `app_config.explore_leaderboard` (true/false) in Supabase.
+
 ### 10g — Sahada+ (digital subscription; possible before the company)
 **Decided 2026-10-17:** launch free. Joining stays free (0006, "Şimdilik hizmet bedeli alınmıyor"); the pitch fee is cash at the pitch. The 15 ₺ per-seat fee waits for the company and iyzico (10d).
 - [ ] **Sahada+**: a monthly subscription sold through Apple/Google in-app purchase, which an individual developer can sell under GVK 20/B (dedicated bank account, 15% bank withholding, tax-free up to 5.3M TL in 2026; confirm with an accountant).
