@@ -13,7 +13,6 @@
       "bundleIdentifier": "app.sahada.mobile",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Yakındaki maçları göstermek ve sahada check-in yapmak için konumunu kullanırız.",
-        "NSCameraUsageDescription": "Sahada check-in kodunu okutmak için kamerayı kullanırız.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -24,8 +23,9 @@
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": [
-        "android.permission.CAMERA"
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
@@ -51,7 +51,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Profil fotoğrafını seçmek ve maç sohbetine fotoğraf göndermek için galerine erişiriz.",
-          "cameraPermission": "Sahada check-in kodunu okutmak için kamerayı kullanırız.",
+          "cameraPermission": false,
           "microphonePermission": false
         }
       ],
@@ -60,14 +60,6 @@
         {
           "icon": "./assets/images/notification-icon.png",
           "color": "#8DBF16"
-        }
-      ],
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Sahada check-in kodunu okutmak için kamerayı kullanırız.",
-          "microphonePermission": false,
-          "recordAudioAndroid": false
         }
       ]
     ],

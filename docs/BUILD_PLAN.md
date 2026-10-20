@@ -25,7 +25,7 @@ Week map
 - [ ] Supabase project (region closest to Turkey, e.g. Frankfurt). Enable phone auth, pg_cron.
 - [ ] SMS provider for OTP: start with Twilio (Supabase built-in) for speed; later consider a Turkish provider via Supabase's custom SMS hook for cost. Check Turkish sender-ID rules.
 - [ ] Apple Developer Program + Google Play Console accounts. Expo account (EAS).
-- [ ] Domain for share links (e.g. sahada.app — check availability) and trademark search at TÜRKPATENT for the final name.
+- [ ] Domain for share links (e.g. sahada.app — check availability) and trademark search at TÜRKPATENT for the final name. Search done 2026-10-20 ("sahada" içinde geçen, all classes: 47 records, no plain "Sahada"; closest: "sahadaş" 2026/075828 in 9/35/42, pending; "sahada buluşalım" 2023/160109 in 9; Mackolik's "sahadan" in 38). Next: a marka vekili's opinion and the filing (word + logo, classes 9, 41, 42).
 - [ ] Lawyer-reviewed texts: KVKK Aydınlatma Metni, Açık Rıza, Kullanım Koşulları, Ön Bilgilendirme Formu, Mesafeli Hizmet Sözleşmesi, refund policy. İYS registration if you will send commercial messages.
 - [ ] Pitch list for Malatya: name, phone, address, lat/lng, indoor/outdoor, typical hourly price (visit/call; do not scrape).
 - [ ] Recruit 2–3 pitches willing to be "partner" for the pilot and ~20 goalkeepers/players for the launch WhatsApp group.
@@ -171,7 +171,7 @@ Plan first.
 ```
 
 Acceptance
-- [ ] Two phones at the same location: organizer shows QR, player scans, both see "Geldi". (code + GPS paths covered by e2e; the camera read itself needs two real phones)
+- [ ] Two real phones at a real pitch: the player is checked in by location when opening the app inside the window, the organizer sees "Geldi"; the organizer's own "Geldi?" mark works too. (QR check-in was removed in 10j; both paths are covered by e2e on the simulator.)
 - [x] After a played match, ratings appear on Profile after 3 raters.
 
 ---
@@ -220,6 +220,7 @@ Plan first.
 
 Acceptance / launch checklist
 - [ ] Pilot: 2–3 partner pitches, first 10 matches hosted by you.
+- [ ] Launch cities (decided 2026-10-20): **Malatya and Samsun** together, about **10,000 TL**: Instagram ads first, then posts on big local Instagram pages.
 - [x] Metrics dashboard (SQL or PostHog): confirmation rate, 14-day repeat rate, no-show rate, refunds, organizer booking timeouts. (Yönetim → Metrik, `admin_metrics` 0038; refunds come with Phase 4.)
 - [ ] Kill/continue review after 6 weeks (targets: >60 % confirmation, >40 % repeat, <10 % no-show).
 
@@ -349,7 +350,7 @@ First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](h
 ### 10j — Simpler match day + organizer control (asked and built 2026-10-20)
 - [x] **No QR code**: check-in by location, done by the app itself when opened at the pitch inside the window (300 m), or by the organizer's "Geldi" (0056, SPEC §7.1). Pushes 1 h and 10 min before; reminders every minute.
 - [x] **Organizer takes a player out** before kick-off ("Maçtan çıkar"); the roster shows each player's show-up rate and fair play, "Dikkat" under 70% / 3.0; removed players can't rejoin that match (SPEC §7.1a).
-- [ ] Later: drop the now-unused `expo-camera` and `react-native-qrcode-svg` (needs a native rebuild; App Store camera permission text goes with it).
+- [x] Dropped the unused `expo-camera` and `react-native-qrcode-svg` (2026-10-20), and with them the camera permission (iOS text, Android CAMERA blocked); photos come from the gallery only.
 
 ### 10k — Map, pitch cards, theme toggles (asked and built 2026-10-20, 0059)
 - [x] **Keşfet map shows all of Türkiye**: every pitch (catalogue) and every open match, not only near me. Pitches load for the visible area; zoomed out they group into count bubbles (tap to zoom in).
