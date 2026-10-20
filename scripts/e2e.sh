@@ -165,6 +165,8 @@ local)
   run -e PHONE=5320000099 -e OTP=123456 $F/account.yaml
   # Pitch owner sign-up (10i): the claim carries two field names, applied once an admin verifies it.
   keyreset
+  # owner_match named Kuzey Park's fields A/B; give the claim its unnamed 2 grounds back (Saha 1, Saha 2).
+  sql "update pitches set field_labels = '{}' where name = 'Kuzey Park Halı Saha';" >/dev/null
   run -e PHONE=5320000098 -e OTP=123456 $F/owner_signup.yaml
   [ "$(sql "select o.field_labels::text || '/' || o.status from pitch_owners o join auth.users u on u.id = o.user_id where u.phone = '905320000098';" | tr -d ' ')" = "{A,B}/pending" ] || { echo 'owner sign-up claim not stored'; exit 1; }
   ;;
