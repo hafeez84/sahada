@@ -81,9 +81,9 @@ appId: app.sahada.mobile
     visible: "Maçı yönet"
     timeout: 20000
 - tapOn: "Maçı yönet"
-- assertVisible: "Check-in kodu"
+- assertVisible: "Tarihi veya saati değiştir"
 - assertVisible: "Toplanıyor 1/\\d+"
-# The roster and the cancel link sit below the big QR card.
+# The roster and the cancel link sit below the buttons.
 - scrollUntilVisible:
     element: ".*\\(sen\\).*"
     direction: DOWN

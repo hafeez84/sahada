@@ -23,12 +23,12 @@ appId: app.sahada.mobile
 - inputText: "Mert Kaya"
 - hideKeyboard
 - tapOn: "Rezervasyonu yaptım"
-# Confirmed booking lands on Manage with the live check-in code.
+# Confirmed booking lands on Manage with the arrivals card (0056).
 - extendedWaitUntil:
-    visible: "Check-in kodu"
+    visible: "Gelenler"
     timeout: 15000
 - assertVisible: "Onaylandı"
-# Cash toggle for one player. The QR card and chat button push the roster below the fold.
+# Cash toggle for one player. The arrivals card and chat button push the roster below the fold.
 - scrollUntilVisible:
     element: "Burak Y.: Nakit al"
     direction: DOWN
@@ -59,5 +59,5 @@ appId: app.sahada.mobile
 - swipe:
     direction: DOWN
 - extendedWaitUntil:
-    visible: "Check-in kodu"
+    visible: "Gelenler"
     timeout: 15000
