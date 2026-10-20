@@ -84,7 +84,7 @@ Icons: lucide-react-native via `Icon`, size 16–22, stroke 2.
 | Maçı yönet, Rezervasyon | `match/[id]/manage.tsx`, `match/[id]/booking.tsx` | Manage, Booking |
 | Maç kur 1/2/3, Saha ekle, Maç kuruldu | `create/pitch.tsx`, `create/index.tsx`, `create/add-pitch.tsx`, `create/published.tsx` | PitchPick, CreateDetails, CreateSummary, AddPitch, Published |
 | Oyuncu profili | `player/[id].tsx` | Player |
-| Kartını ayarla (after Oyuncunu oluştur, and from Kartım) | `card.tsx` | — (card as in ProfileSetup/Profile) |
+| Kartını ayarla (after Oyuncunu oluştur only; teammates' ratings move the card after that) | `card.tsx` | — (card as in ProfileSetup/Profile) |
 | Saha detayları | `pitch/[id].tsx` | — (10h: photos, CANLI, facilities, matches here; built from Card/StatusChip/Chip) |
 | Bildirimler, Filtreler (sheet) | `notifications.tsx`, `filters.tsx` | Notifications, Filters |
 | Oyuncu bildir, Saha bildir (sheets) | `report/[userId].tsx`, `report-pitch/[pitchId].tsx` | Report |
@@ -102,7 +102,9 @@ Deliberate differences from the designs (keep them when comparing):
 - CreateSummary: an optional "Fotoğraf ve video" picker (up to 6) under the note (2026-10-13).
 - Lobby: "Saha detayları ve harita" link under the pitch chips, and a "Fotoğraf ve video" strip
   under Saha bilgisi when the organizer added any (2026-10-13).
-- Profile: a "Kartını ayarla" link under the card caption (2026-10-13).
+- Profile: the "Kartını ayarla" link under the card caption was removed (10k, 2026-10-20); the card is tuned once at sign-up.
+- Explore / MapView (10k, 2026-10-20): the list/map switch is a floating gold angled button bottom-right above the tab bar (`ViewToggle`), not the header map icon or the top Liste/Harita segmented control. Map pitches are small pin circles; zoomed out, count bubbles with a gold ring. A tapped pitch opens `PitchMapCard` (also in PitchPick).
+- `Switch` (10k): angled track like the chips — gold gradient with a dark block when on, dark panel with a grey block when off — instead of the round iOS-style pill.
 
 ## 4. Logo, icon, splash
 

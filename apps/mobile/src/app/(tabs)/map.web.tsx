@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MatchCard, Screen, Segmented, T } from '@/components';
-import { colors, space } from '@/theme/tokens';
+import { MatchCard, Screen, T, ViewToggle } from '@/components';
+import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useMyLocation } from '@/lib/location';
 import { useMatches } from '@/lib/queries';
@@ -12,16 +12,16 @@ export default function MapWeb() {
   const loc = useMyLocation();
   const { data: matches = [] } = useMatches(loc, { allCities: true });
   return (
-    <Screen>
-      <View style={{ width: 190 }}>
-        <Segmented compact items={[tr.explore.list, tr.explore.map]} value={1} onChange={(i) => i === 0 && router.back()} />
-      </View>
-      <View style={{ height: 240, borderRadius: 16, backgroundColor: colors.mapBg, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
-        <T v="small">{tr.explore.mapWebOnly}</T>
-      </View>
-      <View style={{ gap: space.md }}>
-        {matches.filter((m) => m.status === 'open').map((m) => <MatchCard key={m.id} compact match={m} onPress={() => router.push(`/match/${m.id}`)} />)}
-      </View>
-    </Screen>
+    <View style={{ flex: 1 }}>
+      <Screen bottomSpace={sizes.tabBar + 60}>
+        <View style={{ height: 240, borderRadius: 16, backgroundColor: colors.mapBg, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+          <T v="small">{tr.explore.mapWebOnly}</T>
+        </View>
+        <View style={{ gap: space.md }}>
+          {matches.filter((m) => m.status === 'open').map((m) => <MatchCard key={m.id} compact match={m} onPress={() => router.push(`/match/${m.id}`)} />)}
+        </View>
+      </Screen>
+      <ViewToggle showing="map" onPress={() => router.back()} />
+    </View>
   );
 }
