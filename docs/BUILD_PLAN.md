@@ -248,7 +248,7 @@ pitch detail only). Foursquare OS Places (Apache-2.0) as a later cross-check.
 Rejected: scraping booking sites or Google Maps. **Changed 2026-10-20:** Google Maps scraped once
 (gosom/google-maps-scraper, one query per district with pitches): 904 matched pitches got Google's
 pin/phone/rating, 1409 new Google pitches added as `unverified` (0057 + a generated data file, kept
-outside the repo). Google rating is not shown in the app yet.
+outside the repo). The app shows Google's rating until our players rate a pitch (0058).
 
 Tasks
 A. **Schema.** `pitches`: `source` (overture|osm|user|owner), `source_ref` (Overture/OSM id, unique per source), `source_confidence`,
