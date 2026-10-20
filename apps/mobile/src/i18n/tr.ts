@@ -290,7 +290,7 @@ export const tr = {
     lowTrust: 'Dikkat', remove: 'Maçtan çıkar', removeTitle: (n: string) => `${n} maçtan çıkarılsın mı?`,
     removeBody: 'Yeri boşalır, bu maça tekrar katılamaz. Kendisine kibar bir bildirim gider.', removeConfirm: 'Çıkar', removeFailed: 'Çıkarılamadı. Maç başladıysa artık değiştiremezsin.',
     pitchFee: 'Saha payı', cashCount: (a: number, b: number, x: string, y: string) => `${a}/${b} nakit alındı · ${x} / ${y}`,
-    arrived: 'Geldi', waiting: 'Bekleniyor', cashTaken: 'Nakit alındı', takeCash: 'Nakit al', you: '(sen)', options: (n: string) => `${n} için seçenekler`, report: 'Bildir', callA11y: (n: string) => `${n} adlı oyuncuyu ara`,
+    arrived: 'Geldi', markArrived: 'Geldi?', waiting: 'Bekleniyor', cashTaken: 'Nakit alındı', takeCash: 'Nakit al', you: '(sen)', options: (n: string) => `${n} için seçenekler`, report: 'Bildir', callA11y: (n: string) => `${n} adlı oyuncuyu ara`,
     cancelMatch: 'Maçı iptal et', bookingNeeded: 'Sahayı ayırt',
     cancelTitle: 'Maç iptal edilsin mi?', cancelBody: 'Katılan herkese bildirim gider. Bu işlem geri alınamaz.',
     cancelKeep: 'Vazgeç', cancelFailed: 'Maç iptal edilemedi. Tekrar dene.',

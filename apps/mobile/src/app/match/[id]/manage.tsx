@@ -101,44 +101,50 @@ export default function OrganizerManage() {
           const low = (p.person.reliabilityPct != null && p.person.reliabilityPct < 70) || (p.person.fairPlayAvg != null && p.person.fairPlayAvg < 3);
           const trust = p.isOrganizer ? null : tr.manage.trust(p.person.reliabilityPct, p.person.fairPlayAvg);
           return (
-            <View key={p.person.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
-              <Avatar text={initials(p.person.firstName, p.person.lastName)} size={34} tone={i} />
-              <Pressable style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={tr.player.openA11y(name)} onPress={() => router.push(`/player/${p.person.id}`)}>
-                <T v="bodySemi" numberOfLines={1}>{name}</T>
-                <T v="small" style={{ fontSize: 12 }} numberOfLines={1}>{[p.bench ? tr.checkout.benchShort : tr.match.teams[(p.team ?? 1) - 1], meta].filter(Boolean).join(' · ')}</T>
-                {trust ? <T v="small" style={{ fontSize: 12 }} color={low ? colors.danger : colors.textMuted} numberOfLines={1}>{low ? `${tr.manage.lowTrust} · ${trust}` : trust}</T> : null}
-              </Pressable>
-              {/* "Geldi": the organizer marks a player, or takes back their own mark; location check-ins just show. */}
-              {canMark && p.id && (!arrived || p.checkinMethod === 'organizer') ? (
-                <Pressable accessibilityRole="button" accessibilityState={{ selected: arrived }} hitSlop={6}
-                  accessibilityLabel={arrived ? tr.manage.unmarkA11y(plainName) : tr.manage.markArrivedA11y(plainName)}
-                  onPress={() => markArrival.mutate({ participantId: p.id!, matchId: m.id, arrived: !arrived }, { onError: () => Alert.alert(tr.manage.arrivalFailed) })}>
-                  <AngledBox cut="button" fill={arrived ? colors.successBg : 'transparent'} stroke={arrived ? colors.success : colors.borderStrong} style={{ height: 32, paddingHorizontal: 12, justifyContent: 'center' }}>
-                    <T v="chip" color={arrived ? colors.success : colors.text} style={{ fontSize: 13 }}>{tr.manage.arrived}</T>
+            <View key={p.person.id} style={{ gap: 6, paddingVertical: space.sm, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Avatar text={initials(p.person.firstName, p.person.lastName)} size={34} tone={i} />
+                <Pressable style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={tr.player.openA11y(name)} onPress={() => router.push(`/player/${p.person.id}`)}>
+                  <T v="bodySemi" numberOfLines={1}>{name}</T>
+                  <T v="small" style={{ fontSize: 12 }} numberOfLines={1}>{[p.bench ? tr.checkout.benchShort : tr.match.teams[(p.team ?? 1) - 1], meta].filter(Boolean).join(' · ')}</T>
+                  {trust ? <T v="small" style={{ fontSize: 12 }} color={low ? colors.danger : colors.textMuted} numberOfLines={1}>{low ? `${tr.manage.lowTrust} · ${trust}` : trust}</T> : null}
+                </Pressable>
+                {!p.isOrganizer && p.status !== 'checked_in' ? (
+                  <Pressable accessibilityRole="button" accessibilityLabel={tr.manage.options(name)} hitSlop={13} onPress={openMenu}>
+                    <Icon name="more" size={18} color={colors.textMuted} />
+                  </Pressable>
+                ) : null}
+              </View>
+              {/* Actions on their own line under the name, so the show-up and fair play line stays readable. */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 44 }}>
+                {/* "Geldi": the organizer marks a player, or takes back their own mark; location check-ins just show. */}
+                {canMark && p.id && (!arrived || p.checkinMethod === 'organizer') ? (
+                  <Pressable accessibilityRole="button" accessibilityState={{ selected: arrived }} hitSlop={6}
+                    accessibilityLabel={arrived ? tr.manage.unmarkA11y(plainName) : tr.manage.markArrivedA11y(plainName)}
+                    onPress={() => markArrival.mutate({ participantId: p.id!, matchId: m.id, arrived: !arrived }, { onError: () => Alert.alert(tr.manage.arrivalFailed) })}>
+                    <AngledBox cut="button" fill={arrived ? colors.successBg : 'transparent'} stroke={arrived ? colors.success : colors.borderStrong} style={{ height: 32, paddingHorizontal: 12, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      {arrived ? <Icon name="check" size={14} color={colors.success} /> : null}
+                      <T v="chip" color={arrived ? colors.success : colors.text} style={{ fontSize: 13 }}>{arrived ? tr.manage.arrived : tr.manage.markArrived}</T>
+                    </AngledBox>
+                  </Pressable>
+                ) : arrived ? <StatusChip label={tr.manage.arrived} /> : <T v="small">{tr.manage.waiting}</T>}
+                <View style={{ flex: 1 }} />
+                {phones?.[p.person.id] ? (
+                  <IconButton icon="phone" label={tr.manage.callA11y(plainName)} onPress={() => Linking.openURL(`tel:${phones[p.person.id]}`)} />
+                ) : null}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${plainName}: ${took ? tr.manage.cashTaken : tr.manage.takeCash}`}
+                  accessibilityState={{ selected: took }}
+                  disabled={!p.id}
+                  onPress={() => p.id && setCashCollected.mutate({ participantId: p.id, matchId: m.id, value: !took })}
+                  hitSlop={6}
+                >
+                  <AngledBox cut="button" fill={took ? colors.successBg : 'transparent'} stroke={took ? colors.success : colors.borderStrong} style={{ height: 32, paddingHorizontal: 12, justifyContent: 'center' }}>
+                    <T v="chip" color={took ? colors.success : colors.text} style={{ fontSize: 13 }}>{took ? tr.manage.cashTaken : tr.manage.takeCash}</T>
                   </AngledBox>
                 </Pressable>
-              ) : arrived ? <StatusChip label={tr.manage.arrived} /> : <T v="small">{tr.manage.waiting}</T>}
-              {phones?.[p.person.id] ? (
-                <IconButton icon="phone" label={tr.manage.callA11y(publicName(p.person.firstName, p.person.lastName))}
-                  onPress={() => Linking.openURL(`tel:${phones[p.person.id]}`)} />
-              ) : null}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${publicName(p.person.firstName, p.person.lastName)}: ${took ? tr.manage.cashTaken : tr.manage.takeCash}`}
-                accessibilityState={{ selected: took }}
-                disabled={!p.id}
-                onPress={() => p.id && setCashCollected.mutate({ participantId: p.id, matchId: m.id, value: !took })}
-                hitSlop={6}
-              >
-                <AngledBox cut="button" fill={took ? colors.successBg : 'transparent'} stroke={took ? colors.success : colors.borderStrong} style={{ height: 32, paddingHorizontal: 12, justifyContent: 'center' }}>
-                  <T v="chip" color={took ? colors.success : colors.text} style={{ fontSize: 13 }}>{took ? tr.manage.cashTaken : tr.manage.takeCash}</T>
-                </AngledBox>
-              </Pressable>
-              {!p.isOrganizer && p.status !== 'checked_in' ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={tr.manage.options(name)} hitSlop={13} onPress={openMenu}>
-                  <Icon name="more" size={18} color={colors.textMuted} />
-                </Pressable>
-              ) : null}
+              </View>
             </View>
           );
         })}
