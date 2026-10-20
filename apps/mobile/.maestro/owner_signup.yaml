@@ -13,22 +13,22 @@ appId: app.sahada.mobile
 - tapOn: "1985"
 - waitForAnimationToEnd
 - scrollUntilVisible:
-    element: "Halı saha işletmecisiyim"
+    element: "Halı saha işletmecisi misin\\?"
     centerElement: true
-- tapOn: "Halı saha işletmecisiyim"
+- tapOn: "Evet"
 - assertVisible: "Sonraki adımda tesisini seçip.*"
 - runFlow: dismiss_banner.yaml
 - tapOn: "Devam"
 - extendedWaitUntil:
     visible: "Sahanı talep et"
     timeout: 15000
-# Back reopens profile setup with the switch still on; Devam returns here.
+# Back reopens profile setup with "Evet" still picked; Devam returns here.
 - tapOn: "Geri"
 - extendedWaitUntil:
     visible: "Oyuncunu oluştur"
     timeout: 10000
 - scrollUntilVisible:
-    element: "Halı saha işletmecisiyim"
+    element: "Halı saha işletmecisi misin\\?"
     centerElement: true
 - assertVisible: "Sonraki adımda tesisini seçip.*"
 - tapOn: "Devam"

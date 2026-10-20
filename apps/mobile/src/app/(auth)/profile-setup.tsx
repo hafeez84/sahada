@@ -3,7 +3,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import { Button, Chip, ChipRow, Field, FutMini, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StepIndicator, StickyBottomBar, Switch, T } from '@/components';
+import { Button, Chip, ChipRow, Field, FutMini, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StepIndicator, StickyBottomBar, T } from '@/components';
 import { colors, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { avatarUrl, supabase } from '@/lib/supabase';
@@ -214,7 +214,8 @@ export default function ProfileSetup() {
         </Stack>
         {editing || (existing && !backFromOwner) ? null : (
           <Stack gap={6}>
-            <Switch label={tr.owner.signupToggle} value={owner} onValueChange={setOwner} />
+            <T v="label">{tr.owner.signupQuestion}</T>
+            <Segmented items={tr.owner.signupChoices} value={owner ? 1 : 0} onChange={(i) => setOwner(i === 1)} />
             {owner ? <T v="small">{tr.owner.signupNote}</T> : null}
           </Stack>
         )}

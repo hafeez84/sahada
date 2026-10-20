@@ -352,7 +352,7 @@ export const tr = {
     phone: 'Saha telefonu', fieldCount: 'Saha sayısı', fieldNames: 'Saha adları',
     fieldNamesNote: 'Maç kurarken bu adlardan birini seçersin. Boş bırakırsan "Saha 1, Saha 2…" kullanılır.',
     fieldNameA11y: (n: number) => `${n}. sahanın adı`,
-    signupToggle: 'Halı saha işletmecisiyim', signupNote: 'Sonraki adımda tesisini seçip içindeki sahaları ekleyeceksin. Ekibimiz seni arayıp doğrular.',
+    signupQuestion: 'Halı saha işletmecisi misin?', signupChoices: ['Hayır', 'Evet'] as const, signupNote: 'Sonraki adımda tesisini seçip içindeki sahaları ekleyeceksin. Ekibimiz seni arayıp doğrular.',
     fieldsNote: 'Tesisindeki her saha için bir ad yaz (Saha 1, A, Kapalı…). Birden fazla sahan varsa ekle.',
     addField: 'Bir saha daha ekle', removeFieldA11y: (n: number) => `${n}. sahayı kaldır`,
     notListed: 'Tesisin listede yok mu? Yeni ekle',
@@ -385,7 +385,6 @@ export const tr = {
     leader: (name: string, value: string) => `${name} önde · ${value}`,
     tileA11y: (leader: string) => `Şehrin enleri. ${leader}. Listeyi aç`,
     row: (rank: number, name: string, value: string) => `${rank}. sıra, ${name}, ${value}`,
-    open: 'Şehrin enleri',
   },
   avatars: {
     title: 'Kart görseli', none: 'Avatar yok, fotoğraf ya da baş harfler', noneShort: 'Yok',
