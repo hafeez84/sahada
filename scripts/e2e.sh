@@ -50,6 +50,9 @@ local)
   run $F/checkin_organizer.yaml
   [ "$(sql "select (select status || '/' || checkin_method from participants where match_id='$M5' and user_id='11111111-1111-4111-8111-000000000001') || ' ' || (select status from participants where match_id='$M5' and user_id='11111111-1111-4111-8111-000000000012');" | tr -s ' ' | sed 's/^ //')" = "checked_in/organizer removed" ] || { echo 'organizer arrival/removal not stored'; exit 1; }
   login 5320000003 123456
+  # Close the app first: left open after login, it would check Burak in the moment the position moves,
+  # before checkin_gps.yaml is watching for the banner.
+  [ -n "$DEV" ] || xcrun simctl terminate booted app.sahada.mobile
   loc 38.3401 38.3301
   run $F/checkin_gps.yaml
   loc 38.3552 38.3095
