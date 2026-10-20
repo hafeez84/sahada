@@ -60,7 +60,7 @@ Search volumes are unknown without a paid tool (AppTweak, Sensor Tower); validat
 ## Still open
 
 1. Final domain, then support, privacy and contact links (blocks submission).
-2. Native Android screenshots from the Pixel 7 emulator (Play currently gets the iOS captures with the status bar cropped).
+2. Android screenshot 3 (map): the Android build has no Google Maps key yet, so the map can't render there and Play uses the iOS map capture. Without the key, Android users see no map at all: get the key before launch, then re-capture. The other 7 Play screenshots are native Android (21 Oct).
 3. Custom product pages (Apple) per ad angle once ads run: "Yeni şehir" (newcomer), "Eksik var" (captain), "Kadınlar maçı".
 4. Promotional text per launch city on launch day ("Malatya'da bu hafta 12 maç").
 

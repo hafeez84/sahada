@@ -100,4 +100,4 @@ the map shows real Malatya pitch pins without names). Updated 2026-10-20 after t
 - Lawyer-approved texts replacing the "Taslak" drafts.
 - Reviewer test phone number with a fixed OTP (App Store "App Review Information", Play "App access").
 - The app preview video (iOS) and promo video (Play), see the table rows above.
-- Native Android screenshots from the Pixel 7 emulator (`store/raw-android/`); until then Play uses the iOS captures with the status bar cropped.
+- Android screenshot 3 (map): re-capture on the Pixel 7 emulator once the Android Google Maps key is in the build; until then it is the iOS capture. The other 7 Play screenshots are native Android (21 Oct).
