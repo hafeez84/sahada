@@ -20,7 +20,7 @@ Working name "Sahada" is a placeholder until trademark/store checks are done.
 - Supabase: Postgres, Auth (phone OTP), Storage (avatars), Edge Functions (Deno), pg_cron.
 - TanStack Query for server state, zod for validation, react-hook-form for forms.
 - Payments: iyzico hosted checkout form opened in a WebView. Card data never touches our code.
-- Maps: react-native-maps. Location: expo-location. QR: expo-camera. Push: expo-notifications.
+- Maps: react-native-maps. Location: expo-location (check-in is by location; no QR/camera since 10j). Push: expo-notifications.
 - Icons: lucide-react-native (stroke 2, matches mockups). Fonts: Barlow Condensed (headings, numbers) + Barlow (body) via @expo-google-fonts.
 
 ## Repo layout
