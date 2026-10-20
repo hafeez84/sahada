@@ -14,6 +14,9 @@ export interface Person {
   positions?: string[];
   /** Illustrated card picture key (0047), shown before the photo. */
   avatar?: string | null;
+  /** Show-up rate in % and fair play average (0056, roster only); null until there is enough data. */
+  reliabilityPct?: number | null;
+  fairPlayAvg?: number | null;
 }
 
 /** Pitch facility keys (0051 column check); labels in tr.pitch.amenities. */
@@ -65,6 +68,8 @@ export interface Participant {
   team?: 1 | 2 | null;
   /** "Yedek": a bench seat on no side, outside capacity and the threshold (0046). */
   bench?: boolean;
+  /** How they were checked in (0056): by location, or marked "Geldi" by the organizer. */
+  checkinMethod?: 'gps' | 'organizer' | 'qr' | null;
 }
 
 export interface Match {

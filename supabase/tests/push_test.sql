@@ -52,10 +52,10 @@ select public.run_reminders(now());
 select is((select count(*)::int from public.notifications where type = 'match_soon' and data ->> 'match_id' = (select id::text from rm)), 2, '1 h before: every seat holder');
 select is((select body from public.notifications where type = 'match_soon' and user_id = :'burak' and data ->> 'match_id' = (select id::text from rm)),
   '200 ₺ nakit getirmeyi unutma.', 'with their cash share');
-select is((select count(*)::int from public.notifications where type = 'checkin_open' and data ->> 'match_id' = (select id::text from rm)), 0, 'check-in not open 50 min before');
-select public.run_reminders(now() + interval '25 minutes');
+select is((select count(*)::int from public.notifications where type = 'checkin_open' and data ->> 'match_id' = (select id::text from rm)), 0, 'no 10-minute push 50 min before');
+select public.run_reminders(now() + interval '41 minutes');
 select is((select count(*)::int from public.notifications where type in ('match_soon', 'checkin_open') and data ->> 'match_id' = (select id::text from rm)), 4,
-  'check-in open 30 min before; the 1 h reminder is not sent again');
+  '10 min before: open the app at the pitch (0056); the 1 h reminder is not sent again');
 
 -- ---------------------------------------------------------------- 1 seat left
 insert into public.favorite_pitches (user_id, pitch_id) values (:'mert', :'kayisi'), (:'burak', :'kayisi');
