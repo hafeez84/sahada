@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Field, Header, IconButton, Screen, StickyBottomBar, Switch, T, Loading } from '@/components';
@@ -21,8 +21,11 @@ export default function EditOwnedPitch() {
   const [address, setAddress] = useState('');
   const [error, setError] = useState<string | null>(null);
 
+  // Fill the form once per pitch: a later refetch (e.g. a new position fix) must not overwrite what I typed.
+  const seeded = useRef<string | null>(null);
   useEffect(() => {
-    if (!pitch) return;
+    if (!pitch || seeded.current === pitch.id) return;
+    seeded.current = pitch.id;
     setPhone(pitch.phone ? pitch.phone.replace(/^\+90/, '') : '');
     setCount(pitch.pitchCount);
     setLabels(pitch.fieldLabels?.length ? pitch.fieldLabels : []);
