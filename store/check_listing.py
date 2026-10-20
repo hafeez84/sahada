@@ -15,8 +15,11 @@ checks = {
     'Play short description': (row('Short description (80)'), 80),
 }
 bad = False
+# Apple counts the keyword field in bytes (UTF-8): ı, ş, ğ, ç, ö, ü take 2 each.
+BYTES = {'App Store keywords'}
 for name, (value, limit) in checks.items():
-    ok = len(value) <= limit
+    size = len(value.encode()) if name in BYTES else len(value)
+    ok = size <= limit
     bad |= not ok
-    print(f"{name:28} {len(value):5}/{limit} {'ok' if ok else 'TOO LONG'}")
+    print(f"{name:28} {size:5}/{limit}{' bytes' if name in BYTES else ''} {'ok' if ok else 'TOO LONG'}")
 sys.exit(1 if bad else 0)

@@ -17,14 +17,17 @@ FONT_BODY = APP / 'node_modules/@expo-google-fonts/barlow/600SemiBold/Barlow_600
 BG, TEXT, MUTED, ACCENT, GOLD, BORDER = '#07120D', '#F4F3F0', '#A9A8AE', '#C6F23A', '#F6DB8C', '#6B6440'
 STRIPE = (11, 30, 20)  # stripe token rgba(46,140,80,0.10) flattened on bg
 
-# (raw file, white line, accent line) — order = store order; captions mirror listing-tr.md.
+# (raw file, white line, accent line). Order = store order (8 = Google Play's maximum); captions mirror
+# listing-tr.md. The first caption carries "halı saha": Apple indexes screenshot captions.
 SHOTS = [
-    ('01-kesfet', 'Şehrindeki maçları', 'bul'),
-    ('02-takimlar', 'Takımını seç,', 'sahaya çık'),
-    ('03-olustur', 'Maçını 1 dakikada', 'kur'),
-    ('04-kart', 'Oyuncu kartın', 'her maçla gelişir'),
-    ('05-yonet', 'Kim geldi,', 'tek ekranda gör'),
-    ('06-harita', 'Yakınındaki sahalar', 'haritada'),
+    ('01-kesfet', 'Yakınındaki halı saha', 'maçlarını bul'),
+    ('02-takimlar', 'Boş yere dokun,', 'kadroya gir'),
+    ('03-harita', 'Tüm halı sahalar', 'haritada'),
+    ('04-olustur', 'Maçını 1 dakikada', 'kur'),
+    ('05-gelenler', 'Gelen belli,', 'gelmeyen belli'),
+    ('06-kart', 'Oyuncu kartın', 'her maçla gelişir'),
+    ('07-ekip', 'Aynı ekiple', 'her hafta oyna'),
+    ('08-saha', 'Sahayı önceden tanı:', 'puan, konum, iletişim'),
 ]
 
 
