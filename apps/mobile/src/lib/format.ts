@@ -102,6 +102,14 @@ export const formatSeat = (kurus: number) => (kurus === 0 ? 'Ücretsiz' : format
 /** "1,2 km" */
 export const formatKm = (km: number) => `${km.toFixed(1).replace('.', ',')} km`;
 
+type Rated = { ratingAvg?: number | null; ratingCount?: number; googleRating?: number | null; googleRatingCount?: number };
+/** Our players' rating once anyone rated the pitch, else Google's (0057); text is "4,4". */
+export function pitchRating(p: Rated): { avg: number; text: string; count: number; google: boolean } | null {
+  const [avg, count, google] = p.ratingCount && p.ratingAvg != null ? [p.ratingAvg, p.ratingCount, false]
+    : p.googleRatingCount && p.googleRating != null ? [p.googleRating, p.googleRatingCount, true] : [null, 0, false];
+  return avg == null ? null : { avg, text: avg.toFixed(1).replace('.', ','), count, google };
+}
+
 export const FORMAT_LABEL = { '5v5': "5'e 5", '6v6': "6'ya 6", '7v7': "7'ye 7", '8v8': "8'e 8" } as const;
 export type MatchFormat = keyof typeof FORMAT_LABEL;
 export const FORMAT_CAPACITY: Record<MatchFormat, number> = { '5v5': 10, '6v6': 12, '7v7': 14, '8v8': 16 };

@@ -5,18 +5,21 @@ import { AngledBox, Card, Chip, ChipRow, ErrorState, Header, Icon, IconButton, S
 import { PitchMap } from '@/components/PitchMap';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { formatKm, lowerTR } from '@/lib/format';
+import { formatKm, lowerTR, pitchRating } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
 import { usePitchSearch, useToggleFavoritePitch } from '@/lib/queries';
 import { setSelectedPitchId } from '@/lib/pitchSelection';
 import type { Pitch } from '@/lib/types';
 
-/** "★ 4,3 (12)" */
-const ratingText = (p: Pitch) => `★ ${p.ratingAvg!.toFixed(1).replace('.', ',')} (${p.ratingCount})`;
+/** "★ 4,3 (12)", or "★ 4,4 · Google (59)" until our players rate it; null when unrated. */
+const ratingText = (p: Pitch) => {
+  const r = pitchRating(p);
+  return !r ? null : r.google ? tr.pitch.googleRatingShort(r.text, r.count) : `★ ${r.text} (${r.count})`;
+};
 
 // The card is one accessible element, so it has to say everything the badges show.
 const a11y = (p: Pitch) =>
-  [p.name, p.district || null, formatKm(p.distanceKm), p.ratingCount ? ratingText(p) : null,
+  [p.name, p.district || null, formatKm(p.distanceKm), ratingText(p),
    p.isPublic ? tr.create.publicFree : null, p.liveUrl ? tr.pitch.liveA11y : null, !p.verified ? tr.create.unverified : null].filter(Boolean).join(', ');
 
 /** Icon + name, distance, rating and badges for the list cards. */
@@ -31,7 +34,7 @@ function PitchDetails({ p }: { p: Pitch }) {
         <T v="small">
           {[formatKm(p.distanceKm), p.district || null, p.indoor ? tr.explore.indoorShort : tr.explore.outdoorShort, `${p.pitchCount} ${lowerTR(tr.create.pitch)}`].filter(Boolean).join(' · ')}
         </T>
-        {p.ratingCount ? <T v="smallBold" color={colors.accent}>{ratingText(p)}</T> : null}
+        {ratingText(p) ? <T v="smallBold" color={colors.accent}>{ratingText(p)}</T> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
           {p.isPublic ? <StatusChip tone="light" icon={null} label={tr.create.publicFree} /> : p.isPartner ? <StatusChip label={tr.match.autoBooking} /> : (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>

@@ -9,7 +9,7 @@ import {
 } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_LABEL, formatDayLabel, formatDayTime, formatDuration, formatKm, formatTime, formatTRY, initials, publicName } from '@/lib/format';
+import { FORMAT_LABEL, formatDayLabel, formatDayTime, formatDuration, formatKm, formatTime, formatTRY, initials, pitchRating, publicName } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
 import { useFavoritePitches, useMatch, useMatchCards, useMatchMedia, useMatchMvp, usePitch, useSetTeam, useToggleFavoritePitch } from '@/lib/queries';
@@ -45,6 +45,7 @@ export default function MatchDetail() {
   useEffect(() => { if (!mvpNew) return; const t = setTimeout(markMvp, 1500); return () => clearTimeout(t); }, [mvpNew]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!m) return <Loading error={isError} onRetry={refetch} />;
+  const pitchR = pitchRating(m.pitch);
 
   const count = confirmedCount(m);
   const need = Math.max(0, m.minPlayers - count);
@@ -147,7 +148,7 @@ export default function MatchDetail() {
             {pitchInfo?.liveUrl ? <StatusChip tone="live" icon="video" label={tr.pitch.live} /> : null}
             {m.pitch.isPartner ? <StatusChip label={tr.match.autoBooking} /> : null}
             {m.pitch.isPublic ? <StatusChip tone="light" icon={null} label={tr.create.publicFree} /> : null}
-            {m.pitch.ratingCount ? <StatusChip tone="accent" icon={null} label={tr.match.pitchRating(m.pitch.ratingAvg!.toFixed(1).replace('.', ','), m.pitch.ratingCount)} /> : null}
+            {pitchR ? <StatusChip tone="accent" icon={null} label={pitchR.google ? tr.pitch.googleRatingShort(pitchR.text, pitchR.count) : tr.match.pitchRating(pitchR.text, pitchR.count)} /> : null}
             {m.pitch.verified === false ? <StatusChip tone="muted" icon={null} label={tr.create.unverified} /> : null}
           </View>
           {pitchInfo?.liveUrl ? <Button small icon="play" label={tr.match.watchLive} onPress={() => WebBrowser.openBrowserAsync(pitchInfo.liveUrl!)} /> : null}

@@ -7,7 +7,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Card, Chip, ChipRow, FavoriteButton, Field, Header, Icon, IconButton, InfoRow, Loading, MatchCard, Screen, StatusChip, T } from '@/components';
 import { colors, radii, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { formatKm, formatPhone } from '@/lib/format';
+import { formatKm, formatPhone, pitchRating } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
 import { setSelectedPitchId } from '@/lib/pitchSelection';
 import { useFavoritePitches, useMatches, useMyProfile, usePitch, usePitchPhotos, useSetPitchAmenities, useSetPitchLiveUrl, useToggleFavoritePitch } from '@/lib/queries';
@@ -33,7 +33,8 @@ export default function PitchDetails() {
   const manager = !!(p.iOwn || me?.isAdmin);
   const isFav = favs.some((f) => f.id === p.id);
   const here = matches.filter((m) => m.pitch.id === p.id).slice(0, 3);
-  const avg = p.ratingCount && p.ratingAvg != null ? p.ratingAvg.toFixed(1).replace('.', ',') : null;
+  const r = pitchRating(p);
+  const ratingLabel = !r ? tr.match.noPitchRating : r.google ? tr.pitch.googleRatingLong(r.text, r.count) : tr.match.pitchRatingLong(r.text, r.count);
   // Coordinates are on every pitch; Apple Maps only where it is the phone's own map app.
   const google = `https://www.google.com/maps/search/?api=1&query=${p.lat}%2C${p.lng}`;
   const apple = `https://maps.apple.com/?ll=${p.lat},${p.lng}&q=${encodeURIComponent(p.name)}`;
@@ -57,13 +58,13 @@ export default function PitchDetails() {
       </View>
       {p.liveUrl ? <Button icon="play" label={tr.match.watchLive} onPress={() => WebBrowser.openBrowserAsync(p.liveUrl!)} /> : null}
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}
-        accessibilityLabel={avg ? tr.match.pitchRatingLong(avg, p.ratingCount!) : tr.match.noPitchRating}>
-        {avg ? <T v="h1" color={colors.gold} style={{ fontSize: 40, lineHeight: 42 }}>{avg}</T> : null}
+        accessibilityLabel={ratingLabel}>
+        {r ? <T v="h1" color={colors.gold} style={{ fontSize: 40, lineHeight: 42 }}>{r.text}</T> : null}
         <View style={{ gap: 4, flex: 1 }}>
           <View style={{ flexDirection: 'row', gap: 2 }}>
-            {[1, 2, 3, 4, 5].map((n) => <Icon key={n} name="star" size={18} color={colors.gold} filled={!!avg && n <= Math.round(p.ratingAvg!)} />)}
+            {[1, 2, 3, 4, 5].map((n) => <Icon key={n} name="star" size={18} color={colors.gold} filled={!!r && n <= Math.round(r.avg)} />)}
           </View>
-          <T v="small">{avg ? tr.match.pitchRatingLong(avg, p.ratingCount!) : tr.match.noPitchRating}</T>
+          <T v="small">{ratingLabel}</T>
         </View>
       </Card>
       <Card style={{ gap: space.md }}>

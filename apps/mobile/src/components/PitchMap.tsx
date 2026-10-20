@@ -5,7 +5,7 @@ import { colors, currentScheme, radii, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FALLBACK_CENTER, type LatLng } from '@/lib/location';
 import type { Pitch } from '@/lib/types';
-import { formatKm } from '@/lib/format';
+import { formatKm, pitchRating } from '@/lib/format';
 import { mapsAvailable } from '@/lib/maps';
 import { Button } from './Button';
 import { Icon } from './Icon';
@@ -21,6 +21,7 @@ export function PitchMap({ pitches, loc, onPick }: { pitches: Pitch[]; loc: LatL
   const [selected, setSelected] = useState<string>();
   // Search/filters replace the list; fall back to the nearest result.
   const sel = pitches.find((p) => p.id === selected) ?? pitches[0];
+  const selRating = sel ? pitchRating(sel) : null;
   // useMyLocation hands back the FALLBACK_CENTER object itself when there is no fix.
   const me = loc === FALLBACK_CENTER ? null : { latitude: loc.lat, longitude: loc.lng };
   const pin = sel ? { latitude: sel.lat, longitude: sel.lng } : null;
@@ -75,7 +76,7 @@ export function PitchMap({ pitches, loc, onPick }: { pitches: Pitch[]; loc: LatL
             <T v="bodyBold" numberOfLines={1}>{sel.name}</T>
             <T v="small" numberOfLines={1}>
               {[formatKm(sel.distanceKm), sel.district || null, sel.isPublic ? tr.create.publicShort : sel.indoor ? tr.explore.indoorShort : tr.explore.outdoorShort,
-                sel.ratingCount ? `★ ${sel.ratingAvg!.toFixed(1).replace('.', ',')}` : null].filter(Boolean).join(' · ')}
+                selRating ? (selRating.google ? tr.pitch.googleRatingMap(selRating.text) : `★ ${selRating.text}`) : null].filter(Boolean).join(' · ')}
             </T>
           </View>
           <Button small label={tr.create.choose} accessibilityLabel={`${tr.create.choosePitch}: ${sel.name}`} onPress={() => onPick(sel)} />
