@@ -8,6 +8,9 @@ import { formatDayLabel, formatDuration, type MatchFormat } from './format';
 import type { Game, GamerAccount } from './profileOptions';
 
 /** RPC rows are already shaped like `Match`, camelCase — only the date strings need parsing. */
+/** Exported for code outside the hooks (autoCheckin). */
+export const parseMatchRow = (row: Record<string, unknown>): Match => parseMatch(row);
+
 function parseMatch(row: Record<string, unknown>): Match {
   return {
     ...row,
@@ -342,6 +345,7 @@ const NOTIFICATION_KIND = {
   card_moved: 'card',
   match_soon: 'reminder',
   checkin_open: 'reminder',
+  removed_from_match: 'cancelled',
   account_hold: 'account',
   account_banned: 'account',
   account_cleared: 'account',
@@ -364,6 +368,7 @@ export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (
   card_moved: () => '/profile',
   match_soon: (id) => `/match/${id}`,
   checkin_open: (id) => `/match/${id}/checkin`,
+  removed_from_match: (id) => `/match/${id}`,
 };
 
 /** Notifications whose screen needs no id (the card push opens Kartım). */
@@ -418,35 +423,48 @@ export function useMarkNotificationsRead() {
 
 // ---------------------------------------------------------------- check-in
 
-/** The organizer's QR payload — rotates every 60s, matching checkin_code_for()'s bucket. */
-export function useCheckinCode(matchId: string | undefined) {
-  return useQuery({
-    queryKey: ['checkin-code', matchId],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('get_checkin_code', { p_match_id: matchId }).single();
-      if (error) throw error;
-      const row = data as { code: string; expires_at: string };
-      return { code: row.code, expiresAt: new Date(row.expires_at) };
-    },
-    enabled: !!matchId,
-    // The code rotates on each server minute boundary; refetch right after it expires.
-    refetchInterval: (q) => (q.state.data ? Math.max(1000, q.state.data.expiresAt.getTime() - Date.now() + 500) : 60_000),
-  });
-}
-
+/** Location check-in (0056). Resolves to 'ok'; 'too_far' / 'no_location' come back as errors. */
 export function useCheckin() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { matchId: string; code?: string; lat?: number; lng?: number }) => {
-      const { data, error } = await supabase.rpc('check_in', {
-        p_match_id: input.matchId, p_code: input.code ?? null, p_lat: input.lat ?? null, p_lng: input.lng ?? null,
-      });
+    mutationFn: async (input: { matchId: string; lat: number | null; lng: number | null }) => {
+      const { data, error } = await supabase.rpc('check_in', { p_match_id: input.matchId, p_lat: input.lat, p_lng: input.lng });
       if (error) throw error;
-      // Rejections come back as the reason ('too_far' | 'invalid_code') so the server keeps a record.
+      // Rejections come back as the reason so the server keeps a record.
       if (data !== 'ok') throw new Error(data as string);
       return data as string;
     },
+    onSuccess: (_data, input) => {
+      queryClient.invalidateQueries({ queryKey: ['match', input.matchId] });
+      queryClient.invalidateQueries({ queryKey: ['my-matches'] });
+    },
+  });
+}
+
+/** Organizer: mark a player "Geldi", or take their own mark back (0056). */
+export function useMarkArrival() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { participantId: string; matchId: string; arrived: boolean }) => {
+      const { error } = await supabase.rpc('organizer_mark_arrival', { p_participant_id: input.participantId, p_arrived: input.arrived });
+      if (error) throw error;
+    },
     onSuccess: (_data, input) => queryClient.invalidateQueries({ queryKey: ['match', input.matchId] }),
+  });
+}
+
+/** Organizer: take a player out of the squad before kick-off; they can't rejoin (0056). */
+export function useRemoveParticipant() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { participantId: string; matchId: string }) => {
+      const { error } = await supabase.rpc('organizer_remove_participant', { p_participant_id: input.participantId });
+      if (error) throw error;
+    },
+    onSuccess: (_data, input) => {
+      queryClient.invalidateQueries({ queryKey: ['match', input.matchId] });
+      queryClient.invalidateQueries({ queryKey: ['matches'] });
+    },
   });
 }
 

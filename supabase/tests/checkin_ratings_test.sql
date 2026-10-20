@@ -1,4 +1,4 @@
--- check_in (0001_init.sql, never tested before), submit_ratings/repeat_match/crews
+-- check_in (location only since 0056), submit_ratings/repeat_match/crews
 -- (0009_checkin_ratings_crews.sql). Run with: supabase test db
 begin;
 select plan(18);
@@ -23,34 +23,32 @@ insert into public.matches (id, organizer_id, pitch_id, starts_at, ends_at, form
 insert into public.participants (id, match_id, user_id, status, is_organizer) values
   ('cccccccc-cccc-4ccc-8ccc-000000000001', 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001', :'organizer', 'reserved', true);
 
--- Rejections return the reason (0030) so the checkin_reject event isn't rolled back.
+-- Location only (0056): rejections return the reason so the checkin_reject event isn't rolled back.
 select is(
-  public.check_in_at('11111111-1111-4111-8111-000000000001'::uuid, 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001'::uuid,
-      'WRONGCODE', null, null, now()),
-  'invalid_code', 'a wrong code with no GPS fallback is rejected'
+  public.check_in_at('11111111-1111-4111-8111-000000000001'::uuid, 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001'::uuid, null, null, now()),
+  'no_location', 'no position, no check-in'
 );
 select is(
   public.check_in_at('11111111-1111-4111-8111-000000000001'::uuid, 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001'::uuid,
-      public.checkin_code_for('bbbbbbbb-bbbb-4bbb-8bbb-000000000001'::uuid, floor(extract(epoch from now()) / 60)::bigint - 5), null, null, now()),
-  'invalid_code', 'a code from 5 minutes ago (more than one bucket back) is rejected'
-);
-select is(
-  public.check_in_at('11111111-1111-4111-8111-000000000001'::uuid, 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001'::uuid,
-      null, :far_lat, :far_lng, now()),
+      :far_lat, :far_lng, now()),
   'too_far', 'GPS more than 300m from the pitch is rejected'
 );
 select throws_ok(
   format($$select public.check_in_at('11111111-1111-4111-8111-000000000001'::uuid, 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001'::uuid,
-      null, %s, %s, now() - interval '2 hours')$$, :lat, :lng),
+      %s, %s, now() - interval '2 hours')$$, :lat, :lng),
   'checkin_closed', 'outside the check-in window is rejected even with valid GPS'
 );
 select is(
-  public.check_in_at('11111111-1111-4111-8111-000000000001'::uuid, 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001'::uuid, null, :lat, :lng, now()),
+  public.check_in_at('11111111-1111-4111-8111-000000000001'::uuid, 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001'::uuid, :lat, :lng, now()),
   'ok', 'valid GPS within the window checks in'
 );
 select is(
   (select status from public.participants where id = 'cccccccc-cccc-4ccc-8ccc-000000000001'),
   'checked_in'::participant_status_t, 'the participant row flips to checked_in'
+);
+select is(
+  public.check_in_at('11111111-1111-4111-8111-000000000001'::uuid, 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001'::uuid, :lat, :lng, now()),
+  'ok', 'opening the app again is a no-op'
 );
 
 -- ---------------------------------------------------------------- submit_ratings fixtures

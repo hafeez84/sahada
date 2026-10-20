@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { View } from 'react-native';
 import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AngledBox, Button, Card, CheckBurst, Header, Screen, T, Loading, useBecameTrue } from '@/components';
-import { colors, fonts, space, themed } from '@/theme/tokens';
+import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatCountdown, formatDayTime, formatTRY } from '@/lib/format';
 import { currentPosition, useMyLocation } from '@/lib/location';
@@ -20,61 +19,46 @@ export default function CheckIn() {
   const checkin = useCheckin();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [scanning, setScanning] = useState(false);
-  const [manual, setManual] = useState(false);
-  const [typed, setTyped] = useState('');
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
-  const [camPerm, requestCamPerm] = useCameraPermissions();
-  // onBarcodeScanned fires per frame; only the first read of a scan session counts.
-  const scanned = useRef(false);
+  // One silent try per visit when the window is open and location is already allowed (no prompt).
+  const tried = useRef(false);
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   // Animate the tick only for a check-in that lands while this screen is open.
   const [justIn] = useBecameTrue(m ? m.participants.find((p) => p.person.id === myId)?.status === 'checked_in' : undefined);
 
-  if (!m) return <Loading error={isError} onRetry={refetch} />;
-
-  const me = m.participants.find((p) => p.person.id === myId);
+  const me = m?.participants.find((p) => p.person.id === myId);
   const iAmCheckedIn = me?.status === 'checked_in';
-  const arrived = m.participants.filter((p) => p.status === 'checked_in').length;
+  // Same window as check_in_at (0056): 30 min before to 30 min after kick-off, confirmed matches only.
+  const windowOpen = !!m && m.status === 'confirmed' && now >= m.startsAt.getTime() - 30 * 60e3 && now <= m.startsAt.getTime() + 30 * 60e3;
 
-  const submit = (args: { code?: string; lat?: number; lng?: number }) => {
+  const checkInHere = async (ask: boolean) => {
+    if (!m) return;
     setError(null);
+    const perm = ask ? await Location.requestForegroundPermissionsAsync() : await Location.getForegroundPermissionsAsync();
+    if (perm.status !== Location.PermissionStatus.GRANTED) {
+      if (ask) setError(tr.checkin.errors.location_denied);
+      return;
+    }
+    setBusy(true);
+    const pos = await currentPosition();
+    setBusy(false);
+    if (!pos) { if (ask) setError(tr.checkin.errors.no_location); return; }
     checkin.mutate(
-      { matchId: m.id, ...args },
-      { onError: (err: Error) => setError(tr.checkin.errors[err.message as keyof typeof tr.checkin.errors] ?? tr.checkin.errors.generic) },
+      { matchId: m.id, lat: pos.lat, lng: pos.lng },
+      // The silent try stays quiet when too far; the button says why.
+      { onError: (err: Error) => ask && setError(tr.checkin.errors[err.message as keyof typeof tr.checkin.errors] ?? tr.checkin.errors.generic) },
     );
   };
 
-  const checkInWithGps = async () => {
-    setBusy(true);
-    setError(null);
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== Location.PermissionStatus.GRANTED) {
-      setBusy(false);
-      setError(tr.checkin.errors.generic);
-      return;
-    }
-    const pos = await currentPosition();
-    setBusy(false);
-    if (!pos) { setError(tr.checkin.errors.no_location); return; }
-    submit({ lat: pos.lat, lng: pos.lng });
-  };
+  useEffect(() => {
+    if (!windowOpen || iAmCheckedIn || !me || tried.current) return;
+    tried.current = true;
+    checkInHere(false);
+  }, [windowOpen, iAmCheckedIn, me]); // eslint-disable-line react-hooks/exhaustive-deps -- once per visit
 
-  const startScan = async () => {
-    setError(null);
-    const perm = camPerm?.granted ? camPerm : await requestCamPerm();
-    if (!perm.granted) { setError(tr.checkin.errors.camera_denied); return; }
-    scanned.current = false;
-    setScanning(true);
-  };
-
-  const onScan = ({ data }: { data: string }) => {
-    if (scanned.current) return;
-    scanned.current = true;
-    setScanning(false);
-    submit({ code: data.trim().toLowerCase() });
-  };
+  if (!m) return <Loading error={isError} onRetry={refetch} />;
+  const arrived = m.participants.filter((p) => p.status === 'checked_in').length;
 
   return (
     <Screen backdrop="night">
@@ -103,48 +87,13 @@ export default function CheckIn() {
             <T v="condensed" color={colors.success} style={{ fontSize: 22 }}>{tr.checkin.checkedIn}</T>
           </View>
         ) : (
-          <View style={styles.viewfinder} accessibilityLabel={tr.checkin.camera}>
-            {scanning ? (
-              <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={onScan} />
-            ) : (
-              <T v="small">{busy ? tr.checkin.locating : checkin.isPending ? tr.checkin.checking : tr.checkin.camera}</T>
-            )}
-            <View style={[styles.corner, { left: 14, top: 14, borderLeftWidth: 4, borderTopWidth: 4 }]} />
-            <View style={[styles.corner, { right: 14, top: 14, borderRightWidth: 4, borderTopWidth: 4 }]} />
-            <View style={[styles.corner, { left: 14, bottom: 14, borderLeftWidth: 4, borderBottomWidth: 4 }]} />
-            <View style={[styles.corner, { right: 14, bottom: 14, borderRightWidth: 4, borderBottomWidth: 4 }]} />
-          </View>
+          <>
+            <T v="small" style={{ textAlign: 'center' }}>{windowOpen ? tr.checkin.howItWorks : tr.checkin.closedHint}</T>
+            <Button label={tr.checkin.here} icon="pin" disabled={!windowOpen} loading={busy || checkin.isPending} onPress={() => checkInHere(true)} style={{ alignSelf: 'stretch' }} />
+            {busy ? <T v="small">{tr.checkin.locating}</T> : null}
+          </>
         )}
-        <T v="small" style={{ textAlign: 'center' }}>{tr.checkin.scanHint}</T>
-        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
-        {!iAmCheckedIn ? (
-          <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>
-            <Button small label={scanning ? tr.common.cancel : tr.checkin.scan} icon="qr" onPress={scanning ? () => setScanning(false) : startScan} style={{ flex: 1, paddingHorizontal: space.sm }} />
-            <Button small variant="secondary" loading={busy} label={tr.checkin.gps} icon="pin" onPress={checkInWithGps} style={{ flex: 1, paddingHorizontal: space.sm }} />
-          </View>
-        ) : null}
-        {!iAmCheckedIn && !manual ? (
-          <T v="bodySemi" color={colors.accent} accessibilityRole="button" onPress={() => setManual(true)}>{tr.checkin.manual}</T>
-        ) : null}
-        {!iAmCheckedIn && manual ? (
-          <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>
-            <TextInput
-              accessibilityLabel={tr.checkin.manualLabel}
-              placeholder={tr.checkin.manualPlaceholder}
-              placeholderTextColor={colors.textMuted}
-              value={typed}
-              onChangeText={(t) => setTyped(t.replace(/\s/g, '').toLowerCase())}
-              autoCapitalize="none"
-              autoCorrect={false}
-              maxLength={8}
-              autoFocus
-              returnKeyType="go"
-              onSubmitEditing={() => typed.length === 8 && submit({ code: typed })}
-              style={styles.codeInput}
-            />
-            <Button small label={tr.checkin.manualSubmit} disabled={typed.length !== 8} loading={checkin.isPending} onPress={() => submit({ code: typed })} />
-          </View>
-        ) : null}
+        {error ? <T v="smallBold" color={colors.danger} style={{ textAlign: 'center' }}>{error}</T> : null}
       </Card>
       <View style={{ gap: space.sm }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -159,9 +108,3 @@ export default function CheckIn() {
     </Screen>
   );
 }
-
-const styles = themed(() => StyleSheet.create({
-  viewfinder: { width: 220, height: 200, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  corner: { position: 'absolute', width: 36, height: 36, borderColor: colors.accent },
-  codeInput: { flex: 1, height: 44, paddingHorizontal: 12, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, color: colors.text, fontFamily: fonts.bodyBold, fontSize: 18, letterSpacing: 2 },
-}));
