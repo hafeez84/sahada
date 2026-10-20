@@ -9,15 +9,18 @@ import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatKm, formatSeat } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import { hasFix, useMyLocation } from '@/lib/location';
-import { useMapPitches, useMatches, type MapBox } from '@/lib/queries';
+import { useMapPitches, useMatches, usePitchSearch, type MapBox } from '@/lib/queries';
 import { setSelectedPitchId } from '@/lib/pitchSelection';
 import type { Match, Pitch } from '@/lib/types';
 import { foldTR } from '@/lib/cities';
 import { mapsAvailable } from '@/lib/maps';
 import MapFallback from './map.web';
 
-// All of Türkiye, for when there is no position fix.
+// All of Türkiye: only while my city's pitches are still unknown (no fix, nothing loaded yet).
 const TURKIYE: Region = { latitude: 39.0, longitude: 35.2, latitudeDelta: 11, longitudeDelta: 18 };
+// The map opens on ~30 km around me (or around my city's centre); zooming out shows the rest of Türkiye.
+const AROUND = 0.55;
+const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 // Zoomed out past ~9 km of map height, pitches group into count bubbles (about 8 rows of cells on screen).
 const CLUSTER_ABOVE = 0.08;
 
@@ -43,11 +46,16 @@ function NativeMapScreen() {
   const loc = useMyLocation();
   const map = useRef<MapView>(null);
   const [q, setQ] = useState('');
-  const start: Region = hasFix(loc) ? { latitude: loc.lat, longitude: loc.lng, latitudeDelta: 0.06, longitudeDelta: 0.06 } : TURKIYE;
+  // Without a fix, search_pitches returns my profile city's pitches (the query Keşfet already ran): their
+  // median position stands in for the city centre.
+  const { data: cityPitches = [] } = usePitchSearch(loc);
+  const centre = hasFix(loc) ? loc
+    : cityPitches.length ? { lat: median(cityPitches.map((p) => p.lat)), lng: median(cityPitches.map((p) => p.lng)) } : null;
+  const start: Region = centre ? { latitude: centre.lat, longitude: centre.lng, latitudeDelta: AROUND, longitudeDelta: AROUND } : TURKIYE;
   const [region, setRegion] = useState<Region>(start);
   const [box, setBox] = useState<MapBox>(boxOf(start));
   // The MapView remounts on a new fix (its key); start the pitch query from that view too.
-  useEffect(() => { setRegion(start); setBox(boxOf(start)); }, [loc.lat, loc.lng]);
+  useEffect(() => { setRegion(start); setBox(boxOf(start)); }, [start.latitude, start.longitude]);
   // Every open match in Türkiye (they are few); pitches load for the visible area.
   const { data: matches = [] } = useMatches(loc, { allCities: true });
   const { data: cells = [] } = useMapPitches(box, loc);
@@ -72,8 +80,8 @@ function NativeMapScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.mapBg }}>
-      {/* Keyed on the location so the map recentres once GPS replaces the fallback (or I moved). */}
-      <MapView ref={map} key={`${loc.lat},${loc.lng}`} style={StyleSheet.absoluteFill} initialRegion={start} userInterfaceStyle={currentScheme()}
+      {/* Keyed on the start centre so the map recentres once GPS (or my city's pitches) arrive, or I moved. */}
+      <MapView ref={map} key={`${start.latitude},${start.longitude}`} style={StyleSheet.absoluteFill} initialRegion={start} userInterfaceStyle={currentScheme()}
         showsPointsOfInterests={false} onPress={Keyboard.dismiss}
         onRegionChangeComplete={(r) => { setRegion(r); setBox(boxOf(r)); }}>
         {pitchPins.map((c) => c.pitch ? (
