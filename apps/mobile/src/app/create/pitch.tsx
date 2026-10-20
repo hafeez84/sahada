@@ -88,7 +88,7 @@ export function PitchPicker({ first, fav }: { first?: boolean; fav?: boolean }) 
       <ChipRow wrap>{tr.create.pickChips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(i)} />)}</ChipRow>
       {isError && pitches.length === 0 ? <ErrorState onRetry={refetch} /> : null}
       {!isLoading && !isError && pitches.length === 0 ? <T v="muted" style={{ textAlign: 'center', marginTop: space.lg }}>{tr.create.pickEmpty}</T> : null}
-      {view === 0 ? <PitchMap pitches={pitches} loc={loc} onPick={pick} /> : pitches.map((p) => (
+      {view === 0 ? <PitchMap pitches={pitches} loc={loc} onPick={pick} browse={!query.trim() && chip === 0} /> : pitches.map((p) => (
         <Card key={p.id} onPress={() => pick(p)} accessibilityLabel={a11y(p)} style={{ paddingVertical: space.md }}>
           <PitchDetails p={p} />
         </Card>

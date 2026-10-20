@@ -1,25 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
-import MapView, { Marker, Polyline } from 'react-native-maps';
+import MapView, { Marker, Polyline, type Region } from 'react-native-maps';
 import { colors, currentScheme, radii, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FALLBACK_CENTER, type LatLng } from '@/lib/location';
 import type { Pitch } from '@/lib/types';
 import { mapsAvailable } from '@/lib/maps';
+import { useMapPitches } from '@/lib/queries';
 import { Icon } from './Icon';
 import { PitchMapCard } from './PitchMapCard';
+import { boxOf, PitchMarkers } from './PitchMarkers';
 import { T } from './T';
 
 /**
  * Pitch picker's map: nearest pitch pre-selected, tap a pin to look, "Seç" to pick. The map gets
  * the space; the selected pitch's card (rating, call, maps) sits under it. With a real GPS fix it shows me,
- * a dashed line to the selected pitch, and frames both.
+ * a dashed line to the selected pitch, and frames both. `browse` (no search text, no filter chip): every
+ * pitch in view like Keşfet's map (map_pitches, count bubbles when zoomed out); otherwise the search results.
  */
-export function PitchMap({ pitches, loc, onPick }: { pitches: Pitch[]; loc: LatLng; onPick: (p: Pitch) => void }) {
+export function PitchMap({ pitches, loc, onPick, browse }: { pitches: Pitch[]; loc: LatLng; onPick: (p: Pitch) => void; browse?: boolean }) {
   const map = useRef<MapView>(null);
-  const [selected, setSelected] = useState<string>();
-  // Search/filters replace the list; fall back to the nearest result.
-  const sel = pitches.find((p) => p.id === selected) ?? pitches[0];
+  const start: Region = { latitude: loc.lat, longitude: loc.lng, latitudeDelta: 0.06, longitudeDelta: 0.06 };
+  const [region, setRegion] = useState(start);
+  // The MapView remounts on a new fix (its key); load that view's pitches.
+  useEffect(() => setRegion(start), [loc.lat, loc.lng]);
+  const { data: cells = [] } = useMapPitches(browse ? boxOf(region) : null, loc);
+  const [selected, setSelected] = useState<Pitch>();
+  // A pin I tapped; while searching only if it is still a result. Else the nearest result.
+  const sel = (selected && (browse || pitches.some((p) => p.id === selected.id)) ? selected : undefined) ?? pitches[0];
   // useMyLocation hands back the FALLBACK_CENTER object itself when there is no fix.
   const me = loc === FALLBACK_CENTER ? null : { latitude: loc.lat, longitude: loc.lng };
   const pin = sel ? { latitude: sel.lat, longitude: sel.lng } : null;
@@ -40,7 +48,8 @@ export function PitchMap({ pitches, loc, onPick }: { pitches: Pitch[]; loc: LatL
             ref={map}
             key={`${loc.lat},${loc.lng}`}
             style={StyleSheet.absoluteFill}
-            initialRegion={{ latitude: loc.lat, longitude: loc.lng, latitudeDelta: 0.06, longitudeDelta: 0.06 }}
+            initialRegion={start}
+            onRegionChangeComplete={setRegion}
             userInterfaceStyle={currentScheme()}
             onMapReady={frame}
             onPress={Keyboard.dismiss}
@@ -53,10 +62,13 @@ export function PitchMap({ pitches, loc, onPick }: { pitches: Pitch[]; loc: LatL
                 <View accessible accessibilityLabel={tr.create.youAreHere} style={styles.me} />
               </Marker>
             ) : null}
-            {pitches.map((p) => {
+            {browse ? (
+              <PitchMarkers cells={cells} selectedId={sel?.id} onSelect={setSelected}
+                onCluster={(lat, lng) => map.current?.animateToRegion({ latitude: lat, longitude: lng, latitudeDelta: region.latitudeDelta / 4, longitudeDelta: region.longitudeDelta / 4 }, 350)} />
+            ) : pitches.map((p) => {
               const on = p.id === sel?.id;
               return (
-                <Marker key={p.id} coordinate={{ latitude: p.lat, longitude: p.lng }} onPress={() => setSelected(p.id)} accessibilityLabel={p.name} zIndex={on ? 1 : 0}>
+                <Marker key={p.id} coordinate={{ latitude: p.lat, longitude: p.lng }} onPress={() => setSelected(p)} accessibilityLabel={p.name} zIndex={on ? 1 : 0}>
                   <View accessible accessibilityRole="button" accessibilityLabel={p.name} accessibilityState={{ selected: on }} style={[styles.pin, on && styles.pinOn]}>
                     <Icon name="pin" size={on ? 20 : 16} color={on ? colors.onAccent : colors.accent} />
                   </View>

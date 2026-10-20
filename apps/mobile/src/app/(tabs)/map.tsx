@@ -4,6 +4,7 @@ import MapView, { Marker, type Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Icon, PitchMapCard, ProgressBar, SearchInput, T, tabBarBottom, useMatchCta, ViewToggle } from '@/components';
+import { boxOf, PitchMarkers } from '@/components/PitchMarkers';
 import { colors, radii, sizes, space, themed, currentScheme } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatKm, formatSeat } from '@/lib/format';
@@ -21,19 +22,6 @@ const TURKIYE: Region = { latitude: 39.0, longitude: 35.2, latitudeDelta: 11, lo
 // The map opens on ~30 km around me (or around my city's centre); zooming out shows the rest of Türkiye.
 const AROUND = 0.55;
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
-// Zoomed out past ~9 km of map height, pitches group into count bubbles (about 8 rows of cells on screen).
-const CLUSTER_ABOVE = 0.08;
-
-/** The visible area, rounded so small pans reuse the cached query. */
-function boxOf(r: Region): MapBox {
-  const round = (n: number) => Math.round(n * 1000) / 1000;
-  const cell = r.latitudeDelta > CLUSTER_ABOVE ? Number((r.latitudeDelta / 8).toPrecision(2)) : 0;
-  return {
-    minLat: round(r.latitude - r.latitudeDelta / 2), maxLat: round(r.latitude + r.latitudeDelta / 2),
-    minLng: round(r.longitude - r.longitudeDelta / 2), maxLng: round(r.longitude + r.longitudeDelta / 2), cell,
-  };
-}
-
 export default function MapScreen() {
   return mapsAvailable ? <NativeMapScreen /> : <MapFallback />;
 }
@@ -84,22 +72,7 @@ function NativeMapScreen() {
       <MapView ref={map} key={`${start.latitude},${start.longitude}`} style={StyleSheet.absoluteFill} initialRegion={start} userInterfaceStyle={currentScheme()}
         showsPointsOfInterests={false} onPress={Keyboard.dismiss}
         onRegionChangeComplete={(r) => { setRegion(r); setBox(boxOf(r)); }}>
-        {pitchPins.map((c) => c.pitch ? (
-          // Re-keyed on selection: with tracksViewChanges off, a marker only redraws when it remounts.
-          <Marker key={`${c.pitch.id}:${selPitch?.id === c.pitch.id}`} coordinate={{ latitude: c.lat, longitude: c.lng }} tracksViewChanges={false}
-            onPress={() => setSelected({ pitch: c.pitch! })} accessibilityLabel={c.pitch.name}>
-            <View accessible accessibilityRole="button" accessibilityLabel={c.pitch.name} style={[styles.pitch, selPitch?.id === c.pitch.id && styles.pitchOn]}>
-              <Icon name="pin" size={selPitch?.id === c.pitch.id ? 18 : 14} color={selPitch?.id === c.pitch.id ? colors.onAccent : colors.accent} />
-            </View>
-          </Marker>
-        ) : (
-          <Marker key={`${c.lat},${c.lng},${c.n}`} coordinate={{ latitude: c.lat, longitude: c.lng }} tracksViewChanges={false}
-            onPress={() => zoomInto(c.lat, c.lng)} accessibilityLabel={tr.explore.clusterA11y(c.n)}>
-            <View accessible accessibilityRole="button" accessibilityLabel={tr.explore.clusterA11y(c.n)} style={[styles.cluster, c.n >= 100 && styles.clusterBig]}>
-              <T v="smallBold" color={colors.text} style={{ fontSize: 13 }}>{c.n}</T>
-            </View>
-          </Marker>
-        ))}
+        <PitchMarkers cells={pitchPins} selectedId={selPitch?.id} onSelect={(p) => setSelected({ pitch: p })} onCluster={zoomInto} />
         {open.map((m) => {
           const on = m.id === selMatch?.id;
           // Matches at the same pitch would stack exactly; fan them out slightly.
@@ -169,10 +142,6 @@ const styles = themed(() => StyleSheet.create({
   top: { paddingHorizontal: space.lg, gap: 10 },
   pin: { height: 30, paddingHorizontal: 10, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong, justifyContent: 'center' },
   pinOn: { height: 36, paddingHorizontal: 12, backgroundColor: colors.accent, borderWidth: 3, borderColor: colors.text },
-  pitch: { width: 26, height: 26, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
-  pitchOn: { width: 36, height: 36, backgroundColor: colors.accent, borderWidth: 3, borderColor: colors.text },
-  cluster: { minWidth: 34, height: 34, paddingHorizontal: 8, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.cardGoldA, alignItems: 'center', justifyContent: 'center' },
-  clusterBig: { minWidth: 44, height: 44 },
   float: { position: 'absolute', left: space.lg, right: space.lg },
   card: { paddingVertical: 14, paddingHorizontal: space.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, gap: 10 },
   join: { height: 34, paddingHorizontal: space.lg, backgroundColor: colors.accentFill, justifyContent: 'center' },
