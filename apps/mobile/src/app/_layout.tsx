@@ -6,7 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
-import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { keepPreviousData, onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as Sentry from '@sentry/react-native';
 // Per-weight imports keep unused font files out of the bundle.
 import { Barlow_400Regular } from '@expo-google-fonts/barlow/400Regular';
@@ -55,7 +55,9 @@ LogBox.ignoreLogs([
 
 const sheet = { presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } } as const;
 
-const queryClient = new QueryClient();
+// A query whose key changes (most screens key on my position, which is read again on every visit) keeps
+// showing the previous data while it refetches, instead of flashing a loading screen that eats taps.
+const queryClient = new QueryClient({ defaultOptions: { queries: { placeholderData: keepPreviousData } } });
 // Offline, queries pause instead of failing, and refetch once the connection is back.
 onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((s) => setOnline(s.isConnected !== false)));
 
