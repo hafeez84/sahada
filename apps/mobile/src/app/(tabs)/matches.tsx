@@ -53,7 +53,7 @@ export default function MyMatches() {
             <T v="button" color={colors.cardGoldA} style={{ fontSize: 20 }} numberOfLines={1}>{tr.myMatches.checkIn}</T>
           </AngledBox>
         </Pressable>
-        {/* The organizer also runs the code and the cash list from the manage screen. */}
+        {/* The organizer marks arrivals ("Geldi") and runs the cash list from the manage screen. */}
         {organizer ? (
           <T v="kicker" color={colors.onAccent} accessibilityRole="button" onPress={() => router.push(`/match/${m.id}/manage`)}
             style={{ textAlign: 'center', paddingVertical: 12, textDecorationLine: 'underline' }}>{tr.manage.title}</T>

@@ -3,6 +3,8 @@ jest.mock('./queries', () => ({}));
 jest.mock('./auth', () => ({}));
 jest.mock('./supabase', () => ({}));
 jest.mock('expo-location', () => ({}));
+jest.mock('@/components', () => ({}));
+jest.mock('react-native-safe-area-context', () => ({}));
 import { checkinDue } from './autoCheckin';
 import type { Match } from './types';
 

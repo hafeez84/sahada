@@ -11,8 +11,8 @@ A player opens the app, sees matches forming nearby, and reserves a seat by payi
 15 ₺ service fee. The 200-ish ₺ pitch fee is paid in cash at the pitch. Any user can
 create a match for free at any pitch. When enough players have joined (the
 threshold), the organizer calls the pitch and books it (or, at partner pitches,
-the match confirms automatically). On match day players check in with a rotating
-QR code or GPS. After the match everyone rates teammates, marks no-shows, and can
+the match confirms automatically). On match day players are checked in by
+location when they open the app at the pitch, or by the organizer. After the match everyone rates teammates, marks no-shows, and can
 repeat the match next week with the same group (a "crew").
 
 Launch city: Malatya. Language: Turkish. Currency: TRY.
@@ -154,11 +154,16 @@ Refunds: set payment `refund_requested`; the `payments-refund-worker` Edge Funct
 
 ## 7. Match day and after
 
-### 7.1 Check-in
-- Opens 30 min before start, closes 30 min after start.
-- Method A (primary): organizer's phone shows a QR code that rotates every 60 s (`get_checkin_code`). Code = first 8 hex chars of HMAC-SHA256(secret, match_id || minute_bucket). Server accepts current and previous bucket.
-- Method B: GPS — accepted if within 300 m of pitch lat/lng. Store distance.
-- Both methods also require being a reserved participant. Organizer is auto-checked-in when they open the QR screen within the window.
+### 7.1 Check-in (simplified 2026-10-20, 0056)
+- Opens 30 min before start, closes 30 min after start; confirmed matches only. No QR code.
+- By location (primary): whenever the app opens or comes back to the front inside the window, it checks the player in if location is already allowed and they are within 300 m of the pitch (`check_in`, foreground only, never prompts). Success shows a banner "Sahadasın!". The match-day screen tries once too and has "Buradayım", which asks for location.
+- By the organizer: OrganizerManage → "Gelenler" card, and "Geldi?" on each player row (`organizer_mark_arrival`), from the window opening until the match ends. The organizer can take back their own mark, not a location check-in. The organizer is checked in the same ways.
+- Pushes: 1 h before and 10 min before ("Sahadaysan uygulamayı aç, girişin otomatik yapılsın"); reminders run every minute.
+- Stored per seat: `checkin_method` (`gps` | `organizer`), distance for location. Location rejects are logged (`checkin_reject`).
+
+### 7.1a Organizer takes a player out (0056)
+- Before kick-off, OrganizerManage → player menu → "Maçtan çıkar" (`organizer_remove_participant`): the seat becomes `removed`, the player gets a polite notification ("Kadroda yer alamadın"), can't rejoin that match (`removed_by_organizer`), and the first bench player moves up. No effect on the removed player's reliability. Logged as `organizer_remove`.
+- To decide, each roster row shows the player's show-up rate ("%92 katılım") and fair play; under 70% or under 3.0 gets "Dikkat". New players show "Yeni oyuncu".
 
 ### 7.2 Cash tracker (organizer)
 On OrganizerManage each player row has "Nakit al / Nakit alındı". Header: "6/14 nakit alındı · 1.200 ₺ / 2.800 ₺". Purely informational, helps the organizer.
@@ -282,10 +287,10 @@ ReportUser sheet reasons: Maça gelmedi · Sahte maç veya dolandırıcılık ·
 
 Delivery (0036): every row also goes to the user's phones through the Expo push service (pg_net,
 sent after commit; tapping opens the same screen as the in-app row). Ayarlar → Bildirimler:
-"Maç hatırlatmaları" off skips the pushes for 1 h before / check-in open, "Yakındaki yeni maçlar"
-off skips favorites, 1 seat left and the Monday digest; the in-app list always gets the row. 1 h before, check-in open
-(`checkin_open_minutes_before`) and 1 seat left are sent once per match; reminders run every
-5 min (pg_cron `sahada-reminders`). "1 seat left" goes to the favorites audience (favorite pitch
+"Maç hatırlatmaları" off skips the pushes for 1 h and 10 min before, "Yakındaki yeni maçlar"
+off skips favorites, 1 seat left and the Monday digest; the in-app list always gets the row. 1 h before, 10 min before
+(`checkin_push_minutes_before`, type `checkin_open`) and 1 seat left are sent once per match; reminders run every
+minute (pg_cron `sahada-reminders`, 0056). "1 seat left" goes to the favorites audience (favorite pitch
 or favorite crew's owner), not to people already in the match. Refund-done waits on payments.
 
 ---

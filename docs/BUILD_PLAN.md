@@ -343,6 +343,11 @@ First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](h
 - [x] **Matches around my live location** (built 2026-10-19, 0055: 25 km) on Keşfet and in Maç kur's pitch picker. Today `list_matches` only shows the profile city, sorted by a one-time position read. Show what is near where I am now (a radius, e.g. 15 km, across city lines) and refresh the position when the tab opens; fall back to the profile city when location is off.
 - [x] **Tap outside closes the keyboard** (built 2026-10-19: one root responder in `_layout`, map taps, drag-to-dismiss in `Screen` and chat) on every screen with an input (search bars, forms, chat), and scrolling a list closes it too.
 
+### 10j — Simpler match day + organizer control (asked and built 2026-10-20)
+- [x] **No QR code**: check-in by location, done by the app itself when opened at the pitch inside the window (300 m), or by the organizer's "Geldi" (0056, SPEC §7.1). Pushes 1 h and 10 min before; reminders every minute.
+- [x] **Organizer takes a player out** before kick-off ("Maçtan çıkar"); the roster shows each player's show-up rate and fair play, "Dikkat" under 70% / 3.0; removed players can't rejoin that match (SPEC §7.1a).
+- [ ] Later: drop the now-unused `expo-camera` and `react-native-qrcode-svg` (needs a native rebuild; App Store camera permission text goes with it).
+
 ### 10g — Sahada+ (digital subscription; possible before the company)
 **Decided 2026-10-17:** launch free. Joining stays free (0006, "Şimdilik hizmet bedeli alınmıyor"); the pitch fee is cash at the pitch. The 15 ₺ per-seat fee waits for the company and iyzico (10d).
 - [ ] **Sahada+**: a monthly subscription sold through Apple/Google in-app purchase, which an individual developer can sell under GVK 20/B (dedicated bank account, 15% bank withholding, tax-free up to 5.3M TL in 2026; confirm with an accountant).

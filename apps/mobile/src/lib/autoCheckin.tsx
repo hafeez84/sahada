@@ -1,8 +1,11 @@
-import { useEffect, useRef } from 'react';
-import { Alert, AppState } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AppState, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import { useQueryClient } from '@tanstack/react-query';
 import { tr } from '@/i18n/tr';
+import { Icon, T } from '@/components';
+import { colors, space } from '@/theme/tokens';
 import { useAuthState } from './auth';
 import { currentPosition } from './location';
 import { supabase } from './supabase';
@@ -19,13 +22,21 @@ export const checkinDue = (matches: Match[], myId: string, now: number) =>
 /**
  * Mounted in the tabs: whenever the app opens or comes back to the front, check me in to a match whose
  * window is open, if location is already allowed and I'm at the pitch (check_in decides, 300 m; 0056).
- * Never asks for permission here; the match-day screen's "Buradayım" does. Foreground only.
+ * Never asks for permission here; the match-day screen's "Buradayım" does. Foreground only. Success shows a
+ * banner over the tabs (an Alert raised while the app is still routing from the splash can get lost).
  */
 export function AutoCheckIn() {
   const auth = useAuthState();
   const myId = auth.status === 'ready' ? auth.session.user.id : undefined;
   const queryClient = useQueryClient();
   const running = useRef(false);
+  const insets = useSafeAreaInsets();
+  const [done, setDone] = useState<string | null>(null);
+  useEffect(() => {
+    if (!done) return;
+    const t = setTimeout(() => setDone(null), 6000);
+    return () => clearTimeout(t);
+  }, [done]);
 
   useEffect(() => {
     if (!myId) return;
@@ -45,7 +56,7 @@ export function AutoCheckIn() {
           if (result === 'ok') {
             queryClient.invalidateQueries({ queryKey: ['match', m.id] });
             queryClient.invalidateQueries({ queryKey: ['my-matches'] });
-            Alert.alert(tr.checkin.autoTitle, tr.checkin.autoBody(m.pitch.name));
+            setDone(m.pitch.name);
           }
         }
       } catch {
@@ -59,5 +70,17 @@ export function AutoCheckIn() {
     return () => sub.remove();
   }, [myId, queryClient]);
 
-  return null;
+  if (!done) return null;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${tr.checkin.autoTitle} ${tr.checkin.autoBody(done)}`} onPress={() => setDone(null)}
+      style={{ position: 'absolute', zIndex: 10, top: insets.top + space.sm, left: space.lg, right: space.lg }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, backgroundColor: colors.successBg, borderWidth: 1, borderColor: colors.success }}>
+        <Icon name="check" size={20} color={colors.success} />
+        <View style={{ flex: 1 }}>
+          <T v="bodyBold" color={colors.success}>{tr.checkin.autoTitle}</T>
+          <T v="small" color={colors.text}>{tr.checkin.autoBody(done)}</T>
+        </View>
+      </View>
+    </Pressable>
+  );
 }

@@ -1,0 +1,34 @@
+# Match day, organizer side (0056): Mert marks Emre "Geldi" and takes Eren out of the squad before kick-off.
+# Local stack, signed in as Mert; e2e.sh moved his Yeşil Vadi match to start in 15 min.
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Maçlarım"
+- waitForAnimationToEnd
+- tapOn: "Maçı yönet"
+- extendedWaitUntil:
+    visible: "Gelenler"
+    timeout: 15000
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "Emre A.: geldi olarak işaretle"
+    centerElement: true
+- tapOn: "Emre A.: geldi olarak işaretle"
+- extendedWaitUntil:
+    visible: "Emre A.: geldi işaretini kaldır"
+    timeout: 15000
+# Show-up rate and fair play sit under each name, so a bad record shows before taking someone out.
+- scrollUntilVisible:
+    element: "Eren K. için seçenekler"
+    centerElement: true
+- tapOn: "Eren K. için seçenekler"
+- tapOn: "Maçtan çıkar"
+- assertVisible: "Eren K. maçtan çıkarılsın mı\\?"
+- tapOn: "Çıkar"
+- extendedWaitUntil:
+    notVisible: "Eren K. için seçenekler"
+    timeout: 15000

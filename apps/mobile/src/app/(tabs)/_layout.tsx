@@ -8,7 +8,6 @@ export default function TabsLayout() {
   return (
     <>
       <ReviewPrompt />
-      <AutoCheckIn />
       <Tabs
         screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}
         tabBar={(props) => <TabBar state={props.state} navigation={props.navigation as unknown as { navigate: (n: string) => void }} />}
@@ -19,6 +18,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="profile" />
         <Tabs.Screen name="map" />
       </Tabs>
+      <AutoCheckIn />
     </>
   );
 }

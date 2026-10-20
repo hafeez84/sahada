@@ -1,20 +1,19 @@
-# Match day: GPS check-in. Local stack, signed in as a player of a match that starts within the
-# check-in window, with the simulator GPS on the pitch (e2e.sh sets both up).
+# Match day, player side (0056): with location allowed and the phone at the pitch, just opening the app
+# inside the window checks me in. Local stack, signed in as Burak; e2e.sh puts the simulator on the pitch.
 appId: app.sahada.mobile
 ---
-- launchApp
-- extendedWaitUntil:
-    visible: "Keşfet"
-    timeout: 60000
-- runFlow: dismiss_banner.yaml
-- tapOn: "Maçlarım"
-- tapOn: "Maç günü ekranı"
-- assertVisible: "Sahaya geldin mi\\?"
 # Mock the position inside this session: on Android a mock set by another Maestro run is gone again.
 - setLocation:
     latitude: 38.3401
     longitude: 38.3301
-- tapOn: "Konumla gir"
+- launchApp
+- extendedWaitUntil:
+    visible: "Sahadasın!.*"
+    timeout: 30000
+- tapOn: "Sahadasın!.*"
+- runFlow: dismiss_banner.yaml
+- tapOn: "Maçlarım"
+- tapOn: "Maç günü ekranı"
 - extendedWaitUntil:
     visible: "Giriş yapıldı"
-    timeout: 20000
+    timeout: 15000

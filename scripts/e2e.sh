@@ -43,16 +43,12 @@ local)
   login 5320000002 123456
   run $F/organizer_booking.yaml
   run $F/settings_legal.yaml
-  # Match day: starts in 15 min. Mert types the current rotating code; Burak checks in by GPS.
+  # Match day (0056): starts in 15 min. Mert marks Emre "Geldi" and takes Eren out; Burak opens the
+  # app at the pitch and is checked in by location.
   M5=66666666-6666-4666-8666-000000000005
   sql "update matches set starts_at=now()+interval '15 min', ends_at=now()+interval '75 min', join_deadline=now()-interval '1 min' where id='$M5';"
-  # A code is accepted in its own minute and the next. Open the code field first, then read the code
-  # just after a minute boundary: it stays good for ~2 minutes, enough for the slowest typing.
-  run $F/checkin_code_open.yaml
-  sleep $((61 - 10#$(date +%S)))
-  code=$(sql "select public.checkin_code_for('$M5', floor(extract(epoch from now())/60)::bigint);" | tr -d ' ')
-  if [ -n "$DEV" ]; then adb -s "$DEV" shell input text "$code"; run $F/checkin_code_submit.yaml
-  else run -e CODE="$code" $F/checkin_code.yaml; fi
+  run $F/checkin_organizer.yaml
+  [ "$(sql "select (select status || '/' || checkin_method from participants where match_id='$M5' and user_id='11111111-1111-4111-8111-000000000001') || ' ' || (select status from participants where match_id='$M5' and user_id='11111111-1111-4111-8111-000000000012');" | tr -s ' ' | sed 's/^ //')" = "checked_in/organizer removed" ] || { echo 'organizer arrival/removal not stored'; exit 1; }
   login 5320000003 123456
   loc 38.3401 38.3301
   run $F/checkin_gps.yaml
