@@ -456,6 +456,10 @@ export const tr = {
       `${c.city}: ${c.pitches} saha, ${c.verified} onaylı, ${c.withPhone} telefonlu, ${c.rated} puanlı, ${c.owned} sahipli, ${c.matches} maç`,
   },
   pitch: {
+    // Google Maps rating (0057/0058), until our players rate the pitch.
+    googleRatingLong: (avg: string, n: number) => `${avg} / 5 · Google'da ${n} yorum`,
+    googleRatingShort: (avg: string, n: number) => `★ ${avg} · Google (${n})`,
+    googleRatingMap: (avg: string) => `★ ${avg} · Google`,
     // 10h (0051): facilities, photos, camera pitches, matches here.
     amenitiesTitle: 'Tesis özellikleri', noAmenities: 'Henüz eklenmedi.',
     amenities: { shower: 'Duş', locker: 'Soyunma odası', parking: 'Otopark', cafe: 'Kafeterya', boots: 'Krampon kiralama', wifi: 'Wi-Fi', camera: 'Kamera / maç kaydı' },

@@ -1,4 +1,4 @@
-import { formatSeat, inTR, maskPhone, maskPhones, formatPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, seatPriceKurus, publicName, initials, upperTR, pitchNameQuery, timeRange, formatMonthYear, monthGrid, monthOffsetOf } from './format';
+import { formatSeat, inTR, maskPhone, maskPhones, formatPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, pitchRating, seatPriceKurus, publicName, initials, upperTR, pitchNameQuery, timeRange, formatMonthYear, monthGrid, monthOffsetOf } from './format';
 
 describe('formatTRY', () => {
   it('formats whole lira without decimals', () => {
@@ -139,5 +139,13 @@ describe('timeRange', () => {
 describe('formatMonthYear', () => {
   it('uses Istanbul time', () => {
     expect(formatMonthYear(new Date('2026-10-31T22:30:00Z'))).toBe('Kasım 2026');
+  });
+});
+
+describe('pitchRating', () => {
+  it('prefers our players, falls back to Google, else none', () => {
+    expect(pitchRating({ ratingAvg: 4.25, ratingCount: 3, googleRating: 4.4, googleRatingCount: 59 })).toEqual({ avg: 4.25, text: '4,3', count: 3, google: false });
+    expect(pitchRating({ ratingAvg: null, ratingCount: 0, googleRating: 4.4, googleRatingCount: 59 })).toEqual({ avg: 4.4, text: '4,4', count: 59, google: true });
+    expect(pitchRating({ ratingCount: 0, googleRating: null, googleRatingCount: 0 })).toBeNull();
   });
 });

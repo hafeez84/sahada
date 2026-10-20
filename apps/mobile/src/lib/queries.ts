@@ -105,6 +105,7 @@ export function useMatchByCode(code: string | undefined, loc: LatLng) {
 
 const parsePitch = (row: Record<string, unknown>) =>
   ({ ...row, district: (row.district as string | null) ?? '', phone: (row.phone as string | null) ?? '', ratingAvg: row.ratingAvg == null ? null : Number(row.ratingAvg),
+     googleRating: row.googleRating == null ? null : Number(row.googleRating),
      photos: ((row.photos as string[] | undefined) ?? []).map((name) => supabase.storage.from('pitch-photos').getPublicUrl(name).data.publicUrl) }) as Pitch;
 
 export interface PitchSearch {

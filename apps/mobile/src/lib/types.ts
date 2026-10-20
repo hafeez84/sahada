@@ -43,6 +43,9 @@ export interface Pitch {
   phoneVerified?: boolean;
   ratingAvg?: number | null;
   ratingCount?: number;
+  /** Google Maps rating (0057); shown until our players rate the pitch. */
+  googleRating?: number | null;
+  googleRatingCount?: number;
   fieldLabels?: string[];
   /** I am a verified owner of this pitch (can host without taking a seat). */
   iOwn?: boolean;
