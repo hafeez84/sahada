@@ -1,4 +1,4 @@
-# Match day, organizer side (0056): Mert marks Emre "Geldi" and takes Eren out of the squad before kick-off.
+# Match day, organizer side (0056): Mert marks himself and Emre "Geldi" and takes Eren out of the squad before kick-off.
 # Local stack, signed in as Mert; e2e.sh moved his Yeşil Vadi match to start in 15 min.
 appId: app.sahada.mobile
 ---
@@ -14,6 +14,14 @@ appId: app.sahada.mobile
     visible: "Gelenler"
     timeout: 15000
 - waitForAnimationToEnd
+# The organizer checks in like everyone else: by location, or on their own row.
+- scrollUntilVisible:
+    element: "Mert K.: geldi olarak işaretle"
+    centerElement: true
+- tapOn: "Mert K.: geldi olarak işaretle"
+- extendedWaitUntil:
+    visible: "Mert K.: geldi işaretini kaldır"
+    timeout: 15000
 - scrollUntilVisible:
     element: "Emre A.: geldi olarak işaretle"
     centerElement: true
