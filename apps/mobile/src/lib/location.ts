@@ -29,7 +29,7 @@ export const hasFix = (loc: LatLng) => loc !== FALLBACK_CENTER;
 /**
  * Where the device is now, falling back to İstanbul (FALLBACK_CENTER). Read again every time the
  * screen comes into focus, so lists follow me instead of where the app was opened: the last known
- * position first (instant), then a fresh fix. Rounded to ~100 m so small drift doesn't refetch.
+ * position first (instant), then a fresh fix. Moves under 200 m are ignored so GPS drift doesn't refetch.
  * Permission was already asked on (auth)/permissions; this never prompts.
  */
 export function useMyLocation(): LatLng {
@@ -40,7 +40,7 @@ export function useMyLocation(): LatLng {
     const put = (c: Location.LocationObjectCoords | undefined | null) => {
       if (!active || !c) return;
       const next = { lat: Math.round(c.latitude * 1000) / 1000, lng: Math.round(c.longitude * 1000) / 1000 };
-      setLoc((cur) => (cur.lat === next.lat && cur.lng === next.lng ? cur : next));
+      setLoc((cur) => (hasFix(cur) && distanceKm(cur, next) < 0.2 ? cur : next));
     };
     (async () => {
       const { status } = await Location.getForegroundPermissionsAsync();

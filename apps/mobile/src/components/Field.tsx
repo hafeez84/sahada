@@ -1,10 +1,13 @@
+import { useContext } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { colors, fonts, sizes, space, themed } from '@/theme/tokens';
 import { AngledBox } from './Angled';
+import { RevealFocusedContext } from './Layout';
 import { T } from './T';
 
 /** `sectionLabel` switches the label to the uppercase section style the designs use inside forms of sections. */
 export function Field({ label, note, focused, sectionLabel, style, ...input }: TextInputProps & { label: string; note?: string; focused?: boolean; sectionLabel?: boolean }) {
+  const reveal = useContext(RevealFocusedContext);
   return (
     <View style={{ gap: 6 }}>
       {sectionLabel ? <T v="kicker">{label}</T> : <T v="small" style={{ fontFamily: fonts.bodySemi }}>{label}</T>}
@@ -15,6 +18,7 @@ export function Field({ label, note, focused, sectionLabel, style, ...input }: T
           placeholderTextColor={colors.textMuted}
           selectionColor={colors.accent}
           {...input}
+          onFocus={(e) => { input.onFocus?.(e); reveal?.(); }}
           style={[styles.input, style]}
         />
       </AngledBox>

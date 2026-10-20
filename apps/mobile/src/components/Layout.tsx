@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useEffect, useRef, useState } from 'react';
 import { Dimensions, Keyboard, Platform, ScrollView, StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, type Href } from 'expo-router';
@@ -8,6 +8,9 @@ import { Icon, type IconName } from './Icon';
 import { Ground, type Backdrop } from './Backgrounds';
 import { IconButton } from './IconButton';
 import { T } from './T';
+
+/** Lets a field inside a Screen ask to be scrolled into view when it gains focus (Android). */
+export const RevealFocusedContext = createContext<(() => void) | null>(null);
 
 /** Full-screen container with app background and top safe area. */
 export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomSpace = 0, backdrop = 'tactics', background, style }: {
@@ -21,20 +24,28 @@ export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomS
   // flexGrow lets a <Spacer /> push trailing content to the bottom, as the designs' `flex-grow: 1` does.
   // ...and nothing scrolls the focused field above the keyboard (worst with autoFocus), so do it here.
   const scrollRef = useRef<ScrollView>(null);
-  useEffect(() => {
-    const input = keyboardSpace ? TextInput.State.currentlyFocusedInput() : null;
+  const keyboardOpen = useRef(false);
+  keyboardOpen.current = keyboardSpace > 0;
+  const revealFocused = useCallback(() => {
+    if (!keyboardOpen.current) return;
+    const input = TextInput.State.currentlyFocusedInput();
     // getInnerViewRef exists at runtime (ScrollView.js) but is missing from RN's .d.ts.
     const content = (scrollRef.current as unknown as { getInnerViewRef(): View | null } | null)?.getInnerViewRef();
     // Fails (silently) on screens further back in the stack, whose content doesn't hold the field.
     if (input && content) requestAnimationFrame(() => input.measureLayout(content, (_x, y) =>
       scrollRef.current?.scrollTo({ y: Math.max(0, y - Dimensions.get('window').height / 3) }), () => {}));
-  }, [keyboardSpace]);
+  }, []);
+  // When the keyboard opens, and again (via RevealFocusedContext) each time focus moves to another field
+  // while it stays open: the keyboard events don't fire again then, so the next field stayed hidden.
+  useEffect(() => { revealFocused(); }, [keyboardSpace, revealFocused]);
   const inner = [{ flexGrow: 1, paddingTop: insets.top + space.sm, paddingHorizontal: pad, paddingBottom: bottomSpace + insets.bottom + space.xl + keyboardSpace, gap: space.lg }, style];
   return (
     <View style={styles.root}>
       <View style={StyleSheet.absoluteFill}>{background ?? <Ground kind={backdrop} />}</View>
       {scroll ? (
-        <ScrollView ref={scrollRef} contentContainerStyle={inner} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>{children}</ScrollView>
+        <ScrollView ref={scrollRef} contentContainerStyle={inner} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>
+          <RevealFocusedContext.Provider value={Platform.OS === 'android' ? revealFocused : null}>{children}</RevealFocusedContext.Provider>
+        </ScrollView>
       ) : (
         <View style={[{ flex: 1 }, inner]}>{children}</View>
       )}
