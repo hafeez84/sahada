@@ -8,7 +8,7 @@
 |---|---|---|
 | 0. Launch (now) | A city has 20 matches played a week for 4 weeks | Nothing |
 | 1. Sahada+ (store IAP, GVK 20/B) | 40+ active captains in a city; WTP survey done (below) | Captains: 79 TL/month, 790 TL/year |
-| 2. Pitch-owner tier | 3 partner pitches can see bookings they got from Sahada; company registered | ~1,500 TL/month, 3-month free pilot first |
+| 2. Pitch-owner tier | A pitch got 3 played Sahada matches in a month; company registered that week | 1,000 TL/month; founding partners free for 12 months (founder/pitch-partner-plan.md) |
 | 3. Seat fee (iyzico) | Company + iyzico; one-city test keeps match confirmation ≥ 60% | 15 TL per seat |
 
 ## Value metric check

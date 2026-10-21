@@ -23,7 +23,7 @@ Value equation: dream outcome 8 (a full 14 every week), **likelihood 4** (empty 
 | Bonus | Pitch listed first in Maç kur's picker in its district for the pilot; "Sahada Kupası" weekend hosted at your pitch (you get the bookings, we bring the teams) |
 | Guarantee | Free during the pilot; nothing to sign; leave any time |
 | Scarcity | 3 partner pitches per city for the first Kupa |
-| Price | Free during the pilot; the ~1,500 TL/month owner tier (pricing-strategy.md) only after it fills slots, and only with data showing the bookings |
+| Price | Founding partners (first 3 per city): free for 12 months for a QR poster at the gişe and changing room plus weekly empty hours. Later pitches: 1,000 TL/month once Sahada brought 3 played matches in a month (founder/pitch-partner-plan.md, 21 Oct) |
 
 Weakest lever: likelihood (owner doubts new players come) → show Malatya's open-match count weekly on WhatsApp.
 
