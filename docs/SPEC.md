@@ -25,7 +25,8 @@ Launch city: Malatya. Language: Turkish. Currency: TRY.
 |---|---|---|
 | Player | any signed-in user | browse, reserve/cancel seats, check in, rate, report, join crews |
 | Organizer | the user who created a match | everything a player can + manage that match (booking, cash tracker, remove player, cancel) |
-| Partner pitch | pitch flagged `is_partner` | matches there confirm automatically at threshold (no phone booking). Owner web panel is out of scope for v1 |
+| Partner pitch | pitch flagged `is_partner` (admin switch on the pitch page, `admin_set_partner`) | posts empty hours; matches on its posted hours confirm automatically at threshold (no phone call). Its other hours go through the call step like any pitch (10l) |
+| Pitch owner | verified `pitch_owners` row: **Sahip** (the first claim, approved by an admin) or **Yönetici** (later claims, approved by the Sahip) | "İşletme modu": posts and closes hours, sees bookings with the organizer's phone, marks "Geldi", hosts seatless matches, cancels a booked hour with a reason. Only the Sahip (or an admin) approves claims and removes Yöneticis (0060) |
 | Admin | us | reviews reports and risk queue via Supabase Studio + SQL views |
 
 ---
@@ -59,6 +60,7 @@ Screens: Splash → Welcome → PhoneEntry → OtpVerify → ProfileSetup → Pe
 - "Halka açık saha" (public pitch, e.g. parks/municipal fields): no phone needed; matches there are always free (`create_match` sets the price to 0) and confirm at the threshold without the booking step, like partner pitches.
 - Adding a non-public pitch requires its phone (no SMS code since 0034: the adder's own number is verified at sign-in, and admins call the pitch before approving). It is stored unverified (`phone_verified_at` null) until an owner verifies it.
 - Seed data: we enter Malatya pitches manually (name, phone, location). Google Maps data (decided 2026-10-20, replacing the earlier "no scraping" rule; the ToS risk is accepted): a one-off gosom/google-maps-scraper crawl gave matched pitches Google's pin, phone and rating, and added unmatched Google pitches as `unverified` (source `google`). Owner-placed pins, verified pitches and phones a person gave or confirmed are never overwritten. Google's rating lives in `google_rating` / `google_rating_count`; `rating_avg` / `rating_count` stay our own post-match ratings. (0057)
+- **Owners and posted hours (10l, 0060–0064).** Several owners per pitch (Sahip / Yönetici, see §2); claiming again after a Sahip's "no" goes to the admin; when a Sahip deletes his account the longest-serving Yönetici takes over. Partner pitches post empty hours (`pitch_slots`: field, start on the hour, 60 min, price; at most 14 days ahead; never overlapping a match or another hour on the field). In Maç kur a player picks one ("Boş saatler · anında onay"): the hour sets time, field and price, no call checkbox, the owners get a push with the organizer's name (Bugün shows his phone; KVKK notice says so). It must reach the minimum 12 h before kick-off or it cancels and the hour returns to the pitch. "Kadro bende" (2+ played, 80%+ show-up) takes the whole hour, confirmed at once. Max 2 upcoming booked hours per organizer (1 for new accounts). A booked hour can't be moved (cancel before the deadline and book again). The owner may cancel a booked hour ("Saha kullanılamıyor" / "Başka gruba verdim", no strikes); two "başka gruba verdim" in 30 days switch Partner off until an admin switches it back. Owners can import hours from a photo, Excel/CSV or text (`owner-import` edge function, Claude API; only times come back, nothing is stored; 20 a day). Partners get a gold pin and rank as if 2 km closer in Maç kur's list.
 - Pitch page (0045/0051, like Altıpas): photos (up to 5, verified owners and admins upload; everyone sees), "Canlı izle" link to the pitch's camera stream (e.g. varsistemi.com) with a red CANLI badge on pitch cards, the pitch picker and the match page, "Tesis özellikleri" (duş, soyunma odası, otopark, kafeterya, krampon kiralama, Wi-Fi, kamera / maç kaydı; owners and admins set them), WhatsApp + call, the pitch's open matches and "Bu sahada maç kur". Keşfet lists the nearest camera pitches ("Kameralı sahalar"). Only facts we checked go in: varsistemi's facility lists are a template (every Malatya page shows the same five), so we take only its camera flag and link. Per-match goal clips need a varsistemi partnership (not built).
 
 ---
@@ -90,11 +92,11 @@ States: `open → booking → confirmed → played` plus `cancelled`, `disputed`
 
 | From | Event | To | Side effects |
 |---|---|---|---|
-| open | reserved count ≥ min_players, pitch **is partner** (or public, or owner-hosted) | confirmed | notify all "Maç onaylandı" |
-| open | reserved count ≥ min_players, pitch **not partner** | booking | `booking_deadline = least(now()+120 min, starts_at − 60 min)`; notify organizer "Rezervasyon zamanı" |
+| open | reserved count ≥ min_players, a **booked hour** (or public pitch, or owner-hosted) | confirmed | notify all "Maç onaylandı" |
+| open | reserved count ≥ min_players, otherwise | booking | `booking_deadline = least(now()+120 min, starts_at − 60 min)`; notify organizer "Rezervasyon zamanı" |
 | booking | organizer `confirm_booking(name)` | confirmed | store `booked_under_name`; notify all |
 | booking | now > booking_deadline | cancelled | refund all service fees; organizer strike (+30 risk) |
-| open | now > join_deadline and reserved < min_players | cancelled | refund all; notify "Maç dolmadı, 15 ₺ iade edildi" |
+| open | now > `fill_by` (booked hours: 12 h before) or else join_deadline, and reserved < min_players | cancelled | refund all; notify "Maç dolmadı, 15 ₺ iade edildi" |
 | open/booking/confirmed | organizer cancels | cancelled | refund all; if it was confirmed → organizer strike |
 | confirmed | now > ends_at and checked_in ≥ ceil(min_players/2) | played | un-checked-in reserved → `no_show`; open ratings for 48 h |
 | confirmed | now > ends_at and checked_in < ceil(min_players/2) | disputed | admin review; no automatic strikes; no refunds until reviewed |
@@ -137,8 +139,12 @@ Always verify iyzico request/response fields against the current official docs (
 ### 6.3 Cancellation and refunds
 | Situation | Service fee | Reliability |
 |---|---|---|
+| Player cancels within 30 min of joining, kick-off ≥ 6 h away ("grace", 0062) | refunded | no effect |
 | Player cancels ≥ 24 h before start | refunded | no effect |
-| Player cancels < 24 h before start | kept | counts as late cancel |
+| Player cancels < 24 h before start, before the fill deadline | kept | counts as late cancel |
+| Player cancels after the fill deadline (`fill_by`, else join_deadline) | kept | late cancel **and a strike** (red warning first) |
+| A late canceller's seat is taken before kick-off (bench moves up or someone joins) | refunded | forgiven: no effect |
+| 2 strikes (no-shows or after-deadline leaves) in 30 days | — | `paused_until` = +7 days: cannot join or create as a player; Kartım shows the end date |
 | Match cancelled (didn't fill, booking timeout, organizer cancel) | refunded to everyone | no effect for players |
 | Organizer removes a player | refunded | no effect |
 | Player leaves after the organizer changed the time (joined before the change, before the new join deadline) | refunded | no effect |
@@ -285,6 +291,12 @@ ReportUser sheet reasons: Maça gelmedi · Sahte maç veya dolandırıcılık ·
 | new match at a favorite pitch / by a favorite crew's owner | user (max 1 per hour) | "Favorilerinde yeni maç · {pitch} · {dd.mm hh:mm}" |
 | Monday 19:00, no seat this week (§7.9) | user | "Bu hafta şehrinde {n} maç var · {day} {hh:mm} · {pitch} · {k} yer boş" |
 | card overall moved after ratings (§7.9) | user | "Kartın yükseldi: {a} → {b}" / "Kartın güncellendi: {a} → {b}" |
+| a posted hour is booked (10l) | pitch's owners | "Sahada'dan rezervasyon · {field} · {dd.mm hh:mm} · {name}" |
+| a booked hour returns (cancelled, not filled) | pitch's owners | "Saat tekrar boş" |
+| 09:00 daily, matches today at the pitch | pitch's owners | "Bugün Sahada'dan {n} maç" |
+| Monday 10:00, partner with no hours for 7 days | pitch's owners | "Bu haftanın boş saatlerini aç" |
+| a new claim on my pitch | Sahip | "Yeni yönetici isteği" |
+| 2 strikes in 30 days | user | "Maçlara katılımın 7 gün durdu" |
 
 Delivery (0036): every row also goes to the user's phones through the Expo push service (pg_net,
 sent after commit; tapping opens the same screen as the in-app row). Ayarlar → Bildirimler:

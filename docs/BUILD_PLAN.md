@@ -360,18 +360,19 @@ First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](h
 - [x] **"Kartını ayarla" off Kartım**: the card is set once at sign-up; after that only teammates' ratings move it.
 - [x] **"Şehrin enleri" on Keşfet**, shown or hidden by `app_config.explore_leaderboard` (true/false) in Supabase.
 
-### 10l — Owner side: İşletmem (proposed 2026-10-21, not approved yet)
+### 10l — Owner side: İşletme modu (approved 2026-10-21, built 2026-10-21, 0060–0064; hosted after "go")
 Plan: `founder/pitch-partner-plan.md`. Both sides: owners post empty hours; players book a partner pitch's posted hour in Maç kur like a hotel room (the pitch confirms automatically) and fill it; at other pitches the creator calls, as today. Founding partners free for 12 months, then 1,000 TL/month (needs the company).
-- [ ] **İşletme modu** (one app, two modes): verified owners switch in Kartım; own tabs Bugün / Boş saatler / Rapor / Profil; opens in the last mode; owner pushes open owner mode. Bugün: this week per field, Sahada players per match, owner "Geldi" counts as check-in.
-- [ ] **Several owners per pitch**: the admin approves the first claim (Sahip); later claims go to the Sahip (Onayla/Reddet; 7 days unanswered → admin). Yönetici runs hours and matches; only the Sahip or admin approves and removes. All owners get the pitch's pushes.
-- [ ] **Mode decides the seat**: created in owner mode = owner-hosted, no seat; created in player mode = normal match, he plays. Replaces the "İşletmeci olarak" checkbox in Maç kur.
-- [ ] **Boş saat aç**: field + day + hours → `pitch_slots` (bulk RPC; no overlap with matches or other hours on the field).
-- [ ] **Book an empty hour** in Maç kur at a partner pitch: "Boş saatler · anında onay" chips, no call checkbox; the match takes the hour, the owner gets a push; must fill by 12 h before kick-off or it cancels and the hour is free again; "Kadro bende" lets a reliable organizer (2+ played, 80%+ show-up) take the whole hour at once.
-- [ ] **Stricter leaving (all matches)**: free within 30 min of joining if kick-off > 6 h; leaving after the fill deadline counts as a no-show; forgiven if the seat is refilled; 2 in 30 days = 7-day pause. Owner cancel reasons, booking limits (2 upcoming hours, 1 for new accounts), owner sees the organizer's phone (KVKK line). Edge cases: `founder/pitch-partner-plan.md`.
-- [ ] **Monthly report**: matches, players, hours filled at my pitch.
-- [ ] **Partner**: badge, gold pin, first in the district's pitch list; admin toggles `is_partner`.
-- [ ] **AI import**: photo, Excel/CSV or text (keyboard dictation = voice step 1) → empty hours via an Edge Function on the Claude API; nothing saved until the owner confirms; image never stored (KVKK transfer abroad: lawyer).
+- [x] **İşletme modu** (one app, two modes): verified owners switch in Kartım; own tabs Bugün / Boş saatler / Rapor / Profil; opens in the last mode; owner pushes open owner mode. Bugün: this week per field, Sahada players per match, owner "Geldi" counts as check-in.
+- [x] **Several owners per pitch**: the admin approves the first claim (Sahip); later claims go to the Sahip (Onayla/Reddet; 7 days unanswered → admin). Yönetici runs hours and matches; only the Sahip or admin approves and removes. All owners get the pitch's pushes.
+- [x] **Mode decides the seat**: created in owner mode = owner-hosted, no seat; created in player mode = normal match, he plays. Replaces the "İşletmeci olarak" checkbox in Maç kur.
+- [x] **Boş saat aç**: field + day + hours → `pitch_slots` (bulk RPC; no overlap with matches or other hours on the field).
+- [x] **Book an empty hour** in Maç kur at a partner pitch: "Boş saatler · anında onay" chips, no call checkbox; the match takes the hour, the owner gets a push; must fill by 12 h before kick-off or it cancels and the hour is free again; "Kadro bende" lets a reliable organizer (2+ played, 80%+ show-up) take the whole hour at once.
+- [x] **Stricter leaving (all matches)**: free within 30 min of joining if kick-off > 6 h; leaving after the fill deadline counts as a no-show; forgiven if the seat is refilled; 2 in 30 days = 7-day pause. Owner cancel reasons, booking limits (2 upcoming hours, 1 for new accounts), owner sees the organizer's phone (KVKK line). Edge cases: `founder/pitch-partner-plan.md`.
+- [x] **Monthly report**: matches, players, hours filled at my pitch.
+- [x] **Partner**: badge, gold pin, first in the district's pitch list; admin toggles `is_partner`.
+- [x] **AI import**: photo, Excel/CSV or text (keyboard dictation = voice step 1) → empty hours via an Edge Function on the Claude API; nothing saved until the owner confirms; image never stored (KVKK transfer abroad: lawyer).
 - Later: a voice assistant that talks back (when 5 owners use the import weekly); commission per match (when the pitch fee is paid in the app).
+- Built differently from the first sketch: booked hours can't be moved yet (cancel and rebook); "Rapor" is one month at a time; voice = the phone keyboard's microphone in the import box.
 
 ### 10g — Sahada+ (digital subscription; possible before the company)
 **Decided 2026-10-17:** launch free. Joining stays free (0006, "Şimdilik hizmet bedeli alınmıyor"); the pitch fee is cash at the pitch. The 15 ₺ per-seat fee waits for the company and iyzico (10d).
