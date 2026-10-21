@@ -4,7 +4,8 @@ import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { useRouter, type Href } from 'expo-router';
 import { installId } from './device';
-import { ID_FREE, NOTIFICATION_HREF } from './queries';
+import { ID_FREE, NOTIFICATION_HREF, OWNER_NOTIFICATIONS } from './queries';
+import { setAppMode } from './mode';
 import { supabase } from './supabase';
 
 // Banners also while the app is open (the server only pushes what the user wants, 0036).
@@ -39,6 +40,7 @@ export function usePushTaps() {
     const data = response?.notification.request.content.data as { type?: string; matchId?: string } | undefined;
     const hrefFor = NOTIFICATION_HREF[data?.type as keyof typeof NOTIFICATION_HREF];
     const href = hrefFor && (data?.matchId || ID_FREE.has(data?.type ?? '')) ? hrefFor(data?.matchId ?? '') : undefined;
+    if (href && OWNER_NOTIFICATIONS.has(data?.type ?? '')) setAppMode('owner');
     if (href) router.push(href as Href);
   }, [response, router]);
 }

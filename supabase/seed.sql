@@ -139,6 +139,17 @@ insert into public.participants (id, match_id, user_id, status, is_organizer) va
   ('77777777-7777-4777-8777-000000000040', '66666666-6666-4666-8666-000000000005', '11111111-1111-4111-8111-000000000009', 'reserved', false)
 on conflict do nothing;
 
+-- Owner mode (10l): Selim runs Kayısı Arena (partner) and has posted two empty hours for tomorrow,
+-- 17:00 and 18:00 Istanbul on "Saha 1" (always ≥ 12 h away, so players can book them).
+insert into public.pitch_owners (pitch_id, user_id, status, role, verified_at) values
+  ('22222222-2222-4222-8222-000000000001', '11111111-1111-4111-8111-000000000005', 'verified', 'sahip', now())
+on conflict do nothing;
+insert into public.pitch_slots (pitch_id, field_label, starts_at, ends_at, price_kurus, created_by)
+select '22222222-2222-4222-8222-000000000001', 'Saha 1', h, h + interval '1 hour', 240000, '11111111-1111-4111-8111-000000000005'
+from (select ((date_trunc('day', now() at time zone 'Europe/Istanbul') + make_interval(days => 1, hours => hr)) at time zone 'Europe/Istanbul') as h
+      from generate_series(17, 18) hr) t
+on conflict do nothing;
+
 -- Check-in signing secret. Every environment needs its own; this value is local-only.
 insert into private.secrets (key, value)
 values ('checkin_hmac', md5(gen_random_uuid()::text) || md5(gen_random_uuid()::text))

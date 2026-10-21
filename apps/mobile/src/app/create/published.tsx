@@ -5,12 +5,14 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AngledBox, Button, Header, Icon, InviteSheet, Screen, Spacer, T, Loading } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { OWNER_HOME, useAppMode } from '@/lib/mode';
 import { FORMAT_LABEL, formatLongDateTime, formatTime, formatTRY, formatSeat } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
 import { useMatch } from '@/lib/queries';
 
 export default function MatchPublished() {
+  const mode = useAppMode();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const loc = useMyLocation();
@@ -23,7 +25,7 @@ export default function MatchPublished() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen backdrop="night" style={{ gap: 16 }}>
-        <Header onBack={() => router.replace('/explore')} backIcon="x" backLabel={tr.common.close} />
+        <Header onBack={() => router.replace(mode === 'owner' ? OWNER_HOME : '/explore')} backIcon="x" backLabel={tr.common.close} />
         <View style={{ alignItems: 'center', gap: 10, marginTop: space.md }}>
           <AngledBox cut="button" fill={colors.success} style={{ paddingHorizontal: 14, paddingVertical: 4 }}>
             <T v="kicker" color={colors.onAccent} style={{ letterSpacing: 3 }}>{tr.create.onAir}</T>

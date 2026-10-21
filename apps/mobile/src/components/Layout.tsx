@@ -121,12 +121,13 @@ export function InfoRow({ icon, children, right, color = colors.textMuted }: { i
   );
 }
 
-export function NoticeBox({ icon, children, tone = 'success' }: { icon: IconName; children: React.ReactNode; tone?: 'success' | 'dashed' }) {
+export function NoticeBox({ icon, children, tone = 'success' }: { icon: IconName; children: React.ReactNode; tone?: 'success' | 'dashed' | 'danger' }) {
   const success = tone === 'success';
+  const fg = success ? colors.success : tone === 'danger' ? colors.danger : colors.textMuted;
   return (
-    <AngledBox cut="panel" fill={success ? colors.successBg : 'transparent'} stroke={success ? undefined : colors.borderStrong} dashed={!success} style={styles.notice}>
-      <Icon name={icon} size={18} color={success ? colors.success : colors.textMuted} />
-      <T v="body" color={success ? colors.success : colors.textMuted} style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>{children}</T>
+    <AngledBox cut="panel" fill={success ? colors.successBg : 'transparent'} stroke={success ? undefined : tone === 'danger' ? colors.danger : colors.borderStrong} dashed={tone === 'dashed'} style={styles.notice}>
+      <Icon name={icon} size={18} color={fg} />
+      <T v="body" color={fg} style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>{children}</T>
     </AngledBox>
   );
 }

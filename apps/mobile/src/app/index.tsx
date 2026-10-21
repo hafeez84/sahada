@@ -8,6 +8,7 @@ import { colors, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useAuthState } from '@/lib/auth';
 import { introSeen } from '@/lib/intro';
+import { startRoute } from '@/lib/mode';
 
 const ARect = Animated.createAnimatedComponent(Rect);
 const APath = Animated.createAnimatedComponent(Path);
@@ -49,7 +50,7 @@ export default function Splash() {
   // Hold the splash until the animation ends and the session is known, then send the user on.
   useEffect(() => {
     if (!done || auth.status === 'loading') return;
-    if (auth.status === 'ready') router.replace('/explore');
+    if (auth.status === 'ready') startRoute().then((r) => router.replace(r)).catch(() => router.replace('/explore'));
     else if (auth.status === 'needsProfile') router.replace('/profile-setup');
     else introSeen().then((seen) => router.replace(seen ? '/welcome' : '/intro'));
   }, [done, auth.status, router]);

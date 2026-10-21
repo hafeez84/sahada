@@ -9,7 +9,8 @@ import { Icon, type IconName } from './Icon';
 import { Ball } from './GoalLoader';
 import { T } from './T';
 
-const TABS: { route: string; label: string; icon: IconName }[] = [
+export type TabItem = { route: string; label: string; icon: IconName };
+const TABS: TabItem[] = [
   { route: 'explore', label: tr.tabs.explore, icon: 'compass' },
   { route: 'matches', label: tr.tabs.matches, icon: 'calendar' },
   { route: 'favorites', label: tr.tabs.favorites, icon: 'heart' },
@@ -17,14 +18,20 @@ const TABS: { route: string; label: string; icon: IconName }[] = [
 ];
 const MARKER = 12;
 
-type Props = { state: { index: number; routes: { name: string; key: string }[] }; navigation: { navigate: (name: string) => void } };
+type Props = {
+  state: { index: number; routes: { name: string; key: string }[] };
+  navigation: { navigate: (name: string) => void };
+  /** Owner mode (10l) passes its own 4 tabs and centre action; the player set is the default. */
+  tabs?: TabItem[];
+  center?: { label: string; onPress: () => void };
+};
 
 /**
  * Floating angled tab bar (design/fifa Explore): 4 tabs + a raised football in the centre ("create match"). A small ball hops to
  * the active tab. Hidden routes (e.g. map) keep Keşfet active. Content scrolls under it, so tab
  * screens reserve sizes.tabBar at the bottom (see tabBarBottom).
  */
-export function TabBar({ state, navigation }: Props) {
+export function TabBar({ state, navigation, tabs = TABS, center }: Props) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const current = state.routes[state.index]?.name;
@@ -52,7 +59,7 @@ export function TabBar({ state, navigation }: Props) {
     });
   }, [activeRoute, centers, x, hop]);
 
-  const item = (t: (typeof TABS)[number]) => {
+  const item = (t: TabItem) => {
     const on = activeRoute === t.route;
     const c = on ? colors.navOn : colors.textMuted;
     return (
@@ -72,16 +79,16 @@ export function TabBar({ state, navigation }: Props) {
         style={[styles.marker, { transform: [{ translateX: x }, { translateY: hop }] }]}>
         <Ball size={MARKER} />
       </Animated.View>
-      {item(TABS[0])}
-      {item(TABS[1])}
+      {item(tabs[0])}
+      {item(tabs[1])}
       <View style={styles.item}>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr.tabs.create} onPress={() => router.push('/create')}
+        <Pressable accessibilityRole="button" accessibilityLabel={center?.label ?? tr.tabs.create} onPress={center?.onPress ?? (() => router.push('/create'))}
           style={({ pressed }) => [styles.create, pressed && { transform: [{ scale: 0.94 }] }]}>
           <Ball size={44} />
         </Pressable>
       </View>
-      {item(TABS[2])}
-      {item(TABS[3])}
+      {item(tabs[2])}
+      {item(tabs[3])}
     </AngledBox>
     </View>
   );

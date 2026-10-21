@@ -15,7 +15,8 @@ appId: app.sahada.mobile
 - tapOn: "EA FC"
 - tapOn: "PSN kullanıcı adı"
 - inputText: "e2e_emre"
-- hideKeyboard
+# Tap outside (closes the keyboard, 10i): hideKeyboard is flaky on iOS 26.
+- tapOn: "Oynadığın oyunlar"
 - tapOn: "Kaydet"
 - scrollUntilVisible:
     element: "PSN · e2e_emre"

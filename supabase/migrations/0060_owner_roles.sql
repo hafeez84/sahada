@@ -39,10 +39,12 @@ begin
   end if;
   insert into public.pitch_owners (pitch_id, user_id, note, field_labels) values (p_pitch_id, auth.uid(), nullif(trim(p_note), ''), v_labels)
   on conflict (pitch_id, user_id) do update
-    set note = excluded.note, field_labels = excluded.field_labels, created_at = now(), escalated = false,
+    set note = excluded.note, field_labels = excluded.field_labels, created_at = now(),
+        -- Claiming again after a Sahip said no goes to the admin ("Yönetime bildir").
+        escalated = public.pitch_owners.status = 'rejected',
         status = case when public.pitch_owners.status = 'verified' then 'verified' else 'pending' end;
   if exists (select 1 from public.pitch_owners where pitch_id = p_pitch_id and role = 'sahip' and status = 'verified' and user_id <> auth.uid())
-     and (select status from public.pitch_owners where pitch_id = p_pitch_id and user_id = auth.uid()) = 'pending' then
+     and exists (select 1 from public.pitch_owners where pitch_id = p_pitch_id and user_id = auth.uid() and status = 'pending' and not escalated) then
     perform public.notify(o.user_id, 'owner_claim', 'Yeni yönetici isteği',
       format('%s %s · %s için yönetici olmak istiyor.', pr.first_name, left(pr.last_name, 1) || '.', pt.name),
       jsonb_build_object('pitch_id', p_pitch_id))
@@ -95,7 +97,7 @@ begin
      where pitch_id = p_pitch_id and user_id = p_user_id and status = 'pending';
     if not found then raise exception 'not_pending'; end if;
     perform public.notify(p_user_id, 'owner_rejected', 'Yönetici isteğin reddedildi',
-      'Sahanın sahibi isteğini onaylamadı. Bir yanlışlık varsa Yönetime bildirebilirsin.', jsonb_build_object('pitch_id', p_pitch_id));
+      'Sahanın sahibi isteğini onaylamadı. Bir yanlışlık varsa sahayı yeniden talep et; talebin Sahada ekibine gider.', jsonb_build_object('pitch_id', p_pitch_id));
   end if;
 end $$;
 revoke execute on function public.owner_review_claim(uuid, uuid, boolean) from public, anon, authenticated;

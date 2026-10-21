@@ -45,6 +45,7 @@ export const LEGAL_DOCS: Record<LegalDoc, { title: string; body: string }> = {
 <ul>
   <li><b>Diğer oyuncular:</b> adın ve soyadının baş harfi (“Mert K.”), yaşın, mevki, seviye, şehrin, oyuncu kartın, katılım oranı, fair-play puanı, tuttuğun takım ve "Oyunda" bölümüne yazdıkların. Şehrinin aylık sıralamasında ("Şehrin enleri") adın ve sıran görünebilir. Telefon numaran diğer oyunculara gösterilmez.</li>
   <li><b>Maçın organizatörü:</b> bir maçta yer tuttuğunda, o maçın organizatörü seni arayabilmek için telefon numaranı görür (ör. maç saatinde gelmediğinde). Maçtan ayrıldığında numaran organizatöre artık gösterilmez.</li>
+  <li><b>Sahanın işletmecileri:</b> bir sahanın Sahada'da açtığı boş saatlerden birini ayırttığında, o sahanın onaylı işletmecileri adını ve telefon numaranı görür (ör. rezervasyonu teyit etmek için). Sahaya gelen oyuncuları "Geldi" olarak işaretleyebilirler.</li>
   <li><b>Hizmet sağlayıcılar:</b> veritabanı, dosya ve sunucu hizmeti (Supabase, AB veri merkezi), SMS doğrulama sağlayıcısı (Twilio), bildirim altyapısı (Apple, Google, Expo), hata kayıt hizmeti (Sentry, AB veri merkezi).</li>
   <li><b>Yetkili kurumlar:</b> kanunen zorunlu hâllerde.</li>
 </ul>
