@@ -41,9 +41,12 @@ select is((select starts_at - join_deadline from public.matches where id = 'cccc
 select is((select previous_starts_at from public.matches where id = 'cccccccc-cccc-4ccc-8ccc-000000000001'), now() + interval '2 days', 'old time remembered');
 select is((select array_agg(user_id) from public.notifications where type = 'match_rescheduled' and data ->> 'match_id' = 'cccccccc-cccc-4ccc-8ccc-000000000001'), array[:'u2'::uuid], 'players are notified, the organizer is not');
 
--- u3 joins after the change: they agreed to the new time.
-insert into public.participants (id, match_id, user_id, status) values
-  ('eeeeeeee-eeee-4eee-8eee-000000000003', 'cccccccc-cccc-4ccc-8ccc-000000000001', :'u3', 'reserved');
+-- u3 joins after the change: they agreed to the new time. Joined an hour ago, past the 30-min grace
+-- (10l), so the change is moved 2 h back to keep "after the change" true.
+update public.matches set rescheduled_at = rescheduled_at - interval '2 hours' where id = 'cccccccc-cccc-4ccc-8ccc-000000000001';
+update public.participants set created_at = now() - interval '3 hours' where id = 'eeeeeeee-eeee-4eee-8eee-000000000002';
+insert into public.participants (id, match_id, user_id, status, created_at) values
+  ('eeeeeeee-eeee-4eee-8eee-000000000003', 'cccccccc-cccc-4ccc-8ccc-000000000001', :'u3', 'reserved', now() - interval '1 hour');
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000003","role":"authenticated"}';
