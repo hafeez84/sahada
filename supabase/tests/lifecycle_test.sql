@@ -19,12 +19,12 @@ select plan(12);
 -- All fixture matches: 5v5, capacity 10, min_players 8. IDs use an 'aaaaaaaa' prefix, distinct
 -- from every other test file's fixture prefix.
 
--- 1: open, partner pitch, about to hit threshold.
+-- 1: open, a partner's posted hour (booked_hour, 10l), about to hit threshold.
 insert into public.matches (id, organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players,
-    pitch_price_kurus, seat_price_kurus, service_fee_kurus, join_deadline, status) values
+    pitch_price_kurus, seat_price_kurus, service_fee_kurus, join_deadline, status, booked_hour) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', :'organizer', :'kayisi',
    now() + interval '1 day', now() + interval '1 day 1 hour', '5v5', 10, 8, 200000, 20000, 0,
-   now() + interval '20 hours', 'open');
+   now() + interval '20 hours', 'open', true);
 insert into public.participants (match_id, user_id, status, is_organizer)
   select 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', u, 'reserved', (u = :'organizer'::uuid)
   from unnest(array[:'organizer',:'u2',:'u3',:'u4',:'u5',:'u6',:'u7',:'u8']::uuid[]) as u;
@@ -101,7 +101,7 @@ insert into public.participants (match_id, user_id, status, is_organizer) values
 select is(
   public.run_lifecycle_for_match('aaaaaaaa-aaaa-4aaa-8aaa-000000000001'),
   'confirmed'::match_status_t,
-  'open + threshold reached + partner pitch -> confirmed'
+  'open + threshold reached + booked hour -> confirmed'
 );
 select is(
   public.run_lifecycle_for_match('aaaaaaaa-aaaa-4aaa-8aaa-000000000002'),

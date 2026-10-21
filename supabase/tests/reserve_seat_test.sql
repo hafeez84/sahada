@@ -11,15 +11,15 @@ select plan(9);
 \set kayisi '22222222-2222-4222-8222-000000000001'
 
 -- ---------------------------------------------------------------- fixtures (as table owner)
--- match A: 5v5 (cap 10, min 8), partner pitch, organizer + 7 already reserved -> 8/10.
+-- match A: 5v5 (cap 10, min 8), a partner's posted hour (booked_hour, 10l), organizer + 7 already reserved -> 8/10.
 -- One more reservation should hit min_players and flip the match to 'confirmed' immediately.
 insert into public.matches (
   id, organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players,
-  pitch_price_kurus, seat_price_kurus, service_fee_kurus, join_deadline, status
+  pitch_price_kurus, seat_price_kurus, service_fee_kurus, join_deadline, status, booked_hour
 ) values (
   '99999999-9999-4999-8999-000000000001', :'organizer', :'kayisi',
   now() + interval '1 day', now() + interval '1 day 1 hour', '5v5', 10, 8, 200000, 20000, 0,
-  now() + interval '20 hours', 'open'
+  now() + interval '20 hours', 'open', true
 );
 insert into public.participants (match_id, user_id, status, is_organizer) values
   ('99999999-9999-4999-8999-000000000001', :'organizer', 'reserved', true),
@@ -103,7 +103,7 @@ select is(
 select is(
   (select status::text from public.matches where id = '99999999-9999-4999-8999-000000000001'),
   'confirmed',
-  'reaching min_players on a partner pitch confirms the match immediately (no cron wait)'
+  'reaching min_players on a booked hour confirms the match immediately (no cron wait)'
 );
 
 select throws_ok(
