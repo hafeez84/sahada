@@ -17,3 +17,4 @@ One fact per line: the fact · date recorded · where it came from. Only what th
 - Partner price is 1,000 TL a month with VAT on top; the owner sees the organizer's phone for a booked hour · 2026-10-21 · founder
 - Booked partner hours must fill 12 h before kick-off; "Kadro bende" for reliable organizers; players: 30-min grace if kick-off > 6 h, leaving after the fill deadline = no-show, refilled seat forgiven, 2 in 30 days = 7-day pause · 2026-10-21 · founder (answers)
 - Pitch owners get their own interface with a switch between player and pitch-admin mode (founder idea, Claude proposed one app with two modes) · 2026-10-21 · founder
+- A pitch can have several owners: the admin approves the first, existing owners approve or deny later requests. A match created as admin (owner mode) doesn't include the owner; created with the player profile, he attends · 2026-10-21 · founder

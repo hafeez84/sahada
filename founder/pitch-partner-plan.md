@@ -53,6 +53,28 @@ Owners get **"İşletme modu"**, a separate interface inside the same app, not a
 - **Pushes go to the right mode:** a tap on "Saat alındı" opens owner mode on that hour, whatever mode was last used.
 - **Built as:** a second route group with its own tab bar, reusing the existing TabBar and screens. About 1 extra day.
 
+## Several owners per pitch (21 Oct)
+
+Today any number of people can claim a pitch, and the admin approves every claim. New rule:
+
+- **First claim: the admin (you) approves**, as today. That person becomes the pitch's **Sahip**.
+- **Later claims go to the Sahip**: a push "Ahmet K. Yıldız Halı Saha'yı yönetmek istiyor", with Onayla / Reddet in owner mode. Approved people become **Yönetici**.
+- **Yönetici** can do everything day to day: post and close hours, see bookings and phones, mark "Geldi", host matches. **Only the Sahip** approves new people and removes a Yönetici. One rogue staff member can't hand the pitch to his friends.
+- **Every owner of the pitch gets the pitch's pushes** (hour booked, hour free, 09:00 list).
+- **Edge cases:**
+  - The Sahip doesn't answer in 7 days: the claim goes to your Yönetim queue.
+  - A rejected person says he is the real owner (the business was sold): "Yönetime bildir" sends it to you; you can make anyone Sahip or remove anyone.
+  - The Sahip deletes his account: the longest-serving Yönetici becomes Sahip; with nobody left the pitch goes back to you.
+  - Field names come only from the first claim. Today a later approved claim overwrites them; that changes.
+  - The Partner deal and the 1,000 TL are per pitch, never per owner.
+
+## Who plays: owner mode vs player mode (21 Oct)
+
+- **Created in owner mode:** an owner-hosted match (exists). The owner runs it but **doesn't take a seat**: no check-in, no ratings, no show-up effect. His own pitches only, picked by field.
+- **Created in player mode:** a normal match. He **takes a seat**, plays, rates and is rated, like any player, at any pitch. At his own pitch he skips the "sahayı aradım" checkbox, because he knows the schedule.
+- Today the Maç kur screen has an "İşletmeci olarak" checkbox; the mode replaces it, so there is one rule to learn.
+- An owner in player mode can join any match, including ones at his own pitch.
+
 ## Feature triage (owner side)
 
 | Feature | Category | Reasoning |
@@ -169,8 +191,9 @@ The pitch is protected through **one accountable person, the organizer**: his ph
 | AI import: Edge Function, confirm screen, photo/XLS/text input | 3 |
 | Player leave rules: 30-min grace, after-deadline = no-show, refill forgiveness, 7-day pause, red warning | 2 |
 | "Kadro bende", owner cancel reasons, booking limits, 09:00 and Monday pushes, KVKK line for the organizer's phone | 2 |
+| Several owners: Sahip/Yönetici, Sahip approves claims, 7-day fallback to admin, remove, handover; mode decides seat or no seat | 2 |
 | Design check, pgTAP, Maestro flow | 2 |
-| **Total** | **about 21 days** |
+| **Total** | **about 23 days** |
 
 The voice assistant that talks back is extra: 1 to 2 weeks plus a running cost per minute. It waits for the trigger below.
 
