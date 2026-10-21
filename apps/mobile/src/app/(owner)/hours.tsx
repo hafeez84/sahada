@@ -60,6 +60,7 @@ export default function OwnerHours() {
       {!week.isPartner ? <NoticeBox icon="info" tone="dashed">{tr.ownerMode.notPartner}</NoticeBox> : (
         <>
           <T v="small">{tr.ownerMode.hoursHint}</T>
+          <Button small variant="secondary" icon="doc" label={tr.ownerMode.importCta} onPress={() => router.push('/owner-import')} />
           <ChipRow>{DAYS.map((d) => <Chip key={d} label={formatDayLabel(istanbulDateAt(d, 12))} selected={d === day} onPress={() => { setDay(d); setPicked(new Set()); }} />)}</ChipRow>
           {picked.size > 0 ? (
             <Card highlight style={{ gap: space.sm }}>
