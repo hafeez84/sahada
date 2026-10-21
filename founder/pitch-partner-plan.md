@@ -62,7 +62,8 @@ Replaces: the 1,500 TL owner tier in `pricing-strategy.md` becomes **1,000 TL/mo
 ## Booking rules (my defaults, change any)
 
 - **The hour is held from the moment the match is made.** The owner gets a push: "Saha 2 · Salı 17:00 Sahada'dan alındı · organizatör Emre A."
-- **The match must fill by 3 hours before kick-off.** If it doesn't, it cancels as today and the hour goes back to the owner's empty list automatically, in time for him to sell it by phone. So a match at a posted hour can't set a later join deadline.
+- **The match must fill by 12 hours before kick-off** (fixed, decided 21 Oct). If it doesn't, it cancels and the hour goes back to the owner's empty list, in time for him to sell it by phone. So an hour less than 12 hours away can't be booked as a fill-in-app match. It can still be booked with "Kadro bende", or the owner can open it as his own match.
+- **"Kadro bende"** (decided 21 Oct): an organizer who already has his group takes responsibility for the whole hour. The match confirms at once and skips the 12-hour rule. Only organizers with 2+ played matches and 80%+ show-up can use it.
 - **The owner can close an hour nobody has booked yet**, any time (he sold it by phone).
 - **The owner can also open a posted hour as his own open match** (owner-hosted, exists) instead of waiting for a booking.
 - **An organizer who cancels a confirmed booked match late gets the strike he gets today** (SPEC 5.3), and his show-up record shows it.
@@ -97,6 +98,50 @@ Replaces: the 1,500 TL owner tier in `pricing-strategy.md` becomes **1,000 TL/mo
   - The function returns only times and never stores the image.
   - The lawyer review must cover this (it is already on the to-do list).
 
+## Cancellations and edge cases
+
+The pitch is protected through **one accountable person, the organizer**: his phone is visible to the owner, and he gets the strikes. The organizer is protected by the **player rules**. Players can't owe the pitch directly, because the pitch fee is cash.
+
+### Players (all matches, not only booked hours)
+
+| When the player leaves | Today | New (decided 21 Oct) |
+|---|---|---|
+| Within 30 min of joining, kick-off more than 6 h away | Late cancel if under 24 h | **Free** ("changed my mind") |
+| 24 h or more before kick-off | Free | Free |
+| Under 24 h, before the fill deadline | Late cancel: counts like a no-show in the show-up rate | Same |
+| After the fill deadline (12 h for booked hours, the join deadline elsewhere) | Late cancel | **Counts as a no-show**, and the leave screen says so in red before confirming |
+| Any late leave where a bench or new player takes the seat before kick-off | Counts | **Forgiven**: no effect |
+| 2 late leaves or no-shows in 30 days | Nothing | **7-day pause** on joining and booking; the screen shows the two dates and the end date |
+
+- Today's show-up formula already weighs a late cancel the same as a no-show, so the score was already strict. What's new is the pause, the forgiveness when the seat is refilled, and the red warning.
+- **No money fines until online payment exists.** A fine on a free service is a bad fit for Turkish consumer law. With payments, the fine becomes a kept seat fee or deposit (kapora), never a separate charge. The lawyer checks the wording.
+
+### Owner side
+
+| Situation | Rule |
+|---|---|
+| Owner sold a posted hour by phone, and a Sahada booking came in too | A booked hour can't be deleted. "Saati iptal et" needs a reason; the organizer may move to another posted hour at once, players may leave free. 2 in 30 days pauses the Partner badge until an admin reviews it. A 09:00 push lists today's Sahada hours so he catches it early. |
+| Rain, snow, power cut, broken field | "Saha kullanılamıyor": cancels with no strikes for anyone; admin sees how often each pitch does it |
+| Owner stops updating | Hours can be posted at most 14 days ahead and vanish when they pass. A Monday push: "Bu haftanın boş saatlerini aç" |
+| Owner changes the price after a booking | The booked match keeps the price it was booked at (stored on the match) |
+| Hour price | The owner sets it per hour (cheaper 17:00 is his tool); players see it, the organizer can't change it |
+| 90 or 120 min match | Book 2 consecutive hours on the same field |
+| Same-day empty hour (under 12 h) | Owner opens it as his own match (owner-hosted, exists): he carries the risk, so no fill deadline |
+
+### Organizer side
+
+| Situation | Rule |
+|---|---|
+| Two people book the same hour at once | The server takes the first; the second sees "Bu saat az önce alındı" |
+| Someone books many hours to block a pitch | At most 2 upcoming booked hours per organizer, 1 for new accounts |
+| Not full 12 h before | Cancelled, no strike (as today); the owner gets "17:00 Saha 2 tekrar boş" |
+| Organizer cancels before the 12 h deadline | Free, the hour returns |
+| Organizer cancels a confirmed booked hour | Organizer strike, +20 risk (exists); counts on his show-up |
+| Confirmed, then players leave and it drops below the minimum | Stays confirmed (as today); the organizer owes the hour; bench moves up; open seats stay visible |
+| Organizer moves the time | To another posted hour: instant. To an unposted time: the call path. The old hour returns to the owner |
+| Nobody, or only a few, show up | "Disputed" (exists). The owner's "Geldi" marks count as evidence; "Gelmediler" from the owner gives the organizer a strike and no-shows to the absent |
+| "Kadro bende" group doesn't come | Owner reports it: organizer strike, no "Kadro bende" for 60 days |
+
 ## Build time (one developer with Claude Code)
 
 | Piece | Days |
@@ -107,8 +152,10 @@ Replaces: the 1,500 TL owner tier in `pricing-strategy.md` becomes **1,000 TL/mo
 | Monthly report screen | 1 |
 | Partner: badge, gold pin, district ordering, admin toggle | 1.5 |
 | AI import: Edge Function, confirm screen, photo/XLS/text input | 3 |
+| Player leave rules: 30-min grace, after-deadline = no-show, refill forgiveness, 7-day pause, red warning | 2 |
+| "Kadro bende", owner cancel reasons, booking limits, 09:00 and Monday pushes, KVKK line for the organizer's phone | 2 |
 | Design check, pgTAP, Maestro flow | 2 |
-| **Total** | **about 16 days** |
+| **Total** | **about 20 days** |
 
 The voice assistant that talks back is extra: 1 to 2 weeks plus a running cost per minute. It waits for the trigger below.
 
@@ -135,7 +182,8 @@ The voice assistant that talks back is extra: 1 to 2 weeks plus a running cost p
 
 - [ ] A verified owner opens 5 hours on 2 fields in under 2 minutes
 - [ ] A player books one of them without the call checkbox; two players can't take the same hour (server)
-- [ ] An unfilled booked match cancels 3 hours before and the hour is free again
+- [ ] An unfilled booked match cancels 12 hours before and the hour is free again
+- [ ] A player who leaves after the fill deadline sees the red warning; 2 such leaves pause him for 7 days; a refilled seat is forgiven
 - [ ] Overlap with an existing match on the same field is refused (server)
 - [ ] A Sahada player joining shows in İşletmem within a minute (push to the owner)
 - [ ] "Geldi" by the owner counts as check-in
