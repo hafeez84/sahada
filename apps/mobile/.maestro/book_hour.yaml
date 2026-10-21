@@ -1,0 +1,28 @@
+# Booking a partner's posted hour (10l): Mert picks tomorrow 17:00 at Kayısı Arena (seeded by Selim),
+# the price is the pitch's, and the match publishes without the "I called the pitch" checkbox.
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Maç oluştur"
+- tapOn: "Liste"
+- tapOn: "Saha adı veya semt"
+- inputText: "Kayısı"
+- extendedWaitUntil:
+    visible: "Kayısı Arena Halı Saha.*"
+    timeout: 15000
+- tapOn: "Kayısı Arena Halı Saha.*"
+- tapOn: "Devam"
+- assertVisible: "Boş saatler · anında onay"
+- tapOn: "17:00 · Saha 1 · 2.400 ₺"
+- assertVisible: "2.400 ₺ · Saha belirledi"
+- tapOn: "Devam"
+- assertNotVisible: "Bu saatin müsait olduğunu.*"
+- assertVisible: "Maç .* saatine kadar onay sayısına ulaşmazsa.*"
+- tapOn: "Maçı yayınla"
+- extendedWaitUntil:
+    visible: "Maçı yönet"
+    timeout: 20000

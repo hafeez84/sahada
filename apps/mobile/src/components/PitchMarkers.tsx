@@ -43,8 +43,9 @@ export function PitchMarkers({ cells, selectedId, onSelect, onCluster }: {
         return (
           <Marker key={`${p.id}:${on}`} coordinate={{ latitude: c.lat, longitude: c.lng }} tracksViewChanges={false} zIndex={on ? 1 : 0}
             onPress={() => onSelect(p)} accessibilityLabel={p.name}>
-            <View accessible accessibilityRole="button" accessibilityLabel={p.name} accessibilityState={{ selected: on }} style={[styles.pitch, on && styles.pitchOn]}>
-              <Icon name="pin" size={on ? 18 : 14} color={on ? colors.onAccent : colors.accent} />
+            <View accessible accessibilityRole="button" accessibilityLabel={p.isPartner ? `${p.name}, ${tr.explore.partner}` : p.name} accessibilityState={{ selected: on }}
+              style={[styles.pitch, p.isPartner && styles.partner, on && styles.pitchOn]}>
+              <Icon name={p.isPartner && !on ? 'shield' : 'pin'} size={on ? 18 : 14} color={on ? colors.onAccent : p.isPartner ? colors.gold : colors.accent} />
             </View>
           </Marker>
         );
@@ -55,6 +56,8 @@ export function PitchMarkers({ cells, selectedId, onSelect, onCluster }: {
 
 const styles = themed(() => StyleSheet.create({
   pitch: { width: 26, height: 26, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
+  // Partner pitches (10l): a gold ring and shield, so they stand out on the map.
+  partner: { borderWidth: 2, borderColor: colors.gold },
   pitchOn: { width: 36, height: 36, backgroundColor: colors.accent, borderWidth: 3, borderColor: colors.text },
   cluster: { minWidth: 34, height: 34, paddingHorizontal: 8, borderRadius: radii.pill, backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.cardGoldA, alignItems: 'center', justifyContent: 'center' },
   clusterBig: { minWidth: 44, height: 44 },

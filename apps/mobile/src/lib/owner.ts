@@ -1,0 +1,153 @@
+import { useSyncExternalStore } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from './supabase';
+import type { LatLng } from './location';
+import type { MatchFormat } from './format';
+import { useMyPitches } from './queries';
+
+// ---------------------------------------------------------------- types (owner_week / owner_match / owner_report, 0061)
+
+export interface Slot { id: string; field: string; startsAt: Date; endsAt: Date; priceKurus: number; matchId: string | null }
+
+export interface OwnerMatchRow {
+  id: string; startsAt: Date; endsAt: Date; field: string | null;
+  status: 'open' | 'booking' | 'confirmed' | 'played' | 'disputed' | 'cancelled';
+  format: MatchFormat; capacity: number; minPlayers: number;
+  ownerHosted: boolean; bookedHour: boolean; kadroBende: boolean; fillBy: Date | null;
+  seats: number; checkedIn: number;
+  organizer: { id: string; name: string; phone: string | null; attendancePct: number | null } | null;
+}
+
+export interface OwnerPlayer { id: string; name: string; status: 'reserved' | 'checked_in' | 'no_show'; checkinMethod: string | null; isOrganizer: boolean; bench: boolean }
+export interface OwnerMatch extends OwnerMatchRow { pitchId: string; pitchName: string; players: OwnerPlayer[] }
+export interface OwnerWeek { fields: string[]; isPartner: boolean; lastPriceKurus: number | null; slots: Slot[]; matches: OwnerMatchRow[] }
+export interface OwnerReport { month: string; played: number; players: number; bookedPlayed: number; hoursPosted: number; hoursBooked: number; cancelled: number }
+export interface PitchTeam {
+  iAmSahip: boolean;
+  owners: { userId: string; name: string; role: 'sahip' | 'yonetici'; me: boolean }[];
+  claims: { userId: string; name: string; note: string | null; createdAt: string }[];
+}
+
+const toSlot = (r: Record<string, unknown>): Slot => ({ ...(r as unknown as Slot), startsAt: new Date(r.startsAt as string), endsAt: new Date(r.endsAt as string) });
+const toRow = <T extends OwnerMatchRow>(r: Record<string, unknown>): T => ({
+  ...(r as unknown as T), startsAt: new Date(r.startsAt as string), endsAt: new Date(r.endsAt as string),
+  fillBy: r.fillBy ? new Date(r.fillBy as string) : null,
+});
+
+// ---------------------------------------------------------------- which pitch the owner screens show
+
+let ownerPitchId: string | undefined;
+const listeners = new Set<() => void>();
+export const setOwnerPitchId = (id: string) => { ownerPitchId = id; listeners.forEach((l) => l()); };
+
+/** My verified pitches and the one the owner tabs show (the first, until another is picked). */
+export function useOwnerPitch(loc: LatLng) {
+  const { data, isError, refetch } = useMyPitches(loc);
+  const picked = useSyncExternalStore((on) => { listeners.add(on); return () => listeners.delete(on); }, () => ownerPitchId);
+  const pitches = (data ?? []).filter((p) => p.claimStatus === 'verified');
+  const pitch = pitches.find((p) => p.id === picked) ?? pitches[0];
+  return { pitches, pitch, loading: !data && !isError, isError, refetch };
+}
+
+// ---------------------------------------------------------------- queries
+
+export function useOwnerWeek(pitchId: string | undefined, from?: string) {
+  return useQuery({
+    queryKey: ['owner', 'week', pitchId, from],
+    queryFn: async (): Promise<OwnerWeek> => {
+      const { data, error } = await supabase.rpc('owner_week', { p_pitch_id: pitchId, p_from: from ?? null });
+      if (error) throw error;
+      const d = data as Record<string, unknown>;
+      return {
+        ...(d as unknown as OwnerWeek),
+        slots: (d.slots as Record<string, unknown>[]).map(toSlot),
+        matches: (d.matches as Record<string, unknown>[]).map((r) => toRow<OwnerMatchRow>(r)),
+      };
+    },
+    enabled: !!pitchId,
+  });
+}
+
+export function useOwnerMatch(id: string | undefined) {
+  return useQuery({
+    queryKey: ['owner', 'match', id],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('owner_match', { p_match_id: id });
+      if (error) throw error;
+      return toRow<OwnerMatch>(data as Record<string, unknown>);
+    },
+    enabled: !!id,
+  });
+}
+
+export function useOwnerReport(pitchId: string | undefined, month?: string) {
+  return useQuery({
+    queryKey: ['owner', 'report', pitchId, month],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('owner_report', { p_pitch_id: pitchId, p_month: month ?? null });
+      if (error) throw error;
+      return data as OwnerReport;
+    },
+    enabled: !!pitchId,
+  });
+}
+
+export function usePitchTeam(pitchId: string | undefined) {
+  return useQuery({
+    queryKey: ['owner', 'team', pitchId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('pitch_team', { p_pitch_id: pitchId });
+      if (error) throw error;
+      return data as PitchTeam;
+    },
+    enabled: !!pitchId,
+  });
+}
+
+/** Maç kur: a partner pitch's free hours from now on (RLS shows players free hours only). */
+export function usePitchSlots(pitchId: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ['pitch-slots', pitchId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('pitch_slots')
+        .select('id, field:field_label, startsAt:starts_at, endsAt:ends_at, priceKurus:price_kurus, matchId:match_id')
+        .eq('pitch_id', pitchId!).is('match_id', null).gt('starts_at', new Date().toISOString()).order('starts_at');
+      if (error) throw error;
+      return (data as Record<string, unknown>[]).map(toSlot);
+    },
+    enabled: !!pitchId && enabled,
+  });
+}
+
+// ---------------------------------------------------------------- owner actions
+
+export type OwnerAction =
+  | { kind: 'post'; pitchId: string; items: { field: string; startsAt: Date; priceKurus: number }[] }
+  | { kind: 'close'; slotId: string }
+  | { kind: 'cancelBooking'; matchId: string; reason: 'unavailable' | 'double_booked' }
+  | { kind: 'review'; pitchId: string; userId: string; approve: boolean }
+  | { kind: 'remove'; pitchId: string; userId: string }
+  | { kind: 'arrival'; participantId: string; arrived: boolean };
+
+/** One mutation for every owner action; the error message is the server's code (tr.ownerMode.errors). */
+export function useOwnerAction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (a: OwnerAction) => {
+      const { data, error } =
+        a.kind === 'post' ? await supabase.rpc('post_slots', { p_pitch_id: a.pitchId,
+          p_items: a.items.map((i) => ({ field: i.field, startsAt: i.startsAt.toISOString(), priceKurus: i.priceKurus })) })
+        : a.kind === 'close' ? await supabase.rpc('close_slot', { p_slot_id: a.slotId })
+        : a.kind === 'cancelBooking' ? await supabase.rpc('owner_cancel_booking', { p_match_id: a.matchId, p_reason: a.reason })
+        : a.kind === 'review' ? await supabase.rpc('owner_review_claim', { p_pitch_id: a.pitchId, p_user_id: a.userId, p_approve: a.approve })
+        : a.kind === 'remove' ? await supabase.rpc('owner_remove', { p_pitch_id: a.pitchId, p_user_id: a.userId })
+        : await supabase.rpc('organizer_mark_arrival', { p_participant_id: a.participantId, p_arrived: a.arrived });
+      if (error) throw new Error(error.message);
+      return data as number | null;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['owner'] });
+      queryClient.invalidateQueries({ queryKey: ['pitch-slots'] });
+    },
+  });
+}

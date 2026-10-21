@@ -1,5 +1,6 @@
-# Verified owner names the fields, then hosts a match on field "B" without taking a seat,
-# and reports a wrong phone on the pitch. Local stack, signed in as Onur after admin approval.
+# Verified owner names the fields, switches to owner mode (10l), hosts a match on field "B" without
+# taking a seat, switches back and reports a wrong phone on the pitch. Local stack, signed in as Onur
+# after admin approval.
 appId: app.sahada.mobile
 ---
 - launchApp
@@ -34,8 +35,16 @@ appId: app.sahada.mobile
 - extendedWaitUntil:
     visible: "Saha sahibiyim"
     timeout: 10000
-# Create as owner on field B.
-- tapOn: "Maç oluştur"
+# Owner mode: hosting there needs no checkbox, the mode decides.
+- scrollUntilVisible:
+    element: "İşletme moduna geç"
+    direction: DOWN
+    centerElement: true
+- tapOn: "İşletme moduna geç"
+- extendedWaitUntil:
+    visible: "Bu hafta"
+    timeout: 15000
+- tapOn: "Kendi maçımı aç"
 - tapOn: "Liste"
 - tapOn: "Saha adı veya semt"
 - inputText: "Kuzey"
@@ -44,7 +53,6 @@ appId: app.sahada.mobile
     timeout: 15000
 - tapOn: "Kuzey Park Halı Saha.*"
 # Step 1 (Saha): host as owner on field B.
-- tapOn: "Saha sahibi olarak kur"
 - assertVisible: "Saha sahibi olarak maça dahil olmazsın.*"
 - tapOn: "B"
 - tapOn: "Devam"
@@ -63,9 +71,21 @@ appId: app.sahada.mobile
 - assertVisible: "Kuzey Park · B · Yarın 22:00"
 # Format came pre-filled from the seeded 6v6 match at Kuzey Park (get_pitch.lastMatch).
 - assertVisible: "Toplanıyor 0/12"
-# Report a wrong phone from the match screen (manage → published → close).
+# Back to owner mode's Bugün, then player mode to report a wrong phone from the match screen.
 - tapOn: "Geri"
 - tapOn: "Kapat"
+- extendedWaitUntil:
+    visible: "Bu hafta"
+    timeout: 15000
+- tapOn: "Tesis"
+- scrollUntilVisible:
+    element: "Oyuncu moduna geç"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Oyuncu moduna geç"
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 15000
 - tapOn: "Maçlarım"
 - tapOn: ".*Kuzey Park.*"
 # Pitch info sits below the two teams.

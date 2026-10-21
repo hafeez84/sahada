@@ -4,13 +4,13 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as WebBrowser from 'expo-web-browser';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Chip, ChipRow, FavoriteButton, Field, Header, Icon, IconButton, InfoRow, Loading, MatchCard, pitchMapUrls, Screen, StatusChip, T } from '@/components';
+import { Button, Card, Chip, ChipRow, FavoriteButton, Field, Header, Icon, IconButton, InfoRow, Loading, MatchCard, pitchMapUrls, Screen, StatusChip, Switch, T } from '@/components';
 import { colors, radii, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatKm, formatPhone, pitchRating } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
 import { setSelectedPitchId } from '@/lib/pitchSelection';
-import { useFavoritePitches, useMatches, useMyProfile, usePitch, usePitchPhotos, useSetPitchAmenities, useSetPitchLiveUrl, useToggleFavoritePitch } from '@/lib/queries';
+import { useAdminAction, useFavoritePitches, useMatches, useMyProfile, usePitch, usePitchPhotos, useSetPitchAmenities, useSetPitchLiveUrl, useToggleFavoritePitch } from '@/lib/queries';
 import { AMENITIES, type Amenity, type Pitch } from '@/lib/types';
 
 const AMENITY_ICON = { shower: 'shower', locker: 'locker', parking: 'parking', cafe: 'cafe', boots: 'boots', wifi: 'wifi', camera: 'video' } as const;
@@ -25,6 +25,7 @@ export default function PitchDetails() {
   const { data: favs = [] } = useFavoritePitches(loc);
   const toggleFav = useToggleFavoritePitch();
   const { data: me } = useMyProfile();
+  const admin = useAdminAction();
   // ponytail: my city's open matches filtered here; a per-pitch RPC if pitches get busy.
   const { data: matches = [] } = useMatches(loc);
   const [viewing, setViewing] = useState<string | null>(null);
@@ -51,9 +52,10 @@ export default function PitchDetails() {
         {p.liveUrl ? <StatusChip tone="live" icon="video" label={tr.pitch.live} /> : null}
         <StatusChip tone="light" icon={null} label={p.indoor ? tr.explore.indoor : tr.explore.outdoor} />
         <StatusChip tone="light" icon={null} label={tr.match.pitchFields(p.pitchCount)} />
-        {p.isPublic ? <StatusChip tone="light" icon={null} label={tr.create.publicFree} /> : p.isPartner ? <StatusChip label={tr.match.autoBooking} /> : null}
+        {p.isPublic ? <StatusChip tone="light" icon={null} label={tr.create.publicFree} /> : p.isPartner ? <StatusChip icon="shield" label={tr.explore.partner} /> : null}
         {p.verified === false ? <StatusChip tone="muted" icon={null} label={tr.create.unverified} /> : null}
       </View>
+      {me?.isAdmin ? <Switch label={tr.admin.partner} value={p.isPartner} onValueChange={(v) => admin.mutate({ kind: 'partner', pitchId: p.id, partner: v })} /> : null}
       {p.liveUrl ? <Button icon="play" label={tr.match.watchLive} onPress={() => WebBrowser.openBrowserAsync(p.liveUrl!)} /> : null}
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}
         accessibilityLabel={ratingLabel}>

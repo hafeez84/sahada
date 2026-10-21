@@ -124,6 +124,7 @@ export default function RootLayout() {
           <Stack.Screen name="index" options={{ animation: 'none' }} />
           <Stack.Screen name="(auth)" />
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+          <Stack.Screen name="(owner)" options={{ animation: 'fade' }} />
           <Stack.Screen name="filters" options={sheet} />
           <Stack.Screen name="match/[id]/cancel" options={sheet} />
           <Stack.Screen name="report/[userId]" options={sheet} />

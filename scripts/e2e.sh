@@ -42,6 +42,9 @@ local)
   # Organizer (Mert): his Yeşil Vadi match is in the booking window. He reports + blocks Burak.
   login 5320000002 123456
   run $F/organizer_booking.yaml
+  # 10l: Mert books Selim's posted hour at Kayısı Arena, no call needed.
+  run $F/book_hour.yaml
+  [ "$(sql "select count(*) from matches m join pitch_slots s on s.match_id = m.id where m.booked_hour and m.organizer_id = '11111111-1111-4111-8111-000000000002' and m.pitch_price_kurus = 240000;" | tr -d ' ')" = 1 ] || { echo 'posted hour not booked'; exit 1; }
   run $F/settings_legal.yaml
   # Match day (0056): starts in 15 min. Mert marks Emre "Geldi" and takes Eren out; Burak opens the
   # app at the pitch and is checked in by location.
@@ -109,6 +112,9 @@ local)
   login 5320000005 123456
   run -e STEP=player $F/reschedule.yaml
   [ "$(sql "select status from participants where match_id = '66666666-6666-4666-8666-000000000001' and user_id = '11111111-1111-4111-8111-000000000005';" | tr -d ' ')" = cancelled_refund ] || { echo 'free leave after reschedule not refunded'; exit 1; }
+  # 10l: Selim (Sahip of Kayısı Arena) sees the booking in owner mode and opens two more hours.
+  run $F/owner_hours.yaml
+  [ "$(sql "select count(*) from pitch_slots where pitch_id = '22222222-2222-4222-8222-000000000001' and field_label = 'Saha 2';" | tr -d ' ')" = 2 ] || { echo 'owner hours not posted'; exit 1; }
   # Favoriler + chat: Can (in match 1) picks a club and a favorite pitch, then writes in match 1's chat.
   login 5320000006 123456
   run -e STEP=fav $F/favorites_chat.yaml

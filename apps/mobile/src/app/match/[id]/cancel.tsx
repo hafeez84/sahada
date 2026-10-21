@@ -40,7 +40,9 @@ export default function CancelSeat() {
     <Sheet onClose={() => router.back()} label={tr.common.close} top={250}>
       <T v="titleLg" style={{ fontSize: 24, lineHeight: 30 }}>{tr.cancel.title}</T>
       <T v="muted">{m.pitch.name.replace(' Halı Saha', '')} · {formatDayTime(m.startsAt)} · {FORMAT_LABEL[m.format]}</T>
-      <NoticeBox icon="info">{m.canLeaveFree ? tr.cancel.rescheduledNote : preview && !preview.refundable ? tr.cancel.lateFreeNote : tr.cancel.freeNote}</NoticeBox>
+      {preview?.countsAsNoShow ? <NoticeBox icon="info" tone="danger">{tr.cancel.strikeNote}</NoticeBox> : (
+        <NoticeBox icon="info">{m.canLeaveFree ? tr.cancel.rescheduledNote : preview?.grace ? tr.cancel.graceNote : preview && !preview.refundable ? tr.cancel.lateFreeNote : tr.cancel.freeNote}</NoticeBox>
+      )}
       <Stack gap={space.sm}>
         <T v="label">{tr.cancel.why}</T>
         <ChipRow wrap>{tr.cancel.reasons.map((r, i) => <Chip key={r} label={r} selected={reason === i} onPress={() => setReason(i)} />)}</ChipRow>

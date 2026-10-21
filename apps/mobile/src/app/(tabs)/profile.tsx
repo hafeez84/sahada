@@ -1,9 +1,10 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AngledBox, Button, Card, Icon, IconButton, OyundaCard, PlayerCard, Screen, StatTile, StatusChip, T, Loading } from '@/components';
+import { AngledBox, Button, Card, Icon, IconButton, NoticeBox, OyundaCard, PlayerCard, Screen, StatTile, StatusChip, T, Loading } from '@/components';
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { inTR, initials, publicName } from '@/lib/format';
+import { formatLongDateTime, inTR, initials, publicName } from '@/lib/format';
+import { OWNER_HOME, setAppMode } from '@/lib/mode';
 import { useMyCrews, useMyPitches, useMyProfile, usePlayerCard, usePublicProfile } from '@/lib/queries';
 import { useAuthState } from '@/lib/auth';
 import { useMyLocation } from '@/lib/location';
@@ -32,6 +33,7 @@ export default function Profile() {
         <T v="h1">{tr.profile.title}</T>
         <IconButton icon="settings" label={tr.common.settings} onPress={() => router.push('/settings')} />
       </View>
+      {profile.pausedUntil ? <NoticeBox icon="info" tone="danger">{tr.pause.banner(formatLongDateTime(profile.pausedUntil))}</NoticeBox> : null}
       {card ? (
         <PlayerCard card={card} name={publicName(profile.firstName, profile.lastName)} initials={initials(profile.firstName, profile.lastName)}
           photoUri={profile.photoPath ? avatarUrl(profile.photoPath) : null} avatar={profile.avatar} width={Math.min(240, width - 2 * sizes.screenPad)} />
@@ -106,6 +108,9 @@ function MyPitches() {
           </Card>
         );
       })}
+      {pitches.some((p) => p.claimStatus === 'verified') ? (
+        <Button label={tr.ownerMode.switchToOwner} onPress={() => { setAppMode('owner'); router.replace(OWNER_HOME); }} />
+      ) : null}
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <Button small icon="plus" label={tr.create.addPitch} onPress={() => router.push('/create/add-pitch?owner=1')} style={{ flex: 1 }} />
         <Button small variant="secondary" label={tr.owner.claimCta} onPress={() => router.push('/settings/claim')} style={{ flex: 1 }} />

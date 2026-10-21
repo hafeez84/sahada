@@ -68,6 +68,7 @@ export default function Admin() {
         <Card key={`${c.pitchId}-${c.userId}`} style={{ gap: 6 }}>
           <T v="bodyBold">{c.pitchName} · {c.city}</T>
           <T v="small">{tr.admin.claimBy(c.user)}</T>
+          {c.escalated ? <StatusChip tone="accent" icon={null} label={tr.admin.escalated} /> : c.atSahip ? <StatusChip tone="muted" icon={null} label={tr.admin.atSahip} /> : null}
           {c.note ? <T v="small">“{c.note}”</T> : null}
           <CallButtons numbers={[[tr.admin.callClaimant, c.userPhone], [tr.admin.callPitch, c.pitchPhone]]} />
           <View style={row}>

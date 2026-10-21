@@ -218,6 +218,10 @@ export interface CreateMatchInput {
   isPrivate?: boolean;
   note?: string;
   benchSlots?: number;
+  /** A partner pitch's posted hours (10l): they set the time, field and price. */
+  slotIds?: string[];
+  /** "Kadro bende": the organizer takes the whole booked hour; confirmed at once. */
+  kadroBende?: boolean;
 }
 
 export function useCreateMatch() {
@@ -238,11 +242,17 @@ export function useCreateMatch() {
         p_is_private: input.isPrivate ?? false,
         p_note: input.note || null,
         p_bench_slots: input.benchSlots ?? 0,
+        p_slot_ids: input.slotIds?.length ? input.slotIds : null,
+        p_kadro_bende: input.kadroBende ?? false,
       });
       if (error) throw error;
       return data as string;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['matches'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['matches'] });
+      queryClient.invalidateQueries({ queryKey: ['pitch-slots'] });
+      queryClient.invalidateQueries({ queryKey: ['owner'] });
+    },
   });
 }
 
@@ -279,6 +289,10 @@ export interface CancelPreview {
   refundable: boolean;
   amountKurus: number;
   hoursLeft: number;
+  /** Within 30 min of joining and ≥ 6 h before kick-off: a free "changed my mind" leave (0062). */
+  grace: boolean;
+  /** After the fill deadline: counts as a no-show unless someone takes the seat. */
+  countsAsNoShow: boolean;
 }
 
 export function usePreviewCancel(participantId: string | undefined) {
@@ -287,8 +301,8 @@ export function usePreviewCancel(participantId: string | undefined) {
     queryFn: async (): Promise<CancelPreview> => {
       const { data, error } = await supabase.rpc('preview_cancel', { p_participant_id: participantId }).single();
       if (error) throw error;
-      const row = data as { refundable: boolean; amount_kurus: number; hours_left: number };
-      return { refundable: row.refundable, amountKurus: row.amount_kurus, hoursLeft: row.hours_left };
+      const row = data as { refundable: boolean; amount_kurus: number; hours_left: number; grace: boolean; counts_as_no_show: boolean };
+      return { refundable: row.refundable, amountKurus: row.amount_kurus, hoursLeft: row.hours_left, grace: row.grace, countsAsNoShow: row.counts_as_no_show };
     },
     enabled: !!participantId,
   });
@@ -385,6 +399,14 @@ const NOTIFICATION_KIND = {
   account_hold: 'account',
   account_banned: 'account',
   account_cleared: 'account',
+  paused: 'account',
+  // Owner mode (10l): opened in owner mode (push.ts switches the mode).
+  hour_booked: 'booking',
+  hour_free: 'spot',
+  owner_today: 'reminder',
+  owner_post_hours: 'reminder',
+  owner_claim: 'account',
+  owner_verified: 'account',
 } as const;
 
 export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (matchId: string) => string>> = {
@@ -405,10 +427,19 @@ export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (
   match_soon: (id) => `/match/${id}`,
   checkin_open: (id) => `/match/${id}/checkin`,
   removed_from_match: (id) => `/match/${id}`,
+  paused: () => '/profile',
+  hour_booked: (id) => `/owner-match/${id}`,
+  hour_free: () => '/(owner)/hours',
+  owner_today: () => '/(owner)/today',
+  owner_post_hours: () => '/(owner)/hours',
+  owner_claim: () => '/(owner)/pitch',
+  owner_verified: () => '/(owner)/today',
 };
 
 /** Notifications whose screen needs no id (the card push opens Kartım). */
-export const ID_FREE = new Set(['card_moved']);
+export const ID_FREE = new Set(['card_moved', 'paused', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified']);
+/** Notifications that belong to owner mode: tapping one switches to it. */
+export const OWNER_NOTIFICATIONS = new Set(['hour_booked', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified']);
 
 function parseNotification(row: {
   id: string;
@@ -602,6 +633,8 @@ export interface MyProfile {
   /** Oyunda (0049): games I play and my account names, shown on my public profile. */
   games: Game[];
   gamerTags: Partial<Record<GamerAccount, string>>;
+  /** Joining and creating are paused until then (2 strikes in 30 days, 0062). */
+  pausedUntil: Date | null;
 }
 
 /** The signed-in user's own profile row. RLS (profiles_self_read) already scopes this. */
@@ -615,7 +648,7 @@ export function useMyProfile() {
         first_name: string; last_name: string; city: string; trust: string; fav_club: string | null; positions: string[]; position: string; level: string; gender: string; marketing_consent: boolean; is_admin: boolean; photo_path: string | null; avatar: string | null;
         matches_played: number; reliability: number | null; fair_play_avg: number | null; created_at: string;
         push_reminders: boolean; push_nearby: boolean; card_adjust: Partial<Record<CardAttr, number>> | null;
-        games: Game[] | null; gamer_tags: Partial<Record<GamerAccount, string>> | null;
+        games: Game[] | null; gamer_tags: Partial<Record<GamerAccount, string>> | null; paused_until: string | null;
       };
       return {
         firstName: row.first_name,
@@ -639,6 +672,7 @@ export function useMyProfile() {
         cardAdjust: row.card_adjust ?? {},
         games: row.games ?? [],
         gamerTags: row.gamer_tags ?? {},
+        pausedUntil: row.paused_until && new Date(row.paused_until) > new Date() ? new Date(row.paused_until) : null,
         monthsSinceJoined: Math.max(0, Math.floor((Date.now() - new Date(row.created_at).getTime()) / (30 * 24 * 3600_000))),
       };
     },
@@ -875,7 +909,7 @@ export function useReportPitch() {
 
 export interface AdminQueue {
   pitches: { id: string; name: string; city: string; district: string | null; address: string | null; indoor: boolean; isPublic: boolean; lat: number; lng: number; phone: string | null; phoneVerified: boolean; by: string | null; byPhone: string | null; nearby: number; createdAt: string }[];
-  claims: { pitchId: string; pitchName: string; city: string; pitchPhone: string | null; userId: string; user: string; userPhone: string | null; note: string | null; createdAt: string }[];
+  claims: { pitchId: string; pitchName: string; city: string; pitchPhone: string | null; userId: string; user: string; userPhone: string | null; note: string | null; createdAt: string; atSahip: boolean; escalated: boolean }[];
   reports: { id: string; pitchId: string; pitchName: string; city: string; reason: PitchReportReason; details: string | null; count: number; createdAt: string }[];
   userReports: { id: string; reason: 'no_show' | 'fake_match_fraud' | 'asked_money_iban' | 'abusive' | 'other'; details: string | null; matchId: string | null; reportedId: string; reported: string; reportedPhone: string | null; reporter: string; count: number; createdAt: string }[];
   accounts: { userId: string; name: string; banned: boolean; phone: string | null; score: number; reasons: { rule: string; points: number; count?: number }[] }[];
@@ -901,18 +935,21 @@ export function useAdminAction() {
       | { kind: 'claim'; pitchId: string; userId: string; approve: boolean }
       | { kind: 'report'; reportId: string; action: 'hide_pitch' | 'resolved' | 'dismissed' }
       | { kind: 'userReport'; reportId: string; action: 'actioned' | 'dismissed' }
-      | { kind: 'account'; userId: string; action: 'clear' | 'ban' }) => {
+      | { kind: 'account'; userId: string; action: 'clear' | 'ban' }
+      | { kind: 'partner'; pitchId: string; partner: boolean }) => {
       const { error } =
         a.kind === 'pitch' ? await supabase.rpc('admin_review_pitch', { p_pitch_id: a.pitchId, p_approve: a.approve })
         : a.kind === 'claim' ? await supabase.rpc('admin_review_claim', { p_pitch_id: a.pitchId, p_user_id: a.userId, p_approve: a.approve })
         : a.kind === 'report' ? await supabase.rpc('admin_resolve_pitch_report', { p_report_id: a.reportId, p_action: a.action })
         : a.kind === 'userReport' ? await supabase.rpc('admin_resolve_user_report', { p_report_id: a.reportId, p_action: a.action })
+        : a.kind === 'partner' ? await supabase.rpc('admin_set_partner', { p_pitch_id: a.pitchId, p_partner: a.partner })
         : await supabase.rpc('admin_review_account', { p_user: a.userId, p_action: a.action });
       if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-queue'] });
       queryClient.invalidateQueries({ queryKey: ['admin-coverage'] });
+      queryClient.invalidateQueries({ queryKey: ['pitch'] });
     },
   });
 }

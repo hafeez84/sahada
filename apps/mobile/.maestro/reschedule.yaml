@@ -30,6 +30,11 @@ appId: app.sahada.mobile
       - scrollUntilVisible:
           element: "22:00–23:00"
           direction: DOWN
+      # The sheet's hours can sit under its save button (how many rows the dates take depends on
+      # the weekday names); scroll the sheet itself so the chip is clear of the button.
+      - swipe:
+          start: "50%, 75%"
+          end: "50%, 40%"
       - tapOn: "22:00–23:00"
       - tapOn: ".* olarak kaydet"
       - extendedWaitUntil:

@@ -31,3 +31,4 @@ export * from './OyundaCard';
 export * from './FieldNames';
 export * from './PitchMapCard';
 export * from './ViewToggle';
+export * from './OwnerPitchBar';
