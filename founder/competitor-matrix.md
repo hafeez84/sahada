@@ -50,6 +50,6 @@ Checked 2026-10-20. Store figures marked "launch plan" come from the 10c researc
 
 ## Recommendations
 
-- **Position to own:** the reliable pickup game in one Anatolian city at a time, starting with Malatya. "Gelen belli, giden belli": every player's show-up rate is visible.
+- **Position to own:** the reliable pickup game in one Anatolian city at a time, starting with Malatya. "Gelen belli, gelmeyen belli": every player's show-up rate is visible.
 - **Feature to ship first:** a one-tap "share my card" image to Instagram Stories after rating a match. The card is the only feature no rival matches, and sharing it is free distribution.
 - **Competitor to watch:** Altıpas. If its İstanbul pilot works, the next step is other big cities; watch its store updates and Instagram monthly.

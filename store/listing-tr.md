@@ -30,7 +30,7 @@ the map shows real Malatya pitch pins without names). Updated 2026-10-20 after t
 
 **Description (4000):**
 
-> Yeni bir şehre mi taşındın, ya da halı saha ekibin bu hafta eksik mi kaldı? Sahada ile yakınındaki halı saha maçlarını bul, boş yere dokun ve kadroya gir. Futbol oynamak için kalabalık bir arkadaş grubuna ihtiyacın yok: eksik oyuncunu tamamla, sahada yeni insanlarla tanış.
+> Yeni bir şehre mi taşındın, ya da halı saha ekibin bu hafta eksik mi kaldı? Sahada ile yakınındaki halı saha maçlarını bul, boş yere dokun ve kadroya gir. Futbol oynamak için kalabalık bir arkadaş grubun olmasa da olur. Eksik oyuncunu tamamla, sahada yeni insanlarla tanış.
 >
 > YAKININDAKİ HALI SAHA MAÇLARI
 > • Konumuna yakın açık maçları liste ya da harita üzerinde gör: saat, format (5'e 5, 6'ya 6, 7'ye 7), saha ve kişi başı saha payı.
