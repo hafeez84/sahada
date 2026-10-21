@@ -38,6 +38,21 @@ Replaces: the 1,500 TL owner tier in `pricing-strategy.md` becomes **1,000 TL/mo
 - **Commission: not yet.** The pitch fee is cash, so Sahada can't take a cut without invoicing owners for each match, and that invites disputes. Add a 4 to 10% cut only when the pitch fee is paid in the app (iyzico, 10d).
 - **The poster QR** opens the pitch's page (download prompt if the app isn't installed). It needs the final domain: one more reason to pick it this week.
 
+## One app, two modes (21 Oct)
+
+Owners get **"İşletme modu"**, a separate interface inside the same app, not a second app. Airbnb does the same with "Switch to hosting".
+
+- **Why not a second app:** a second store listing, review and build for the same small group. Many owners also play. Owner sign-up already lives in this app.
+- **Who sees the switch:** verified owners only, in Kartım: "İşletme moduna geç". Owner mode has "Oyuncu moduna geç".
+- **Owner mode tabs:**
+  - **Bugün**: today's and this week's matches per field, Sahada players, "Geldi"
+  - **Boş saatler**: post, import, close
+  - **Rapor**: the month's numbers
+  - **Profil**: pitch details, photos, facilities, the switch back
+- **Which mode opens:** the app remembers the last mode. A verified owner who has never joined a match as a player opens in owner mode.
+- **Pushes go to the right mode:** a tap on "Saat alındı" opens owner mode on that hour, whatever mode was last used.
+- **Built as:** a second route group with its own tab bar, reusing the existing TabBar and screens. About 1 extra day.
+
 ## Feature triage (owner side)
 
 | Feature | Category | Reasoning |
@@ -146,7 +161,7 @@ The pitch is protected through **one accountable person, the organizer**: his ph
 
 | Piece | Days |
 |---|---|
-| İşletmem tab: week view per field, Sahada players, "Geldi" | 3 |
+| İşletme modu: switch, own tab bar, Bugün (week per field, Sahada players, "Geldi") | 4 |
 | Boş saat aç: `pitch_slots` table, bulk insert, overlap checks, auto-release | 2.5 |
 | Booking an empty hour in Maç kur: slot chips, take/release the hour with the match, owner push | 3 |
 | Monthly report screen | 1 |
@@ -155,7 +170,7 @@ The pitch is protected through **one accountable person, the organizer**: his ph
 | Player leave rules: 30-min grace, after-deadline = no-show, refill forgiveness, 7-day pause, red warning | 2 |
 | "Kadro bende", owner cancel reasons, booking limits, 09:00 and Monday pushes, KVKK line for the organizer's phone | 2 |
 | Design check, pgTAP, Maestro flow | 2 |
-| **Total** | **about 20 days** |
+| **Total** | **about 21 days** |
 
 The voice assistant that talks back is extra: 1 to 2 weeks plus a running cost per minute. It waits for the trigger below.
 
