@@ -360,6 +360,16 @@ First pass 2026-10-17 in the "10c research" tab of the [launch marketing plan](h
 - [x] **"Kartını ayarla" off Kartım**: the card is set once at sign-up; after that only teammates' ratings move it.
 - [x] **"Şehrin enleri" on Keşfet**, shown or hidden by `app_config.explore_leaderboard` (true/false) in Supabase.
 
+### 10l — Owner side: İşletmem (proposed 2026-10-21, not approved yet)
+Plan: `founder/pitch-partner-plan.md`. Both sides: owners post empty hours; players book a partner pitch's posted hour in Maç kur like a hotel room (the pitch confirms automatically) and fill it; at other pitches the creator calls, as today. Founding partners free for 12 months, then 1,000 TL/month (needs the company).
+- [ ] **İşletmem tab** for verified owners: this week per field, Sahada players per match, owner "Geldi" counts as check-in.
+- [ ] **Boş saat aç**: field + day + hours → `pitch_slots` (bulk RPC; no overlap with matches or other hours on the field).
+- [ ] **Book an empty hour** in Maç kur at a partner pitch: "Boş saatler · anında onay" chips, no call checkbox; the match takes the hour, the owner gets a push; must fill by 3 h before kick-off or it cancels and the hour is free again.
+- [ ] **Monthly report**: matches, players, hours filled at my pitch.
+- [ ] **Partner**: badge, gold pin, first in the district's pitch list; admin toggles `is_partner`.
+- [ ] **AI import**: photo, Excel/CSV or text (keyboard dictation = voice step 1) → empty hours via an Edge Function on the Claude API; nothing saved until the owner confirms; image never stored (KVKK transfer abroad: lawyer).
+- Later: a voice assistant that talks back (when 5 owners use the import weekly); commission per match (when the pitch fee is paid in the app).
+
 ### 10g — Sahada+ (digital subscription; possible before the company)
 **Decided 2026-10-17:** launch free. Joining stays free (0006, "Şimdilik hizmet bedeli alınmıyor"); the pitch fee is cash at the pitch. The 15 ₺ per-seat fee waits for the company and iyzico (10d).
 - [ ] **Sahada+**: a monthly subscription sold through Apple/Google in-app purchase, which an individual developer can sell under GVK 20/B (dedicated bank account, 15% bank withholding, tax-free up to 5.3M TL in 2026; confirm with an accountant).

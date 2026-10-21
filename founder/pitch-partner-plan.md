@@ -1,0 +1,146 @@
+<!-- /founder:mvp-scope · 2026-10-21 · input: Sahada pitch-manager side (B2B): pitches pay ~1,000 TL/month for a verified badge + highlighted map pin once Sahada brings players (3+ matches at the pitch); founding-partner deal (free 12 months, QR poster at gişe/soyunma odası); later commission per match; AI agent so managers create matches/slots by voice, XLS or a photo of their schedule. Positioning idea: "booking app for halı sahas like hotels for travellers". -->
+# Pitch partners: offer, price and the owner side of the app
+
+Saved as its own file so the launch scope in `mvp-scope.md` stays. Uses the founder's notes of 21 Oct and the four answers given the same day.
+
+## Decisions (21 Oct)
+
+| Question | Decision |
+|---|---|
+| What is Sahada to players? | **Both** (updated 21 Oct). Owners post empty hours. A player books a partner pitch's empty hour in the app like a hotel room and makes his match there, confirmed by the pitch automatically. At any other pitch (or an hour the partner didn't post) the creator agrees to call the pitch, as today. "Find a game tonight" stays the headline, because players who come alone are what fills the booked hours. |
+| Pilot deal | **Founding partner: free for 12 months.** In return: a QR poster at the gişe and in the changing room, empty hours kept up to date, matches confirmed in the app. |
+| Company | Opened **the week the first pitch agrees to pay**. Pilots stay free until then. |
+| Owner side v1 | **Panel, then photo/XLS import, then voice**, in that order (below). |
+
+Replaces: the 1,500 TL owner tier in `pricing-strategy.md` becomes **1,000 TL/month** (the founder's number).
+
+## Why booking alone isn't enough
+
+- The hotel model has been tried in Turkey. Saha Kirala took 10% per booking from 200+ pitches in 2016 ([Webrazzi](https://webrazzi.com/2016/05/06/saha-kirala-internetten-hali-saha-kiralama-isini-basarmak-istiyor/)); Sahacini started in 2011 ([Webrazzi](https://webrazzi.com/2011/03/21/sahacini-internet-hali-saha-kirala/)). Neither is a known name today.
+- The reason: an owner's 20:00 to 23:00 is full by phone. A booking app sells him something he already has.
+- What he can't sell is 17:00 on a Tuesday. Only players who come **alone** fill that, and that is exactly what Sahada has and the booking apps never had.
+- So Sahada does both: booking for the captain who has a group, and open seats for the player who doesn't. A booked hour that is 3 players short still gets played. That is the part the 2011 and 2016 apps couldn't offer.
+- Playtomic (padel) charges clubs €59 to €279 a month **plus 4%** per booking ([Book & Go comparison](https://bookandgo.app/en/compare/playtomic)), but only because payment runs through its app. A cut per match needs online payment first.
+
+**The line for owners:** "Boş saatini Sahada'ya aç, oyuncuyu biz getirelim."
+
+## The offer
+
+| | Founding partner (first 3 per city) | Partner (later pitches) |
+|---|---|---|
+| Price | 0 TL for 12 months | 1,000 TL/month + VAT |
+| When | From the first visit | Only after Sahada brought **3 played matches** in a month (check-in data proves it) |
+| Gets | "Sahada Partner" badge, gold pin on the map, first place in Maç kur's pitch list in its district, matches confirm automatically (`is_partner` already does this), the owner panel, a Sahada Kupası weekend | Same |
+| Gives | QR poster at the gişe and in the changing room, empty hours each week, a "Geldi" check on Sahada players | Same, minus the poster obligation |
+
+- **"Verified" stays free for every owner.** Correct phone and photos help players trust the map. Charging for the truth would make the unpaid pitches look wrong.
+- **Payback line:** one filled 17:00 hour is 1,500 to 3,500 TL for the pitch (see `pricing-strategy.md`), so 1,000 TL a month pays for itself with **one** filled empty hour.
+- **Commission: not yet.** The pitch fee is cash, so Sahada can't take a cut without invoicing owners for each match, and that invites disputes. Add a 4 to 10% cut only when the pitch fee is paid in the app (iyzico, 10d).
+- **The poster QR** opens the pitch's page (download prompt if the app isn't installed). It needs the final domain: one more reason to pick it this week.
+
+## Feature triage (owner side)
+
+| Feature | Category | Reasoning |
+|---|---|---|
+| Claim pitch, name fields, photos, facilities | Exists | 10i, 10h |
+| Owner-hosted matches with one-match-per-field check | Exists | 9F (0021) |
+| **"İşletmem" tab**: today and this week at my pitch, every field | Must | Without it the owner never opens the app again |
+| **"Boş saat aç"**: pick field, day, hours → bookable empty hours | Must | The whole offer is filling empty hours |
+| **Player books an empty hour** in Maç kur at a partner pitch: "Boş saatler · anında onay" chips; picking one makes the match there and takes the hour | Must | The hotel part: no call, the pitch already said yes by posting the hour |
+| Call path for other pitches: the creator ticks "Bu saatin müsait olduğunu sahayı arayarak kontrol ettim veya ederim" and calls at the minimum | Exists | Maç kur checkbox + the `booking` step (SPEC 5.3) |
+| **Sahada players list per match** with "Geldi" | Must | The proof for the 3-match gate and the renewal talk |
+| **Monthly report**: matches, players, hours filled | Must | What the owner pays for; one screen, from data we already have |
+| Partner badge + gold pin + first in district list | Should | What the 1,000 TL buys; `is_partner` flag exists |
+| **Photo or Excel of the schedule → empty hours** (AI) | Should | Most owners run a paper notebook; saves typing 20 hours a week |
+| **Voice, step 1**: speak into the same box with the phone keyboard's microphone | Should | iOS and Android dictate Turkish already; zero extra code |
+| Voice, step 2: an assistant that talks back | Won't (yet) | Running cost per call; build only if owners use step 1 |
+| Commission per match | Won't (yet) | Needs online payment |
+| AI phone agent that calls non-partner pitches | Won't (yet) | 10d; partner pitches need no call |
+
+**MVP in one sentence:** an owner opens empty hours for the week in under 2 minutes; a player books one in two taps without calling; the owner sees which hours Sahada filled.
+
+## Booking rules (my defaults, change any)
+
+- **The hour is held from the moment the match is made.** The owner gets a push: "Saha 2 · Salı 17:00 Sahada'dan alındı · organizatör Emre A."
+- **The match must fill by 3 hours before kick-off.** If it doesn't, it cancels as today and the hour goes back to the owner's empty list automatically, in time for him to sell it by phone. So a match at a posted hour can't set a later join deadline.
+- **The owner can close an hour nobody has booked yet**, any time (he sold it by phone).
+- **The owner can also open a posted hour as his own open match** (owner-hosted, exists) instead of waiting for a booking.
+- **An organizer who cancels a confirmed booked match late gets the strike he gets today** (SPEC 5.3), and his show-up record shows it.
+- **No deposit yet.** The pitch fee stays cash. A deposit for booked hours comes with online payment (10d), and is the strongest answer if no-shows hurt owners.
+- **The owner sees the organizer's phone** for a booked hour (decided 21 Oct). The KVKK notice gets a line saying so, in the same build.
+
+## Owner flow
+
+```
+1. Owner signs up as "işletmeci", claims the pitch (exists), admin verifies (exists)
+2. İşletmem → "Boş saat aç": types, photographs or dictates "Salı 17-19, Perşembe 18 saha 2"
+3. AI returns a list of hours; the owner unticks wrong ones and taps "Aç"
+4. Each hour shows as "Boş saat · anında onay" on the pitch page and in Maç kur
+5. Match day: owner sees the Sahada players and marks "Geldi"; month end: the report
+```
+
+## Player flow (partner pitch)
+
+```
+1. Maç kur → partner pitch → the empty hours for the chosen day
+2. Pick 17:00 Saha 2, format, open or private → "Maçı yayınla" (no call checkbox)
+3. Share the link or let strangers fill it; at the minimum it confirms (partner rule, exists)
+4. Not full 3 hours before → cancelled, the hour goes back to the owner
+```
+
+## How the AI import works
+
+- One Edge Function: it takes a photo, an Excel/CSV file or text and returns `[{field, date, start, end}]`. It uses the Claude API (key only in the Edge Function env), and nothing is written until the owner confirms. Saving the hours goes through a server function, so the server keeps every check (no overlap with a match or another hour on the same field).
+- **Cost estimate:** one photo is about 1,600 input + 500 output tokens. On Haiku 4.5 ($1 / $5 per million) that is about $0.004, under 0.2 TL. On Sonnet about 0.5 TL. Either is nothing next to 1,000 TL.
+- **KVKK:** a schedule photo carries customer names and phones, and sending it to a US model is a transfer abroad.
+  - Ask owners to photograph the empty hours or cover the names.
+  - The function returns only times and never stores the image.
+  - The lawyer review must cover this (it is already on the to-do list).
+
+## Build time (one developer with Claude Code)
+
+| Piece | Days |
+|---|---|
+| İşletmem tab: week view per field, Sahada players, "Geldi" | 3 |
+| Boş saat aç: `pitch_slots` table, bulk insert, overlap checks, auto-release | 2.5 |
+| Booking an empty hour in Maç kur: slot chips, take/release the hour with the match, owner push | 3 |
+| Monthly report screen | 1 |
+| Partner: badge, gold pin, district ordering, admin toggle | 1.5 |
+| AI import: Edge Function, confirm screen, photo/XLS/text input | 3 |
+| Design check, pgTAP, Maestro flow | 2 |
+| **Total** | **about 16 days** |
+
+The voice assistant that talks back is extra: 1 to 2 weeks plus a running cost per minute. It waits for the trigger below.
+
+## What waits, and the trigger to revisit
+
+| Feature | Why it feels important | Why not now | Revisit when |
+|---|---|---|---|
+| Voice assistant that talks back | It is the impressive demo | Dictation plus the same AI already covers "say your hours" | 5 owners use the import box every week |
+| Commission per match | Scales with use | Cash pitch fee means invoices and disputes | The pitch fee is paid in the app |
+
+## 6-week pitch pilot (Malatya first, Samsun the same steps 2 weeks later)
+
+| Week | Founder | Claude |
+|---|---|---|
+| 1 | Pick the domain. Visit 8 pitches at 15:00 to 17:00 (top of `marketing/prospects/pitches.csv`); sign 3 founding partners; collect each one's empty hours by WhatsApp | Builds the İşletmem tab and Boş saat aç |
+| 2 | Hang the posters; enter partners' hours with them on their phone | Partner badge, report; the poster design (A4 gişe, A5 changing room) |
+| 3 | Push the partner hours to captains and pages ("Salı 17:00, Kuzey Park, 4 yer") | AI import |
+| 4 to 6 | Weekly WhatsApp to each owner: "Bu hafta 6 saatini doldurduk" | Fixes from owner feedback |
+
+**Success after 6 weeks:** each partner has 3+ Sahada-filled hours a month, and 2 of 3 owners open hours without the founder.
+**Test with the first owners:** do they open empty hours on their own in week 4? If not, the panel is not the problem; filling is.
+
+## Launch criteria (owner side v1)
+
+- [ ] A verified owner opens 5 hours on 2 fields in under 2 minutes
+- [ ] A player books one of them without the call checkbox; two players can't take the same hour (server)
+- [ ] An unfilled booked match cancels 3 hours before and the hour is free again
+- [ ] Overlap with an existing match on the same field is refused (server)
+- [ ] A Sahada player joining shows in İşletmem within a minute (push to the owner)
+- [ ] "Geldi" by the owner counts as check-in
+- [ ] Report numbers match the database for one test month
+- [ ] Photo import of a sample paper page gets 9 of 10 hours right, nothing saved without confirmation
+- [ ] Dark and light design check passes
+
+Saved to `founder/pitch-partner-plan.md`. Next: `/founder:pricing-strategy` (fold in 1,000 TL and the 3-match gate), `/founder:pitch-deck` (the owner story for investors).
