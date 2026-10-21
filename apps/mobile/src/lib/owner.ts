@@ -151,3 +151,20 @@ export function useOwnerAction() {
     },
   });
 }
+
+// ---------------------------------------------------------------- AI import (owner-import edge function)
+
+export interface ImportedHour { field: string; date: string; start: string; priceKurus?: number; startsAt: Date }
+
+/** Photo, Excel/CSV (base64) or text → suggested empty hours; nothing is saved here. Throws the server's code. */
+export async function importHours(input: { pitchId: string; kind: 'image' | 'sheet' | 'text'; data: string; mime?: string }): Promise<ImportedHour[]> {
+  const { data, error } = await supabase.functions.invoke('owner-import', { body: input });
+  if (error) {
+    const res = (error as { context?: Response }).context;
+    const body = res ? await res.json().catch(() => null) : null;
+    throw new Error((body as { error?: string } | null)?.error ?? 'generic');
+  }
+  return ((data as { hours: Omit<ImportedHour, 'startsAt'>[] }).hours)
+    .map((h) => ({ ...h, startsAt: new Date(`${h.date}T${h.start}:00+03:00`) }))
+    .filter((h) => h.startsAt.getTime() > Date.now());
+}

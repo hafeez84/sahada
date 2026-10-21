@@ -1,6 +1,6 @@
 -- Posted hours and booking them (0061). Run with: supabase test db
 begin;
-select plan(29);
+select plan(32);
 
 \set emre  '11111111-1111-4111-8111-000000000001'
 \set mert  '11111111-1111-4111-8111-000000000002'
@@ -134,6 +134,14 @@ select is(jsonb_array_length(public.owner_match('abababab-abab-4bab-8bab-0000000
 select lives_ok($$select public.organizer_mark_arrival('acbcacbc-acbc-4cbc-8cbc-000000000001', true)$$, 'owner marks Geldi');
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000003","role":"authenticated"}';
 select throws_ok($$select public.owner_match('abababab-abab-4bab-8bab-000000000002')$$, 'P0001', 'not_owner', 'players cannot open the owner view');
+-- AI import gate (0064): owners only, 20 a day.
+select throws_ok($$select public.owner_import_start('22222222-2222-4222-8222-000000000002')$$, 'P0001', 'not_owner', 'players cannot import');
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000002","role":"authenticated"}';
+select is(public.owner_import_start(:'kuzey'), array['Saha 1', 'Saha 2'], 'owner import returns the field names');
+reset role;
+insert into public.events (user_id, type) select :'mert', 'ai_import' from generate_series(1, 19);
+set local role authenticated;
+select throws_ok($$select public.owner_import_start('22222222-2222-4222-8222-000000000002')$$, 'P0001', 'import_limit', '20 imports a day');
 reset role;
 
 select * from finish();
