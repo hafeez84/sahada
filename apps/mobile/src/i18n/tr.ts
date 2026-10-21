@@ -7,7 +7,7 @@ export const tr = {
     bodies: [
       "Sahada'da maçlara yabancılar katılır, maç sonunda arkadaş olarak ayrılır. Beğendiğin oyuncularla ekip kur, her hafta aynı kadroyla oyna.",
       'Yakınındaki maçı seç, yerini ayır. Kadro dolunca maç onaylanır, herkese haber gider.',
-      'Maç sonunda takım arkadaşların seni puanlar ve maçın oyuncusunu seçer. Zamanında gel, fair oyna: güvenilir oyuncular maçlara daha kolay girer.',
+      'Maç sonunda takım arkadaşların seni puanlar ve maçın oyuncusunu seçer. Zamanında gel, fair oyna: katılım oranın ve fair play puanın profilinde görünür.',
       'Uyumlu oyuncularla ekip kur ya da bir ekibe katıl. Ekibinle şehir turnuvalarında sahaya çık, kupayı kaldır.',
     ],
     steps: [['Maçı bul', 'Yakınındaki maçları gör: saat, saha, kaç kişi eksik.'], ['Takımını seç', 'Koyu ya da açık formada boş yere dokun, kadroya gir.'], ['Sahada buluş', 'Sahaya varınca uygulamayı aç, girişin kendiliğinden yapılsın. Maçını oyna.']] as const,
@@ -25,7 +25,7 @@ export const tr = {
   tabs: { explore: 'Keşfet', matches: 'Maçlarım', create: 'Maç oluştur', favorites: 'Favori', profile: 'Kartım' },
   auth: {
     welcomeTitleA: 'Şehirde tanıdığın yok mu?', welcomeTitleB: 'Sahada tanışırsın.',
-    welcomePoints: ['Yakınındaki maça tek dokunuşla katıl', 'Eksik oyuncunu dakikalar içinde bul', 'Aynı ekiple her hafta oyna'],
+    welcomePoints: ['Yakınındaki maça tek dokunuşla katıl', 'Eksik oyuncunu yakındaki oyunculardan tamamla', 'Aynı ekiple her hafta oyna'],
     newPlayer: 'Yeni oyuncu', continueWithPhone: 'Telefonla devam et', haveAccount: 'Hesabın var mı?', signIn: 'Giriş yap',
     phoneTitle: 'Telefon numaran', phoneIntro: 'Hem kayıt hem giriş için. Numarana SMS ile 6 haneli bir kod göndereceğiz.',
     phoneLabel: 'Cep telefonu', countryCode: 'TR +90', countryCodeA11y: 'Ülke kodu: Türkiye +90', phonePlaceholder: '5XX XXX XX XX',
@@ -268,7 +268,8 @@ export const tr = {
   invite: {
     button: 'Davet et', title: 'Arkadaşlarını davet et', note: 'Davet kendi telefonundan gider; maçın linkiyle birlikte.',
     whatsapp: 'WhatsApp ile davet et', sms: 'SMS ile davet et', more: 'Diğer uygulamalar',
-    message: (pitch: string, when: string, url: string) => `Halı saha maçına gel! ${pitch} · ${when}. Yerini buradan ayırt: ${url}`,
+    message: (pitch: string, when: string, url: string, left: number) =>
+      `Halı saha maçına gel! ${pitch} · ${when}${left > 0 ? `, ${left} yer kaldı` : ''}. Yerini buradan ayır: ${url}`,
   },
   booking: {
     organizer: 'Organizatör', full: (a: number, b: number) => `${a}/${b} DOLDU`, callNow: 'Şimdi sahayı ara ve rezervasyonu yap.',
