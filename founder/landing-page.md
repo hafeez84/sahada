@@ -8,7 +8,7 @@ Assumption: the page's only job is the store download. Two buttons: App Store an
 
 **Headline:** Malatya'da bu akşam maç var. Yerini ayır, sahaya çık.
 
-**Subheadline:** Eksik oyuncu arayan maçları haritada gör, iki dokunuşla kadroya gir. Şehre yeni geldiysen de, ekibin eksikse de: hepsi Sahada'da.
+**Subheadline:** Eksik oyuncu arayan maçları haritada gör, iki dokunuşla kadroya gir. Şehre yeni geldiysen ya da ekibin eksikse, maçını burada bulursun.
 
 **Buttons:** "Google Play'den indir" · "App Store'dan indir"
 
@@ -28,11 +28,11 @@ Visual: the iPhone with the Keşfet map (the Reel 4 frame), a pin showing "9/14"
 
 ## 3. Solution
 
-**Headline:** Maç bulmak, kadro tamamlamak, gelenleri görmek: tek yerde.
+**Headline:** Maçı bul, kadroyu tamamla, geleni gör.
 
-- **Yakınındaki maçları gör.** Konumuna 25 km içindeki açık maçlar listede ve haritada; kaç yer kaldığı, saat ve saha bilgisi önünde. Bir dakikadan kısa sürede maçını seçersin.
+- **Yakınındaki maçları gör.** Konumuna 25 km içindeki açık maçlar listede ve haritada; kaç yer kaldığı, saat ve saha bilgisi önünde.
 - **Gelen belli, gelmeyen belli.** Sahaya gelince uygulama seni otomatik işaretler; kaptan da "Geldi" diye işaretleyebilir. Her oyuncunun katılım oranı görünür, kadroya güvenilir insanlar girer.
-- **Kartın her maçla yükselir.** Takım arkadaşların maçtan sonra hızını, pasını, şutunu puanlar; FIFA tarzı kartın güncellenir. İyi oynadıysan herkes görür.
+- **Kartın her maçla güncellenir.** Takım arkadaşların maçtan sonra hızını, pasını, şutunu puanlar; FIFA tarzı kartın güncellenir. İyi oynadıysan herkes görür.
 
 ## 4. Nasıl çalışır
 
@@ -62,7 +62,7 @@ Worth it: a single no-show costs a captain more than the app ever will.
 Her oyuncunun katılım oranı ve fair play puanı profilinde görünür. Sorun çıkaranı tek dokunuşla bildirir, engellersin; kaptan güvenmediği oyuncuyu maçtan çıkarabilir.
 
 **Seviyem yetmezse?**
-Maçlar format ve seviyeye göre açılır; katılmadan önce kadrodaki herkesin kartını görürsün. Sana uygun maçı seçersin.
+Maçlar format ve seviyeyle açılır, Keşfet'te seviyeye göre süzersin; katılmadan önce kadrodaki herkesin kartını görürsün. Sana uygun maçı seçersin.
 
 **Ücretli mi?**
 Hayır. Uygulama ve maça katılmak ücretsiz; sadece sahanın payını sahada nakit ödersin, her zaman olduğu gibi.
@@ -77,7 +77,7 @@ Maçı sen kur: sahayı seç, saati belirle, linki WhatsApp grubuna at. Boş yer
 
 **Headline:** Bu akşamki maç seni bekliyor.
 **Buttons:** "Google Play'den indir" · "App Store'dan indir"
-**Risk reversal:** "Ücretsiz. Kredi kartı yok, şifre yok."
+**Risk reversal:** "Ücretsiz. Telefon numaranla, şifresiz gir."
 
 ## 9. SEO
 

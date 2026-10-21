@@ -11,3 +11,4 @@ dist/
 
 # Python bytecode (scripts/)
 __pycache__/
+marketing/prospects/
