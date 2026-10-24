@@ -3,12 +3,16 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
-import { Button, Card, Checkbox, Field, Header, NoticeBox, Screen, Stack, T, Loading } from '@/components';
+import { Button, Card, Checkbox, Chip, ChipRow, Field, Header, NoticeBox, Screen, Segmented, Stack, T, Loading } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { formatDayLabel, formatTRY } from '@/lib/format';
+import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatTRY, type MatchFormat } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
 import { importHours, useOwnerAction, useOwnerPitch, useOwnerWeek, type ImportedHour } from '@/lib/owner';
+import { useCreateMatch } from '@/lib/queries';
+import { OWNER_HOME } from '@/lib/mode';
+
+const FORMATS: MatchFormat[] = ['5v5', '6v6', '7v7'];
 
 /** A picked file as base64 (fetch + FileReader: no file-system module needed). */
 async function fileBase64(uri: string): Promise<string> {
@@ -24,7 +28,8 @@ async function fileBase64(uri: string): Promise<string> {
 /**
  * Owner mode → Boş saatler → İçe aktar (10l): a photo of the paper schedule, an Excel/CSV file or
  * typed/dictated text → suggested empty hours (owner-import edge function). Nothing is saved until
- * the owner unticks the wrong ones and taps "Aç" (post_slots).
+ * the owner unticks the wrong ones and taps "Aç": as bookable hours (post_slots) or as owner-hosted
+ * matches, one create_match per hour (the owner hosts without a seat).
  */
 export default function OwnerImport() {
   const router = useRouter();
@@ -37,6 +42,10 @@ export default function OwnerImport() {
   const [error, setError] = useState<string | null>(null);
   const [hours, setHours] = useState<ImportedHour[] | null>(null);
   const [off, setOff] = useState<Set<number>>(new Set());
+  const [asMatch, setAsMatch] = useState(0);
+  const [fmt, setFmt] = useState<MatchFormat>('7v7');
+  const createMatch = useCreateMatch();
+  const [creating, setCreating] = useState(false);
 
   if (!pitch || !week) return <Loading />;
   const t = tr.ownerMode.import;
@@ -49,8 +58,14 @@ export default function OwnerImport() {
     finally { setBusy(false); }
   };
 
-  const photo = async () => {
-    const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+  const photo = async (camera: boolean) => {
+    let picked: ImagePicker.ImagePickerResult;
+    if (camera) {
+      try {
+        if (!(await ImagePicker.requestCameraPermissionsAsync()).granted) { setError(t.cameraDenied); return; }
+        picked = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1 });
+      } catch { setError(t.needsUpdateCamera); return; }
+    } else picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
     if (picked.canceled) return;
     const small = await ImageManipulator.manipulateAsync(picked.assets[0].uri, [{ resize: { width: 1600 } }],
       { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG, base64: true });
@@ -73,15 +88,33 @@ export default function OwnerImport() {
     items: chosen.map((h) => ({ field: h.field, startsAt: h.startsAt, priceKurus: h.priceKurus ?? fallbackPrice })) },
   { onSuccess: () => router.back(), onError: (e) => setError(tr.ownerMode.errors[e.message] ?? tr.ownerMode.errors.generic) });
 
+  // One create_match per hour; the server checks each (field clash, posted hour, limits). Failed hours stay listed.
+  const openMatches = async () => {
+    setCreating(true); setError(null);
+    const failed: ImportedHour[] = [];
+    let why = '';
+    for (const h of chosen) {
+      try {
+        await createMatch.mutateAsync({ pitchId: pitch.id, startsAt: h.startsAt, format: fmt, pitchPriceKurus: h.priceKurus ?? fallbackPrice,
+          minPlayers: FORMAT_CAPACITY[fmt] - 2, asOwner: true, fieldLabel: h.field });
+      } catch (e) { failed.push(h); why = tr.create.errors[(e as Error).message as keyof typeof tr.create.errors] ?? ''; }
+    }
+    setCreating(false);
+    if (!failed.length) { router.replace(OWNER_HOME); return; }
+    setHours(failed); setOff(new Set());
+    setError(t.matchesFailed(chosen.length - failed.length, failed.length, why));
+  };
+
   return (
     <Screen style={{ gap: 14 }}>
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={t.title} />
       <T v="small">{t.intro}</T>
       <NoticeBox icon="lock" tone="dashed">{t.privacy}</NoticeBox>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <Button small icon="image" label={t.photo} disabled={busy} onPress={photo} style={{ flex: 1 }} />
-        <Button small variant="secondary" icon="doc" label={t.sheet} disabled={busy} onPress={sheet} style={{ flex: 1 }} />
+        <Button small icon="camera" label={t.camera} disabled={busy} onPress={() => photo(true)} style={{ flex: 1 }} />
+        <Button small variant="secondary" icon="image" label={t.photo} disabled={busy} onPress={() => photo(false)} style={{ flex: 1 }} />
       </View>
+      <Button small variant="secondary" icon="doc" label={t.sheet} disabled={busy} onPress={sheet} />
       <Stack gap={6}>
         <Field sectionLabel label={t.text} value={text} onChangeText={setText} placeholder={t.textPlaceholder}
           multiline maxLength={2000} style={{ height: 100, paddingTop: 12, textAlignVertical: 'top' }} />
@@ -99,7 +132,18 @@ export default function OwnerImport() {
               <T v="body">{`${formatDayLabel(h.startsAt)} · ${h.start} · ${h.field} · ${formatTRY(h.priceKurus ?? fallbackPrice)}`}</T>
             </Checkbox>
           ))}
-          {chosen.length ? <Button label={tr.ownerMode.open(chosen.length)} loading={action.isPending} onPress={open} /> : null}
+          {chosen.length ? (
+            <Stack gap={space.sm}>
+              <Segmented items={t.asWhat} value={asMatch} onChange={setAsMatch} />
+              <T v="small">{asMatch ? t.asMatchNote : t.asHoursNote}</T>
+              {asMatch ? (
+                <>
+                  <ChipRow>{FORMATS.map((f) => <Chip key={f} label={FORMAT_LABEL[f]} selected={f === fmt} onPress={() => setFmt(f)} />)}</ChipRow>
+                  <Button label={t.openMatches(chosen.length)} loading={creating} disabled={creating} onPress={openMatches} />
+                </>
+              ) : <Button label={tr.ownerMode.open(chosen.length)} loading={action.isPending} onPress={open} />}
+            </Stack>
+          ) : null}
         </Card>
       ) : null}
     </Screen>
