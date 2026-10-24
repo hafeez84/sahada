@@ -51,7 +51,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Profil fotoğrafını seçmek ve maç sohbetine fotoğraf göndermek için galerine erişiriz.",
-          "cameraPermission": false,
+          "cameraPermission": "İşletmeciler saha programının fotoğrafını çekip boş saatlerini Sahada'ya aktarabilsin diye kameraya erişiriz.",
           "microphonePermission": false
         }
       ],
