@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Card, Chip, ChipRow, NoticeBox, OwnerNoPitch, OwnerPitchBar, Screen, Stack, T, Loading } from '@/components';
+import { Button, Card, Chip, ChipRow, OwnerNoPitch, OwnerPendingBanner, OwnerPitchBar, Screen, Stack, T, Loading } from '@/components';
 import { colors, fonts, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayLabel, formatTime, formatTRY, istanbulDateAt } from '@/lib/format';
@@ -14,13 +14,14 @@ const DAYS = Array.from({ length: 7 }, (_, i) => i);
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 8); // 08:00–23:00, as in Maç kur
 
 /**
- * Owner mode → Boş saatler (partner pitches): tap closed hours to pick them, set the hourly price and
- * open them. Open hours can be closed or used for the owner's own match; booked ones open the match.
+ * Owner mode → Boş saatler: tap closed hours to pick them, set the hourly price and open them. Open hours
+ * can be closed or used for the owner's own match; booked ones open the match. Any managed pitch posts
+ * hours (10m); while the claim is pending they wait for approval.
  */
 export default function OwnerHours() {
   const router = useRouter();
   const loc = useMyLocation();
-  const { pitches, pitch, loading, isError, refetch } = useOwnerPitch(loc);
+  const { pitches, pitch, pending, loading, isError, refetch } = useOwnerPitch(loc);
   const { data: week, isError: weekError, refetch: refetchWeek } = useOwnerWeek(pitch?.id);
   const action = useOwnerAction();
   const [day, setDay] = useState(0);
@@ -57,8 +58,8 @@ export default function OwnerHours() {
   return (
     <Screen backdrop="lines" bottomSpace={sizes.tabBar} style={{ gap: 14 }}>
       <OwnerPitchBar title={tr.ownerMode.tabs.hours} pitches={pitches} pitch={pitch} />
-      {!week.isPartner ? <NoticeBox icon="info" tone="dashed">{tr.ownerMode.notPartner}</NoticeBox> : (
-        <>
+      {pending ? <OwnerPendingBanner /> : null}
+      <>
           <T v="small">{tr.ownerMode.hoursHint}</T>
           <Button small variant="secondary" icon="doc" label={tr.ownerMode.importCta} onPress={() => router.push('/owner-import')} />
           <ChipRow>{DAYS.map((d) => <Chip key={d} label={formatDayLabel(istanbulDateAt(d, 12))} selected={d === day} onPress={() => { setDay(d); setPicked(new Set()); }} />)}</ChipRow>
@@ -80,14 +81,14 @@ export default function OwnerHours() {
                   const s = daySlots.find((x) => x.field === field && formatTime(x.startsAt) === t);
                   const k = key(field, h);
                   if (s?.matchId) return <Chip key={k} icon="lock" label={`${t} · ${tr.ownerMode.bookedChip}`} onPress={() => router.push(`/owner-match/${s.matchId}`)} />;
+                  if (s?.pending) return <Chip key={k} icon="clock" label={`${t} · ${tr.ownerMode.pendingChip}`} onPress={() => onFree(s)} />;
                   if (s) return <Chip key={k} icon="check" selected label={`${t} · ${formatTRY(s.priceKurus)}`} onPress={() => onFree(s)} />;
                   return <Chip key={k} icon={picked.has(k) ? 'plus' : undefined} selected={picked.has(k)} label={t} onPress={() => toggle(k)} />;
                 })}
               </ChipRow>
             </Stack>
           ))}
-        </>
-      )}
+      </>
       <View style={{ height: space.md }} />
     </Screen>
   );

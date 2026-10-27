@@ -407,6 +407,7 @@ const NOTIFICATION_KIND = {
   owner_post_hours: 'reminder',
   owner_claim: 'account',
   owner_verified: 'account',
+  owner_published: 'account',
 } as const;
 
 export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (matchId: string) => string>> = {
@@ -434,12 +435,13 @@ export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (
   owner_post_hours: () => '/(owner)/hours',
   owner_claim: () => '/(owner)/pitch',
   owner_verified: () => '/(owner)/today',
+  owner_published: () => '/(owner)/today',
 };
 
 /** Notifications whose screen needs no id (the card push opens Kartım). */
-export const ID_FREE = new Set(['card_moved', 'paused', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified']);
+export const ID_FREE = new Set(['card_moved', 'paused', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified', 'owner_published']);
 /** Notifications that belong to owner mode: tapping one switches to it. */
-export const OWNER_NOTIFICATIONS = new Set(['hour_booked', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified']);
+export const OWNER_NOTIFICATIONS = new Set(['hour_booked', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified', 'owner_published']);
 
 function parseNotification(row: {
   id: string;
@@ -606,6 +608,8 @@ export function useLeaveCrew() {
 }
 
 export interface MyProfile {
+  /** false: a pitch admin who doesn't play (10m); no card until "Oynamaya geç!". */
+  isPlayer: boolean;
   firstName: string;
   lastName: string;
   city: string;
@@ -648,9 +652,10 @@ export function useMyProfile() {
         first_name: string; last_name: string; city: string; trust: string; fav_club: string | null; positions: string[]; position: string; level: string; gender: string; marketing_consent: boolean; is_admin: boolean; photo_path: string | null; avatar: string | null;
         matches_played: number; reliability: number | null; fair_play_avg: number | null; created_at: string;
         push_reminders: boolean; push_nearby: boolean; card_adjust: Partial<Record<CardAttr, number>> | null;
-        games: Game[] | null; gamer_tags: Partial<Record<GamerAccount, string>> | null; paused_until: string | null;
+        games: Game[] | null; gamer_tags: Partial<Record<GamerAccount, string>> | null; paused_until: string | null; is_player: boolean;
       };
       return {
+        isPlayer: row.is_player,
         firstName: row.first_name,
         lastName: row.last_name,
         city: row.city,

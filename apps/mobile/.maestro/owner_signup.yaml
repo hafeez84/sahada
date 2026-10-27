@@ -1,40 +1,33 @@
-# Sign-up as a pitch owner (10i): profile → claim a pitch with two named fields → card step.
+# Sign-up as a pitch admin (10m): city from the list → role → name → claim a pitch with two named
+# fields → permissions → owner mode with the claim pending → prepare a match (a draft).
 # Local stack only — needs a test-OTP number with no profile (5320000098 / 123456).
 appId: app.sahada.mobile
 ---
 - runFlow: login.yaml
 - extendedWaitUntil:
-    visible: "Oyuncunu oluştur"
+    visible: "Hangi şehirdesin\\?"
     timeout: 20000
+- tapOn: "Şehrimi kendim seçeyim"
+- tapOn: "Şehir ara"
+- inputText: "malat"
+- hideKeyboard
+- tapOn: "Malatya"
+- extendedWaitUntil:
+    visible: "Sahada'yı nasıl kullanacaksın\\?"
+    timeout: 10000
+- assertVisible: "Malatya · Değiştir"
+- tapOn: "Saha yöneticisiyim.*"
+- extendedWaitUntil:
+    visible: "Tesisini seç"
+    timeout: 15000
+# No player card: the name alone makes the profile, then the pitch search opens.
 - tapOn: "Adın ve soyadın"
 - inputText: "Saha Sahibi"
 - pressKey: Enter
-- tapOn: "Doğum yılı: Seç"
-- tapOn: "1985"
-- waitForAnimationToEnd
-- scrollUntilVisible:
-    element: "Halı saha işletmecisi misin\\?"
-    centerElement: true
-- tapOn: "Evet"
-- assertVisible: "Sonraki adımda tesisini seçip.*"
-- runFlow: dismiss_banner.yaml
 - tapOn: "Devam"
 - extendedWaitUntil:
-    visible: "Sahanı talep et"
-    timeout: 15000
-# Back reopens profile setup with "Evet" still picked; Devam returns here.
-- tapOn: "Geri"
-- extendedWaitUntil:
-    visible: "Oyuncunu oluştur"
+    visible: "Saha adı veya semt"
     timeout: 10000
-- scrollUntilVisible:
-    element: "Halı saha işletmecisi misin\\?"
-    centerElement: true
-- assertVisible: "Sonraki adımda tesisini seçip.*"
-- tapOn: "Devam"
-- extendedWaitUntil:
-    visible: "Sahanı talep et"
-    timeout: 15000
 - tapOn: "Saha adı veya semt"
 - inputText: "Kuzey"
 - hideKeyboard
@@ -55,7 +48,7 @@ appId: app.sahada.mobile
 - pressKey: Enter
 - assertVisible: "Saha adları birbirinden farklı olmalı."
 - assertVisible:
-    text: "Talep gönder"
+    text: "Talebi gönder ve başla"
     enabled: false
 # Drop the duplicate and add the second field again.
 - tapOn: "2. sahayı kaldır"
@@ -63,11 +56,33 @@ appId: app.sahada.mobile
 - tapOn: "Saha 2"
 - inputText: "B"
 - pressKey: Enter
-- tapOn: "Talep gönder"
+- tapOn: "Talebi gönder ve başla"
 - extendedWaitUntil:
     visible: "Başka bir tesisin daha var mı?"
     timeout: 10000
 - tapOn: "Devam et"
 - extendedWaitUntil:
-    visible: "KARTINI AYARLA"
+    visible: "Son bir adım"
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn: "Şimdi değil"
+# Owner mode at once, with the claim under review.
+- extendedWaitUntil:
+    visible: "Talebin inceleniyor"
+    timeout: 20000
+- tapOn: "Maç aç"
+- extendedWaitUntil:
+    visible: "Maçı hazırla"
+    timeout: 10000
+# The second field: the claim's "B" when the pitch has no Sahip yet, else the pitch's "Saha 2" (0066's
+# owner_field_labels). Tomorrow at 23:00: a pending admin cannot see other organizers' matches.
+- tapOn: "B|Saha 2"
+# Bugün underneath has its own "Yarın" heading: tap the day chip under "Gün".
+- tapOn:
+    text: "Yarın"
+    below: "Gün"
+- tapOn: "23:00"
+- tapOn: "Maçı hazırla"
+- extendedWaitUntil:
+    visible: ".*ONAY BEKLİYOR.*"
     timeout: 15000

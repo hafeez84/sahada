@@ -1,6 +1,6 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Card, Icon, OwnerNoPitch, OwnerPitchBar, Screen, StatusChip, T, Loading } from '@/components';
+import { Card, Icon, OwnerNoPitch, OwnerPendingBanner, OwnerPitchBar, Screen, StatTile, StatusChip, T, Loading } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayLabel, formatDayTime, formatTime, FORMAT_LABEL } from '@/lib/format';
@@ -11,7 +11,7 @@ import { useOwnerPitch, useOwnerWeek, type OwnerMatchRow } from '@/lib/owner';
 export default function OwnerToday() {
   const router = useRouter();
   const loc = useMyLocation();
-  const { pitches, pitch, loading, isError, refetch } = useOwnerPitch(loc);
+  const { pitches, pitch, pending, loading, isError, refetch } = useOwnerPitch(loc);
   const { data: week, isError: weekError, refetch: refetchWeek } = useOwnerWeek(pitch?.id);
 
   if (loading || isError) return <Loading error={isError} onRetry={refetch} />;
@@ -19,20 +19,25 @@ export default function OwnerToday() {
   if (!week) return <Loading error={weekError} onRetry={refetchWeek} />;
 
   const free = week.slots.filter((s) => !s.matchId && s.startsAt > new Date()).length;
+  const live = week.matches.filter((m) => m.status !== 'played');
+  const players = live.reduce((n, m) => n + m.seats, 0);
   const days = [...new Set(week.matches.map((m) => formatDayLabel(m.startsAt)))];
 
   return (
     <Screen backdrop="lines" bottomSpace={sizes.tabBar} style={{ gap: 14 }}>
       <OwnerPitchBar title={tr.ownerMode.todayTitle} pitches={pitches} pitch={pitch} />
-      {week.isPartner ? (
-        <Card onPress={() => router.navigate('/hours')} accessibilityLabel={tr.ownerMode.freeHours(free)}
-          style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
-          <Icon name="clock" size={20} color={colors.gold} />
-          <T v="bodyBold" style={{ flex: 1 }}>{tr.ownerMode.freeHours(free)}</T>
-          <Icon name="chevron" size={18} color={colors.textMuted} />
-        </Card>
-      ) : null}
-      <Button small variant="secondary" icon="plus" label={tr.ownerMode.hostHere} onPress={() => router.push('/create')} />
+      {pending ? <OwnerPendingBanner /> : null}
+      <View style={styles.stats}>
+        <StatTile value={String(free)} label={tr.ownerMode.stats.hours} color={colors.gold} />
+        <StatTile value={String(live.length)} label={tr.ownerMode.stats.matches} color={colors.gold} />
+        <StatTile value={String(players)} label={tr.ownerMode.stats.players} />
+      </View>
+      <Card onPress={() => router.navigate('/hours')} accessibilityLabel={tr.ownerMode.freeHours(free)}
+        style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
+        <Icon name="clock" size={20} color={colors.gold} />
+        <T v="bodyBold" style={{ flex: 1 }}>{tr.ownerMode.freeHours(free)}</T>
+        <Icon name="chevron" size={18} color={colors.textMuted} />
+      </Card>
       {week.matches.length === 0 ? <T v="muted">{tr.ownerMode.noMatches}</T> : days.map((day) => (
         <View key={day} style={{ gap: space.sm }}>
           <T v="kicker">{day}</T>
@@ -58,10 +63,12 @@ function MatchRow({ m, onPress }: { m: OwnerMatchRow; onPress: () => void }) {
         <T v="condensed" style={{ fontSize: 20 }}>{time}</T>
         {m.field ? <T v="bodySemi">{m.field}</T> : null}
         <View style={{ flex: 1 }} />
-        <StatusChip label={status} tone={m.status === 'confirmed' ? 'success' : m.status === 'open' ? 'muted' : 'accent'} icon={null} />
+        <StatusChip label={status} tone={m.status === 'confirmed' ? 'success' : m.status === 'open' ? 'muted' : 'accent'} icon={m.status === 'draft' ? 'clock' : null} />
       </View>
       <T v="small">{[kind(m), FORMAT_LABEL[m.format], tr.ownerMode.seats(m.seats, m.capacity, m.minPlayers), m.organizer?.name].filter(Boolean).join(' · ')}</T>
       {m.status === 'open' && m.fillBy ? <T v="small" color={colors.gold}>{tr.ownerMode.fillBy(formatDayTime(m.fillBy))}</T> : null}
     </Card>
   );
 }
+
+const styles = StyleSheet.create({ stats: { flexDirection: 'row', justifyContent: 'space-between' } });

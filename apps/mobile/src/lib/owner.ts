@@ -7,11 +7,12 @@ import { useMyPitches } from './queries';
 
 // ---------------------------------------------------------------- types (owner_week / owner_match / owner_report, 0061)
 
-export interface Slot { id: string; field: string; startsAt: Date; endsAt: Date; priceKurus: number; matchId: string | null }
+/** pending: opened by an owner whose claim is still under review (10m); players don't see it yet. */
+export interface Slot { id: string; field: string; startsAt: Date; endsAt: Date; priceKurus: number; matchId: string | null; pending?: boolean }
 
 export interface OwnerMatchRow {
   id: string; startsAt: Date; endsAt: Date; field: string | null;
-  status: 'open' | 'booking' | 'confirmed' | 'played' | 'disputed' | 'cancelled';
+  status: 'draft' | 'open' | 'booking' | 'confirmed' | 'played' | 'disputed' | 'cancelled';
   format: MatchFormat; capacity: number; minPlayers: number;
   ownerHosted: boolean; bookedHour: boolean; kadroBende: boolean; fillBy: Date | null;
   seats: number; checkedIn: number;
@@ -20,7 +21,7 @@ export interface OwnerMatchRow {
 
 export interface OwnerPlayer { id: string; name: string; status: 'reserved' | 'checked_in' | 'no_show'; checkinMethod: string | null; isOrganizer: boolean; bench: boolean }
 export interface OwnerMatch extends OwnerMatchRow { pitchId: string; pitchName: string; players: OwnerPlayer[] }
-export interface OwnerWeek { fields: string[]; isPartner: boolean; lastPriceKurus: number | null; slots: Slot[]; matches: OwnerMatchRow[] }
+export interface OwnerWeek { fields: string[]; verified: boolean; isPartner: boolean; lastPriceKurus: number | null; slots: Slot[]; matches: OwnerMatchRow[] }
 export interface OwnerReport { month: string; played: number; players: number; bookedPlayed: number; hoursPosted: number; hoursBooked: number; cancelled: number }
 export interface PitchTeam {
   iAmSahip: boolean;
@@ -40,13 +41,16 @@ let ownerPitchId: string | undefined;
 const listeners = new Set<() => void>();
 export const setOwnerPitchId = (id: string) => { ownerPitchId = id; listeners.forEach((l) => l()); };
 
-/** My verified pitches and the one the owner tabs show (the first, until another is picked). */
+/**
+ * My claimed pitches and the one the owner tabs show (the first, until another is picked). A pending
+ * claim works too (10m): what the owner prepares stays hidden from players until it's approved.
+ */
 export function useOwnerPitch(loc: LatLng) {
   const { data, isError, refetch } = useMyPitches(loc);
   const picked = useSyncExternalStore((on) => { listeners.add(on); return () => listeners.delete(on); }, () => ownerPitchId);
-  const pitches = (data ?? []).filter((p) => p.claimStatus === 'verified');
+  const pitches = (data ?? []).filter((p) => p.claimStatus === 'verified' || p.claimStatus === 'pending');
   const pitch = pitches.find((p) => p.id === picked) ?? pitches[0];
-  return { pitches, pitch, loading: !data && !isError, isError, refetch };
+  return { pitches, pitch, pending: pitch?.claimStatus === 'pending', loading: !data && !isError, isError, refetch };
 }
 
 // ---------------------------------------------------------------- queries

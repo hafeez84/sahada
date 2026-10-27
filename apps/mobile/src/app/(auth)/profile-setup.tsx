@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { Button, Chip, ChipRow, Field, FutMini, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StepIndicator, StickyBottomBar, T } from '@/components';
@@ -8,7 +7,8 @@ import { colors, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { avatarUrl, supabase } from '@/lib/supabase';
 import { useQueryClient } from '@tanstack/react-query';
-import { CITIES, foldTR, provinceFrom } from '@/lib/cities';
+import { CITIES, foldTR } from '@/lib/cities';
+import { setAppMode } from '@/lib/mode';
 import { GENDERS, LEVELS, POSITIONS } from '@/lib/profileOptions';
 import { AVATARS, AVATAR_KEYS, type AvatarKey } from '@/lib/avatars';
 
@@ -20,9 +20,8 @@ const START_OVR = [55, 70, 82];
 
 export default function ProfileSetup() {
   const router = useRouter();
-  // owner=1: back from the sign-up owner step; the profile exists, the switch can still be turned off.
-  const { marketing, edit, owner: ownerBack } = useLocalSearchParams<{ marketing?: string; edit?: string; owner?: string }>();
-  const backFromOwner = ownerBack === '1';
+  // city: picked on the city step (10m). play=1: a pitch admin's "Oynamaya geç!" adds the player fields.
+  const { marketing, edit, city: cityParam, play } = useLocalSearchParams<{ marketing?: string; edit?: string; city?: string; play?: string }>();
   // Settings → "Profili düzenle" reuses this screen to update the existing row.
   const editing = edit === '1';
   const queryClient = useQueryClient();
@@ -34,16 +33,13 @@ export default function ProfileSetup() {
   const [photo, setPhoto] = useState<string | null>(null);
   const [photoB64, setPhotoB64] = useState<string | null>(null);
   const [avatar, setAvatar] = useState<AvatarKey | null>(null);
-  const [city, setCity] = useState('İstanbul');
-  const cityTouched = useRef(false);
+  const [city, setCity] = useState(cityParam ?? 'İstanbul');
   const [cityOpen, setCityOpen] = useState(false);
   const [citySearch, setCitySearch] = useState('');
   const [birthYear, setBirthYear] = useState<number | null>(null);
   const [yearOpen, setYearOpen] = useState(false);
   // A profile from before birth years were asked (0039) lands here once; it is updated, not inserted.
   const [existing, setExisting] = useState(false);
-  // "Halı saha işletmecisiyim": a new profile goes on to claim its pitch(es) before the card step (10i).
-  const [owner, setOwner] = useState(backFromOwner);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => session && supabase.from('profiles')
@@ -54,7 +50,6 @@ export default function ProfileSetup() {
       setBirthYear(data.birth_year);
       if (data.photo_path) setPhoto(avatarUrl(data.photo_path));
       setAvatar(data.avatar);
-      cityTouched.current = true;
       setName(`${data.first_name} ${data.last_name}`);
       setCity(data.city);
       const picked = (data.positions as string[]).map((p) => POSITIONS.indexOf(p as (typeof POSITIONS)[number])).filter((i) => i >= 0);
@@ -64,20 +59,6 @@ export default function ProfileSetup() {
     }));
   }, []);
 
-  // Prefill from GPS; İstanbul stays if permission is denied or the place isn't a known province.
-  useEffect(() => {
-    if (editing) return;
-    let active = true;
-    (async () => {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') return;
-      const pos = (await Location.getLastKnownPositionAsync()) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
-      const [place] = await Location.reverseGeocodeAsync(pos.coords);
-      const found = place && provinceFrom(place.region, place.subregion, place.city);
-      if (active && found && !cityTouched.current) setCity(found);
-    })().catch(() => {});
-    return () => { active = false; };
-  }, [editing]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -114,13 +95,13 @@ export default function ProfileSetup() {
     }
 
     if (editing || existing) {
-      const fields = { first_name: firstName, last_name: lastName, city, positions: positionValues, level: LEVELS[level], gender: GENDERS[gender], birth_year: birthYear, avatar };
+      const fields = { first_name: firstName, last_name: lastName, city, positions: positionValues, level: LEVELS[level], gender: GENDERS[gender], birth_year: birthYear, avatar, is_player: true };
       const { error: updError } = await supabase.from('profiles').update(photoPath ? { ...fields, photo_path: photoPath } : fields).eq('id', userId);
       setBusy(false);
       if (updError) { setError(tr.auth.profileSaveFailed); return; }
       queryClient.invalidateQueries();
-      if (editing) router.back();
-      else if (backFromOwner) router.replace(owner ? '/settings/claim?onboarding=1' : '/card?next=1');
+      if (play === '1') { setAppMode('player'); router.replace('/card?next=1'); }
+      else if (editing) router.back();
       else router.replace('/explore');
       return;
     }
@@ -142,14 +123,14 @@ export default function ProfileSetup() {
     });
     setBusy(false);
     if (saveError) { setError(tr.auth.profileSaveFailed); return; }
-    // Next: owners claim their pitch first; then tune the card the level just gave (then permissions).
-    router.replace(owner ? '/settings/claim?onboarding=1' : '/card?next=1');
+    // Next: tune the card the level just gave (then permissions).
+    router.replace('/card?next=1');
   };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen pad={sizes.authPad} bottomSpace={110} style={{ gap: space.md }}>
-        <Header onBack={() => router.back()} backLabel={tr.common.back} right={editing ? undefined : <StepIndicator step={2} />} />
+        <Header onBack={() => router.back()} backLabel={tr.common.back} right={editing ? undefined : <StepIndicator step={4} total={4} />} />
         <T v="h1">{editing ? tr.settings.editProfile : tr.auth.profileTitle}</T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
           {/* Live preview of the card this profile starts with. */}
@@ -212,17 +193,10 @@ export default function ProfileSetup() {
           <ChipRow wrap>{tr.auth.genders.map((g, i) => <Chip key={g} label={g} selected={i === gender} onPress={() => setGender(i)} />)}</ChipRow>
           <T v="small">{tr.auth.genderNote}</T>
         </Stack>
-        {editing || (existing && !backFromOwner) ? null : (
-          <Stack gap={6}>
-            <T v="label">{tr.owner.signupQuestion}</T>
-            <Segmented items={tr.owner.signupChoices} value={owner ? 1 : 0} onChange={(i) => setOwner(i === 1)} />
-            {owner ? <T v="small">{tr.owner.signupNote}</T> : null}
-          </Stack>
-        )}
         {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
       </Screen>
       <StickyBottomBar>
-        <Button label={editing ? tr.common.save : tr.common.continue} disabled={!valid} loading={busy} onPress={save} />
+        <Button label={editing && play !== '1' ? tr.common.save : tr.common.continue} disabled={!valid} loading={busy} onPress={save} />
       </StickyBottomBar>
       {yearOpen ? (
         <Sheet onClose={() => setYearOpen(false)} label={tr.common.close} top={160}>
@@ -250,7 +224,7 @@ export default function ProfileSetup() {
                 key={c}
                 accessibilityRole="button"
                 accessibilityState={{ selected: c === city }}
-                onPress={() => { setCity(c); cityTouched.current = true; setCityOpen(false); setCitySearch(''); }}
+                onPress={() => { setCity(c); setCityOpen(false); setCitySearch(''); }}
                 style={styles.cityRow}
               >
                 <T v="bodySemi" style={{ flex: 1 }} color={c === city ? colors.accent : colors.text}>{c}</T>

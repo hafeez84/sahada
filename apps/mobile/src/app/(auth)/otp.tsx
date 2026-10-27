@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Header, InfoRow, OtpInput, Screen, StickyBottomBar, T } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { startRoute } from '@/lib/mode';
 import { supabase, toE164 } from '@/lib/supabase';
 
 function mask(digits?: string) {
@@ -67,8 +68,9 @@ export default function OtpVerify() {
     const { data: profile } = await supabase
       .from('profiles').select('id').eq('id', data.session!.user.id).is('deleted_at', null).maybeSingle();
     setBusy(false);
-    if (profile) router.replace('/explore');
-    else router.replace({ pathname: '/profile-setup', params: { marketing: marketing ?? '0' } });
+    // Returning users land where launch would send them (pitch admins in owner mode, 10m).
+    if (profile) startRoute().then((r) => router.replace(r)).catch(() => router.replace('/explore'));
+    else router.replace({ pathname: '/city', params: { marketing: marketing ?? '0' } });
   };
 
   return (

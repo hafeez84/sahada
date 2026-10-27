@@ -26,12 +26,14 @@ export function useAuthState(): AuthState {
       }
       const { data } = await supabase
         .from('profiles')
-        .select('id, birth_year')
+        .select('id, birth_year, is_player')
         .eq('id', session.user.id)
         .is('deleted_at', null)
         .maybeSingle();
-      // No birth year yet (profiles from before 0039): back to profile setup once to add it.
-      if (active) setState({ status: data?.birth_year != null ? 'ready' : 'needsProfile', session });
+      // No birth year yet (profiles from before 0039): back to profile setup once to add it. Pitch admins
+      // who don't play (10m) have none.
+      const ready = !!data && (data.birth_year != null || data.is_player === false);
+      if (active) setState({ status: ready ? 'ready' : 'needsProfile', session });
     };
 
     supabase.auth.getSession().then(({ data }) => resolve(data.session));

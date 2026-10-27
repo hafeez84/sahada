@@ -1,9 +1,22 @@
-# First-time sign-up: OTP, profile setup (GPS city), card adjustment, permissions, Explore.
+# First-time sign-up: OTP, city from GPS, role (player), profile setup, card adjustment, permissions, Explore.
 # Local stack only — needs a test-OTP number with no profile (seed: 5320000099 / 123456).
 # Reset the simulator keychain first (run.sh does this).
 appId: app.sahada.mobile
 ---
 - runFlow: login.yaml
+# 10m: the city comes first, from the simulator's GPS position (Malatya).
+- extendedWaitUntil:
+    visible: "Hangi şehirdesin\\?"
+    timeout: 20000
+- tapOn: "Konumumu kullan"
+- extendedWaitUntil:
+    visible: "Konumun: Malatya"
+    timeout: 15000
+- tapOn: "Devam"
+- extendedWaitUntil:
+    visible: "Sahada'yı nasıl kullanacaksın\\?"
+    timeout: 10000
+- tapOn: "Oyuncuyum.*"
 - extendedWaitUntil:
     visible: "Oyuncunu oluştur"
     timeout: 20000
@@ -11,10 +24,8 @@ appId: app.sahada.mobile
 - inputText: "Test Oyuncu"
 # Return closes the keyboard (the 18-avatar grid of 0050 pushed the old tap target, the title, off screen).
 - pressKey: Enter
-# City comes from the simulator's GPS position (Malatya).
-- extendedWaitUntil:
-    visible: "Şehir: Malatya"
-    timeout: 15000
+# The city picked on the city step.
+- assertVisible: "Şehir: Malatya"
 # Birth year is required (18+): pick one from the sheet.
 - tapOn: "Doğum yılı: Seç"
 - tapOn: "1998"
