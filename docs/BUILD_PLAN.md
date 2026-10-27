@@ -374,6 +374,15 @@ Plan: `founder/pitch-partner-plan.md`. Both sides: owners post empty hours; play
 - Later: a voice assistant that talks back (when 5 owners use the import weekly); commission per match (when the pitch fee is paid in the app).
 - Built differently from the first sketch: booked hours can't be moved yet (cancel and rebook); "Rapor" is one month at a time; voice = the phone keyboard's microphone in the import box.
 
+### 10m — City first, role choice, pitch admins before approval (approved 2026-10-27, built 2026-10-27, 0065–0066; hosted after "go")
+Design: canvas https://claude.ai/artifact/FuV52iG2zxLYMGCDuNwnGn (copied to `design/fifa/City`, `CityPick`, `Role`, `OwnerSignup`, `OwnerToday`, `OwnerHours`, `OwnerCreate`, `OwnerProfile`).
+- [x] **Sign-up order**: OTP → city (location, or the province list) → role (*Oyuncuyum* / *Saha yöneticisiyim*). Players go on to profile, card, permissions.
+- [x] **Pitch admins skip the player card**: name only (`is_player = false`), pick the facility and fields, claim, notifications, then owner mode. "Oynamaya geç!" on Tesis adds the player profile later.
+- [x] **Work before approval**: a pending claimant posts hours (`pending`) and opens matches (`draft`), seen only by them; approval by the admin (no Sahip) or the Sahip publishes them, rejection removes them. Push "Hazırladıkların yayında".
+- [x] **Any owner posts hours**: the Partner check on posting and booking is gone; Partner is the badge, pin and list order.
+- [x] **Owner tabs**: centre "+" opens Maç aç (field, day, hour, format, price); Bugün has the pending banner and three counters; Tesis shows the claim status.
+- Later: the Monday "open your hours" push (0063) still goes to Partner pitches only; widen it when non-partner owners start posting.
+
 ### 10g — Sahada+ (digital subscription; possible before the company)
 **Decided 2026-10-17:** launch free. Joining stays free (0006, "Şimdilik hizmet bedeli alınmıyor"); the pitch fee is cash at the pitch. The 15 ₺ per-seat fee waits for the company and iyzico (10d).
 - [ ] **Sahada+**: a monthly subscription sold through Apple/Google in-app purchase, which an individual developer can sell under GVK 20/B (dedicated bank account, 15% bank withholding, tax-free up to 5.3M TL in 2026; confirm with an accountant).

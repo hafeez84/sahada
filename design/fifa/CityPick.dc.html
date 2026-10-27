@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Şehir seç</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; padding: 58px 14px 0 14px">
+    <a href="City.dc.html" aria-label="Geri" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: {{t.text}}">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="flex: 1"></div>
+    <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; color: {{t.muted}}; margin-right: 8px">ADIM 2/4</span>
+  </div>
+  <h1 style="margin: 10px 22px 0 22px; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 40px; line-height: 40px">ŞEHRİNİ SEÇ</h1>
+  <p style="margin: 6px 22px 0 22px; font-size: 14px; line-height: 20px; color: {{t.muted}}">Konum kapalı. Şehrini seç, istediğin zaman Ayarlar'dan değiştirirsin.</p>
+
+  <label style="margin: 18px 22px 0 22px; height: 50px; padding: 0 14px; background: {{t.panel}}; border: 1px solid {{t.line}}; display: flex; align-items: center; gap: 10px">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input aria-label="Şehir ara" placeholder="Şehir ara" style="flex: 1; background: transparent; border: 0; outline: none; color: {{t.text}}; font: 600 16px Barlow, sans-serif">
+  </label>
+
+  <div style="margin: 18px 22px 6px 22px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">İLLER</div>
+  <div style="margin: 0 22px; display: flex; flex-direction: column">
+    <sc-for list="{{all}}" as="c" hint-placeholder-count="10">
+      <a href="Role.dc.html" style="height: 48px; border-bottom: 1px solid {{t.line}}; display: flex; align-items: center; text-decoration: none; color: {{t.text}}; font-size: 16px; font-weight: 600">{{c}}</a>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', panel: 'rgba(0,0,0,0.38)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', panel: '#FFFFFF' },
+    };
+    return {
+      t: PAL[this.props.theme === 'light' ? 'light' : 'dark'],
+      all: ['Adana', 'Adıyaman', 'Afyonkarahisar', 'Ağrı', 'Aksaray', 'Amasya', 'Ankara', 'Antalya', 'Ardahan', 'Artvin', 'Aydın', 'Balıkesir'],
+    };
+  }
+}
+</script>
+</body>
+</html>
