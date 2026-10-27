@@ -175,6 +175,11 @@ local)
   sql "update pitches set field_labels = '{}' where name = 'Kuzey Park Halı Saha';" >/dev/null
   run -e PHONE=5320000098 -e OTP=123456 $F/owner_signup.yaml
   [ "$(sql "select o.field_labels::text || '/' || o.status from pitch_owners o join auth.users u on u.id = o.user_id where u.phone = '905320000098';" | tr -d ' ')" = "{A,B}/pending" ] || { echo 'owner sign-up claim not stored'; exit 1; }
+  # 10m: no player card, and the match waits as a draft (Kuzey Park has a Sahip by now, so its own field
+  # names apply); approval publishes it.
+  [ "$(sql "select p.is_player::text || '/' || m.status || '/' || m.field_label from profiles p join auth.users u on u.id = p.id join matches m on m.organizer_id = p.id where u.phone = '905320000098';" | tr -d ' ')" = "false/draft/Saha2" ] || { echo 'owner draft not stored'; exit 1; }
+  sql "select public.approve_claim(o.pitch_id, o.user_id) from pitch_owners o join auth.users u on u.id = o.user_id where u.phone = '905320000098';" >/dev/null
+  [ "$(sql "select m.status from matches m join auth.users u on u.id = m.organizer_id where u.phone = '905320000098';" | tr -d ' ')" != "draft" ] || { echo 'draft not published on approval'; exit 1; }
   ;;
 hosted)
   phone=${2:?phone}; otp=${3:?otp}

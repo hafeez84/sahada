@@ -84,7 +84,7 @@ export default function AddPitch() {
           claim.mutate({ pitchId: id, note: tr.owner.addedByMe, fieldLabels: fieldLabelsOf(fields) }, {
             onSuccess: () => {
               if (onboarding !== '1') { Alert.alert(tr.owner.claimSent); router.back(); return; }
-              askAnotherPitch(() => router.back(), () => router.replace('/card?next=1'));
+              askAnotherPitch(() => router.back(), () => router.replace('/permissions?next=owner'));
             },
             onError: () => setError(tr.owner.claimFailed),
           });

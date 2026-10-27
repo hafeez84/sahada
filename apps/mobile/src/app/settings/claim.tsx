@@ -1,20 +1,45 @@
-import { useDeferredValue, useState } from 'react';
+import { useDeferredValue, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { askAnotherPitch, Button, Card, Field, FieldNames, fieldLabelsOf, fieldLabelsValid, Header, Icon, Screen, SearchInput, StickyBottomBar, T } from '@/components';
-import { colors, space } from '@/theme/tokens';
+import { askAnotherPitch, Button, Card, Field, FieldNames, fieldLabelsOf, fieldLabelsValid, Header, Icon, Screen, SearchInput, StepIndicator, StickyBottomBar, T } from '@/components';
+import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useMyLocation } from '@/lib/location';
 import { useClaimPitch, usePitchSearch } from '@/lib/queries';
+import { supabase } from '@/lib/supabase';
+import { useQueryClient } from '@tanstack/react-query';
 
 export default function ClaimPitch() {
   const router = useRouter();
   const loc = useMyLocation();
   // Opened from the create form for a specific pitch: search for it and pre-select it.
-  // onboarding=1: the sign-up owner step (profile setup → here → card). Back reopens profile setup, where
-  // the owner switch can be turned off; going on to the card step needs at least one claim.
-  const params = useLocalSearchParams<{ pitchId?: string; name?: string; onboarding?: string }>();
+  // onboarding=1: sign-up step 4 for pitch admins (role → here → permissions → owner mode, 10m). The
+  // admin has no profile yet: their name makes one (no card, is_player false) before the search, which needs it.
+  const params = useLocalSearchParams<{ pitchId?: string; name?: string; onboarding?: string; city?: string; marketing?: string }>();
   const onboarding = params.onboarding === '1';
+  const queryClient = useQueryClient();
+  const [hasProfile, setHasProfile] = useState(!onboarding);
+  const [fullName, setFullName] = useState('');
+  const [savingName, setSavingName] = useState(false);
+  useEffect(() => {
+    if (!onboarding) return;
+    supabase.auth.getSession().then(({ data: { session } }) => session && supabase.from('profiles').select('id').eq('id', session.user.id).maybeSingle()
+      .then(({ data }) => { if (data) setHasProfile(true); }));
+  }, [onboarding]);
+  const [firstName, ...rest] = fullName.trim().split(/\s+/);
+  const nameValid = !!firstName && rest.length > 0;
+  const saveName = async () => {
+    setSavingName(true);
+    const { data: { session } } = await supabase.auth.getSession();
+    const consent = params.marketing === '1';
+    const { error } = await supabase.from('profiles').insert({
+      id: session!.user.id, first_name: firstName, last_name: rest.join(' '), city: params.city ?? 'İstanbul', is_player: false,
+      kvkk_accepted_at: new Date().toISOString(), marketing_consent: consent, marketing_consent_at: consent ? new Date().toISOString() : null,
+    });
+    setSavingName(false);
+    if (error) Alert.alert(tr.auth.profileSaveFailed);
+    else { setHasProfile(true); queryClient.invalidateQueries(); }
+  };
   const [q, setQ] = useState(params.name ?? '');
   const query = useDeferredValue(q);
   const { data: pitches = [] } = usePitchSearch(loc, { q: query });
@@ -36,7 +61,7 @@ export default function ClaimPitch() {
       {
         onSuccess: () => {
           if (!onboarding) { Alert.alert(tr.owner.claimSent); router.back(); return; }
-          askAnotherPitch(() => { setPicked(undefined); setQ(''); setNote(''); setFields(['']); }, () => router.replace('/card?next=1'));
+          askAnotherPitch(() => { setPicked(undefined); setQ(''); setNote(''); setFields(['']); }, () => router.replace('/permissions?next=owner'));
         },
         onError: () => Alert.alert(tr.owner.claimFailed),
       },
@@ -44,9 +69,19 @@ export default function ClaimPitch() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Screen bottomSpace={110} style={{ gap: 12 }}>
-        <Header onBack={() => router.back()} backTo={onboarding ? '/profile-setup?owner=1' : undefined} backLabel={tr.common.back} title={tr.owner.claimTitle} />
-        <T v="muted" style={{ fontSize: 14, lineHeight: 20 }}>{tr.owner.claimIntro}</T>
+      <Screen pad={onboarding ? sizes.authPad : undefined} bottomSpace={110} style={{ gap: 12 }}>
+        <Header onBack={() => router.back()} backLabel={tr.common.back} title={onboarding ? undefined : tr.owner.claimTitle}
+          right={onboarding ? <StepIndicator step={4} total={4} /> : undefined} />
+        {onboarding ? <T v="h1">{tr.owner.signupTitle}</T> : null}
+        <T v="muted" style={{ fontSize: 14, lineHeight: 20 }}>{onboarding ? tr.owner.signupIntro : tr.owner.claimIntro}</T>
+        {hasProfile ? null : (
+          <>
+            <Field sectionLabel label={tr.auth.fullName} value={fullName} onChangeText={setFullName} placeholder={tr.auth.fullNamePlaceholder}
+              autoComplete="name" textContentType="name" />
+            <Button label={tr.common.continue} disabled={!nameValid} loading={savingName} onPress={saveName} />
+          </>
+        )}
+        {hasProfile ? (<>
         <SearchInput label={tr.create.pickSearch} placeholder={tr.create.pickSearch} value={q} onChangeText={setQ} left={<Icon name="search" size={18} color={colors.textMuted} />} />
         {pitches.slice(0, 20).map((p) => (
           <Card key={p.id} onPress={() => setPicked(p.id)} accessibilityLabel={p.name} accessibilityState={{ selected: p.id === picked }}
@@ -64,10 +99,12 @@ export default function ClaimPitch() {
         {picked && pickedPitch ? (
           <Field sectionLabel label={tr.owner.noteLabel} placeholder={tr.owner.notePlaceholder} value={note} onChangeText={setNote} maxLength={300} />
         ) : null}
+        {onboarding ? <T v="small">{tr.owner.signupApprover}</T> : null}
+        </>) : null}
       </Screen>
-      <StickyBottomBar>
-        <Button label={tr.owner.claimSubmit} disabled={!picked || !fieldLabelsValid(fields)} loading={claim.isPending} onPress={submit} />
-      </StickyBottomBar>
+      {hasProfile ? <StickyBottomBar>
+        <Button label={onboarding ? tr.owner.signupSubmit : tr.owner.claimSubmit} disabled={!picked || !fieldLabelsValid(fields)} loading={claim.isPending} onPress={submit} />
+      </StickyBottomBar> : null}
     </View>
   );
 }

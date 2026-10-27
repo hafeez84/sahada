@@ -1,5 +1,5 @@
 # Verified owner names the fields, switches to owner mode (10l), hosts a match on field "B" without
-# taking a seat, switches back and reports a wrong phone on the pitch. Local stack, signed in as Onur
+# taking a seat (Maç aç, 10m), switches back and reports a wrong phone on the pitch. Local stack, signed in as Onur
 # after admin approval.
 appId: app.sahada.mobile
 ---
@@ -44,39 +44,30 @@ appId: app.sahada.mobile
 - extendedWaitUntil:
     visible: "Bu hafta"
     timeout: 15000
-- tapOn: "Kendi maçımı aç"
-- tapOn: "Liste"
-- tapOn: "Saha adı veya semt"
-- inputText: "Kuzey"
+# 10m: the centre button opens Maç aç: field B, tomorrow 22:00, 6v6 at 2160 TL.
+- tapOn: "Maç aç"
 - extendedWaitUntil:
-    visible: "Kuzey Park Halı Saha.*"
-    timeout: 15000
-- tapOn: "Kuzey Park Halı Saha.*"
-# Step 1 (Saha): host as owner on field B.
-- assertVisible: "Saha sahibi olarak maça dahil olmazsın.*"
+    visible: "Maçı aç"
+    timeout: 10000
 - tapOn: "B"
-- tapOn: "Devam"
-# Step 2 (Detaylar)
-- tapOn: "Tarih: .*"
-- tapOn: "Yarın"
-- tapOn: "Saat: .*"
-- tapOn: "22:00–23:00"
-- tapOn: "Devam"
-# Step 3 (Özet): owners publish without the booking confirmation.
-- tapOn: "Maçı yayınla"
-- extendedWaitUntil:
-    visible: "Maçı yönet"
-    timeout: 20000
-- tapOn: "Maçı yönet"
-- assertVisible: "Kuzey Park · B · Yarın 22:00"
-# Format came pre-filled from the seeded 6v6 match at Kuzey Park (get_pitch.lastMatch).
-- assertVisible: "Toplanıyor 0/12"
-# Back to owner mode's Bugün, then player mode to report a wrong phone from the match screen.
-- tapOn: "Geri"
-- tapOn: "Kapat"
+# Bugün underneath has its own "Yarın" heading: tap the day chip under "Gün".
+- tapOn:
+    text: "Yarın"
+    below: "Gün"
+- tapOn: "22:00"
+- tapOn: "6'ya 6"
+# The heading and the price box share the label; the box is the second match.
+- tapOn:
+    text: "Saha ücreti \\(₺\\)"
+    index: 1
+- eraseText: 10
+- inputText: "2160"
+# The number pad has no return key; the bottom bar rides above it.
+- tapOn: "Maçı aç"
 - extendedWaitUntil:
     visible: "Bu hafta"
     timeout: 15000
+- assertVisible: "22:00–23:00, B.*"
 - tapOn: "Tesis"
 - scrollUntilVisible:
     element: "Oyuncu moduna geç"

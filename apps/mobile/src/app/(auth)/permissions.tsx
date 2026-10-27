@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
-import * as Location from 'expo-location';
-import { AngledBox, Button, Card, Header, Icon, Screen, StepIndicator, StickyBottomBar, T, type IconName } from '@/components';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { AngledBox, Button, Card, Header, Icon, Screen, StickyBottomBar, T, type IconName } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { OWNER_HOME, setAppMode } from '@/lib/mode';
 
 function PermCard({ icon, title, body, cta, granted, onPress }: { icon: IconName; title: string; body: string; cta: string; granted: boolean; onPress: () => void }) {
   return (
@@ -23,14 +23,13 @@ function PermCard({ icon, title, body, cta, granted, onPress }: { icon: IconName
 
 export default function Permissions() {
   const router = useRouter();
-  const [loc, setLoc] = useState(false);
+  // next=owner: a pitch admin's sign-up ends in owner mode (10m). Location was asked on the city step.
+  const owner = useLocalSearchParams<{ next?: string }>().next === 'owner';
   const [notif, setNotif] = useState(false);
-
-  // Both are skippable (SPEC §3): a denial just leaves the card un-ticked.
-  const askLocation = async () => {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    setLoc(status === 'granted');
+  const done = () => {
+    if (owner) { setAppMode('owner'); router.replace(OWNER_HOME); } else router.replace('/explore');
   };
+
   const askNotifications = async () => {
     try {
       // Imported lazily: Expo Go dropped push support in SDK 53 and throws at module load,
@@ -50,15 +49,14 @@ export default function Permissions() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen pad={sizes.authPad} bottomSpace={150} style={{ gap: 14 }}>
-        <Header onBack={() => router.back()} backLabel={tr.common.back} right={<StepIndicator step={3} />} />
+        <Header backLabel={tr.common.back} />
         <T v="h1">{tr.auth.permsTitle}</T>
-        <T v="muted">{tr.auth.permsIntro}</T>
-        <PermCard icon="pin" title={tr.auth.locationTitle} body={tr.auth.locationBody} cta={tr.auth.locationCta} granted={loc} onPress={askLocation} />
+        <T v="muted">{owner ? tr.auth.permsOwnerIntro : tr.auth.permsIntro}</T>
         <PermCard icon="bell" title={tr.auth.notifTitle} body={tr.auth.notifBody} cta={tr.auth.notifCta} granted={notif} onPress={askNotifications} />
       </Screen>
       <StickyBottomBar>
-        <Button label={tr.auth.showMatches} onPress={() => router.replace('/explore')} />
-        <Button variant="ghost" small label={tr.common.notNow} onPress={() => router.replace('/explore')} />
+        <Button label={owner ? tr.auth.permsOwnerCta : tr.auth.showMatches} onPress={done} />
+        <Button variant="ghost" small label={tr.common.notNow} onPress={done} />
       </StickyBottomBar>
     </View>
   );
