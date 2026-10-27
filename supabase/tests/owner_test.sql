@@ -31,7 +31,7 @@ select throws_ok($$update public.profiles set is_admin = true where id = '111111
 select lives_ok($$select public.claim_pitch('22222222-2222-4222-8222-000000000002', 'Sahanın işletmecisiyim')$$, 'Onur claims Kuzey Park');
 select throws_ok($$select public.admin_queue()$$, 'not_admin', 'non-admins cannot see the review queue');
 select throws_ok($$select public.create_match('22222222-2222-4222-8222-000000000002'::uuid, now() + interval '3 days', '7v7', 280000, p_as_owner => true)$$,
-  'not_owner', 'a pending claim cannot host as owner');
+  'field_required', 'a pending claim prepares owner matches too (drafts, 0066)');
 reset role; reset request.jwt.claims;
 
 update public.profiles set is_admin = true where id = :'emre';
