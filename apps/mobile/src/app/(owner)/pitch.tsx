@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AngledBox, Button, Card, Icon, OwnerNoPitch, OwnerPendingBanner, OwnerPitchBar, Screen, StatusChip, T, Loading } from '@/components';
+import { Button, Card, ClaimPrepared, Icon, OwnerNoPitch, OwnerPendingBanner, OwnerPitchBar, PlayCard, Screen, StatusChip, T, Loading } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { upperTR } from '@/lib/format';
@@ -8,6 +8,7 @@ import { useMyLocation } from '@/lib/location';
 import { useOwnerAction, useOwnerPitch, usePitchTeam } from '@/lib/owner';
 import { useMyProfile } from '@/lib/queries';
 import { setAppMode } from '@/lib/mode';
+import { signOut } from '@/lib/auth';
 
 function Row({ label, meta, onPress }: { label: string; meta?: string; onPress?: () => void }) {
   return (
@@ -22,7 +23,7 @@ function Row({ label, meta, onPress }: { label: string; meta?: string; onPress?:
 
 /**
  * Owner mode → Tesis: the facility and its claim status, the people who run it (Sahip approves and
- * removes), another facility, and the way to player mode ("Oynamaya geç!" for admins without a card).
+ * removes), another facility, the way to player mode ("Oynamaya geç!" for admins without a card) and sign out.
  */
 export default function OwnerPitch() {
   const router = useRouter();
@@ -75,6 +76,7 @@ export default function OwnerPitch() {
             <Card key={c.userId} highlight style={{ gap: space.sm }}>
               <T v="bodyBold">{c.name}</T>
               {c.note ? <T v="small">{c.note}</T> : null}
+              <ClaimPrepared pitchId={pitch.id} userId={c.userId} />
               <View style={{ flexDirection: 'row', gap: space.sm }}>
                 <Button small label={tr.admin.approve} style={{ flex: 1 }} onPress={() => action.mutate({ kind: 'review', pitchId: pitch.id, userId: c.userId, approve: true })} />
                 <Button small variant="secondary" label={tr.admin.reject} style={{ flex: 1 }} onPress={() => action.mutate({ kind: 'review', pitchId: pitch.id, userId: c.userId, approve: false })} />
@@ -85,22 +87,9 @@ export default function OwnerPitch() {
         </View>
       ) : null}
 
-      {me?.isPlayer === false ? (
-        <Card onPress={() => router.push({ pathname: '/profile-setup', params: { edit: '1', play: '1' } })}
-          accessibilityLabel={`${tr.ownerMode.play.title} ${tr.ownerMode.play.body}`}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.lg }}>
-          <AngledBox cut="icon" fill={colors.surface2} style={{ width: 52, height: 48, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="shirt" size={24} color={colors.accent} />
-          </AngledBox>
-          <View style={{ flex: 1, gap: 2 }}>
-            <T v="condensed" style={{ fontSize: 22, lineHeight: 28 }}>{upperTR(tr.ownerMode.play.title)}</T>
-            <T v="small">{tr.ownerMode.play.body}</T>
-          </View>
-          <Icon name="chevron" size={20} color={colors.textMuted} />
-        </Card>
-      ) : (
-        <Button variant="secondary" label={tr.ownerMode.switchToPlayer} onPress={() => { setAppMode('player'); router.replace('/explore'); }} />
-      )}
+      {me?.isPlayer === false ? <PlayCard />
+        : <Button variant="secondary" label={tr.ownerMode.switchToPlayer} onPress={() => { setAppMode('player'); router.replace('/explore'); }} />}
+      <Button variant="ghost" small label={tr.settings.logout} onPress={async () => { await signOut(); router.replace('/welcome'); }} />
     </Screen>
   );
 }

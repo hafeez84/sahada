@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Hazırlanan maç</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <div style="padding: 48px 20px 0 20px">
+    <a href="OwnerToday.dc.html" aria-label="Kapat" style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center; color: {{t.text}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+    <div style="display: flex; align-items: center; gap: 10px; margin-top: 4px">
+      <div style="flex: 1"><div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.gold}}">SENİN MAÇIN</div><div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 36px; line-height: 38px">CUMA 20:00</div></div>
+      <span style="padding: 4px 8px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 1px; border: 1px dashed {{t.gold}}; color: {{t.gold}}">ONAY BEKLİYOR</span>
+    </div>
+  </div>
+  <div style="margin: 16px 20px 0 20px; background: {{t.panel}}; border: 1px solid {{t.line}}">
+    <div style="min-height: 46px; padding: 0 14px; border-bottom: 1px solid {{t.line}}; display: flex; align-items: center"><span style="flex: 1; font-size: 14px; color: {{t.muted}}">Gün</span><span style="font-weight: 700; font-size: 15px">Cuma 31 Ekim</span></div>
+    <div style="min-height: 46px; padding: 0 14px; border-bottom: 1px solid {{t.line}}; display: flex; align-items: center"><span style="flex: 1; font-size: 14px; color: {{t.muted}}">Saat</span><span style="font-weight: 700; font-size: 15px">20:00–21:00</span></div>
+    <div style="min-height: 46px; padding: 0 14px; border-bottom: 1px solid {{t.line}}; display: flex; align-items: center"><span style="flex: 1; font-size: 14px; color: {{t.muted}}">Saha</span><span style="font-weight: 700; font-size: 15px">Saha 1</span></div>
+    <div style="min-height: 46px; padding: 0 14px; border-bottom: 1px solid {{t.line}}; display: flex; align-items: center"><span style="flex: 1; font-size: 14px; color: {{t.muted}}">Format</span><span style="font-weight: 700; font-size: 15px">7v7 · 14 oyuncu</span></div>
+    <div style="min-height: 46px; padding: 0 14px; border-bottom: 1px solid {{t.line}}; display: flex; align-items: center"><span style="flex: 1; font-size: 14px; color: {{t.muted}}">Saha ücreti</span><span style="font-weight: 700; font-size: 15px">2.800 ₺</span></div>
+    <div style="min-height: 46px; padding: 0 14px;  display: flex; align-items: center"><span style="flex: 1; font-size: 14px; color: {{t.muted}}">Kişi başı</span><span style="font-weight: 700; font-size: 15px">200 ₺</span></div>
+  </div>
+  <div style="margin: 14px 20px 0 20px; padding: 14px 14px; border: 1.5px dashed {{t.gold}}; background: rgba(246,219,140,0.08); display: flex; gap: 12px">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{t.gold}}" stroke-width="2.4" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <div style="flex: 1"><div style="font-weight: 700; font-size: 15px">Henüz kimse görmüyor</div><div style="font-size: 13px; line-height: 19px; color: {{t.muted}}; margin-top: 2px">Talebin onaylanınca bu maç oyunculara açılır. Saatte ya da ücrette hata varsa silip yeniden aç.</div></div>
+  </div>
+  <div style="flex: 1"></div>
+  <div style="padding: 12px 20px 34px 20px; display: flex; flex-direction: column; gap: 6px">
+    <a href="OwnerToday.dc.html" style="height: 56px; border: 1.5px solid {{t.red}}; color: {{t.red}}; display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 22px">MAÇI SİL</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', panel: 'rgba(0,0,0,0.38)', bar: '#08130E', gold: '#F6DB8C', green: '#3FB57A', red: '#FF6B5E' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', panel: '#FFFFFF', bar: '#FFFFFF', gold: '#8A6416', green: '#137048', red: '#B3261E' },
+    };
+    const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
+    return Object.assign({ t }, {});
+  }
+}
+</script>
+</body>
+</html>

@@ -146,7 +146,7 @@ export default function MatchDetail() {
             {m.fieldLabel ? <StatusChip tone="light" icon={null} label={m.fieldLabel} /> : null}
             <StatusChip tone="light" icon={null} label={m.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor} />
             {pitchInfo?.liveUrl ? <StatusChip tone="live" icon="video" label={tr.pitch.live} /> : null}
-            {m.pitch.isPartner ? <StatusChip label={tr.match.autoBooking} /> : null}
+            {m.pitch.isPartner ? <StatusChip icon="shield" label={tr.explore.partner} /> : null}
             {m.pitch.isPublic ? <StatusChip tone="light" icon={null} label={tr.create.publicFree} /> : null}
             {pitchR ? <StatusChip tone="accent" icon={null} label={pitchR.google ? tr.pitch.googleRatingShort(pitchR.text, pitchR.count) : tr.match.pitchRating(pitchR.text, pitchR.count)} /> : null}
             {m.pitch.verified === false ? <StatusChip tone="muted" icon={null} label={tr.create.unverified} /> : null}

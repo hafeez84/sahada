@@ -1,11 +1,11 @@
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Card, Icon, OwnerNoPitch, OwnerPendingBanner, OwnerPitchBar, Screen, StatTile, StatusChip, T, Loading } from '@/components';
+import { Card, Icon, IconButton, OwnerNoPitch, OwnerPendingBanner, OwnerPitchBar, Screen, StatTile, StatusChip, T, Loading } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayLabel, formatDayTime, formatTime, FORMAT_LABEL } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { useOwnerPitch, useOwnerWeek, type OwnerMatchRow } from '@/lib/owner';
+import { useOwnerPitch, useOwnerWeek, usePublishedNotice, type OwnerMatchRow } from '@/lib/owner';
 
 /** Owner mode → Bugün: this week's matches at my pitch, per day; tap one for players and "Geldi". */
 export default function OwnerToday() {
@@ -13,6 +13,7 @@ export default function OwnerToday() {
   const loc = useMyLocation();
   const { pitches, pitch, pending, loading, isError, refetch } = useOwnerPitch(loc);
   const { data: week, isError: weekError, refetch: refetchWeek } = useOwnerWeek(pitch?.id);
+  const { notice, dismiss } = usePublishedNotice();
 
   if (loading || isError) return <Loading error={isError} onRetry={refetch} />;
   if (!pitch) return <OwnerNoPitch />;
@@ -27,6 +28,13 @@ export default function OwnerToday() {
     <Screen backdrop="lines" bottomSpace={sizes.tabBar} style={{ gap: 14 }}>
       <OwnerPitchBar title={tr.ownerMode.todayTitle} pitches={pitches} pitch={pitch} />
       {pending ? <OwnerPendingBanner /> : null}
+      {notice ? (
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, borderColor: colors.success }}>
+          <Icon name="check" size={20} color={colors.success} />
+          <T v="body" style={{ flex: 1 }}><T v="bodyBold">{tr.ownerMode.published}</T> {notice.body}</T>
+          <IconButton icon="x" label={tr.common.close} onPress={() => dismiss(notice.id)} />
+        </Card>
+      ) : null}
       <View style={styles.stats}>
         <StatTile value={String(free)} label={tr.ownerMode.stats.hours} color={colors.gold} />
         <StatTile value={String(live.length)} label={tr.ownerMode.stats.matches} color={colors.gold} />

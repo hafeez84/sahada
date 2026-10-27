@@ -88,6 +88,11 @@ Icons: lucide-react-native via `Icon`, size 16–22, stroke 2.
 | Tesisini seç (pitch admin sign-up) | `settings/claim.tsx?onboarding=1` | `design/fifa/OwnerSignup.dc.html` |
 | Owner Bugün / Saatler / Tesis before approval | `(owner)/today.tsx`, `hours.tsx`, `pitch.tsx` (+ `OwnerPendingBanner`) | `design/fifa/OwnerToday.dc.html`, `OwnerHours.dc.html`, `OwnerProfile.dc.html` |
 | Maç aç (owner, centre button) | `owner-create.tsx` | `design/fifa/OwnerCreate.dc.html` |
+| Owner Bugün after approval (bell, settings, "Onaylandın") | `(owner)/today.tsx` (+ `OwnerPitchBar`) | `design/fifa/OwnerTodayLive.dc.html` |
+| Ayarlar for an admin without a card | `settings/index.tsx` (`is_player = false`) | `design/fifa/OwnerSettings.dc.html` |
+| Hazırlanan maç (draft) | `owner-match/[id].tsx` | `design/fifa/OwnerDraft.dc.html` |
+| Talebin onaylanmadı | `OwnerNoPitch` in `components/OwnerPitchBar.tsx` | `design/fifa/OwnerRejected.dc.html` |
+| Yönetim / Tesis claim card: what approval publishes | `admin/index.tsx`, `(owner)/pitch.tsx` (+ `ClaimPrepared`) | `design/fifa/AdminClaim.dc.html` |
 | Maç sohbeti | `match/[id]/chat.tsx` | Chat |
 | Maçı yönet, Rezervasyon | `match/[id]/manage.tsx`, `match/[id]/booking.tsx` | Manage, Booking |
 | Maç kur 1/2/3, Saha ekle, Maç kuruldu | `create/pitch.tsx`, `create/index.tsx`, `create/add-pitch.tsx`, `create/published.tsx` | PitchPick, CreateDetails, CreateSummary, AddPitch, Published |

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Talep onaylanmadı</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <div style="padding: 60px 20px 0 20px">
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">YEŞİL VADİ HALI SAHA</div>
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 36px; line-height: 38px">TALEBİN ONAYLANMADI</div>
+    <div style="font-size: 15px; line-height: 22px; color: {{t.muted}}; margin-top: 10px">Bu tesisin yöneticisi olduğunu doğrulayamadık. Hazırladığın 6 saat ve 1 maç silindi; oyuncular hiçbirini görmedi.</div>
+  </div>
+  <div style="margin: 18px 20px 0 20px; padding: 14px 14px; background: {{t.panel}}; border: 1px solid {{t.line}}; display: flex; gap: 12px">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.2" style="flex-shrink: 0"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+    <div style="font-size: 13px; line-height: 19px; color: {{t.muted}}">Bir yanlışlık mı var? Tesisin telefonundan bizi aradığında talebini yeniden açabiliriz.</div>
+  </div>
+  <div style="margin: 22px 20px 0 20px"><a href="OwnerSignup.dc.html" style="height: 60px; background: linear-gradient(100deg, #F6DB8C, #D4A645); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">BAŞKA TESİS SEÇ</a></div>
+  <a href="Role.dc.html" style="margin: 14px 20px 0 20px; padding: 18px 16px; background: {{t.panel}}; border: 1px solid {{t.line}}; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); display: flex; gap: 14px; align-items: center; text-decoration: none; color: {{t.text}}">
+    <div style="width: 52px; height: 52px; flex-shrink: 0; background: linear-gradient(160deg, #3FB57A, #137048); color: #F4F3F0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10z"/></svg></div>
+    <div style="flex: 1"><div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px; line-height: 24px">OYNAMAYA GEÇ!</div><div style="font-size: 13px; line-height: 19px; color: {{t.muted}}; margin-top: 4px">Oyuncu kartını oluştur, maçlara katıl.</div></div>
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg>
+  </a>
+  <div style="margin: 6px 20px 0 20px"><a href="Main.dc.html" style="min-height: 48px; display: flex; align-items: center; text-decoration: none; color: {{t.muted}}; font-weight: 700; font-size: 15px">Çıkış yap</a></div>
+  <div style="flex: 1"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', panel: 'rgba(0,0,0,0.38)', bar: '#08130E', gold: '#F6DB8C', green: '#3FB57A', red: '#FF6B5E' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', panel: '#FFFFFF', bar: '#FFFFFF', gold: '#8A6416', green: '#137048', red: '#B3261E' },
+    };
+    const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
+    return Object.assign({ t }, {});
+  }
+}
+</script>
+</body>
+</html>
