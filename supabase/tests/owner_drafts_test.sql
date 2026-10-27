@@ -1,6 +1,6 @@
 -- Pitch admins before approval: pending hours, draft matches, publish and discard (0066). Run with: supabase test db
 begin;
-select plan(19);
+select plan(24);
 
 \set emre  '11111111-1111-4111-8111-000000000001'
 \set onur  '11111111-1111-4111-8111-000000000004'
@@ -37,6 +37,7 @@ select ok(public.create_match(:'kuzey', (select h + interval '2 hours' from t), 
 select is((select count(*)::int from public.matches where organizer_id = :'onur' and status = 'draft'), 1, 'the match is a draft');
 select is(jsonb_array_length(public.owner_week(:'kuzey') -> 'matches'), 1, 'Bugün shows the draft to its maker');
 select is((public.owner_week(:'kuzey') -> 'slots' -> 0 ->> 'pending')::boolean, true, 'and the hour as pending');
+select is(public.owner_import_start(:'kuzey'), array['A', 'B'], 'a pending claimant imports a schedule, with the claim''s fields');
 
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000003","role":"authenticated"}';
 select is((select count(*)::int from public.pitch_slots where pitch_id = :'kuzey'), 0, 'players cannot see a pending hour');
@@ -70,6 +71,15 @@ set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000005","r
 select public.claim_pitch(:'vadi', 'Benim saham');
 select public.post_slots(:'vadi', (select jsonb_build_array(jsonb_build_object('field', 'Saha 1', 'startsAt', h, 'priceKurus', 1)) from t));
 select public.create_match(:'vadi', (select h + interval '2 hours' from t), '7v7', 1, p_as_owner => true, p_field_label => 'Saha 2');
+select throws_ok($$select public.claim_prepared('22222222-2222-4222-8222-000000000003', '11111111-1111-4111-8111-000000000005')$$,
+  'P0001', 'not_allowed', 'a claimant cannot read the review summary');
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000001","role":"authenticated"}';
+select is(public.claim_prepared(:'vadi', :'selim') - 'isPlayer' - 'fields', '{"hours":1,"matches":1}'::jsonb, 'the admin sees what approval publishes');
+select throws_ok($$select public.delete_draft((select id from public.matches where organizer_id = '11111111-1111-4111-8111-000000000005' and status = 'draft'))$$,
+  'P0001', 'not_draft', 'only its maker deletes a draft');
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000005","role":"authenticated"}';
+select lives_ok($$select public.delete_draft((select id from public.matches where organizer_id = '11111111-1111-4111-8111-000000000005' and status = 'draft'))$$,
+  'the maker deletes their draft');
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000001","role":"authenticated"}';
 select public.admin_review_claim(:'vadi', :'selim', false);
 reset role; reset request.jwt.claims;
