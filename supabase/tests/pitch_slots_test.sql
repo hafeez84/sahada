@@ -36,8 +36,8 @@ select throws_ok($$select public.post_slots('22222222-2222-4222-8222-00000000000
   'P0001', 'invalid_time', 'hours start on the hour');
 select throws_ok($$select public.post_slots('22222222-2222-4222-8222-000000000002', (select jsonb_build_array(jsonb_build_object('field', 'Saha 9', 'startsAt', h + interval '3 hours', 'priceKurus', 1)) from t))$$,
   'P0001', 'invalid_field', 'unknown field');
-select throws_ok($$select public.post_slots('22222222-2222-4222-8222-000000000003', (select jsonb_build_array(jsonb_build_object('field', 'Saha 1', 'startsAt', h, 'priceKurus', 1)) from t))$$,
-  'P0001', 'not_partner', 'only partner pitches post hours');
+select is(public.post_slots('22222222-2222-4222-8222-000000000003', (select jsonb_build_array(jsonb_build_object('field', 'Saha 1', 'startsAt', h, 'priceKurus', 1)) from t)),
+  1, 'any managed pitch posts hours, Partner or not (0066)');
 select throws_ok($$select public.create_match('22222222-2222-4222-8222-000000000002', (select h from t), '7v7', 240000, p_as_owner => true, p_field_label => 'Saha 2')$$,
   'P0001', 'slot_posted', 'an owner match cannot sit on a free posted hour without using it');
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000005","role":"authenticated"}';
@@ -47,7 +47,7 @@ select throws_ok($$select public.post_slots('22222222-2222-4222-8222-00000000000
 -- ---------------------------------------------------------------- booking
 -- Hour ids as the app had them on screen (a booked hour is hidden from other players by RLS).
 reset role;
-create temp table sl as select id, field_label, starts_at from public.pitch_slots;
+create temp table sl as select id, field_label, starts_at from public.pitch_slots where pitch_id = :'kuzey';
 grant select on sl to authenticated;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000001","role":"authenticated"}';
@@ -97,7 +97,7 @@ reset role;
 -- ---------------------------------------------------------------- lifecycle, moving, owner side
 select is(public.run_lifecycle_for_match((select id from bm), (select fill_by from bm) + interval '1 minute'), 'cancelled'::match_status_t,
   'not full by the fill deadline: cancelled');
-select is((select match_id from public.pitch_slots, t where field_label = 'Saha 1' and starts_at = t.h), null, 'the hour returns to the pitch');
+select is((select match_id from public.pitch_slots, t where pitch_id = :'kuzey' and field_label = 'Saha 1' and starts_at = t.h), null, 'the hour returns to the pitch');
 select throws_ok($$update public.matches set starts_at = starts_at + interval '1 hour', ends_at = ends_at + interval '1 hour' where organizer_id = '11111111-1111-4111-8111-000000000004' and booked_hour$$,
   'P0001', 'booked_hour', 'a booked hour cannot be moved');
 

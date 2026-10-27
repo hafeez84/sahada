@@ -1,0 +1,81 @@
+-- Pitch admins before approval: pending hours, draft matches, publish and discard (0066). Run with: supabase test db
+begin;
+select plan(19);
+
+\set emre  '11111111-1111-4111-8111-000000000001'
+\set onur  '11111111-1111-4111-8111-000000000004'
+\set selim '11111111-1111-4111-8111-000000000005'
+\set can   '11111111-1111-4111-8111-000000000006'
+\set kuzey '22222222-2222-4222-8222-000000000002'
+\set vadi  '22222222-2222-4222-8222-000000000003'
+
+delete from public.pitch_owners;
+update public.pitches set field_labels = '{}', pitch_count = 2, is_partner = false where id in (:'kuzey', :'vadi');
+update public.profiles set is_admin = true where id = :'emre';
+create temp table t as select date_trunc('hour', now()) + interval '3 days' as h;
+grant select on t to authenticated;
+
+-- ---------------------------------------------------------------- admin-only profile
+-- A new insert path needs a fresh auth user; one without a birth year signs up as an admin.
+insert into auth.users (id, aud, role, phone) values ('ffffffff-ffff-4fff-8fff-000000000002', 'authenticated', 'authenticated', '905329999998');
+select lives_ok($$insert into public.profiles (id, first_name, last_name, city, kvkk_accepted_at, is_player)
+  values ('ffffffff-ffff-4fff-8fff-000000000002', 'Saha', 'Yöneticisi', 'Malatya', now(), false)$$, 'an admin profile needs no birth year');
+select throws_ok($$update public.profiles set is_player = true where id = 'ffffffff-ffff-4fff-8fff-000000000002'$$,
+  'P0001', 'invalid_birth_year', 'becoming a player needs the birth year');
+select throws_ok($$insert into public.profiles (id, first_name, last_name, kvkk_accepted_at)
+  values ('ffffffff-ffff-4fff-8fff-000000000002', 'Oyuncu', 'Adayı', now())$$,
+  'P0001', 'invalid_birth_year', 'players still need it');
+
+-- ---------------------------------------------------------------- Onur prepares Kuzey Park (no Sahip yet)
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000004","role":"authenticated"}';
+select public.claim_pitch(:'kuzey', 'Sahibiyim', '{A,B}');
+select is(public.post_slots(:'kuzey', (select jsonb_build_array(jsonb_build_object('field', 'A', 'startsAt', h, 'priceKurus', 240000)) from t)),
+  1, 'a pending claimant posts an hour on the claim''s fields, Partner or not');
+select ok(public.create_match(:'kuzey', (select h + interval '2 hours' from t), '7v7', 240000, p_as_owner => true, p_field_label => 'B') is not null,
+  'and prepares an owner match');
+select is((select count(*)::int from public.matches where organizer_id = :'onur' and status = 'draft'), 1, 'the match is a draft');
+select is(jsonb_array_length(public.owner_week(:'kuzey') -> 'matches'), 1, 'Bugün shows the draft to its maker');
+select is((public.owner_week(:'kuzey') -> 'slots' -> 0 ->> 'pending')::boolean, true, 'and the hour as pending');
+
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000003","role":"authenticated"}';
+select is((select count(*)::int from public.pitch_slots where pitch_id = :'kuzey'), 0, 'players cannot see a pending hour');
+select throws_ok($$select public.reserve_seat((select id from public.matches where organizer_id = '11111111-1111-4111-8111-000000000004' and status = 'draft'))$$,
+  'P0001', 'match_not_joinable', 'nor join a draft');
+select isnt(public.get_pitch(:'kuzey', 38.35, 38.31) -> 'lastMatch' ->> 'pitchPriceKurus', '240000', 'nor see it as the pitch''s last match');
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000001","role":"authenticated"}';
+
+-- ---------------------------------------------------------------- approval publishes
+select lives_ok($$select public.admin_review_claim('22222222-2222-4222-8222-000000000002', '11111111-1111-4111-8111-000000000004', true)$$, 'admin approves');
+reset role; reset request.jwt.claims;
+select is((select count(*)::int from public.pitch_slots where pitch_id = :'kuzey' and not pending), 1, 'the hour goes public');
+select is((select count(*)::int from public.matches where organizer_id = :'onur' and owner_hosted and field_label = 'B' and status in ('open', 'confirmed')), 1, 'the match opens');
+select is((select count(*)::int from public.notifications where user_id = :'onur' and type = 'owner_published'), 1, 'Onur is told');
+
+-- ---------------------------------------------------------------- a Yönetici claim goes to the Sahip
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000006","role":"authenticated"}';
+select public.claim_pitch(:'kuzey', 'Akşamları ben bakıyorum');
+select is(jsonb_array_length(public.owner_week(:'kuzey') -> 'matches'), 0, 'a pending Yönetici does not see others'' matches');
+select public.post_slots(:'kuzey', (select jsonb_build_array(jsonb_build_object('field', 'A', 'startsAt', h + interval '5 hours', 'priceKurus', 240000)) from t));
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000004","role":"authenticated"}';
+select lives_ok($$select public.owner_review_claim('22222222-2222-4222-8222-000000000002', '11111111-1111-4111-8111-000000000006', true)$$,
+  'the Sahip approves the Yönetici');
+reset role; reset request.jwt.claims;
+select is((select count(*)::int from public.pitch_slots where created_by = :'can' and not pending), 1, 'and the Yönetici''s hour goes public');
+
+-- ---------------------------------------------------------------- rejection discards
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000005","role":"authenticated"}';
+select public.claim_pitch(:'vadi', 'Benim saham');
+select public.post_slots(:'vadi', (select jsonb_build_array(jsonb_build_object('field', 'Saha 1', 'startsAt', h, 'priceKurus', 1)) from t));
+select public.create_match(:'vadi', (select h + interval '2 hours' from t), '7v7', 1, p_as_owner => true, p_field_label => 'Saha 2');
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000001","role":"authenticated"}';
+select public.admin_review_claim(:'vadi', :'selim', false);
+reset role; reset request.jwt.claims;
+select is((select count(*)::int from public.pitch_slots where created_by = :'selim' and pending)
+          + (select count(*)::int from public.matches where organizer_id = :'selim' and status = 'draft'), 0,
+  'rejection removes the hours and drafts');
+
+select * from finish();
+rollback;
