@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Rolünü seç</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; justify-content: flex-end; gap: 4px; align-items: center; padding: 66px 22px 0 22px">
+    <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; color: {{t.muted}}; margin-right: 6px">ADIM 3/4</span>
+    <div style="width: 26px; height: 6px; background: #F6DB8C; clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%)"></div>
+    <div style="width: 26px; height: 6px; background: #F6DB8C; clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%)"></div>
+    <div style="width: 26px; height: 6px; background: #F6DB8C; clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%)"></div>
+    <div style="width: 26px; height: 6px; background: {{t.line}}; clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%)"></div>
+  </div>
+  <h1 style="margin: 26px 22px 0 22px; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 44px; line-height: 42px">SAHADA'YI NASIL KULLANACAKSIN?</h1>
+  <p style="margin: 8px 22px 0 22px; font-size: 15px; line-height: 22px; color: {{t.muted}}">Malatya · <a href="CityPick.dc.html" style="color: #F6DB8C; font-weight: 700; text-decoration: none">Değiştir</a></p>
+
+  <div style="margin: 28px 22px 0 22px; display: flex; flex-direction: column; gap: 14px">
+    <a href="City.dc.html" style="padding: 22px 18px; background: {{t.panel}}; border: 1px solid {{t.line}}; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); display: flex; gap: 16px; align-items: center; text-decoration: none; color: {{t.text}}">
+      <div style="width: 60px; height: 60px; flex-shrink: 0; background: linear-gradient(160deg, #3FB57A, #137048); color: #F4F3F0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10z"/></svg>
+      </div>
+      <div style="flex: 1">
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 26px">OYUNCUYUM</div>
+        <div style="font-size: 14px; line-height: 20px; color: {{t.muted}}; margin-top: 4px">Maç bul, yerini ayırt, kartını oluştur, yeni insanlarla oyna.</div>
+      </div>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+
+    <a href="OwnerSignup.dc.html" style="padding: 22px 18px; background: {{t.panel}}; border: 2px solid #F6DB8C; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); display: flex; gap: 16px; align-items: center; text-decoration: none; color: {{t.text}}">
+      <div style="width: 60px; height: 60px; flex-shrink: 0; background: linear-gradient(160deg, #F6DB8C, #B98A2C); color: #22190A; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14"/><path d="M12 5v14M3 9h3v6H3M21 9h-3v6h3"/><circle cx="12" cy="12" r="2"/></svg>
+      </div>
+      <div style="flex: 1">
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 26px">SAHA YÖNETİCİSİYİM</div>
+        <div style="font-size: 14px; line-height: 20px; color: {{t.muted}}; margin-top: 4px">Halı sahanın sahibi ya da çalışanıyım. Boş saatlerimi doldurmak, maç açmak istiyorum.</div>
+      </div>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F6DB8C" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+  </div>
+
+  <div style="flex: 1"></div>
+  <p style="margin: 0 22px 40px 22px; font-size: 13px; line-height: 19px; color: {{t.muted}}; text-align: center">Saha yöneticileri oyuncu kartı oluşturmaz. Sonra oynamak istersen Tesis ekranından oyuncu profili açabilirsin.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', panel: 'rgba(0,0,0,0.38)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', panel: '#FFFFFF' },
+    };
+    return { t: PAL[this.props.theme === 'light' ? 'light' : 'dark'] };
+  }
+}
+</script>
+</body>
+</html>

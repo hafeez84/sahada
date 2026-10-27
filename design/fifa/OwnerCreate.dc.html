@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Maç aç</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; padding: 58px 14px 0 14px">
+    <a href="OwnerToday.dc.html" aria-label="Kapat" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: {{t.text}}">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </a>
+  </div>
+  <h1 style="margin: 2px 22px 0 22px; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 40px; line-height: 40px">MAÇ AÇ</h1>
+  <p style="margin: 4px 22px 0 22px; font-size: 14px; line-height: 20px; color: {{t.muted}}">Yeşil Vadi Halı Saha · Sen oynamazsın, oyuncular yer ayırır, sahayı sen yönetirsin.</p>
+
+  <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+    <div style="margin: 16px 22px 0 22px">
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}; margin-bottom: 6px">{{g.label}}</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{g.items}}" as="i" hint-placeholder-count="4">
+          <span style="height: 40px; padding: 0 12px; display: inline-flex; align-items: center; font-weight: 700; font-size: 14px; background: {{i.bg}}; color: {{i.fg}}; border: 1px solid {{t.line}}">{{i.label}}</span>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+
+  <div style="margin: 16px 22px 0 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <div style="padding: 10px 12px; background: {{t.panel}}; border: 1px solid {{t.line}}">
+      <div style="font-size: 12px; color: {{t.muted}}">Saha ücreti</div>
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px">2.400 ₺</div>
+    </div>
+    <div style="padding: 10px 12px; background: {{t.panel}}; border: 1px solid {{t.line}}">
+      <div style="font-size: 12px; color: {{t.muted}}">Kişi başı (sahada nakit)</div>
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px">172 ₺</div>
+    </div>
+  </div>
+
+  <div style="margin: 14px 22px 0 22px; padding: 12px 14px; border: 1.5px dashed #F6DB8C; background: rgba(246,219,140,0.08); display: flex; gap: 10px">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F6DB8C" stroke-width="2.4" style="flex-shrink: 0"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <div style="font-size: 13px; line-height: 19px">Yönetici talebin onaylanınca bu maç <b>otomatik yayına girer</b>. O zamana kadar sadece sen görürsün.</div>
+  </div>
+
+  <div style="flex: 1"></div>
+  <div style="padding: 0 22px 34px 22px">
+    <a href="OwnerToday.dc.html" style="height: 60px; background: linear-gradient(100deg, #F6DB8C, #D4A645); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">MAÇI HAZIRLA</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', panel: 'rgba(0,0,0,0.38)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', panel: '#FFFFFF' },
+    };
+    const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
+    const on = { bg: '#F6DB8C', fg: '#0D0D0F' }, off = { bg: t.panel, fg: t.text };
+    const items = (labels, pick) => labels.map((label, i) => ({ label, ...(i === pick ? on : off) }));
+    return {
+      t,
+      groups: [
+        { label: 'SAHA', items: items(['Saha 1', 'Saha 2', 'Kapalı'], 0) },
+        { label: 'GÜN', items: items(['Bugün', 'Yarın', 'Cum 31', 'Cmt 1'], 2) },
+        { label: 'SAAT', items: items(['18:00', '19:00', '20:00', '21:00', '22:00'], 2) },
+        { label: 'FORMAT', items: items(['5v5', '6v6', '7v7'], 2) },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

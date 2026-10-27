@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Tesisini seç</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; padding: 58px 14px 0 14px">
+    <a href="Role.dc.html" aria-label="Geri" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: {{t.text}}">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="flex: 1"></div>
+    <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; color: {{t.muted}}; margin-right: 8px">ADIM 4/4</span>
+  </div>
+  <h1 style="margin: 6px 22px 0 22px; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 40px; line-height: 40px">TESİSİNİ SEÇ</h1>
+  <p style="margin: 6px 22px 0 22px; font-size: 14px; line-height: 20px; color: {{t.muted}}">Talebini gönder, hemen kullanmaya başla. Onaylanana kadar açtığın saatler ve maçlar oyunculara görünmez.</p>
+
+  <div style="margin: 16px 22px 0 22px; display: flex; flex-direction: column; gap: 6px">
+    <label for="nm" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">ADIN SOYADIN</label>
+    <input id="nm" value="Mehmet Yılmaz" style="height: 48px; padding: 0 14px; box-sizing: border-box; background: {{t.panel}}; border: 1px solid {{t.line}}; color: {{t.text}}; font: 600 16px Barlow, sans-serif; outline: none">
+  </div>
+
+  <div style="margin: 14px 22px 0 22px; height: 48px; padding: 0 14px; background: {{t.panel}}; border: 1px solid {{t.line}}; display: flex; align-items: center; gap: 10px">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input aria-label="Tesis ara" value="yeşil" style="flex: 1; background: transparent; border: 0; outline: none; color: {{t.text}}; font: 600 16px Barlow, sans-serif">
+  </div>
+
+  <div style="margin: 10px 22px 0 22px; display: flex; flex-direction: column; gap: 8px">
+    <a href="OwnerToday.dc.html" style="padding: 12px 14px; background: {{t.panel}}; border: 2px solid #F6DB8C; display: flex; align-items: center; gap: 12px; text-decoration: none; color: {{t.text}}">
+      <div style="flex: 1">
+        <div style="font-weight: 700; font-size: 16px">Yeşil Vadi Halı Saha</div>
+        <div style="font-size: 13px; color: {{t.muted}}">Yeşilyurt, Malatya</div>
+      </div>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F6DB8C" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+    </a>
+    <div style="padding: 12px 14px; background: {{t.panel}}; border: 1px solid {{t.line}}">
+      <div style="font-weight: 700; font-size: 16px">Yeşilyurt Spor Tesisleri</div>
+      <div style="font-size: 13px; color: {{t.muted}}">Yeşilyurt, Malatya · <span style="color: #F6DB8C">1 yönetici var</span></div>
+    </div>
+    <div style="padding: 4px 0; font-weight: 700; font-size: 14px; color: #F6DB8C">+ Tesisin listede yok mu? Yeni ekle</div>
+  </div>
+
+  <div style="margin: 14px 22px 0 22px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">SAHALARIN</div>
+  <div style="margin: 6px 22px 0 22px; display: flex; gap: 8px; flex-wrap: wrap">
+    <sc-for list="{{fields}}" as="f" hint-placeholder-count="2">
+      <span style="height: 40px; padding: 0 14px; display: inline-flex; align-items: center; background: {{t.panel}}; border: 1px solid {{t.line}}; font-weight: 700; font-size: 15px">{{f}}</span>
+    </sc-for>
+    <span style="height: 40px; padding: 0 14px; display: inline-flex; align-items: center; border: 1px dashed {{t.line}}; color: #F6DB8C; font-weight: 700; font-size: 15px">+ Saha ekle</span>
+  </div>
+
+  <div style="flex: 1"></div>
+  <div style="margin: 0 22px 12px 22px; font-size: 13px; line-height: 19px; color: {{t.muted}}">Tesiste yönetici yoksa talebini Sahada ekibi, varsa tesisin sahibi onaylar.</div>
+  <div style="padding: 0 22px 34px 22px">
+    <a href="OwnerToday.dc.html" style="height: 60px; background: linear-gradient(100deg, #F6DB8C, #D4A645); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">TALEBİ GÖNDER VE BAŞLA</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', panel: 'rgba(0,0,0,0.38)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', panel: '#FFFFFF' },
+    };
+    return { t: PAL[this.props.theme === 'light' ? 'light' : 'dark'], fields: ['Saha 1', 'Saha 2', 'Kapalı'] };
+  }
+}
+</script>
+</body>
+</html>

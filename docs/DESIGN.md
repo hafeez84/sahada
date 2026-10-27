@@ -83,6 +83,11 @@ Icons: lucide-react-native via `Icon`, size 16–22, stroke 2.
 | İşletme modu (10l): Bugün, Boş saatler, Rapor, Tesis | `(owner)/today.tsx`, `hours.tsx`, `report.tsx`, `pitch.tsx` (+ `OwnerPitchBar`; `TabBar` with owner `tabs`/`center`) | — (built from `Card`, `Chip`, `StatusChip`, `StatTile`, `Button`; no canvas design yet) |
 | Owner's match | `owner-match/[id].tsx` | — (players + "Geldi", organizer call, cancel-hour sheet) |
 | Programından aktar | `owner-import.tsx` | — (photo / Excel / text → hours with checkboxes) |
+| Şehir (10m sign-up step 2) | `(auth)/city.tsx` | `design/fifa/City.dc.html`, `CityPick.dc.html` |
+| Rol (10m sign-up step 3) | `(auth)/role.tsx` | `design/fifa/Role.dc.html` |
+| Tesisini seç (pitch admin sign-up) | `settings/claim.tsx?onboarding=1` | `design/fifa/OwnerSignup.dc.html` |
+| Owner Bugün / Saatler / Tesis before approval | `(owner)/today.tsx`, `hours.tsx`, `pitch.tsx` (+ `OwnerPendingBanner`) | `design/fifa/OwnerToday.dc.html`, `OwnerHours.dc.html`, `OwnerProfile.dc.html` |
+| Maç aç (owner, centre button) | `owner-create.tsx` | `design/fifa/OwnerCreate.dc.html` |
 | Maç sohbeti | `match/[id]/chat.tsx` | Chat |
 | Maçı yönet, Rezervasyon | `match/[id]/manage.tsx`, `match/[id]/booking.tsx` | Manage, Booking |
 | Maç kur 1/2/3, Saha ekle, Maç kuruldu | `create/pitch.tsx`, `create/index.tsx`, `create/add-pitch.tsx`, `create/published.tsx` | PitchPick, CreateDetails, CreateSummary, AddPitch, Published |
