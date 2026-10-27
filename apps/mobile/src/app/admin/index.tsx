@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Card, Chip, ChipRow, Header, Screen, StatusChip, T } from '@/components';
+import { ClaimPrepared, Button, Card, Chip, ChipRow, Header, Screen, StatusChip, T } from '@/components';
 import { LocationPicker } from '@/components/LocationPicker';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
@@ -70,6 +70,7 @@ export default function Admin() {
           <T v="small">{tr.admin.claimBy(c.user)}</T>
           {c.escalated ? <StatusChip tone="accent" icon={null} label={tr.admin.escalated} /> : c.atSahip ? <StatusChip tone="muted" icon={null} label={tr.admin.atSahip} /> : null}
           {c.note ? <T v="small">“{c.note}”</T> : null}
+          <ClaimPrepared pitchId={c.pitchId} userId={c.userId} />
           <CallButtons numbers={[[tr.admin.callClaimant, c.userPhone], [tr.admin.callPitch, c.pitchPhone]]} />
           <View style={row}>
             <Button small label={tr.admin.approve} disabled={busy} onPress={() => act.mutate({ kind: 'claim', pitchId: c.pitchId, userId: c.userId, approve: true })} style={{ flex: 1 }} />

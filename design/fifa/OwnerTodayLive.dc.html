@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bugün</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <div style="padding: 52px 20px 0 20px; display: flex; align-items: flex-end; gap: 4px">
+    <div style="flex: 1">
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.gold}}">YEŞİL VADİ HALI SAHA</div>
+      <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 36px; line-height: 38px">BU HAFTA</div>
+    </div>
+    <a href="OwnerTodayLive.dc.html" aria-label="Bildirimler, 2 yeni" style="width: 44px; height: 44px; position: relative; display: flex; align-items: center; justify-content: center; color: {{t.text}}">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+      <span style="position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; background: #F6DB8C; border: 2px solid {{t.bg}}; border-radius: 50%"></span>
+    </a>
+    <a href="OwnerSettings.dc.html" aria-label="Ayarlar" style="width: 44px; height: 44px; margin-right: -10px; display: flex; align-items: center; justify-content: center; color: {{t.text}}">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </a>
+  </div>
+  <div style="margin: 14px 20px 0 20px; padding: 12px 14px; border: 1.5px solid {{t.green}}; display: flex; gap: 12px; align-items: center">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{t.green}}" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+    <div style="flex: 1; font-size: 14px; line-height: 19px"><b>Onaylandın.</b> Hazırladığın 6 saat ve 1 maç artık oyuncularda.</div>
+  </div>
+  <div style="margin: 14px 20px 0 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{stats}}" as="s" hint-placeholder-count="3">
+      <div style="padding: 10px 10px; background: {{t.panel}}; border: 1px solid {{t.line}}">
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 28px; line-height: 28px; color: {{t.gold}}">{{s.n}}</div>
+        <div style="font-size: 12px; color: {{t.muted}}; margin-top: 2px">{{s.label}}</div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="margin: 18px 20px 6px 20px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">CUMA 31 EKİM</div>
+  <div style="margin: 0 20px; display: flex; flex-direction: column; gap: 8px">
+    <sc-for list="{{matches}}" as="m" hint-placeholder-count="2">
+      <a href="{{m.href}}" style="padding: 12px 14px; background: {{t.panel}}; border: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: {{t.text}}">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 20px">{{m.time}}</span>
+          <span style="font-weight: 600; font-size: 14px">{{m.field}}</span>
+          <span style="flex: 1"></span>
+          <span style="padding: 3px 8px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 1px; border: 1px solid {{m.color}}; color: {{m.color}}">{{m.chip}}</span>
+        </div>
+        <div style="font-size: 13px; color: {{t.muted}}">{{m.meta}}</div>
+      </a>
+    </sc-for>
+  </div>
+  <div style="flex: 1"></div>
+  <nav aria-label="Yönetici menüsü" style="height: 84px; padding: 0 8px 18px 8px; box-sizing: border-box; background: {{t.bar}}; border-top: 1px solid {{t.line}}; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+  <a href="OwnerTodayLive.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: {{t.gold}}; font-size: 11px; font-weight: 700"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Bugün</a>
+  <a href="OwnerHours.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: {{t.muted}}; font-size: 11px; font-weight: 700"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Saatler</a>
+  <a href="OwnerCreate.dc.html" aria-label="Maç aç" style="justify-self: center; margin-top: -26px; width: 62px; height: 62px; background: linear-gradient(160deg, #F6DB8C, #B98A2C); color: #22190A; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 5v14M5 12h14"/></svg></a>
+  <a href="OwnerTodayLive.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: {{t.muted}}; font-size: 11px; font-weight: 700"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></svg>Rapor</a>
+  <a href="OwnerProfile.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: {{t.muted}}; font-size: 11px; font-weight: 700"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Tesis</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', panel: 'rgba(0,0,0,0.38)', bar: '#08130E', gold: '#F6DB8C', green: '#3FB57A', red: '#FF6B5E' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', panel: '#FFFFFF', bar: '#FFFFFF', gold: '#8A6416', green: '#137048', red: '#B3261E' },
+    };
+    const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
+    return Object.assign({ t }, {
+      stats: [{ n: '4', label: 'Açık saat' }, { n: '3', label: 'Maç' }, { n: '23', label: 'Oyuncu' }],
+      matches: [
+        { href: 'OwnerTodayLive.dc.html', time: '20:00–21:00', field: 'Saha 1', chip: 'KESİNLEŞTİ', color: t.green, meta: 'Senin maçın · 7v7 · 14/14' },
+        { href: 'OwnerTodayLive.dc.html', time: '21:00–22:00', field: 'Saha 2', chip: 'AÇIK', color: t.gold, meta: 'Burak K. · 6v6 · 9/12' },
+      ],
+    });
+  }
+}
+</script>
+</body>
+</html>

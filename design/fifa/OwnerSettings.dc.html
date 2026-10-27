@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ayarlar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <div style="padding: 48px 20px 0 20px">
+    <a href="OwnerToday.dc.html" aria-label="Geri" style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center; color: {{t.text}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6"/></svg></a>
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 36px; line-height: 38px; margin-top: 4px">AYARLAR</div>
+  </div>
+  <div style="margin: 14px 20px 6px 20px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">HESAP</div>
+  <div style="margin: 0 20px; background: {{t.panel}}; border: 1px solid {{t.line}}">
+    <a href="OwnerSettings.dc.html" style="min-height: 50px; padding: 0 14px; border-bottom: 1px solid {{t.line}}; display: flex; align-items: center; gap: 12px; text-decoration: none; color: {{t.text}}">
+        <span style="flex: 1; font-weight: 600; font-size: 15px">Ad soyad</span><span style="font-size: 14px; color: {{t.muted}}">Mehmet Yılmaz</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg></a>
+    <a href="OwnerSettings.dc.html" style="min-height: 50px; padding: 0 14px; border-bottom: 1px solid {{t.line}}; display: flex; align-items: center; gap: 12px; text-decoration: none; color: {{t.text}}">
+        <span style="flex: 1; font-weight: 600; font-size: 15px">Telefon</span><span style="font-size: 14px; color: {{t.muted}}">+90 532 ••• •• 47</span></a>
+    <a href="OwnerSettings.dc.html" style="min-height: 50px; padding: 0 14px;  display: flex; align-items: center; gap: 12px; text-decoration: none; color: {{t.text}}">
+        <span style="flex: 1; font-weight: 600; font-size: 15px">Şehir</span><span style="font-size: 14px; color: {{t.muted}}">Malatya</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg></a>
+  </div>
+  <div style="margin: 18px 20px 6px 20px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">BİLDİRİMLER</div>
+  <div style="margin: 0 20px; background: {{t.panel}}; border: 1px solid {{t.line}}">
+    <div style="min-height: 58px; padding: 6px 14px; border-bottom: 1px solid {{t.line}}; display: flex; align-items: center; gap: 12px">
+        <div style="flex: 1"><div style="font-weight: 600; font-size: 15px">Rezervasyonlar</div><div style="font-size: 12px; color: {{t.muted}}">Saatin dolunca, iptal olunca</div></div>
+        <span role="switch" aria-checked="true" aria-label="Rezervasyonlar" style="width: 48px; height: 28px; box-sizing: border-box; border-radius: 14px; position: relative; background: #3FB57A"><span style="position: absolute; top: 3px; width: 22px; height: 22px; border-radius: 50%; right: 3px; background: #0B1A14"></span></span></div>
+    <div style="margin-bottom: -1px"><div style="min-height: 58px; padding: 6px 14px; border-bottom: 1px solid {{t.line}}; display: flex; align-items: center; gap: 12px">
+        <div style="flex: 1"><div style="font-weight: 600; font-size: 15px">Haftalık hatırlatma</div><div style="font-size: 12px; color: {{t.muted}}">Pazartesi: bu haftanın saatlerini aç</div></div>
+        <span role="switch" aria-checked="true" aria-label="Haftalık hatırlatma" style="width: 48px; height: 28px; box-sizing: border-box; border-radius: 14px; position: relative; background: #3FB57A"><span style="position: absolute; top: 3px; width: 22px; height: 22px; border-radius: 50%; right: 3px; background: #0B1A14"></span></span></div></div>
+  </div>
+  <div style="margin: 18px 20px 6px 20px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}">DİĞER</div>
+  <div style="margin: 0 20px; background: {{t.panel}}; border: 1px solid {{t.line}}">
+    <a href="OwnerSettings.dc.html" style="min-height: 50px; padding: 0 14px; border-bottom: 1px solid {{t.line}}; display: flex; align-items: center; gap: 12px; text-decoration: none; color: {{t.text}}">
+        <span style="flex: 1; font-weight: 600; font-size: 15px">Kullanım koşulları</span><span style="font-size: 14px; color: {{t.muted}}"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg></a>
+    <a href="OwnerSettings.dc.html" style="min-height: 50px; padding: 0 14px;  display: flex; align-items: center; gap: 12px; text-decoration: none; color: {{t.text}}">
+        <span style="flex: 1; font-weight: 600; font-size: 15px">KVKK aydınlatma metni</span><span style="font-size: 14px; color: {{t.muted}}"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg></a>
+  </div>
+  <div style="margin: 14px 20px 0 20px; display: flex; flex-direction: column">
+    <a href="Main.dc.html" style="min-height: 48px; display: flex; align-items: center; text-decoration: none; color: {{t.text}}; font-weight: 700; font-size: 15px">Çıkış yap</a>
+    <a href="OwnerSettings.dc.html" style="min-height: 48px; display: flex; align-items: center; text-decoration: none; color: {{t.red}}; font-weight: 700; font-size: 15px">Hesabımı sil</a>
+  </div>
+  <div style="flex: 1"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', panel: 'rgba(0,0,0,0.38)', bar: '#08130E', gold: '#F6DB8C', green: '#3FB57A', red: '#FF6B5E' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', panel: '#FFFFFF', bar: '#FFFFFF', gold: '#8A6416', green: '#137048', red: '#B3261E' },
+    };
+    const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
+    return Object.assign({ t }, {});
+  }
+}
+</script>
+</body>
+</html>

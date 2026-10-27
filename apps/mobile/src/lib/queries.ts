@@ -408,6 +408,7 @@ const NOTIFICATION_KIND = {
   owner_claim: 'account',
   owner_verified: 'account',
   owner_published: 'account',
+  owner_rejected: 'account',
 } as const;
 
 export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (matchId: string) => string>> = {
@@ -436,12 +437,13 @@ export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (
   owner_claim: () => '/(owner)/pitch',
   owner_verified: () => '/(owner)/today',
   owner_published: () => '/(owner)/today',
+  owner_rejected: () => '/(owner)/today',
 };
 
 /** Notifications whose screen needs no id (the card push opens Kartım). */
-export const ID_FREE = new Set(['card_moved', 'paused', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified', 'owner_published']);
+export const ID_FREE = new Set(['card_moved', 'paused', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified', 'owner_published', 'owner_rejected']);
 /** Notifications that belong to owner mode: tapping one switches to it. */
-export const OWNER_NOTIFICATIONS = new Set(['hour_booked', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified', 'owner_published']);
+export const OWNER_NOTIFICATIONS = new Set(['hour_booked', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified', 'owner_published', 'owner_rejected']);
 
 function parseNotification(row: {
   id: string;

@@ -36,7 +36,7 @@ function PitchDetails({ p }: { p: Pitch }) {
         </T>
         {ratingText(p) ? <T v="smallBold" color={colors.accent}>{ratingText(p)}</T> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
-          {p.isPublic ? <StatusChip tone="light" icon={null} label={tr.create.publicFree} /> : p.isPartner ? <StatusChip label={tr.match.autoBooking} /> : (
+          {p.isPublic ? <StatusChip tone="light" icon={null} label={tr.create.publicFree} /> : p.isPartner ? <StatusChip icon="shield" label={tr.explore.partner} /> : (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Icon name="phone" size={13} color={colors.textMuted} />
               <T v="small" style={{ fontSize: 12 }}>{tr.create.byPhone}</T>

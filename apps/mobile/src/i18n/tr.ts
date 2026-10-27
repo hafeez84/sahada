@@ -352,9 +352,9 @@ export const tr = {
     openA11y: (name: string) => `${name} profilini aç`,
   },
   settings: {
-    title: 'Ayarlar', account: 'Hesap', editProfile: 'Profili düzenle', phone: 'Telefon numarası', verification: 'Doğrulama', verified: 'Doğrulanmış', notVerified: 'Henüz değil',
+    title: 'Ayarlar', account: 'Hesap', editProfile: 'Profili düzenle', name: 'Ad soyad', phone: 'Telefon numarası', verification: 'Doğrulama', verified: 'Doğrulanmış', notVerified: 'Henüz değil',
     payments: 'Ödemeler', cards: 'Kayıtlı kartlar', history: 'Ödeme geçmişi ve makbuzlar', notifications: 'Bildirimler',
-    reminders: 'Maç hatırlatmaları', nearby: 'Yakındaki yeni maçlar', appearance: 'Görünüm', themes: ['Koyu', 'Açık', 'Sistem'], legal: 'Gizlilik ve yasal', kvkk: 'KVKK Aydınlatma Metni',
+    reminders: 'Maç hatırlatmaları', ownerReminders: 'Günlük ve pazartesi hatırlatmaları', nearby: 'Yakındaki yeni maçlar', appearance: 'Görünüm', themes: ['Koyu', 'Açık', 'Sistem'], legal: 'Gizlilik ve yasal', kvkk: 'KVKK Aydınlatma Metni',
     consent: 'Açık rıza ve ileti tercihleri', blocked: 'Engellenen kullanıcılar', terms: 'Kullanım Koşulları', logout: 'Çıkış yap', delete: 'Hesabı sil', version: 'Sürüm 0.1.0',
     deleteTitle: 'Hesabını silmek istiyor musun?',
     deleteBody: 'Profilin kalıcı olarak anonimleştirilir ve yaklaşan maçlardaki yerlerin iptal edilir. Ödeme kayıtların muhasebe için saklanır. Bu işlem geri alınamaz.',
@@ -453,7 +453,7 @@ export const tr = {
     title: 'Yönetim', claims: (n: number) => `Talep ${n}`, pitches: (n: number) => `Sahalar ${n}`, reports: (n: number) => `Bildirim ${n}`, coverage: 'Kapsam', metrics: 'Metrik',
     empty: 'Bekleyen bir şey yok.', approve: 'Onayla', reject: 'Reddet', failed: 'İşlem yapılamadı. Tekrar dene.',
     claimBy: (u: string) => `Talep eden: ${u}`, atSahip: 'Sahip onayında', escalated: 'İtiraz',
-    partner: 'Partner saha (boş saat açabilir)',
+    partner: 'Partner saha',
     openMap: 'Haritada aç', pinA11y: (n: string) => `${n} konumu`,
     callClaimant: 'Talep edeni ara', callPitch: 'Sahayı ara', callAdder: 'Ekleyeni ara', phoneVerifiedNote: 'SMS ile doğrulandı',
     callA11y: (who: string, p: string) => `${who}: ${p}`,
@@ -497,6 +497,22 @@ export const tr = {
     switchToOwner: 'İşletme moduna geç', switchToPlayer: 'Oyuncu moduna geç',
     tabs: { today: 'Bugün', hours: 'Boş saatler', report: 'Rapor', pitch: 'Tesis' },
     centre: 'Maç aç',
+    published: 'Onaylandın.',
+    draft: {
+      title: 'Henüz kimse görmüyor', body: 'Talebin onaylanınca bu maç oyunculara açılır. Saatte ya da ücrette hata varsa silip yeniden aç.',
+      delete: 'Maçı sil', confirm: 'Bu maç silinsin mi?',
+    },
+    rejected: {
+      title: 'Talebin onaylanmadı',
+      body: 'Bu tesisin yöneticisi olduğunu doğrulayamadık. Hazırladıkların silindi; oyuncular hiçbirini görmedi.',
+      help: 'Bir yanlışlık mı var? Aynı tesisi yeniden seçip talep gönderebilirsin; bu kez Sahada ekibi inceler.',
+      other: 'Başka tesis seç',
+    },
+    prepared: {
+      title: 'Onaylarsan yayına girer', counts: (h: number, m: number) => `${h} boş saat · ${m} maç`,
+      fields: (f: string) => `Sahalar: ${f}`, note: 'Reddedersen hepsi silinir.',
+      newAdmin: 'Yeni yönetici hesabı', player: 'Oyuncu hesabı', none: 'henüz bir şey hazırlamadı.',
+    },
     // 10m: an owner whose claim is under review prepares everything; approval publishes it.
     pendingTitle: 'Talebin inceleniyor',
     pendingBody: 'Sahada ekibi ya da tesisin sahibi talebini inceliyor. Bu arada saatlerini ve maçlarını hazırla; onaylanınca hepsi oyunculara açılır.',

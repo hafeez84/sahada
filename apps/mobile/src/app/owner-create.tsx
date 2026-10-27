@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Chip, ChipRow, Header, OwnerPendingBanner, Screen, Stack, StickyBottomBar, T, Loading } from '@/components';
+import { Button, Chip, ChipRow, Header, OwnerNoPitch, OwnerPendingBanner, Screen, Stack, StickyBottomBar, T, Loading } from '@/components';
 import { colors, fonts, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatTRY, istanbulDateAt, seatPriceKurus, type MatchFormat } from '@/lib/format';
@@ -23,7 +23,7 @@ const LEAD_MS = 3 * 3600_000;
 export default function OwnerCreate() {
   const router = useRouter();
   const loc = useMyLocation();
-  const { pitch, pending } = useOwnerPitch(loc);
+  const { pitch, pending, loading } = useOwnerPitch(loc);
   const [day, setDay] = useState(0);
   const { data: week } = useOwnerWeek(pitch?.id);
   const create = useCreateMatch();
@@ -33,6 +33,7 @@ export default function OwnerCreate() {
   const [price, setPrice] = useState<string>();
   const [error, setError] = useState<string | null>(null);
 
+  if (!loading && !pitch) return <OwnerNoPitch />;
   if (!pitch || !week) return <Loading />;
 
   const f = field ?? week.fields[0];

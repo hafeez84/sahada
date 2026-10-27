@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import { clearPush } from './push';
 
 export type AuthState =
   | { status: 'loading' }
@@ -50,4 +51,11 @@ export function useAuthState(): AuthState {
   }, []);
 
   return state;
+}
+
+/** Sign out here and on the server; a failed server sign-out (offline, expired) still drops the stored session. */
+export async function signOut() {
+  await clearPush().catch(() => {});
+  const { error } = await supabase.auth.signOut();
+  if (error) await supabase.auth.signOut({ scope: 'local' });
 }

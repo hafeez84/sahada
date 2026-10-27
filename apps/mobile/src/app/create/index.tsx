@@ -193,7 +193,7 @@ export default function CreateMatch() {
                 <Icon name="pin" size={20} color={colors.accent} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <T v="bodyBold" style={{ fontSize: 16 }}>{pitch.name}</T>
-                  <T v="small">{pitch.indoor ? tr.explore.indoor : tr.explore.outdoor} · {pitch.isPublic ? tr.create.publicFree : pitch.isPartner ? tr.match.autoBooking : tr.create.byPhoneLong}</T>
+                  <T v="small">{pitch.indoor ? tr.explore.indoor : tr.explore.outdoor} · {pitch.isPublic ? tr.create.publicFree : pitch.isPartner ? tr.explore.partner : tr.create.byPhoneLong}</T>
                 </View>
                 <Icon name="chevron" size={18} color={colors.textMuted} />
               </Card>

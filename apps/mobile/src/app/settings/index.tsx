@@ -5,10 +5,9 @@ import { Header, Icon, Screen, Segmented, Switch, T, type IconName } from '@/com
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { supabase } from '@/lib/supabase';
-import { useAuthState } from '@/lib/auth';
+import { signOut as endSession, useAuthState } from '@/lib/auth';
 import { useMyProfile, useSetPushPrefs } from '@/lib/queries';
 import { maskPhone } from '@/lib/format';
-import { clearPush } from '@/lib/push';
 import { setThemePref, themePref, THEME_PREFS } from '@/lib/theme';
 
 function Row({ icon, label, value, valueColor, href, onPress, danger, last }: { icon: IconName; label: string; value?: string; valueColor?: string; href?: Href; onPress?: () => void; danger?: boolean; last?: boolean }) {
@@ -18,7 +17,7 @@ function Row({ icon, label, value, valueColor, href, onPress, danger, last }: { 
       <Icon name={icon} size={19} color={colors.textMuted} />
       <T v="bodySemi" color={danger ? colors.danger : colors.text} style={{ flex: 1 }}>{label}</T>
       {value ? <T v="small" color={valueColor ?? colors.textMuted} style={{ fontSize: 14 }}>{value}</T> : null}
-      <Icon name="chevron" size={16} color={colors.textMuted} />
+      {href || onPress ? <Icon name="chevron" size={16} color={colors.textMuted} /> : null}
     </Pressable>
   );
 }
@@ -39,12 +38,11 @@ export default function Settings() {
   const phone = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.phone : undefined;
 
   const signOut = async () => {
-    await clearPush().catch(() => {});
-    // A failed server sign-out (offline, expired) must still drop the stored session.
-    const { error } = await supabase.auth.signOut();
-    if (error) await supabase.auth.signOut({ scope: 'local' });
+    await endSession();
     router.replace('/welcome');
   };
+  // A pitch admin without a player card (10m) sees only what applies to them.
+  const player = profile?.isPlayer !== false;
 
   // App Store requires in-app deletion (SPEC §3). The RPC anonymises rather than erases,
   // because payment rows have to survive for accounting.
@@ -69,16 +67,17 @@ export default function Settings() {
     <Screen style={{ gap: 14 }}>
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.settings.title} />
       <Group title={tr.settings.account}>
-        <Row icon="user" label={tr.settings.editProfile} href="/profile-setup?edit=1" />
+        {player ? <Row icon="user" label={tr.settings.editProfile} href="/profile-setup?edit=1" />
+          : <Row icon="user" label={tr.settings.name} value={profile ? `${profile.firstName} ${profile.lastName}` : undefined} />}
         {profile?.isAdmin ? <Row icon="shield" label={tr.admin.title} href="/admin" /> : null}
-        <Row icon="phone" label={tr.settings.phone} value={phone ? maskPhone(phone) : undefined} />
-        <Row icon="shield" label={tr.settings.verification} value={profile?.verified ? tr.settings.verified : tr.settings.notVerified} valueColor={profile?.verified ? colors.success : undefined} last />
+        <Row icon="phone" label={tr.settings.phone} value={phone ? maskPhone(phone) : undefined} last={!player} />
+        {player ? <Row icon="shield" label={tr.settings.verification} value={profile?.verified ? tr.settings.verified : tr.settings.notVerified} valueColor={profile?.verified ? colors.success : undefined} last /> : null}
       </Group>
       <View style={{ gap: 6 }}>
         <T v="label">{tr.settings.notifications}</T>
         <View style={{ paddingHorizontal: 14, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
-          <Switch label={tr.settings.reminders} value={profile?.pushReminders ?? true} onValueChange={(v) => setPushPrefs.mutate({ reminders: v })} />
-          <Switch label={tr.settings.nearby} value={profile?.pushNearby ?? true} onValueChange={(v) => setPushPrefs.mutate({ nearby: v })} />
+          <Switch label={player ? tr.settings.reminders : tr.settings.ownerReminders} value={profile?.pushReminders ?? true} onValueChange={(v) => setPushPrefs.mutate({ reminders: v })} />
+          {player ? <Switch label={tr.settings.nearby} value={profile?.pushNearby ?? true} onValueChange={(v) => setPushPrefs.mutate({ nearby: v })} /> : null}
         </View>
       </View>
       <View style={{ gap: 6 }}>
@@ -88,8 +87,8 @@ export default function Settings() {
       <Group title={tr.settings.legal}>
         <Row icon="doc" label={tr.settings.kvkk} href="/legal/kvkk" />
         <Row icon="doc" label={tr.settings.terms} href="/legal/terms" />
-        <Row icon="lock" label={tr.settings.consent} href="/settings/consent" />
-        <Row icon="flag" label={tr.settings.blocked} href="/settings/blocked" last />
+        <Row icon="lock" label={tr.settings.consent} href="/settings/consent" last={!player} />
+        {player ? <Row icon="flag" label={tr.settings.blocked} href="/settings/blocked" last /> : null}
       </Group>
       <Group>
         <Row icon="logout" label={tr.settings.logout} onPress={signOut} />

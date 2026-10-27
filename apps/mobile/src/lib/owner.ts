@@ -131,7 +131,8 @@ export type OwnerAction =
   | { kind: 'cancelBooking'; matchId: string; reason: 'unavailable' | 'double_booked' }
   | { kind: 'review'; pitchId: string; userId: string; approve: boolean }
   | { kind: 'remove'; pitchId: string; userId: string }
-  | { kind: 'arrival'; participantId: string; arrived: boolean };
+  | { kind: 'arrival'; participantId: string; arrived: boolean }
+  | { kind: 'deleteDraft'; matchId: string };
 
 /** One mutation for every owner action; the error message is the server's code (tr.ownerMode.errors). */
 export function useOwnerAction() {
@@ -145,6 +146,7 @@ export function useOwnerAction() {
         : a.kind === 'cancelBooking' ? await supabase.rpc('owner_cancel_booking', { p_match_id: a.matchId, p_reason: a.reason })
         : a.kind === 'review' ? await supabase.rpc('owner_review_claim', { p_pitch_id: a.pitchId, p_user_id: a.userId, p_approve: a.approve })
         : a.kind === 'remove' ? await supabase.rpc('owner_remove', { p_pitch_id: a.pitchId, p_user_id: a.userId })
+        : a.kind === 'deleteDraft' ? await supabase.rpc('delete_draft', { p_match_id: a.matchId })
         : await supabase.rpc('organizer_mark_arrival', { p_participant_id: a.participantId, p_arrived: a.arrived });
       if (error) throw new Error(error.message);
       return data as number | null;
@@ -154,6 +156,57 @@ export function useOwnerAction() {
       queryClient.invalidateQueries({ queryKey: ['pitch-slots'] });
     },
   });
+}
+
+/** What approving a claim publishes (0067): for the app admin and the pitch's Sahip. */
+export function useClaimPrepared(pitchId: string, userId: string) {
+  return useQuery({
+    queryKey: ['owner', 'prepared', pitchId, userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('claim_prepared', { p_pitch_id: pitchId, p_user_id: userId });
+      if (error) throw error;
+      return data as { hours: number; matches: number; fields: string[]; isPlayer: boolean };
+    },
+  });
+}
+
+/** My latest rejected claim, for owner mode with nothing left to manage. RLS returns only my rows. */
+export function useRejectedClaim() {
+  return useQuery({
+    queryKey: ['owner', 'rejected'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('pitch_owners').select('pitches(name)')
+        .eq('status', 'rejected').order('created_at', { ascending: false }).limit(1);
+      if (error) throw error;
+      const row = data[0] as unknown as { pitches: { name: string } | null } | undefined;
+      return row ? { pitchName: row.pitches?.name ?? null } : null;
+    },
+  });
+}
+
+/** The unread "Hazırladıkların yayında" notification (0066 publish_drafts), shown once on Bugün. */
+export function usePublishedNotice() {
+  const queryClient = useQueryClient();
+  const query = useQuery({
+    queryKey: ['owner', 'published'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('notifications').select('id, body')
+        .eq('type', 'owner_published').is('read_at', null).order('created_at', { ascending: false }).limit(1);
+      if (error) throw error;
+      return (data[0] as { id: string; body: string } | undefined) ?? null;
+    },
+  });
+  const dismiss = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['owner', 'published'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+  return { notice: query.data, dismiss: (id: string) => dismiss.mutate(id) };
 }
 
 // ---------------------------------------------------------------- AI import (owner-import edge function)
