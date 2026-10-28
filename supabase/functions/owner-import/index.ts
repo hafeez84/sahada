@@ -88,6 +88,9 @@ Deno.serve(async (req) => {
   return json(200, { hours });
 });
 
+const JSON_ONLY = 'Cevabı SADECE şu biçimde JSON olarak ver, başka hiçbir şey yazma: ' +
+  '{"hours":[{"field":"Saha 1","date":"2026-10-29","start":"20:00","priceKurus":240000}]} (priceKurus yazmıyorsa alanı koyma).';
+
 type Parts = { type: string; text?: string; source?: { media_type: string; data: string } }[];
 
 async function anthropic(content: unknown[], prompt: string): Promise<{ hours?: Hour[] } | null> {
@@ -107,8 +110,8 @@ async function anthropic(content: unknown[], prompt: string): Promise<{ hours?: 
   return (out.content ?? []).find((c: { type: string }) => c.type === 'tool_use')?.input ?? null;
 }
 
-// The same request in OpenAI's format. Free models sometimes answer in plain text, so a JSON reply
-// in the message is accepted too.
+// The same request for OpenRouter's free models. Many free providers can't be forced to call a tool,
+// so they're asked for plain JSON instead; the reason for a failure goes to the function logs.
 async function openRouter(content: unknown[], prompt: string): Promise<{ hours?: Hour[] } | null> {
   const parts = (content as Parts).map((c) => c.type === 'image'
     ? { type: 'image_url', image_url: { url: `data:${c.source!.media_type};base64,${c.source!.data}` } }
@@ -118,14 +121,14 @@ async function openRouter(content: unknown[], prompt: string): Promise<{ hours?:
     headers: { Authorization: `Bearer ${Deno.env.get('OPENROUTER_API_KEY')}`, 'content-type': 'application/json' },
     body: JSON.stringify({
       models: FREE_MODELS,
-      max_tokens: 2048,
-      tools: [{ type: 'function', function: { name: TOOL.name, description: TOOL.description, parameters: TOOL.input_schema } }],
-      tool_choice: { type: 'function', function: { name: TOOL.name } },
-      messages: [{ role: 'user', content: [...parts, { type: 'text', text: prompt }] }],
+      max_tokens: 4096,
+      messages: [{ role: 'user', content: [...parts, { type: 'text', text: prompt + '\n' + JSON_ONLY }] }],
     }),
   });
-  if (!res.ok) return null;
-  const msg = (await res.json()).choices?.[0]?.message;
-  const raw = msg?.tool_calls?.[0]?.function?.arguments ?? msg?.content?.match(/\{[\s\S]*\}/)?.[0];
-  try { return raw ? JSON.parse(raw) : null; } catch { return null; }
+  const out = await res.json().catch(() => null);
+  const raw = out?.choices?.[0]?.message?.content?.match(/\{[\s\S]*\}/)?.[0];
+  try { return JSON.parse(raw); } catch {
+    console.error('openrouter', res.status, JSON.stringify(out?.error ?? out?.choices?.[0]?.message ?? out).slice(0, 500));
+    return null;
+  }
 }
