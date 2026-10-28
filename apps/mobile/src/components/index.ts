@@ -5,6 +5,7 @@ export * from './IconButton';
 export * from './Chip';
 export * from './Segmented';
 export * from './Card';
+export * from './ChoiceCard';
 export * from './ProgressBar';
 export * from './Avatar';
 export * from './Switch';

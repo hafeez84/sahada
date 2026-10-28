@@ -1,6 +1,6 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AngledBox, Button, Card, Icon, IconButton, NoticeBox, OyundaCard, PlayerCard, Screen, StatTile, StatusChip, T, Loading } from '@/components';
+import { AngledBox, Button, Card, ChoiceCard, Icon, IconButton, NoticeBox, OyundaCard, PlayerCard, Screen, StatTile, StatusChip, T, Loading } from '@/components';
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatLongDateTime, inTR, initials, publicName } from '@/lib/format';
@@ -109,7 +109,8 @@ function MyPitches() {
         );
       })}
       {pitches.length ? (
-        <Button label={tr.ownerMode.switchToOwner} onPress={() => { setAppMode('owner'); router.replace(OWNER_HOME); }} />
+        <ChoiceCard icon="map" gold title={tr.ownerMode.toOwner.title} body={tr.ownerMode.toOwner.body}
+          onPress={() => { setAppMode('owner'); router.replace(OWNER_HOME); }} />
       ) : null}
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <Button small icon="plus" label={tr.create.addPitch} onPress={() => router.push('/create/add-pitch?owner=1')} style={{ flex: 1 }} />

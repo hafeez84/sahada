@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Maçı düzelt</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <a href="OwnerAiResult.dc.html" aria-label="Kapat" style="flex: 1; display: block; background: rgba(0,0,0,0.55)"></a>
+  <div role="dialog" aria-label="Maçı düzelt" style="background: {{t.sheet}}; border-top: 2px solid #F6DB8C; padding: 10px 22px 34px 22px; display: flex; flex-direction: column">
+    <div style="align-self: center; width: 40px; height: 4px; background: {{t.line}}; margin-bottom: 12px"></div>
+    <div style="display: flex; align-items: center">
+      <h2 style="flex: 1; margin: 0; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 30px; line-height: 32px">MAÇI DÜZELT</h2>
+      <a href="OwnerAiResult.dc.html" style="height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; color: {{t.danger}}; text-decoration: none">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg>Listeden çıkar</a>
+    </div>
+
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+      <div style="margin-top: 14px">
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: {{t.muted}}; margin-bottom: 6px">{{g.label}}</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{g.items}}" as="i" hint-placeholder-count="4">
+            <button style="height: 44px; padding: 0 12px; font-family: Barlow, sans-serif; font-weight: 700; font-size: 14px; background: {{i.bg}}; color: {{i.fg}}; border: 1px solid {{t.line}}">{{i.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+
+    <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <div style="padding: 10px 12px; background: {{t.panel}}; border: 1px solid {{t.line}}">
+        <label for="fee" style="display: block; font-size: 12px; color: {{t.muted}}">Saha ücreti</label>
+        <input id="fee" value="2.400 ₺" style="width: 100%; box-sizing: border-box; padding: 0; background: none; border: none; color: {{t.text}}; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px">
+      </div>
+      <div style="padding: 10px 12px; background: {{t.panel}}; border: 1px solid {{t.line}}">
+        <div style="font-size: 12px; color: {{t.muted}}">Kişi başı (sahada nakit)</div>
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px">200 ₺</div>
+      </div>
+    </div>
+
+    <a href="OwnerAiResult.dc.html" style="margin-top: 18px; height: 60px; background: linear-gradient(100deg, #F6DB8C, #D4A645); color: #0D0D0F; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); display: flex; align-items: center; justify-content: center; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">KAYDET</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', sheet: '#10221A', line: 'rgba(246,219,140,0.25)', text: '#F4F3F0', muted: '#A9A8AE', panel: 'rgba(0,0,0,0.38)', danger: '#FF8A80' },
+      light: { bg: '#E9F0E6', sheet: '#F7F8F4', line: 'rgba(138,100,22,0.30)', text: '#121412', muted: '#5A5852', panel: '#FFFFFF', danger: '#B3261E' },
+    };
+    const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
+    const on = { bg: '#F6DB8C', fg: '#0D0D0F' }, off = { bg: t.panel, fg: t.text };
+    const items = (labels, pick) => labels.map((label, i) => ({ label, ...(i === pick ? on : off) }));
+    return {
+      t,
+      groups: [
+        { label: 'SAHA', items: items(['Saha 1', 'Saha 2'], 0) },
+        { label: 'GÜN', items: items(['Bugün', 'Yarın', 'Cum 30', 'Cmt 31', 'Paz 1'], 3) },
+        { label: 'SAAT', items: items(['17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00'], 1) },
+        { label: 'FORMAT', items: items(['5v5', '6v6', '7v7'], 1) },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

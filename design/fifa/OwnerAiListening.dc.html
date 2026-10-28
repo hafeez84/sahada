@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Dinliyor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: {{t.bg}}; background-image: radial-gradient({{t.dot}} 1.5px, transparent 1.5px); background-size: 22px 22px; color: {{t.text}}; font-family: Barlow, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; padding: 58px 14px 0 14px">
+    <a href="OwnerAi.dc.html" aria-label="Vazgeç" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: {{t.text}}">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </a>
+  </div>
+  <h1 style="margin: 2px 22px 0 22px; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 40px; line-height: 40px">AI İLE MAÇ KUR</h1>
+
+  <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 48px; line-height: 48px; color: {{t.gold}}">0:07</div>
+    <div style="width: 236px; height: 236px; display: flex; align-items: center; justify-content: center; border: 1.5px dashed {{t.ring}}; border-radius: 118px">
+      <div style="width: 186px; height: 186px; display: flex; align-items: center; justify-content: center; border: 1.5px solid {{t.ring}}; border-radius: 93px">
+        <a href="OwnerAiResult.dc.html" aria-label="Bitir" style="width: 132px; height: 132px; background: linear-gradient(160deg, #F6DB8C, #B98A2C); color: #22190A; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12"/></svg>
+        </a>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 4px; height: 44px" aria-hidden="true">
+      <sc-for list="{{bars}}" as="b" hint-placeholder-count="21">
+        <span style="width: 5px; height: {{b.h}}; background: {{t.gold}}"></span>
+      </sc-for>
+    </div>
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: 1px">DİNLİYORUM…</div>
+    <div style="margin: 0 40px; font-size: 14px; line-height: 20px; color: {{t.muted}}; text-align: center">Gün, saat, saha ve kaç kişilik olduğunu söyle. Bitince kareye dokun. En fazla 1 dakika.</div>
+  </div>
+
+  <div style="padding: 0 22px 34px 22px; display: flex; justify-content: center">
+    <a href="OwnerAi.dc.html" style="height: 48px; padding: 0 16px; display: flex; align-items: center; font-weight: 700; font-size: 15px; color: {{t.muted}}; text-decoration: underline">Vazgeç</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAL = {
+      dark: { bg: '#0B1A14', dot: 'rgba(244,243,240,0.10)', text: '#F4F3F0', muted: '#A9A8AE', gold: '#F6DB8C', ring: 'rgba(246,219,140,0.45)' },
+      light: { bg: '#E9F0E6', dot: 'rgba(19,112,72,0.18)', text: '#121412', muted: '#5A5852', gold: '#7A5A12', ring: 'rgba(122,90,18,0.45)' },
+    };
+    const t = PAL[this.props.theme === 'light' ? 'light' : 'dark'];
+    const bars = [8, 14, 22, 30, 18, 36, 42, 28, 16, 34, 44, 38, 24, 12, 26, 40, 30, 20, 14, 10, 6].map((h) => ({ h: h + 'px' }));
+    return { t, bars };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,31 +1,38 @@
-// owner-import (10l): an owner's schedule (photo, Excel/CSV or typed/dictated text) → suggested empty
-// hours. Nothing is saved here: the app shows the list, the owner unticks wrong ones, and post_slots
-// saves the rest with every server check. The image is sent to the model and never stored (KVKK).
+// owner-import (10l, AI ile maç kur 10n): an owner's schedule (photo, Excel/CSV, text or a voice
+// recording) → suggested matches. Nothing is saved here: the app shows the list, the owner fixes or
+// unticks, and create_match opens each with every server check. A correction sends the current list
+// back with what to change. Images and audio go to the model and are never stored (KVKK).
 //
 // Secrets: OPENROUTER_API_KEY (free models, for now) or ANTHROPIC_API_KEY; OpenRouter wins when both
-// are set. Deploy: supabase functions deploy owner-import
+// are set. Claude takes no audio, so voice needs OpenRouter. Deploy: supabase functions deploy owner-import
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import * as XLSX from 'npm:xlsx@0.18.5';
 
 const MODEL = 'claude-sonnet-5-5';
-// OpenRouter tries these in order (free vision models, 2026-10-28; the list changes).
+// OpenRouter tries these in order (free models, 2026-10-28; the list changes).
 const FREE_MODELS = ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3.5-super-vl:free'];
+const FREE_AUDIO_MODELS = ['thinkingmachines/inkling:free', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free'];
 const MAX_BYTES = 5 * 1024 * 1024;
 const DAILY_LIMIT = 20;
+const FORMATS = ['5v5', '6v6', '7v7'];
+const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 
-type Body = { pitchId?: string; kind?: 'image' | 'sheet' | 'text'; data?: string; mime?: string };
-type Hour = { field: string; date: string; start: string; priceKurus?: number; empty?: boolean };
+type Kind = 'image' | 'sheet' | 'text' | 'audio';
+type Proposal = { field: string; date: string; start: string; format?: string; priceKurus?: number };
+type Body = { pitchId?: string; kind?: Kind; data?: string; mime?: string; current?: Proposal[] };
+type Answer = { heard?: string; matches?: Proposal[] };
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 const TOOL = {
-  name: 'empty_hours',
-  description: 'Programdaki her saat, boş olup olmadığıyla.',
+  name: 'matches',
+  description: 'Açılacak maçların listesi.',
   input_schema: {
     type: 'object',
     properties: {
-      hours: {
+      heard: { type: 'string', description: 'Konuşma ya da yazıdan ne anlaşıldığı, kısa (isim ve telefon yok)' },
+      matches: {
         type: 'array',
         items: {
           type: 'object',
@@ -33,14 +40,14 @@ const TOOL = {
             field: { type: 'string', description: 'Saha adı, verilen listeden biri' },
             date: { type: 'string', description: 'YYYY-MM-DD (İstanbul)' },
             start: { type: 'string', description: 'HH:00, saat başı' },
-            priceKurus: { type: 'integer', description: 'Saatlik ücret kuruş olarak, yazıyorsa' },
-            empty: { type: 'boolean', description: 'Saat boşsa true; dolu, rezerve, isim yazılı ya da çiziliyse false' },
+            format: { type: 'string', enum: FORMATS, description: 'Söylendiyse' },
+            priceKurus: { type: 'integer', description: 'Saatlik saha ücreti kuruş olarak, söylendiyse' },
           },
-          required: ['field', 'date', 'start', 'empty'],
+          required: ['field', 'date', 'start'],
         },
       },
     },
-    required: ['hours'],
+    required: ['matches'],
   },
 };
 
@@ -56,15 +63,19 @@ Deno.serve(async (req) => {
   const body = (await req.json().catch(() => ({}))) as Body;
   if (!body.pitchId || !body.kind || !body.data) return json(400, { error: 'invalid_input' });
   if (body.data.length > MAX_BYTES * 1.4) return json(413, { error: 'too_big' });
+  const openRouterKey = Deno.env.get('OPENROUTER_API_KEY');
+  if (body.kind === 'audio' && !openRouterKey) return json(400, { error: 'audio_unsupported' });
 
   // Ownership and the daily limit are checked by the database as this user.
   const { data: fields, error: ownErr } = await supabase.rpc('owner_import_start', { p_pitch_id: body.pitchId, p_limit: DAILY_LIMIT });
   if (ownErr) return json(403, { error: ownErr.message });
 
-  let content: unknown[];
+  let content: Part[];
   if (body.kind === 'image') {
     const mime = body.mime === 'image/png' ? 'image/png' : 'image/jpeg';
     content = [{ type: 'image', source: { type: 'base64', media_type: mime, data: body.data } }];
+  } else if (body.kind === 'audio') {
+    content = [{ type: 'audio', source: { type: 'base64', media_type: body.mime ?? 'audio/wav', data: body.data } }];
   } else if (body.kind === 'sheet') {
     const wb = XLSX.read(body.data, { type: 'base64' });
     const csv = wb.SheetNames.slice(0, 3).map((n) => `# ${n}\n${XLSX.utils.sheet_to_csv(wb.Sheets[n])}`).join('\n\n');
@@ -73,29 +84,40 @@ Deno.serve(async (req) => {
     content = [{ type: 'text', text: body.data.slice(0, 4_000) }];
   }
 
-  const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  const now = new Date(Date.now() + 3 * 3600e3);
+  const today = `${now.toISOString().slice(0, 10)} ${DAYS[now.getUTCDay()]}`;
+  const current = (body.current ?? []).slice(0, 100);
   const prompt = [
-    `Bugün ${today} (İstanbul). Bu bir halı saha tesisinin programı. Sahalar: ${(fields as string[]).join(', ')}.`,
-    'Tablo ise HER satırı ve HER gün sütununu tek tek oku ve her hücreyi yaz: boşsa empty=true; dolu, rezerve, isim yazılı ya da çiziliyse empty=false. Hiçbir hücreyi atlama.',
-    'Yazı ya da konuşma ise sadece söylenen boş saatleri empty=true ile yaz; "17-19" gibi aralıklar 17:00 ve 18:00 demek.',
-    'Her saat 60 dakika ve saat başında başlar. Tarihi yazmayan "yarın", "salı" gibi ifadeleri bugüne göre çöz.',
-    'Kişi adı ve telefon numarası gibi bilgileri asla yazma. Saha adı listede yoksa en yakın olanı seç.',
-  ].join('\n');
+    `Bugün ${today} (İstanbul). Bu halı saha tesisinin işletmecisi oyuncuların katılacağı maçlar açmak istiyor. Sahalar: ${(fields as string[]).join(', ')}.`,
+    'Program tablosu ya da fotoğrafıysa: HER satırı ve HER gün sütununu tek tek oku; BOŞ olan her saat için bir maç yaz. Dolu, rezerve, isim yazılı ya da çizili saatleri alma. Hiçbir hücreyi atlama.',
+    'Konuşma ya da yazıysa: söylenen her saat için bir maç yaz. Halı saha 08:00–23:00 arası açıktır: "8\'de", "akşam 9" gibi 1–11 arası saatler akşamdır (20:00, 21:00). "6\'dan 10\'a kadar" 18:00, 19:00, 20:00 ve 21:00 demek.',
+    'Her maç 60 dakika ve saat başında başlar. "Yarın", "cumartesi" gibi ifadeleri bugüne göre çöz; geçmiş bir günü alma.',
+    '"7\'ye 7", "yedili" gibi ifadeler format: 5v5, 6v6 ya da 7v7. Söylenmediyse format koyma. Saatlik saha ücreti söylendiyse priceKurus yaz (2.400 TL = 240000), yoksa koyma.',
+    'Konuşma ya da yazıysa heard alanına ne anladığını bir cümleyle yaz. Kişi adı ve telefon numarasını asla yazma. Saha adı listede yoksa en yakın olanı seç; tek saha varsa hep onu kullan.',
+    current.length ? `Şu anki liste: ${JSON.stringify(current)}. İşletmeci bu listede bir düzeltme istiyor: düzeltmeyi uygula ve TAM yeni listeyi yaz.` : '',
+  ].filter(Boolean).join('\n');
 
-  const input = Deno.env.get('OPENROUTER_API_KEY') ? await openRouter(content, prompt) : await anthropic(content, prompt);
-  if (!input) return json(502, { error: 'ai_failed' });
-  const hours = ((input.hours ?? []) as Hour[])
-    .filter((h) => h.empty !== false && (fields as string[]).includes(h.field) && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && /^\d{2}:00$/.test(h.start))
-    .slice(0, 200);
-  return json(200, { hours });
+  const answer = openRouterKey
+    ? await openRouter(content, prompt, body.kind === 'audio' ? FREE_AUDIO_MODELS : FREE_MODELS)
+    : await anthropic(content, prompt);
+  if (!answer) return json(502, { error: 'ai_failed' });
+  const matches = (answer.matches ?? [])
+    .filter((m) => (fields as string[]).includes(m.field) && /^\d{4}-\d{2}-\d{2}$/.test(m.date) && /^\d{2}:00$/.test(m.start))
+    .map((m) => ({
+      field: m.field, date: m.date, start: m.start,
+      format: FORMATS.includes(m.format ?? '') ? m.format : undefined,
+      priceKurus: Number.isInteger(m.priceKurus) && m.priceKurus! > 0 && m.priceKurus! < 10_000_000 ? m.priceKurus : undefined,
+    }))
+    .slice(0, 100);
+  return json(200, { heard: typeof answer.heard === 'string' ? answer.heard.slice(0, 300) : null, matches });
 });
 
 const JSON_ONLY = 'Cevabı SADECE şu biçimde JSON olarak ver, başka hiçbir şey yazma: ' +
-  '{"hours":[{"field":"Saha 1","date":"2026-10-29","start":"20:00","priceKurus":240000,"empty":true}]} (priceKurus yazmıyorsa alanı koyma).';
+  '{"heard":"…","matches":[{"field":"Saha 1","date":"2026-10-29","start":"20:00","format":"7v7","priceKurus":240000}]}';
 
-type Parts = { type: string; text?: string; source?: { media_type: string; data: string } }[];
+type Part = { type: string; text?: string; source?: { type?: string; media_type: string; data: string } };
 
-async function anthropic(content: unknown[], prompt: string): Promise<{ hours?: Hour[] } | null> {
+async function anthropic(content: Part[], prompt: string): Promise<Answer | null> {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': Deno.env.get('ANTHROPIC_API_KEY')!, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
@@ -103,7 +125,7 @@ async function anthropic(content: unknown[], prompt: string): Promise<{ hours?: 
       model: MODEL,
       max_tokens: 8192,
       tools: [TOOL],
-      tool_choice: { type: 'tool', name: 'empty_hours' },
+      tool_choice: { type: 'tool', name: 'matches' },
       messages: [{ role: 'user', content: [...content, { type: 'text', text: prompt }] }],
     }),
   });
@@ -113,17 +135,19 @@ async function anthropic(content: unknown[], prompt: string): Promise<{ hours?: 
 }
 
 // The same request for OpenRouter's free models. Many free providers can't be forced to call a tool,
-// so they're asked for plain JSON instead; the reason for a failure goes to the function logs.
-async function openRouter(content: unknown[], prompt: string): Promise<{ hours?: Hour[] } | null> {
-  const parts = (content as Parts).map((c) => c.type === 'image'
+// so they're asked for plain JSON instead; which model answered, how fast, and why it failed go to the logs.
+async function openRouter(content: Part[], prompt: string, models: string[]): Promise<Answer | null> {
+  const parts = content.map((c) => c.type === 'image'
     ? { type: 'image_url', image_url: { url: `data:${c.source!.media_type};base64,${c.source!.data}` } }
+    : c.type === 'audio'
+    ? { type: 'input_audio', input_audio: { data: c.source!.data, format: /wav/.test(c.source!.media_type) ? 'wav' : 'm4a' } }
     : c);
   const t0 = Date.now();
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${Deno.env.get('OPENROUTER_API_KEY')}`, 'content-type': 'application/json' },
     body: JSON.stringify({
-      models: FREE_MODELS,
+      models,
       max_tokens: 8192,
       messages: [{ role: 'user', content: [...parts, { type: 'text', text: prompt + '\n' + JSON_ONLY }] }],
     }),

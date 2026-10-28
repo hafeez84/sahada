@@ -37,20 +37,20 @@ appId: app.sahada.mobile
     timeout: 10000
 # Owner mode: hosting there needs no checkbox, the mode decides.
 - scrollUntilVisible:
-    element: "İşletme moduna geç"
+    element: "Saha yöneticisi moduna geç.*"
     direction: DOWN
     centerElement: true
-- tapOn: "İşletme moduna geç"
+- tapOn: "Saha yöneticisi moduna geç.*"
 - extendedWaitUntil:
-    visible: "Bu hafta"
+    visible: "Maçlar"
     timeout: 15000
-# 10m: the centre button opens Maç aç: field B, tomorrow 22:00, 6v6 at 2160 TL.
-- tapOn: "Maç aç"
+# 10n: the centre button opens AI ile maç kur; "Elle kur" is the form: field B, tomorrow 22:00, 6v6 at 2160 TL.
+- tapOn: "AI ile maç kur"
+- tapOn: "Elle kur"
 - extendedWaitUntil:
     visible: "Maçı aç"
     timeout: 10000
 - tapOn: "B"
-# Bugün underneath has its own "Yarın" heading: tap the day chip under "Gün".
 - tapOn:
     text: "Yarın"
     below: "Gün"
@@ -65,15 +65,16 @@ appId: app.sahada.mobile
 # The number pad has no return key; the bottom bar rides above it.
 - tapOn: "Maçı aç"
 - extendedWaitUntil:
-    visible: "Bu hafta"
+    visible: "Yarın, .*"
     timeout: 15000
-- assertVisible: "22:00–23:00, B.*"
+- tapOn: "Yarın, .*"
+- assertVisible: "22:00, B, 6'ya 6.*"
 - tapOn: "Tesis"
 - scrollUntilVisible:
-    element: "Oyuncu moduna geç"
+    element: "Oyuncu moduna geç.*"
     direction: DOWN
     centerElement: true
-- tapOn: "Oyuncu moduna geç"
+- tapOn: "Oyuncu moduna geç.*"
 - extendedWaitUntil:
     visible: "Keşfet"
     timeout: 15000

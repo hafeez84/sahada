@@ -385,6 +385,14 @@ Design: canvas https://claude.ai/artifact/FuV52iG2zxLYMGCDuNwnGn (copied to `des
 - Later: the Monday "open your hours" push (0063) still goes to Partner pitches only; widen it when non-partner owners start posting.
 - [x] **Leftovers (0068)**: the owner match screen shows the pitch fee and the per-seat price; the publish push names only what was prepared (no "0 boş saat"); the Monday "open your hours" push goes to every verified pitch, not only Partner ones.
 
+### 10n — Owners open matches, made with AI (approved 2026-10-28, built 2026-10-28, 0069; hosted after "go")
+Design: canvas https://claude.ai/artifact/EJzxqwV3HFVSCtALh9sS4q (copied to `design/fifa/OwnerMatches`, `OwnerAi`, `OwnerAiListening`, `OwnerAiResult`, `OwnerAiEdit`, `OwnerProfile`, `ProfileOwnerSwitch`).
+- [x] **No posted hours**: owners open matches only; Boş saatler (owner tab, player Maç kur section, Kadro bende) is gone from the app. `pitch_slots` and its functions stay for old rows.
+- [x] **Owner tabs**: Maçlar (day picker with counts, the week's matches / players / pitch revenue, which open Rapor) · centre AI ile maç kur · Tesis.
+- [x] **AI ile maç kur**: voice (recorded audio goes to an audio model), photo, Excel/CSV or text → suggested matches; clashes and too-soon hours come unticked; tap one to fix it or say/type a correction (the whole list goes back to the AI); "Elle kur" opens the old form. `owner-import` returns matches and `heard`; voice needs OpenRouter (Claude takes no audio; paid option later: Gemini through OpenRouter).
+- [x] **Mode switch cards** like the sign-up choice: "Saha yöneticisi moduna geç" in Kartım (pending claims too), "Oyuncu moduna geç" / "Oynamaya geç!" on Tesis.
+- [x] **Monday push (0069)**: goes to verified pitches with no match in the next 7 days and asks for matches.
+
 ### 10g — Sahada+ (digital subscription; possible before the company)
 **Decided 2026-10-17:** launch free. Joining stays free (0006, "Şimdilik hizmet bedeli alınmıyor"); the pitch fee is cash at the pitch. The 15 ₺ per-seat fee waits for the company and iyzico (10d).
 - [ ] **Sahada+**: a monthly subscription sold through Apple/Google in-app purchase, which an individual developer can sell under GVK 20/B (dedicated bank account, 15% bank withholding, tax-free up to 5.3M TL in 2026; confirm with an accountant).

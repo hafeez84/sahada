@@ -80,15 +80,15 @@ Icons: lucide-react-native via `Icon`, size 16–22, stroke 2.
 | Kupalar, Sahada Kupası, Kupa oluştur (admin) | `tournaments.tsx`, `tournament/[id].tsx`, `admin/tournament.tsx` | — (built from `CupTile`, crew crests, `Calendar`; no canvas design yet) |
 | Şehrin enleri | `leaderboard.tsx` (opened from the Keşfet tile only) | — (built from `Card`, `Chip`, avatars; gold rank numbers; no canvas design yet) |
 | Oyunda | `oyunda.tsx` (+ `OyundaCard` on Kartım and player profile) | — (built from `Card`, `Chip`, `StatusChip`, `Field`; no canvas design yet) |
-| İşletme modu (10l): Bugün, Boş saatler, Rapor, Tesis | `(owner)/today.tsx`, `hours.tsx`, `report.tsx`, `pitch.tsx` (+ `OwnerPitchBar`; `TabBar` with owner `tabs`/`center`) | — (built from `Card`, `Chip`, `StatusChip`, `StatTile`, `Button`; no canvas design yet) |
+| İşletme modu (10n): Maçlar · AI ile maç kur (centre) · Tesis; Rapor opens from Maçlar | `(owner)/today.tsx`, `pitch.tsx`, `owner-report.tsx` (+ `OwnerPitchBar`; `TabBar` with owner `tabs`/`center`) | `design/fifa/OwnerMatches.dc.html`, `OwnerProfile.dc.html` |
 | Owner's match | `owner-match/[id].tsx` | — (players + "Geldi", organizer call, cancel-hour sheet) |
-| Programından aktar | `owner-import.tsx` | — (photo / Excel / text → hours with checkboxes) |
+| AI ile maç kur: start, listening, suggested matches, fix one | `owner-ai.tsx` | `design/fifa/OwnerAi.dc.html`, `OwnerAiListening.dc.html`, `OwnerAiResult.dc.html`, `OwnerAiEdit.dc.html` |
+| Mode switch cards (Kartım → saha yöneticisi, Tesis → oyuncu) | `(tabs)/profile.tsx`, `(owner)/pitch.tsx` (+ `ChoiceCard`, `PlayerModeCard`) | `design/fifa/ProfileOwnerSwitch.dc.html`, `OwnerProfile.dc.html` |
 | Şehir (10m sign-up step 2) | `(auth)/city.tsx` | `design/fifa/City.dc.html`, `CityPick.dc.html` |
 | Rol (10m sign-up step 3) | `(auth)/role.tsx` | `design/fifa/Role.dc.html` |
 | Tesisini seç (pitch admin sign-up) | `settings/claim.tsx?onboarding=1` | `design/fifa/OwnerSignup.dc.html` |
-| Owner Bugün / Saatler / Tesis before approval | `(owner)/today.tsx`, `hours.tsx`, `pitch.tsx` (+ `OwnerPendingBanner`) | `design/fifa/OwnerToday.dc.html`, `OwnerHours.dc.html`, `OwnerProfile.dc.html` |
-| Maç aç (owner, centre button) | `owner-create.tsx` | `design/fifa/OwnerCreate.dc.html` |
-| Owner Bugün after approval (bell, settings, "Onaylandın") | `(owner)/today.tsx` (+ `OwnerPitchBar`) | `design/fifa/OwnerTodayLive.dc.html` |
+| Owner Maçlar / Tesis before approval | `(owner)/today.tsx`, `pitch.tsx` (+ `OwnerPendingBanner`) | `design/fifa/OwnerMatches.dc.html` (`pending`), `OwnerProfile.dc.html` |
+| Maç aç (owner, "Elle kur" on AI ile maç kur) | `owner-create.tsx` | `design/fifa/OwnerCreate.dc.html` |
 | Ayarlar for an admin without a card | `settings/index.tsx` (`is_player = false`) | `design/fifa/OwnerSettings.dc.html` |
 | Hazırlanan maç (draft) | `owner-match/[id].tsx` | `design/fifa/OwnerDraft.dc.html` |
 | Talebin onaylanmadı | `OwnerNoPitch` in `components/OwnerPitchBar.tsx` | `design/fifa/OwnerRejected.dc.html` |

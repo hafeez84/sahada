@@ -1,4 +1,4 @@
-import { formatSeat, inTR, maskPhone, maskPhones, formatPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, pitchRating, seatPriceKurus, publicName, initials, upperTR, pitchNameQuery, timeRange, formatMonthYear, monthGrid, monthOffsetOf } from './format';
+import { formatSeat, inTR, maskPhone, maskPhones, formatPhone, istanbulDateAt, formatTRY, formatTime, formatDayLabel, formatDeadline, formatCountdown, formatDuration, formatKm, pitchRating, seatPriceKurus, publicName, initials, upperTR, pitchNameQuery, timeRange, formatMonthYear, monthGrid, monthOffsetOf, dayOffsetOf, istanbulDateKey, formatDayChip } from './format';
 
 describe('formatTRY', () => {
   it('formats whole lira without decimals', () => {
@@ -147,5 +147,19 @@ describe('pitchRating', () => {
     expect(pitchRating({ ratingAvg: 4.25, ratingCount: 3, googleRating: 4.4, googleRatingCount: 59 })).toEqual({ avg: 4.25, text: '4,3', count: 3, google: false });
     expect(pitchRating({ ratingAvg: null, ratingCount: 0, googleRating: 4.4, googleRatingCount: 59 })).toEqual({ avg: 4.4, text: '4,4', count: 59, google: true });
     expect(pitchRating({ ratingCount: 0, googleRating: null, googleRatingCount: 0 })).toBeNull();
+  });
+});
+
+describe('owner day helpers', () => {
+  // Wed 28 Oct 2026, 23:30 in Istanbul (20:30 UTC): Istanbul is already a day ahead of UTC midnight edge cases.
+  const now = new Date('2026-10-28T20:30:00Z');
+  it('counts Istanbul days', () => {
+    expect(dayOffsetOf(new Date('2026-10-28T21:30:00Z'), now)).toBe(1); // 00:30 Thursday in Istanbul
+    expect(dayOffsetOf(new Date('2026-10-28T05:00:00Z'), now)).toBe(0);
+  });
+  it('keys and chips', () => {
+    expect(istanbulDateKey(new Date('2026-10-28T21:30:00Z'))).toBe('2026-10-29');
+    expect(formatDayChip(0, now)).toEqual({ day: 'Bugün', date: '28' });
+    expect(formatDayChip(3, now)).toEqual({ day: 'Cmt', date: '31' });
   });
 });

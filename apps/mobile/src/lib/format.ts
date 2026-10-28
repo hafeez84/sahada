@@ -54,6 +54,19 @@ export function formatDate(d: Date): string {
   return `${x.getUTCDate()} ${MONTHS[x.getUTCMonth()]}`;
 }
 
+/** Istanbul days from now's date to d's (0 = today). */
+export const dayOffsetOf = (d: Date, now: Date = new Date()) => istDayNumber(d) - istDayNumber(now);
+
+/** Istanbul calendar date "2026-10-29" (what the AI import speaks). */
+export const istanbulDateKey = (d: Date) => ist(d).toISOString().slice(0, 10);
+
+const WEEKDAYS_SHORT = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+/** A day chip: "Bugün" or "Per", and the day of the month. */
+export const formatDayChip = (dayOffset: number, now: Date = new Date()) => {
+  const d = istanbulDateAt(dayOffset, 12, now);
+  return { day: dayOffset === 0 ? 'Bugün' : WEEKDAYS_SHORT[ist(d).getUTCDay()], date: String(ist(d).getUTCDate()) };
+};
+
 /** "Bugün", "Yarın", weekday within 6 days ("Perşembe"), else "1 Ekim". */
 export function formatDayLabel(d: Date, now: Date = new Date()): string {
   const diff = istDayNumber(d) - istDayNumber(now);
