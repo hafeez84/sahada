@@ -385,7 +385,7 @@ Design: canvas https://claude.ai/artifact/FuV52iG2zxLYMGCDuNwnGn (copied to `des
 - Later: the Monday "open your hours" push (0063) still goes to Partner pitches only; widen it when non-partner owners start posting.
 - [x] **Leftovers (0068)**: the owner match screen shows the pitch fee and the per-seat price; the publish push names only what was prepared (no "0 boş saat"); the Monday "open your hours" push goes to every verified pitch, not only Partner ones.
 
-### 10n — Owners open matches, made with AI (approved 2026-10-28, built 2026-10-28, 0069; hosted after "go")
+### 10n — Owners open matches, made with AI (approved 2026-10-28, built 2026-10-28, 0069 and owner-import on hosted 2026-10-28)
 Design: canvas https://claude.ai/artifact/EJzxqwV3HFVSCtALh9sS4q (copied to `design/fifa/OwnerMatches`, `OwnerAi`, `OwnerAiListening`, `OwnerAiResult`, `OwnerAiEdit`, `OwnerProfile`, `ProfileOwnerSwitch`).
 - [x] **No posted hours**: owners open matches only; Boş saatler (owner tab, player Maç kur section, Kadro bende) is gone from the app. `pitch_slots` and its functions stay for old rows.
 - [x] **Owner tabs**: Maçlar (day picker with counts, the week's matches / players / pitch revenue, which open Rapor) · centre AI ile maç kur · Tesis.
