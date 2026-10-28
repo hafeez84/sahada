@@ -21,13 +21,13 @@ const MARKER = 12;
 type Props = {
   state: { index: number; routes: { name: string; key: string }[] };
   navigation: { navigate: (name: string) => void };
-  /** Owner mode (10l) passes its own 4 tabs and centre action; the player set is the default. */
+  /** Owner mode passes its own tabs (2 since 10n) and centre action with an icon; the player set is the default. */
   tabs?: TabItem[];
-  center?: { label: string; onPress: () => void };
+  center?: { label: string; onPress: () => void; icon?: IconName };
 };
 
 /**
- * Floating angled tab bar (design/fifa Explore): 4 tabs + a raised football in the centre ("create match"). A small ball hops to
+ * Floating angled tab bar (design/fifa Explore): tabs either side of a raised football in the centre ("create match"). A small ball hops to
  * the active tab. Hidden routes (e.g. map) keep Keşfet active. Content scrolls under it, so tab
  * screens reserve sizes.tabBar at the bottom (see tabBarBottom).
  */
@@ -79,16 +79,14 @@ export function TabBar({ state, navigation, tabs = TABS, center }: Props) {
         style={[styles.marker, { transform: [{ translateX: x }, { translateY: hop }] }]}>
         <Ball size={MARKER} />
       </Animated.View>
-      {item(tabs[0])}
-      {item(tabs[1])}
+      {tabs.slice(0, Math.ceil(tabs.length / 2)).map(item)}
       <View style={styles.item}>
         <Pressable accessibilityRole="button" accessibilityLabel={center?.label ?? tr.tabs.create} onPress={center?.onPress ?? (() => router.push('/create'))}
           style={({ pressed }) => [styles.create, pressed && { transform: [{ scale: 0.94 }] }]}>
-          <Ball size={44} />
+          {center?.icon ? <Icon name={center.icon} size={28} color={colors.onAccent} strokeWidth={2.4} /> : <Ball size={44} />}
         </Pressable>
       </View>
-      {item(tabs[2])}
-      {item(tabs[3])}
+      {tabs.slice(Math.ceil(tabs.length / 2)).map(item)}
     </AngledBox>
     </View>
   );

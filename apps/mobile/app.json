@@ -62,13 +62,10 @@
         }
       ],
       [
-        "expo-speech-recognition",
+        "expo-audio",
         {
-          "microphonePermission": "İşletmeciler boş saatlerini sesle söyleyebilsin diye mikrofona erişiriz.",
-          "speechRecognitionPermission": "Söylediğin boş saatleri yazıya çevirmek için konuşma tanımayı kullanırız.",
-          "androidSpeechServicePackages": [
-            "com.google.android.googlequicksearchbox"
-          ]
+          "microphonePermission": "İşletmeciler maçlarını sesle anlatabilsin diye mikrofona erişiriz. Kayıt saklanmaz.",
+          "enableBackgroundPlayback": false
         }
       ]
     ],

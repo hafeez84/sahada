@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, TextInput, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { AngledBox, Button, Calendar, Card, Checkbox, Chip, ChipRow, Field, Header, Icon, IconButton, InfoRow, Screen, Sheet, Stack, StepTabs, StickyBottomBar, Switch, T, Loading } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayTime, formatLongDate, formatTime, formatTRY, istanbulDateAt, seatPriceKurus, timeRange, type MatchFormat } from '@/lib/format';
+import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayTime, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, timeRange, type MatchFormat } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { uploadMatchMedia, useCreateMatch, useMyProfile, usePitch, type MediaPick } from '@/lib/queries';
-import { usePitchSlots } from '@/lib/owner';
-import { nextHour, slotsOnDay } from '@/lib/slots';
+import { uploadMatchMedia, useCreateMatch, usePitch, type MediaPick } from '@/lib/queries';
 import { useAppMode } from '@/lib/mode';
 import { setSelectedPitchId, useSelectedPitchId } from '@/lib/pitchSelection';
 import { PitchPicker } from './pitch';
@@ -74,10 +72,6 @@ export default function CreateMatch() {
   const [freePitch, setFreePitch] = useState(false);
   const [checked, setChecked] = useState(false);
   const mode = useAppMode();
-  const { slot: slotParam } = useLocalSearchParams<{ slot?: string }>();
-  const [slotId, setSlotId] = useState<string | undefined>(slotParam);
-  const [kadroBende, setKadroBende] = useState(false);
-  const { data: me } = useMyProfile();
   const [field, setField] = useState<string | undefined>(undefined);
   const [day, setDay] = useState(1);
   const [hour, setHour] = useState(21);
@@ -93,16 +87,9 @@ export default function CreateMatch() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const cap = FORMAT_CAPACITY[FORMATS[fmt]];
-  // A partner pitch's posted hours (10l): picking one fixes the time, field and price; no call needed.
-  const { data: slots = [] } = usePitchSlots(selectedPitchId, true);
-  const slot = slots.find((x) => x.id === slotId);
-  const second = slot ? nextHour(slots, slot) : undefined;
-  const slotIds = slot ? (duration > 60 && second ? [slot.id, second.id] : [slot.id]) : undefined;
-  const date = slot ? slot.startsAt : istanbulDateAt(day, hour);
+  const date = istanbulDateAt(day, hour);
   const startsOk = (d: number, h: number) => istanbulDateAt(d, h).getTime() >= Date.now() + deadlineH * 3600e3;
-  const fillHours = 12; // app_config.slot_fill_hours
-  const slotTooSoon = !!slot && !kadroBende && slot.startsAt.getTime() < Date.now() + fillHours * 3600e3;
-  const timeOk = slot ? slot.startsAt.getTime() >= Date.now() + deadlineH * 3600e3 && !slotTooSoon : startsOk(day, hour);
+  const timeOk = startsOk(day, hour);
   const createMatch = useCreateMatch();
 
   const changeFormat = (i: number) => { setFmt(i); setThreshold(FORMAT_CAPACITY[FORMATS[i]] - 2); };
@@ -122,16 +109,14 @@ export default function CreateMatch() {
       if (last.pitchPriceKurus > 0) setPrice(String(last.pitchPriceKurus / 100));
     }
   }
-  const priceKurus = slot ? (slotIds ?? []).reduce((sum, id) => sum + (slots.find((x) => x.id === id)?.priceKurus ?? 0), 0)
-    : freePitch ? 0 : Math.round(Number(price.replace(',', '.')) * 100);
+  const priceKurus = freePitch ? 0 : Math.round(Number(price.replace(',', '.')) * 100);
   // Owner mode at my own pitch hosts without a seat; player mode plays (server re-checks ownership).
   const asOwner = mode === 'owner' && !!pitch?.iOwn;
-  const kadroEligible = !asOwner && !!me && me.matchesPlayed >= 2 && (me.reliabilityPct ?? 0) >= 80;
-  // No call needed: a posted hour, my own pitch, or hosting as its owner.
-  const noCall = asOwner || !!slot || !!pitch?.iOwn;
+  // No call needed: my own pitch, or hosting as its owner.
+  const noCall = asOwner || !!pitch?.iOwn;
   const fields = pitch ? (pitch.fieldLabels?.length ? pitch.fieldLabels : Array.from({ length: pitch.pitchCount }, (_, i) => tr.create.fieldN(i + 1))) : [];
   const pickedField = field && fields.includes(field) ? field : fields[0];
-  const canPublish = (checked || noCall) && !!pitch && timeOk && Number.isFinite(priceKurus) && (freePitch || priceKurus > 0 || !!slot);
+  const canPublish = (checked || noCall) && !!pitch && timeOk && Number.isFinite(priceKurus) && (freePitch || priceKurus > 0);
 
   const publish = () => {
     if (!pitch) return;
@@ -139,7 +124,7 @@ export default function CreateMatch() {
     setBusy(true);
     createMatch.mutate(
       { pitchId: pitch.id, startsAt: date, format: FORMATS[fmt], pitchPriceKurus: priceKurus, minPlayers: threshold, deadlineHours: deadlineH, womenOnly: women, asOwner, fieldLabel: asOwner ? pickedField : undefined,
-        durationMinutes: duration, isPrivate, note: note.trim(), benchSlots: bench, slotIds, kadroBende: !!slot && kadroBende },
+        durationMinutes: duration, isPrivate, note: note.trim(), benchSlots: bench },
       {
         // The match exists now (the upload path needs its id); a failed upload doesn't undo it.
         onSuccess: async (id) => {
@@ -202,7 +187,7 @@ export default function CreateMatch() {
                   onPress={() => router.push({ pathname: '/settings/claim', params: { pitchId: pitch.id, name: pitch.name } })}>{tr.owner.ownThis}</T>
               )}
             </Stack>
-            {asOwner && !slot ? (
+            {asOwner ? (
               <Card style={{ gap: space.md, borderRadius: radii.lg }}>
                 <T v="small">{tr.create.asOwnerNote}</T>
                 <T v="kicker">{tr.create.whichField}</T>
@@ -216,33 +201,12 @@ export default function CreateMatch() {
           <>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <PickerButton label={tr.create.date} value={formatLongDate(date)} onPress={() => setPicker('date')} />
-              <PickerButton label={tr.create.time} value={slot ? `${formatTime(slot.startsAt)}–${formatTime(new Date(slot.startsAt.getTime() + duration * 60e3))}` : timeRange(hour, duration)}
-                onPress={() => { setSlotId(undefined); setPicker('time'); }} />
+              <PickerButton label={tr.create.time} value={timeRange(hour, duration)}
+                onPress={() => setPicker('time')} />
             </View>
-            {slots.length > 0 && !asOwner ? (
-              <Card highlight={!!slot} style={{ gap: space.sm, borderRadius: radii.lg }}>
-                <T v="kicker" color={colors.accent}>{tr.slots.title}</T>
-                <T v="small">{tr.slots.note}</T>
-                {slotsOnDay(slots, day).length === 0 ? <T v="small">{tr.slots.none}</T> : null}
-                <ChipRow wrap>
-                  {slotsOnDay(slots, day).map((x) => (
-                    <Chip key={x.id} label={tr.slots.chip(formatTime(x.startsAt), x.field, formatTRY(x.priceKurus))} selected={x.id === slotId}
-                      onPress={() => { setSlotId(x.id); setDuration(60); }} />
-                  ))}
-                  <Chip label={tr.slots.other} selected={!slot} onPress={() => { setSlotId(undefined); setKadroBende(false); }} />
-                </ChipRow>
-                {slot && kadroEligible ? (
-                  <>
-                    <Switch label={tr.slots.kadroBende} value={kadroBende} onValueChange={setKadroBende} />
-                    {kadroBende ? <T v="small">{tr.slots.kadroBendeNote}</T> : null}
-                  </>
-                ) : null}
-                {slotTooSoon ? <T v="smallBold" color={colors.danger}>{tr.create.errors.slot_too_soon}</T> : null}
-              </Card>
-            ) : null}
             <Stack gap={6}>
               <T v="kicker">{tr.create.duration}</T>
-              <ChipRow wrap>{DURATIONS.filter((d) => !slot || d === 60 || second).map((d) => <Chip key={d} label={tr.create.durationValue(d)} selected={d === duration} onPress={() => setDuration(d)} />)}</ChipRow>
+              <ChipRow wrap>{DURATIONS.map((d) => <Chip key={d} label={tr.create.durationValue(d)} selected={d === duration} onPress={() => setDuration(d)} />)}</ChipRow>
             </Stack>
             <Stack gap={6}>
               <T v="kicker">{tr.create.format}</T>
@@ -260,8 +224,7 @@ export default function CreateMatch() {
             <Card style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderRadius: radii.lg }}>
               <View style={{ gap: 2 }}>
                 <T v="small">{tr.create.hourly}</T>
-                {slot ? <T v="bodyBold" style={{ fontSize: 18 }}>{`${formatTRY(priceKurus)} · ${tr.slots.priceLocked}`}</T>
-                : freePitch ? <T v="bodyBold" style={{ fontSize: 18 }}>{tr.create.freePitchValue}</T> : (
+                {freePitch ? <T v="bodyBold" style={{ fontSize: 18 }}>{tr.create.freePitchValue}</T> : (
                 <TextInput
                   accessibilityLabel={tr.create.hourly}
                   value={price}
@@ -322,7 +285,7 @@ export default function CreateMatch() {
                 tr.create.cardConfirm(threshold, cap), bench ? tr.create.benchN(bench) : '', `${tr.create.deadline}: ${tr.create.deadlineValue(deadlineH)}`, isPrivate ? tr.create.privateMatch : tr.create.publicMatch].filter(Boolean).join(', ')}>
                 <AngledBox cut="panel" gradient={[colors.accentFill, colors.accentFillDeep]} gradientAngle="diag" style={{ padding: space.lg, paddingRight: 26, gap: 6 }}>
                   <T v="kicker" color={colors.onAccent} style={{ fontSize: 12 }} numberOfLines={1}>
-                    {[pitch.name.replace(' Halı Saha', ''), pitch.indoor ? tr.explore.indoorShort : tr.explore.outdoorShort, pitch.isPublic ? tr.create.publicShort : slot || asOwner ? tr.match.autoBooking : tr.create.byPhone].join(' · ')}
+                    {[pitch.name.replace(' Halı Saha', ''), pitch.indoor ? tr.explore.indoorShort : tr.explore.outdoorShort, pitch.isPublic ? tr.create.publicShort : asOwner ? tr.match.autoBooking : tr.create.byPhone].join(' · ')}
                   </T>
                   <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.md }}>
                     <View style={{ flex: 1 }}>
@@ -384,11 +347,8 @@ export default function CreateMatch() {
                 </Checkbox>
               </Card>
             ) : null}
-            {slot && kadroBende ? <InfoRow icon="check" color={colors.success}><T v="small">{tr.slots.kadroBendeNote}</T></InfoRow> : (
-              <InfoRow icon="check" color={colors.success}><T v="small">{tr.match.confirmsAt(threshold)}</T></InfoRow>
-            )}
-            {slot && !kadroBende ? <T v="small" color={colors.gold}>{tr.slots.fillNote(formatDayTime(new Date(slot.startsAt.getTime() - fillHours * 3600e3)))}</T> : null}
-            {!timeOk ? <T v="smallBold" color={colors.danger}>{slotTooSoon ? tr.create.errors.slot_too_soon : tr.create.errors.starts_too_soon}</T> : null}
+            <InfoRow icon="check" color={colors.success}><T v="small">{tr.match.confirmsAt(threshold)}</T></InfoRow>
+            {!timeOk ? <T v="smallBold" color={colors.danger}>{tr.create.errors.starts_too_soon}</T> : null}
             {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
           </>
         ) : null}
@@ -405,7 +365,7 @@ export default function CreateMatch() {
             <IconButton icon="x" label={tr.common.close} onPress={() => setPicker(null)} />
           </View>
           {picker === 'date' ? (
-            <Calendar value={day} maxDay={MAX_DAY} enabled={(d) => HOURS.some((h) => startsOk(d, h))} onPick={(d) => { setDay(d); setSlotId(undefined); setKadroBende(false); setPicker(null); }} />
+            <Calendar value={day} maxDay={MAX_DAY} enabled={(d) => HOURS.some((h) => startsOk(d, h))} onPick={(d) => { setDay(d); setPicker(null); }} />
           ) : (
             <ChipRow wrap>
               {picker === 'time'

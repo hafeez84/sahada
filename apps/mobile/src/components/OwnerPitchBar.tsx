@@ -12,6 +12,7 @@ import { T } from './T';
 import { Button } from './Button';
 import { Screen } from './Layout';
 import { AngledBox } from './Angled';
+import { ChoiceCard } from './ChoiceCard';
 import { Icon } from './Icon';
 import { IconButton } from './IconButton';
 import { Card } from './Card';
@@ -68,30 +69,22 @@ export function OwnerNoPitch() {
         </View>
       ) : <T v="muted">{tr.owner.empty}</T>}
       <Button label={tr.ownerMode.rejected.other} onPress={() => router.push('/settings/claim')} />
-      {me?.isPlayer === false ? <PlayCard />
-        : <Button variant="secondary" label={tr.ownerMode.switchToPlayer} onPress={() => { setAppMode('player'); router.replace('/explore'); }} />}
+      <PlayerModeCard />
       <Button variant="ghost" small label={tr.settings.logout} onPress={async () => { await signOut(); router.replace('/welcome'); }} />
     </Screen>
   );
 }
 
-/** "Oynamaya geç!": an admin without a card fills in the player profile and gets one. */
-export function PlayCard() {
+/** Owner → player: "Oynamaya geç!" for an admin without a card (fills in the player profile), else
+ *  straight to player mode. */
+export function PlayerModeCard() {
   const router = useRouter();
-  return (
-    <Card onPress={() => router.push({ pathname: '/profile-setup', params: { edit: '1', play: '1' } })}
-      accessibilityLabel={`${tr.ownerMode.play.title} ${tr.ownerMode.play.body}`}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.lg }}>
-      <AngledBox cut="icon" fill={colors.surface2} style={{ width: 52, height: 48, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="shirt" size={24} color={colors.accent} />
-      </AngledBox>
-      <View style={{ flex: 1, gap: 2 }}>
-        <T v="condensed" style={{ fontSize: 22, lineHeight: 28 }}>{upperTR(tr.ownerMode.play.title)}</T>
-        <T v="small">{tr.ownerMode.play.body}</T>
-      </View>
-      <Icon name="chevron" size={20} color={colors.textMuted} />
-    </Card>
-  );
+  const { data: me } = useMyProfile();
+  return me?.isPlayer === false
+    ? <ChoiceCard icon="shirt" title={tr.ownerMode.play.title} body={tr.ownerMode.play.body}
+        onPress={() => router.push({ pathname: '/profile-setup', params: { edit: '1', play: '1' } })} />
+    : <ChoiceCard icon="shirt" title={tr.ownerMode.toPlayer.title} body={tr.ownerMode.toPlayer.body}
+        onPress={() => { setAppMode('player'); router.replace('/explore'); }} />;
 }
 
 /** On a claim card (Yönetim, Tesis): what the claimant prepared, which approval publishes (10m). */

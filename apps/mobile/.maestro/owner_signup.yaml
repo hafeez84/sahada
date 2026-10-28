@@ -70,19 +70,24 @@ appId: app.sahada.mobile
 - extendedWaitUntil:
     visible: "Talebin inceleniyor"
     timeout: 20000
-- tapOn: "Maç aç"
+# 10n: the centre button opens AI ile maç kur; "Elle kur" is the manual form.
+- tapOn: "AI ile maç kur"
+- tapOn: "Elle kur"
 - extendedWaitUntil:
     visible: "Maçı hazırla"
     timeout: 10000
 # The second field: the claim's "B" when the pitch has no Sahip yet, else the pitch's "Saha 2" (0066's
 # owner_field_labels). Tomorrow at 23:00: a pending admin cannot see other organizers' matches.
 - tapOn: "B|Saha 2"
-# Bugün underneath has its own "Yarın" heading: tap the day chip under "Gün".
 - tapOn:
     text: "Yarın"
     below: "Gün"
 - tapOn: "23:00"
 - tapOn: "Maçı hazırla"
+# Maçlar opens on today; the draft is tomorrow.
 - extendedWaitUntil:
-    visible: ".*ONAY BEKLİYOR.*"
+    visible: "Yarın, .*"
     timeout: 15000
+- tapOn: "Yarın, .*"
+- assertVisible: ".*ONAY BEKLİYOR.*"
+

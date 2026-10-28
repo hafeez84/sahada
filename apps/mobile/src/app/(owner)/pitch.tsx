@@ -1,13 +1,11 @@
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Card, ClaimPrepared, Icon, OwnerNoPitch, OwnerPendingBanner, OwnerPitchBar, PlayCard, Screen, StatusChip, T, Loading } from '@/components';
+import { Button, Card, ClaimPrepared, Icon, OwnerNoPitch, OwnerPendingBanner, OwnerPitchBar, PlayerModeCard, Screen, StatusChip, T, Loading } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { upperTR } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
 import { useOwnerAction, useOwnerPitch, usePitchTeam } from '@/lib/owner';
-import { useMyProfile } from '@/lib/queries';
-import { setAppMode } from '@/lib/mode';
 import { signOut } from '@/lib/auth';
 
 function Row({ label, meta, onPress }: { label: string; meta?: string; onPress?: () => void }) {
@@ -23,14 +21,13 @@ function Row({ label, meta, onPress }: { label: string; meta?: string; onPress?:
 
 /**
  * Owner mode → Tesis: the facility and its claim status, the people who run it (Sahip approves and
- * removes), another facility, the way to player mode ("Oynamaya geç!" for admins without a card) and sign out.
+ * removes), another facility, the player-mode card ("Oynamaya geç!" for admins without a card) and sign out.
  */
 export default function OwnerPitch() {
   const router = useRouter();
   const loc = useMyLocation();
   const { pitches, pitch, pending, loading, isError, refetch } = useOwnerPitch(loc);
   const { data: team } = usePitchTeam(pending ? undefined : pitch?.id);
-  const { data: me } = useMyProfile();
   const action = useOwnerAction();
 
   if (loading || isError) return <Loading error={isError} onRetry={refetch} />;
@@ -87,8 +84,8 @@ export default function OwnerPitch() {
         </View>
       ) : null}
 
-      {me?.isPlayer === false ? <PlayCard />
-        : <Button variant="secondary" label={tr.ownerMode.switchToPlayer} onPress={() => { setAppMode('player'); router.replace('/explore'); }} />}
+      <T v="kicker">{tr.ownerMode.mode}</T>
+      <PlayerModeCard />
       <Button variant="ghost" small label={tr.settings.logout} onPress={async () => { await signOut(); router.replace('/welcome'); }} />
     </Screen>
   );

@@ -1,6 +1,6 @@
 -- Pitch admins before approval: pending hours, draft matches, publish and discard (0066). Run with: supabase test db
 begin;
-select plan(28);
+select plan(30);
 
 \set emre  '11111111-1111-4111-8111-000000000001'
 \set onur  '11111111-1111-4111-8111-000000000004'
@@ -92,11 +92,16 @@ select is((select count(*)::int from public.pitch_slots where created_by = :'sel
           + (select count(*)::int from public.matches where organizer_id = :'selim' and status = 'draft'), 0,
   'rejection removes the hours and drafts');
 
--- ---------------------------------------------------------------- Monday reminder, Partner or not
-delete from public.pitch_slots where pitch_id = :'kuzey' and match_id is null;
+-- ---------------------------------------------------------------- Monday reminder, Partner or not (0069: no matches → reminder)
+select public.run_owner_week_reminder();
+select is((select count(*)::int from public.notifications where user_id = :'onur' and type = 'owner_post_hours'), 0,
+  'a pitch with a match this week gets no Monday reminder');
+update public.matches set status = 'cancelled' where pitch_id = :'kuzey' and starts_at > now();
 select public.run_owner_week_reminder();
 select is((select count(*)::int from public.notifications where user_id = :'onur' and type = 'owner_post_hours'), 1,
-  'a non-Partner pitch with no hours gets the Monday reminder');
+  'a non-Partner pitch with no matches gets it');
+select is((select body from public.notifications where user_id = :'onur' and type = 'owner_post_hours'),
+  'Söyle ya da programının fotoğrafını çek: AI maçlarını hazırlasın, oyuncular katılsın.', 'and it asks for matches');
 select is((select count(*)::int from public.notifications where user_id = :'selim' and type = 'owner_post_hours'), 0,
   'a rejected claimant does not');
 

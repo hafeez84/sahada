@@ -50,8 +50,9 @@ appId: app.sahada.mobile
 - scrollUntilVisible:
     element: "Tekrar kur"
     direction: DOWN
-    # Near the bottom, so it can't always be centred; the screen's bottom padding keeps it clear of
-    # the sticky "Puanları gönder" bar.
+    # Near the bottom, so it can't always be centred. It can be found while still under the sticky
+    # "Puanları gönder" bar: one more scroll brings it clear.
+- scroll
 - tapOn: "Tekrar kur"
 - extendedWaitUntil:
     visible: "Maçı yönet"

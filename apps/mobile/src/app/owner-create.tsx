@@ -11,12 +11,12 @@ import { useCreateMatch } from '@/lib/queries';
 
 const FORMATS: MatchFormat[] = ['5v5', '6v6', '7v7'];
 const DAYS = Array.from({ length: 7 }, (_, i) => i);
-const HOURS = Array.from({ length: 16 }, (_, i) => i + 8); // 08:00–23:00, as on Boş saatler
+const HOURS = Array.from({ length: 16 }, (_, i) => i + 8); // 08:00–23:00
 // create_match refuses a start inside the join deadline (3 h by default).
 const LEAD_MS = 3 * 3600_000;
 
 /**
- * Owner mode → centre "+" (10m): the owner opens a match at their pitch without a seat. Field, day,
+ * Owner mode → AI ile maç kur → "Elle kur" (10m, 10n): the owner opens a match at their pitch without a seat. Field, day,
  * hour and format; the price starts from the last hourly price. While the claim is pending it is a
  * draft that goes live on approval.
  */
@@ -39,12 +39,10 @@ export default function OwnerCreate() {
   const f = field ?? week.fields[0];
   const priceText = price ?? String((week.lastPriceKurus ?? 280000) / 100);
   const priceKurus = Math.round(Number(priceText.replace(',', '.')) * 100);
-  // Free = not past the lead time, no match and no free posted hour on this field (assert_owner_slot).
+  // Free = not past the lead time and no match on this field (assert_owner_slot).
   const busy = (h: number) => {
     const start = istanbulDateAt(day, h).getTime();
-    const end = start + 3600_000;
-    return week.matches.some((m) => m.field === f && m.startsAt.getTime() < end && m.endsAt.getTime() > start)
-      || week.slots.some((s) => s.field === f && !s.matchId && s.startsAt.getTime() < end && s.endsAt.getTime() > start);
+    return week.matches.some((m) => m.field === f && m.startsAt.getTime() < start + 3600_000 && m.endsAt.getTime() > start);
   };
   const hours = HOURS.filter((h) => istanbulDateAt(day, h).getTime() > Date.now() + LEAD_MS && !busy(h));
 

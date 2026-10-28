@@ -1,0 +1,38 @@
+# Owner mode (10n): Selim switches with the "Saha yöneticisi moduna geç" card, sees Maçlar, opens Rapor
+# and the AI screen (the AI itself needs the hosted function), then goes back with "Oyuncu moduna geç".
+appId: app.sahada.mobile
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 60000
+- runFlow: dismiss_banner.yaml
+- tapOn: "Kartım"
+- scrollUntilVisible:
+    element: "Saha yöneticisi moduna geç.*"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Saha yöneticisi moduna geç.*"
+- extendedWaitUntil:
+    visible: "Maçlar"
+    timeout: 15000
+- assertVisible: "Bugün, .*"
+- tapOn: "Raporu aç"
+- extendedWaitUntil:
+    visible: "Oynanan maç"
+    timeout: 10000
+- tapOn: "Geri"
+- tapOn: "AI ile maç kur"
+- assertVisible: "Dokun ve söyle"
+- assertVisible: "Fotoğraf çek"
+- assertVisible: "Excel / CSV"
+- tapOn: "Kapat"
+- tapOn: "Tesis"
+- scrollUntilVisible:
+    element: "Oyuncu moduna geç.*"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Oyuncu moduna geç.*"
+- extendedWaitUntil:
+    visible: "Keşfet"
+    timeout: 15000
