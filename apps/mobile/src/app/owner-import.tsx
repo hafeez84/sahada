@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
@@ -27,7 +27,7 @@ async function fileBase64(uri: string): Promise<string> {
 
 /**
  * Owner mode → Boş saatler → İçe aktar (10l): a photo of the paper schedule, an Excel/CSV file or
- * typed/dictated text → suggested empty hours (owner-import edge function). Nothing is saved until
+ * typed or spoken text (on-device speech recognition) → suggested empty hours (owner-import edge function). Nothing is saved until
  * the owner unticks the wrong ones and taps "Aç": as bookable hours (post_slots) or as owner-hosted
  * matches, one create_match per hour (the owner hosts without a seat).
  */
@@ -46,6 +46,9 @@ export default function OwnerImport() {
   const [fmt, setFmt] = useState<MatchFormat>('7v7');
   const createMatch = useCreateMatch();
   const [creating, setCreating] = useState(false);
+  const [listening, setListening] = useState(false);
+  const speech = useRef<{ stop: () => void } | null>(null);
+  useEffect(() => () => speech.current?.stop(), []);
 
   if (!pitch || !week) return <Loading />;
   const t = tr.ownerMode.import;
@@ -83,6 +86,28 @@ export default function OwnerImport() {
     run('sheet', await fileBase64(res.assets[0].uri));
   };
 
+  // Speech → text on the phone (tr-TR), shown live in the text box and read when the owner stops.
+  // Loaded on demand like the document picker: builds made before the mic button lack the module.
+  const voice = async () => {
+    if (speech.current) { speech.current.stop(); return; }
+    const mod = await import('expo-speech-recognition').then((m) => m.ExpoSpeechRecognitionModule).catch(() => null);
+    if (!mod) { setError(t.needsUpdateVoice); return; }
+    if (!(await mod.requestPermissionsAsync().catch(() => ({ granted: false }))).granted) { setError(t.micDenied); return; }
+    let said = '';
+    const subs = [
+      mod.addListener('result', (e) => { said = e.results[0]?.transcript ?? said; setText(said); }),
+      mod.addListener('error', (e) => { if (e.error !== 'no-speech') setError(t.errors.generic); }),
+      mod.addListener('end', () => {
+        subs.forEach((x) => x.remove());
+        speech.current = null; setListening(false);
+        if (said.trim().length >= 3) run('text', said.trim());
+      }),
+    ];
+    speech.current = { stop: () => mod.stop() };
+    setError(null); setText(''); setListening(true);
+    mod.start({ lang: 'tr-TR', interimResults: true, continuous: true });
+  };
+
   const chosen = (hours ?? []).filter((_, i) => !off.has(i));
   const open = () => action.mutate({ kind: 'post', pitchId: pitch.id,
     items: chosen.map((h) => ({ field: h.field, startsAt: h.startsAt, priceKurus: h.priceKurus ?? fallbackPrice })) },
@@ -118,8 +143,13 @@ export default function OwnerImport() {
       <Stack gap={6}>
         <Field sectionLabel label={t.text} value={text} onChangeText={setText} placeholder={t.textPlaceholder}
           multiline maxLength={2000} style={{ height: 100, paddingTop: 12, textAlignVertical: 'top' }} />
-        <T v="small">{t.textHint}</T>
-        <Button small variant="secondary" label={t.read} disabled={busy || text.trim().length < 3} onPress={() => run('text', text.trim())} />
+        <T v="small">{listening ? t.listening : t.textHint}</T>
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          <Button small variant={listening ? 'primary' : 'secondary'} icon="mic" label={listening ? t.voiceStop : t.voice}
+            disabled={busy} onPress={voice} style={{ flex: 1 }} />
+          <Button small variant="secondary" label={t.read} disabled={busy || listening || text.trim().length < 3}
+            onPress={() => run('text', text.trim())} style={{ flex: 1 }} />
+        </View>
       </Stack>
       {busy ? <T v="bodySemi" color={colors.gold}>{t.reading}</T> : null}
       {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
