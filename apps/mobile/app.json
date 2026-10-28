@@ -51,8 +51,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Profil fotoğrafını seçmek ve maç sohbetine fotoğraf göndermek için galerine erişiriz.",
-          "cameraPermission": "İşletmeciler saha programının fotoğrafını çekip boş saatlerini Sahada'ya aktarabilsin diye kameraya erişiriz.",
-          "microphonePermission": false
+          "cameraPermission": "İşletmeciler saha programının fotoğrafını çekip boş saatlerini Sahada'ya aktarabilsin diye kameraya erişiriz."
         }
       ],
       [
@@ -60,6 +59,16 @@
         {
           "icon": "./assets/images/notification-icon.png",
           "color": "#8DBF16"
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "İşletmeciler boş saatlerini sesle söyleyebilsin diye mikrofona erişiriz.",
+          "speechRecognitionPermission": "Söylediğin boş saatleri yazıya çevirmek için konuşma tanımayı kullanırız.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
         }
       ]
     ],

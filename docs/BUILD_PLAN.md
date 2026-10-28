@@ -370,7 +370,7 @@ Plan: `founder/pitch-partner-plan.md`. Both sides: owners post empty hours; play
 - [x] **Stricter leaving (all matches)**: free within 30 min of joining if kick-off > 6 h; leaving after the fill deadline counts as a no-show; forgiven if the seat is refilled; 2 in 30 days = 7-day pause. Owner cancel reasons, booking limits (2 upcoming hours, 1 for new accounts), owner sees the organizer's phone (KVKK line). Edge cases: `founder/pitch-partner-plan.md`.
 - [x] **Monthly report**: matches, players, hours filled at my pitch.
 - [x] **Partner**: badge, gold pin, first in the district's pitch list; admin toggles `is_partner`.
-- [x] **AI import**: photo, Excel/CSV or text (keyboard dictation = voice step 1) → empty hours via an Edge Function on the Claude API; nothing saved until the owner confirms; image never stored (KVKK transfer abroad: lawyer).
+- [x] **AI import**: photo, Excel/CSV, text or voice ("Sesle söyle": on-device speech recognition fills the text box) → empty hours via an Edge Function on the Claude API; nothing saved until the owner confirms; image never stored (KVKK transfer abroad: lawyer).
 - Later: a voice assistant that talks back (when 5 owners use the import weekly); commission per match (when the pitch fee is paid in the app).
 - Built differently from the first sketch: booked hours can't be moved yet (cancel and rebook); "Rapor" is one month at a time; voice = the phone keyboard's microphone in the import box.
 

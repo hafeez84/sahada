@@ -108,7 +108,7 @@ function MyPitches() {
           </Card>
         );
       })}
-      {pitches.some((p) => p.claimStatus === 'verified') ? (
+      {pitches.length ? (
         <Button label={tr.ownerMode.switchToOwner} onPress={() => { setAppMode('owner'); router.replace(OWNER_HOME); }} />
       ) : null}
       <View style={{ flexDirection: 'row', gap: space.sm }}>

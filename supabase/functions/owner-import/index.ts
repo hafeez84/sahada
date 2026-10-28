@@ -8,20 +8,20 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import * as XLSX from 'npm:xlsx@0.18.5';
 
 const MODEL = 'claude-sonnet-5-5';
-// OpenRouter tries these in order (free vision models with tool calling, 2026-10-28; the list changes).
+// OpenRouter tries these in order (free vision models, 2026-10-28; the list changes).
 const FREE_MODELS = ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3.5-super-vl:free'];
 const MAX_BYTES = 5 * 1024 * 1024;
 const DAILY_LIMIT = 20;
 
 type Body = { pitchId?: string; kind?: 'image' | 'sheet' | 'text'; data?: string; mime?: string };
-type Hour = { field: string; date: string; start: string; priceKurus?: number };
+type Hour = { field: string; date: string; start: string; priceKurus?: number; empty?: boolean };
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 const TOOL = {
   name: 'empty_hours',
-  description: 'Boş (kimseye verilmemiş) saha saatlerinin listesi.',
+  description: 'Programdaki her saat, boş olup olmadığıyla.',
   input_schema: {
     type: 'object',
     properties: {
@@ -34,8 +34,9 @@ const TOOL = {
             date: { type: 'string', description: 'YYYY-MM-DD (İstanbul)' },
             start: { type: 'string', description: 'HH:00, saat başı' },
             priceKurus: { type: 'integer', description: 'Saatlik ücret kuruş olarak, yazıyorsa' },
+            empty: { type: 'boolean', description: 'Saat boşsa true; dolu, rezerve, isim yazılı ya da çiziliyse false' },
           },
-          required: ['field', 'date', 'start'],
+          required: ['field', 'date', 'start', 'empty'],
         },
       },
     },
@@ -75,7 +76,8 @@ Deno.serve(async (req) => {
   const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
   const prompt = [
     `Bugün ${today} (İstanbul). Bu bir halı saha tesisinin programı. Sahalar: ${(fields as string[]).join(', ')}.`,
-    'Sadece BOŞ saatleri çıkar: dolu, rezerve, isim yazılı ya da çizili saatleri alma.',
+    'Tablo ise HER satırı ve HER gün sütununu tek tek oku ve her hücreyi yaz: boşsa empty=true; dolu, rezerve, isim yazılı ya da çiziliyse empty=false. Hiçbir hücreyi atlama.',
+    'Yazı ya da konuşma ise sadece söylenen boş saatleri empty=true ile yaz; "17-19" gibi aralıklar 17:00 ve 18:00 demek.',
     'Her saat 60 dakika ve saat başında başlar. Tarihi yazmayan "yarın", "salı" gibi ifadeleri bugüne göre çöz.',
     'Kişi adı ve telefon numarası gibi bilgileri asla yazma. Saha adı listede yoksa en yakın olanı seç.',
   ].join('\n');
@@ -83,13 +85,13 @@ Deno.serve(async (req) => {
   const input = Deno.env.get('OPENROUTER_API_KEY') ? await openRouter(content, prompt) : await anthropic(content, prompt);
   if (!input) return json(502, { error: 'ai_failed' });
   const hours = ((input.hours ?? []) as Hour[])
-    .filter((h) => (fields as string[]).includes(h.field) && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && /^\d{2}:00$/.test(h.start))
+    .filter((h) => h.empty !== false && (fields as string[]).includes(h.field) && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && /^\d{2}:00$/.test(h.start))
     .slice(0, 200);
   return json(200, { hours });
 });
 
 const JSON_ONLY = 'Cevabı SADECE şu biçimde JSON olarak ver, başka hiçbir şey yazma: ' +
-  '{"hours":[{"field":"Saha 1","date":"2026-10-29","start":"20:00","priceKurus":240000}]} (priceKurus yazmıyorsa alanı koyma).';
+  '{"hours":[{"field":"Saha 1","date":"2026-10-29","start":"20:00","priceKurus":240000,"empty":true}]} (priceKurus yazmıyorsa alanı koyma).';
 
 type Parts = { type: string; text?: string; source?: { media_type: string; data: string } }[];
 
@@ -99,7 +101,7 @@ async function anthropic(content: unknown[], prompt: string): Promise<{ hours?: 
     headers: { 'x-api-key': Deno.env.get('ANTHROPIC_API_KEY')!, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: 2048,
+      max_tokens: 8192,
       tools: [TOOL],
       tool_choice: { type: 'tool', name: 'empty_hours' },
       messages: [{ role: 'user', content: [...content, { type: 'text', text: prompt }] }],
@@ -116,17 +118,19 @@ async function openRouter(content: unknown[], prompt: string): Promise<{ hours?:
   const parts = (content as Parts).map((c) => c.type === 'image'
     ? { type: 'image_url', image_url: { url: `data:${c.source!.media_type};base64,${c.source!.data}` } }
     : c);
+  const t0 = Date.now();
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${Deno.env.get('OPENROUTER_API_KEY')}`, 'content-type': 'application/json' },
     body: JSON.stringify({
       models: FREE_MODELS,
-      max_tokens: 4096,
+      max_tokens: 8192,
       messages: [{ role: 'user', content: [...parts, { type: 'text', text: prompt + '\n' + JSON_ONLY }] }],
     }),
   });
   const out = await res.json().catch(() => null);
   const raw = out?.choices?.[0]?.message?.content?.match(/\{[\s\S]*\}/)?.[0];
+  console.log('openrouter', out?.model, `${Date.now() - t0}ms`);
   try { return JSON.parse(raw); } catch {
     console.error('openrouter', res.status, JSON.stringify(out?.error ?? out?.choices?.[0]?.message ?? out).slice(0, 500));
     return null;
