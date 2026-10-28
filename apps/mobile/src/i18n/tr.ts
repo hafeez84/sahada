@@ -529,6 +529,7 @@ export const tr = {
     todayTitle: 'Bu hafta', noMatches: 'Bu hafta sahanda maç yok. Boş saatlerini aç, oyuncular aramadan ayırtsın.',
     freeHours: (n: number) => `${n} boş saat açık`,
     seats: (a: number, cap: number, min: number) => `${a}/${cap} · onay ${min}`,
+    matchPrice: (total: string, seat: string) => `Saha ücreti ${total} · kişi başı ${seat} (sahada nakit)`,
     booked: 'Sahada rezervasyonu', kadroBende: 'Kadro bende', ownerHosted: 'Senin maçın', callPath: 'Organizatör arayacak',
     status: { draft: 'Onay bekliyor', open: 'Dolmayı bekliyor', booking: 'Organizatör arayacak', confirmed: 'Onaylı', played: 'Oynandı', disputed: 'İnceleniyor', cancelled: 'İptal' } as Record<string, string>,
     fillBy: (when: string) => `Dolmazsa ${when} itibarıyla saat sana döner`,

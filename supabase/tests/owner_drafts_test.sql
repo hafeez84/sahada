@@ -1,6 +1,6 @@
 -- Pitch admins before approval: pending hours, draft matches, publish and discard (0066). Run with: supabase test db
 begin;
-select plan(24);
+select plan(28);
 
 \set emre  '11111111-1111-4111-8111-000000000001'
 \set onur  '11111111-1111-4111-8111-000000000004'
@@ -35,6 +35,8 @@ select is(public.post_slots(:'kuzey', (select jsonb_build_array(jsonb_build_obje
 select ok(public.create_match(:'kuzey', (select h + interval '2 hours' from t), '7v7', 240000, p_as_owner => true, p_field_label => 'B') is not null,
   'and prepares an owner match');
 select is((select count(*)::int from public.matches where organizer_id = :'onur' and status = 'draft'), 1, 'the match is a draft');
+select is((public.owner_match((select id from public.matches where organizer_id = :'onur' and status = 'draft')) ->> 'pitchPriceKurus')::int,
+  240000, 'the owner match shows its price');
 select is(jsonb_array_length(public.owner_week(:'kuzey') -> 'matches'), 1, 'Bugün shows the draft to its maker');
 select is((public.owner_week(:'kuzey') -> 'slots' -> 0 ->> 'pending')::boolean, true, 'and the hour as pending');
 select is(public.owner_import_start(:'kuzey'), array['A', 'B'], 'a pending claimant imports a schedule, with the claim''s fields');
@@ -51,7 +53,8 @@ select lives_ok($$select public.admin_review_claim('22222222-2222-4222-8222-0000
 reset role; reset request.jwt.claims;
 select is((select count(*)::int from public.pitch_slots where pitch_id = :'kuzey' and not pending), 1, 'the hour goes public');
 select is((select count(*)::int from public.matches where organizer_id = :'onur' and owner_hosted and field_label = 'B' and status in ('open', 'confirmed')), 1, 'the match opens');
-select is((select count(*)::int from public.notifications where user_id = :'onur' and type = 'owner_published'), 1, 'Onur is told');
+select is((select body from public.notifications where user_id = :'onur' and type = 'owner_published'),
+  '1 boş saat ve 1 maç artık oyunculara açık.', 'Onur is told what went live');
 
 -- ---------------------------------------------------------------- a Yönetici claim goes to the Sahip
 set local role authenticated;
@@ -64,6 +67,8 @@ select lives_ok($$select public.owner_review_claim('22222222-2222-4222-8222-0000
   'the Sahip approves the Yönetici');
 reset role; reset request.jwt.claims;
 select is((select count(*)::int from public.pitch_slots where created_by = :'can' and not pending), 1, 'and the Yönetici''s hour goes public');
+select is((select body from public.notifications where user_id = :'can' and type = 'owner_published'),
+  '1 boş saat artık oyunculara açık.', 'the push leaves out "0 maç"');
 
 -- ---------------------------------------------------------------- rejection discards
 set local role authenticated;
@@ -86,6 +91,14 @@ reset role; reset request.jwt.claims;
 select is((select count(*)::int from public.pitch_slots where created_by = :'selim' and pending)
           + (select count(*)::int from public.matches where organizer_id = :'selim' and status = 'draft'), 0,
   'rejection removes the hours and drafts');
+
+-- ---------------------------------------------------------------- Monday reminder, Partner or not
+delete from public.pitch_slots where pitch_id = :'kuzey' and match_id is null;
+select public.run_owner_week_reminder();
+select is((select count(*)::int from public.notifications where user_id = :'onur' and type = 'owner_post_hours'), 1,
+  'a non-Partner pitch with no hours gets the Monday reminder');
+select is((select count(*)::int from public.notifications where user_id = :'selim' and type = 'owner_post_hours'), 0,
+  'a rejected claimant does not');
 
 select * from finish();
 rollback;

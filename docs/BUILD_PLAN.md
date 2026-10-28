@@ -383,7 +383,7 @@ Design: canvas https://claude.ai/artifact/FuV52iG2zxLYMGCDuNwnGn (copied to `des
 - [x] **Owner tabs**: centre "+" opens Maç aç (field, day, hour, format, price); Bugün has the pending banner and three counters; Tesis shows the claim status.
 - [x] **Follow-ups (0067, designs `OwnerTodayLive`, `OwnerSettings`, `OwnerDraft`, `OwnerRejected`, `AdminClaim`)**: bell and settings in the owner header; Ayarlar for admins without a card (log out, delete account; one reminders switch, which now also covers the owner's daily and Monday pushes); "Maçı sil" on a draft (`delete_draft`); a "Talebin onaylanmadı" screen; the review card in Yönetim and Tesis shows what approval publishes (`claim_prepared`); the schedule import no longer needs Partner; the Partner chip no longer says "Otomatik rezervasyon"; the rejection push opens owner mode; "Çıkış yap" on Tesis.
 - Later: the Monday "open your hours" push (0063) still goes to Partner pitches only; widen it when non-partner owners start posting.
-- Later: the owner match screen doesn't show the price (not in `owner_match_row`); the publish push says "0 boş saat" when only matches were prepared.
+- [x] **Leftovers (0068)**: the owner match screen shows the pitch fee and the per-seat price; the publish push names only what was prepared (no "0 boş saat"); the Monday "open your hours" push goes to every verified pitch, not only Partner ones.
 
 ### 10g — Sahada+ (digital subscription; possible before the company)
 **Decided 2026-10-17:** launch free. Joining stays free (0006, "Şimdilik hizmet bedeli alınmıyor"); the pitch fee is cash at the pitch. The 15 ₺ per-seat fee waits for the company and iyzico (10d).

@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Card, Chip, ChipRow, Header, IconButton, NoticeBox, OwnerPendingBanner, Screen, Sheet, StatusChip, StickyBottomBar, T, Loading } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FORMAT_LABEL, formatLongDateTime, formatPhone } from '@/lib/format';
+import { FORMAT_LABEL, formatLongDateTime, formatPhone, formatTRY } from '@/lib/format';
 import { useOwnerAction, useOwnerMatch } from '@/lib/owner';
 
 const CHECKIN_OPEN_MS = 30 * 60e3; // app_config.checkin_open_minutes_before
@@ -33,6 +33,7 @@ export default function OwnerMatchScreen() {
         <View style={{ gap: 4 }}>
           <T v="h1Sm">{formatLongDateTime(m.startsAt)}</T>
           <T v="muted">{[m.field, FORMAT_LABEL[m.format], tr.ownerMode.seats(m.seats, m.capacity, m.minPlayers)].filter(Boolean).join(' · ')}</T>
+          {m.pitchPriceKurus > 0 ? <T v="muted">{tr.ownerMode.matchPrice(formatTRY(m.pitchPriceKurus), formatTRY(m.seatPriceKurus))}</T> : null}
           <StatusChip label={tr.ownerMode.status[m.status] ?? m.status} tone={m.status === 'confirmed' ? 'success' : 'muted'} icon={null} />
         </View>
 

@@ -15,7 +15,7 @@ export interface OwnerMatchRow {
   status: 'draft' | 'open' | 'booking' | 'confirmed' | 'played' | 'disputed' | 'cancelled';
   format: MatchFormat; capacity: number; minPlayers: number;
   ownerHosted: boolean; bookedHour: boolean; kadroBende: boolean; fillBy: Date | null;
-  seats: number; checkedIn: number;
+  seats: number; checkedIn: number; pitchPriceKurus: number; seatPriceKurus: number;
   organizer: { id: string; name: string; phone: string | null; attendancePct: number | null } | null;
 }
 
