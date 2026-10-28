@@ -2,11 +2,14 @@
 // hours. Nothing is saved here: the app shows the list, the owner unticks wrong ones, and post_slots
 // saves the rest with every server check. The image is sent to the model and never stored (KVKK).
 //
-// Secrets: ANTHROPIC_API_KEY (supabase secrets set). Deploy: supabase functions deploy owner-import
+// Secrets: OPENROUTER_API_KEY (free models, for now) or ANTHROPIC_API_KEY; OpenRouter wins when both
+// are set. Deploy: supabase functions deploy owner-import
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import * as XLSX from 'npm:xlsx@0.18.5';
 
 const MODEL = 'claude-sonnet-5-5';
+// OpenRouter tries these in order (free vision models with tool calling, 2026-10-28; the list changes).
+const FREE_MODELS = ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3.5-super-vl:free'];
 const MAX_BYTES = 5 * 1024 * 1024;
 const DAILY_LIMIT = 20;
 
@@ -77,13 +80,20 @@ Deno.serve(async (req) => {
     'Kişi adı ve telefon numarası gibi bilgileri asla yazma. Saha adı listede yoksa en yakın olanı seç.',
   ].join('\n');
 
+  const input = Deno.env.get('OPENROUTER_API_KEY') ? await openRouter(content, prompt) : await anthropic(content, prompt);
+  if (!input) return json(502, { error: 'ai_failed' });
+  const hours = ((input.hours ?? []) as Hour[])
+    .filter((h) => (fields as string[]).includes(h.field) && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && /^\d{2}:00$/.test(h.start))
+    .slice(0, 200);
+  return json(200, { hours });
+});
+
+type Parts = { type: string; text?: string; source?: { media_type: string; data: string } }[];
+
+async function anthropic(content: unknown[], prompt: string): Promise<{ hours?: Hour[] } | null> {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
-    headers: {
-      'x-api-key': Deno.env.get('ANTHROPIC_API_KEY')!,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-    },
+    headers: { 'x-api-key': Deno.env.get('ANTHROPIC_API_KEY')!, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
       model: MODEL,
       max_tokens: 2048,
@@ -92,11 +102,30 @@ Deno.serve(async (req) => {
       messages: [{ role: 'user', content: [...content, { type: 'text', text: prompt }] }],
     }),
   });
-  if (!res.ok) return json(502, { error: 'ai_failed' });
+  if (!res.ok) return null;
   const out = await res.json();
-  const use = (out.content ?? []).find((c: { type: string }) => c.type === 'tool_use');
-  const hours = ((use?.input?.hours ?? []) as Hour[])
-    .filter((h) => (fields as string[]).includes(h.field) && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && /^\d{2}:00$/.test(h.start))
-    .slice(0, 200);
-  return json(200, { hours });
-});
+  return (out.content ?? []).find((c: { type: string }) => c.type === 'tool_use')?.input ?? null;
+}
+
+// The same request in OpenAI's format. Free models sometimes answer in plain text, so a JSON reply
+// in the message is accepted too.
+async function openRouter(content: unknown[], prompt: string): Promise<{ hours?: Hour[] } | null> {
+  const parts = (content as Parts).map((c) => c.type === 'image'
+    ? { type: 'image_url', image_url: { url: `data:${c.source!.media_type};base64,${c.source!.data}` } }
+    : c);
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${Deno.env.get('OPENROUTER_API_KEY')}`, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      models: FREE_MODELS,
+      max_tokens: 2048,
+      tools: [{ type: 'function', function: { name: TOOL.name, description: TOOL.description, parameters: TOOL.input_schema } }],
+      tool_choice: { type: 'function', function: { name: TOOL.name } },
+      messages: [{ role: 'user', content: [...parts, { type: 'text', text: prompt }] }],
+    }),
+  });
+  if (!res.ok) return null;
+  const msg = (await res.json()).choices?.[0]?.message;
+  const raw = msg?.tool_calls?.[0]?.function?.arguments ?? msg?.content?.match(/\{[\s\S]*\}/)?.[0];
+  try { return raw ? JSON.parse(raw) : null; } catch { return null; }
+}
