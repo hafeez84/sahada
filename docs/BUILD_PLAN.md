@@ -374,7 +374,7 @@ Plan: `founder/pitch-partner-plan.md`. Both sides: owners post empty hours; play
 - Later: a voice assistant that talks back (when 5 owners use the import weekly); commission per match (when the pitch fee is paid in the app).
 - Built differently from the first sketch: booked hours can't be moved yet (cancel and rebook); "Rapor" is one month at a time; voice = the phone keyboard's microphone in the import box.
 
-### 10m — City first, role choice, pitch admins before approval (approved 2026-10-27, built 2026-10-27, 0065–0066 on hosted 2026-10-27, follow-ups 0067 on hosted 2026-10-28)
+### 10m — City first, role choice, pitch admins before approval (approved 2026-10-27, built 2026-10-27, 0065–0066 on hosted 2026-10-27, follow-ups 0067–0068 on hosted 2026-10-28)
 Design: canvas https://claude.ai/artifact/FuV52iG2zxLYMGCDuNwnGn (copied to `design/fifa/City`, `CityPick`, `Role`, `OwnerSignup`, `OwnerToday`, `OwnerHours`, `OwnerCreate`, `OwnerProfile`).
 - [x] **Sign-up order**: OTP → city (location, or the province list) → role (*Oyuncuyum* / *Saha yöneticisiyim*). Players go on to profile, card, permissions.
 - [x] **Pitch admins skip the player card**: name only (`is_player = false`), pick the facility and fields, claim, notifications, then owner mode. "Oynamaya geç!" on Tesis adds the player profile later.
