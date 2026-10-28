@@ -1,6 +1,6 @@
 -- Pitch admins before approval: pending hours, draft matches, publish and discard (0066). Run with: supabase test db
 begin;
-select plan(30);
+select plan(33);
 
 \set emre  '11111111-1111-4111-8111-000000000001'
 \set onur  '11111111-1111-4111-8111-000000000004'
@@ -38,6 +38,8 @@ select is((select count(*)::int from public.matches where organizer_id = :'onur'
 select is((public.owner_match((select id from public.matches where organizer_id = :'onur' and status = 'draft')) ->> 'pitchPriceKurus')::int,
   240000, 'the owner match shows its price');
 select is(jsonb_array_length(public.owner_week(:'kuzey') -> 'matches'), 1, 'Bugün shows the draft to its maker');
+select is((public.owner_match((select id from public.matches where organizer_id = :'onur' and status = 'draft')) ->> 'mine')::boolean, true,
+  'the maker sees the match as theirs (0070), so they may cancel it');
 select is((public.owner_week(:'kuzey') -> 'slots' -> 0 ->> 'pending')::boolean, true, 'and the hour as pending');
 select is(public.owner_import_start(:'kuzey'), array['A', 'B'], 'a pending claimant imports a schedule, with the claim''s fields');
 
@@ -91,6 +93,16 @@ reset role; reset request.jwt.claims;
 select is((select count(*)::int from public.pitch_slots where created_by = :'selim' and pending)
           + (select count(*)::int from public.matches where organizer_id = :'selim' and status = 'draft'), 0,
   'rejection removes the hours and drafts');
+
+-- ---------------------------------------------------------------- the hosting owner hears about their match (0070)
+update public.matches set status = 'confirmed' where organizer_id = :'onur' and owner_hosted and status = 'open';
+select is((select count(*)::int from public.notifications where user_id = :'onur' and type = 'owner_match_confirmed'), 1,
+  'the owner hosting a match is told when it is confirmed');
+update public.matches set status = 'cancelled', cancelled_reason = 'not_filled' where organizer_id = :'onur' and owner_hosted and status = 'confirmed';
+select is((select count(*)::int from public.notifications where user_id = :'onur' and type = 'owner_match_unfilled'), 1,
+  'and when it does not fill');
+-- Back to open for the Monday reminder below.
+update public.matches set status = 'open', cancelled_reason = null where organizer_id = :'onur' and owner_hosted and cancelled_reason = 'not_filled';
 
 -- ---------------------------------------------------------------- Monday reminder, Partner or not (0069: no matches → reminder)
 select public.run_owner_week_reminder();

@@ -250,7 +250,6 @@ export function useCreateMatch() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['matches'] });
-      queryClient.invalidateQueries({ queryKey: ['pitch-slots'] });
       queryClient.invalidateQueries({ queryKey: ['owner'] });
     },
   });
@@ -409,6 +408,8 @@ const NOTIFICATION_KIND = {
   owner_verified: 'account',
   owner_published: 'account',
   owner_rejected: 'account',
+  owner_match_confirmed: 'confirmed',
+  owner_match_unfilled: 'cancelled',
 } as const;
 
 export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (matchId: string) => string>> = {
@@ -431,19 +432,22 @@ export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (
   removed_from_match: (id) => `/match/${id}`,
   paused: () => '/profile',
   hour_booked: (id) => `/owner-match/${id}`,
-  hour_free: () => '/(owner)/hours',
+  hour_free: () => '/(owner)/today',
   owner_today: () => '/(owner)/today',
-  owner_post_hours: () => '/(owner)/hours',
+  owner_post_hours: () => '/owner-ai',
   owner_claim: () => '/(owner)/pitch',
   owner_verified: () => '/(owner)/today',
   owner_published: () => '/(owner)/today',
   owner_rejected: () => '/(owner)/today',
+  owner_match_confirmed: (id) => `/owner-match/${id}`,
+  owner_match_unfilled: (id) => `/owner-match/${id}`,
 };
 
 /** Notifications whose screen needs no id (the card push opens Kartım). */
 export const ID_FREE = new Set(['card_moved', 'paused', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified', 'owner_published', 'owner_rejected']);
 /** Notifications that belong to owner mode: tapping one switches to it. */
-export const OWNER_NOTIFICATIONS = new Set(['hour_booked', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified', 'owner_published', 'owner_rejected']);
+export const OWNER_NOTIFICATIONS = new Set(['hour_booked', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified', 'owner_published', 'owner_rejected',
+  'owner_match_confirmed', 'owner_match_unfilled']);
 
 function parseNotification(row: {
   id: string;

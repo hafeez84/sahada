@@ -295,6 +295,7 @@ ReportUser sheet reasons: Maça gelmedi · Sahte maç veya dolandırıcılık ·
 | new match at a favorite pitch / by a favorite crew's owner | user (max 1 per hour) | "Favorilerinde yeni maç · {pitch} · {dd.mm hh:mm}" |
 | Monday 19:00, no seat this week (§7.9) | user | "Bu hafta şehrinde {n} maç var · {day} {hh:mm} · {pitch} · {k} yer boş" |
 | card overall moved after ratings (§7.9) | user | "Kartın yükseldi: {a} → {b}" / "Kartın güncellendi: {a} → {b}" |
+| an owner's own match is confirmed / doesn't fill (10n, 0070) | the owner who opened it | "Maçın kesinleşti · {dd.mm hh:mm} · {field} · {n} oyuncu geliyor." / "Maçın dolmadı …" |
 | a posted hour is booked (10l) | pitch's owners | "Sahada'dan rezervasyon · {field} · {dd.mm hh:mm} · {name}" |
 | a booked hour returns (cancelled, not filled) | pitch's owners | "Saat tekrar boş" |
 | 09:00 daily, matches today at the pitch | pitch's owners | "Bugün Sahada'dan {n} maç" |

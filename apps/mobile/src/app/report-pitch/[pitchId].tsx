@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Icon, Radio, Sheet, StickyBottomBar, T } from '@/components';
+import { Button, Icon, Input, Radio, Sheet, StickyBottomBar, T } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useReportPitch, type PitchReportReason } from '@/lib/queries';
@@ -41,7 +41,7 @@ export default function ReportPitch() {
           </Pressable>
         ))}
       </View>
-      <TextInput value={details} onChangeText={setDetails} multiline maxLength={500} placeholder={tr.reportPitch.detailsPlaceholder} placeholderTextColor={colors.textMuted} accessibilityLabel={tr.reportPitch.details}
+      <Input value={details} onChangeText={setDetails} multiline maxLength={500} placeholder={tr.reportPitch.detailsPlaceholder} placeholderTextColor={colors.textMuted} accessibilityLabel={tr.reportPitch.details}
         style={{ minHeight: 70, padding: 12, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, color: colors.text, fontFamily: fonts.body, fontSize: 15, textAlignVertical: 'top' }} />
       <StickyBottomBar background={colors.sheet} row>
         <Button variant="secondary" label={tr.common.cancel} onPress={() => router.back()} style={{ flex: 1 }} />

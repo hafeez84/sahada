@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { AudioQuality, IOSOutputFormat, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState, type RecordingOptions } from 'expo-audio';
-import { AngledBox, Button, Card, Checkbox, Chip, ChipRow, Field, GoalLoader, Header, Icon, IconButton, OwnerNoPitch, OwnerPendingBanner, Screen, Sheet, Stack, StickyBottomBar, T, Loading, type IconName } from '@/components';
+import { AngledBox, Button, Card, Checkbox, Chip, ChipRow, Field, GoalLoader, Header, Icon, IconButton, Input, OwnerNoPitch, OwnerPendingBanner, Screen, Sheet, Stack, StickyBottomBar, T, Loading, type IconName } from '@/components';
 import { colors, fonts, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayChip, formatDayLabel, formatTime, formatTRY, istanbulDateAt, seatPriceKurus, dayOffsetOf, upperTR, type MatchFormat } from '@/lib/format';
@@ -258,6 +258,7 @@ export default function OwnerAi() {
         <Header onBack={() => router.back()} backIcon="x" backLabel={tr.common.close}
           right={<T v="bodyBold" color={colors.textMuted} style={{ textDecorationLine: 'underline', paddingVertical: space.md }}
             accessibilityRole="button" onPress={() => router.replace('/owner-create')}>{t.manual}</T>} />
+        <T v="kicker" color={colors.gold}>{upperTR(pitch.name)}</T>
         <T v="h1">{t.title}</T>
         <T v="muted">{t.intro}</T>
         <View style={{ alignItems: 'center', gap: space.md, marginTop: space.md }}>
@@ -370,7 +371,7 @@ function EditSheet({ week, value, defaults, onClose, onSave, onRemove }: {
         </Stack>
         <Stack gap={6}>
           <T v="kicker">{tr.ownerMode.create.price}</T>
-          <TextInput accessibilityLabel={tr.ownerMode.create.price} value={price} onChangeText={setPrice} keyboardType="number-pad"
+          <Input accessibilityLabel={tr.ownerMode.create.price} value={price} onChangeText={setPrice} keyboardType="number-pad"
             selectionColor={colors.accent} style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: colors.text, padding: 0 }} />
           {priceKurus > 0 ? <T v="small">{tr.ownerMode.create.perSeat(formatTRY(seatPriceKurus(priceKurus, FORMAT_CAPACITY[fmt])))}</T> : null}
         </Stack>

@@ -392,6 +392,8 @@ Design: canvas https://claude.ai/artifact/EJzxqwV3HFVSCtALh9sS4q (copied to `des
 - [x] **AI ile maç kur**: voice (recorded audio goes to an audio model), photo, Excel/CSV or text → suggested matches; clashes and too-soon hours come unticked; tap one to fix it or say/type a correction (the whole list goes back to the AI); "Elle kur" opens the old form. `owner-import` returns matches and `heard`; voice needs OpenRouter (Claude takes no audio; paid option later: Gemini through OpenRouter).
 - [x] **Mode switch cards** like the sign-up choice: "Saha yöneticisi moduna geç" in Kartım (pending claims too), "Oyuncu moduna geç" / "Oynamaya geç!" on Tesis.
 - [x] **Monday push (0069)**: goes to verified pitches with no match in the next 7 days and asks for matches.
+- [x] **Gap pass (0070, 2026-10-29)**: an old free posted hour no longer blocks an owner's match (free future hours deleted, `slot_posted` check gone); the owner who opened a match can cancel it on the owner match screen (`mine`); the hosting owner gets a push when their match confirms or doesn't fill; a pitch's own match shows the pitch as host (no player link); the AI screen names the pitch; the "open your matches" and "hour free" pushes no longer open the removed Boş saatler screen.
+- [x] **Keyboard**: a focused field in the bottom half of the screen scrolls up to a third of the way down on iOS too (the sticky bar riding on the keyboard used to cover it); sheets move up just enough to keep the focused field and their action bar above the keyboard (`Sheet`, `Input`).
 
 ### 10g — Sahada+ (digital subscription; possible before the company)
 **Decided 2026-10-17:** launch free. Joining stays free (0006, "Şimdilik hizmet bedeli alınmıyor"); the pitch fee is cash at the pitch. The 15 ₺ per-seat fee waits for the company and iyzico (10d).
@@ -413,7 +415,7 @@ Design: canvas https://claude.ai/artifact/EJzxqwV3HFVSCtALh9sS4q (copied to `des
   - [ ] Me: `npx expo prebuild -p ios` (adds the push entitlement; not before enrollment, a free team can't sign it), rebuild, install on Sup + iPhone eh, send a test push.
 - [x] **Android pass (me)** — app builds and runs on the emulator (`sahada_pixel7`, `E2E_ANDROID=emulator-5554 scripts/e2e.sh local`). Full suite passes on Android (2026-10-11).
   - [x] checkin_gps onward: the emulator ignores `adb emu geo fix` until an app asks; switch e2e location to Maestro `setLocation`, then finish the suite.
-  - [x] Re-run the iOS suite after the Android changes (keyboard scroll in `Screen` is Android-only; flow tweaks in organizer_booking/checkin_code).
+  - [x] Re-run the iOS suite after the Android changes (keyboard scroll in `Screen` was Android-only then, both platforms since 10n; flow tweaks in organizer_booking/checkin_code).
   - [ ] Maps on Android need the Google Maps key (below).
 - [ ] **Phase 8 accounts (you)** — plan approved 2026-10-03.
   - [x] Sentry account (EU, de.sentry.io), project `hafizullah-qasemi/sahada-mobile` (2026-10-11). `Sentry.init` in `src/app/_layout.tsx`: release builds only, no account or IP (Sentry adds a random install id), phone numbers masked (`maskPhones`). Verified on Sup: a JS event and a native crash both arrive. The Sentry MCP is connected for reading issues.

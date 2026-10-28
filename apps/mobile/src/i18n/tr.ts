@@ -96,7 +96,7 @@ export const tr = {
     pitchDetails: 'Saha detayları ve harita',
     pitchFields: (n: number) => `${n} saha`, watchLive: 'Canlı izle', liveUrl: 'Canlı yayın linki', liveUrlNote: 'Sahanın kamera yayını (ör. varsistemi.com). Boş bırakırsan buton gizlenir.', liveUrlSave: 'Linki kaydet', liveUrlSaved: 'Kaydedildi', liveUrlInvalid: 'https:// ile başlayan bir link gir.', noPitchRating: 'Henüz puan yok', openGoogleMaps: 'Google Haritalar', openAppleMaps: 'Apple Haritalar',
     pitchRatingLong: (avg: string, n: number) => `${avg} / 5 · ${n} oyuncu puanladı`,
-    organizedBy: 'Organize eden', privateBadge: 'Özel maç',
+    organizedBy: 'Organize eden', pitchHostsNote: 'Sahanın kendi maçı: saha hazır, maç dolunca kendiliğinden kesinleşir.', privateBadge: 'Özel maç',
     ruleOnTime: 'Maçtan 10 dakika önce sahada ol.', ruleJersey: 'Olduğun takımın formasına benzer bir forma getir.',
     rescheduledTitle: 'Maç saati değişti', leaveFree: 'Cezasız ayrıl',
     rescheduledBody: (from: string, to: string, until: string) => `${from} yerine ${to}. Yeni saat uymuyorsa cezasız ayrılabilirsin (son: ${until}). Ayrılmazsan yerin yeni saatte de senin.`, autoBooking: 'Otomatik rezervasyon', toConfirm: 'Onay için', morePeople: (n: number) => `${n} kişi daha`,

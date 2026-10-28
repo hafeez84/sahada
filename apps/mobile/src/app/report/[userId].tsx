@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Checkbox, Icon, Radio, Sheet, StickyBottomBar, T } from '@/components';
+import { Button, Checkbox, Icon, Input, Radio, Sheet, StickyBottomBar, T } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { supabase } from '@/lib/supabase';
@@ -53,7 +53,7 @@ export default function ReportUser() {
         ))}
       </View>
       <T v="small" style={{ fontFamily: fonts.bodySemi }}>{tr.report.details}</T>
-      <TextInput value={details} onChangeText={setDetails} multiline numberOfLines={3} placeholder={tr.report.detailsPlaceholder} placeholderTextColor={colors.textMuted} accessibilityLabel={tr.report.details}
+      <Input value={details} onChangeText={setDetails} multiline numberOfLines={3} placeholder={tr.report.detailsPlaceholder} placeholderTextColor={colors.textMuted} accessibilityLabel={tr.report.details}
         style={{ minHeight: 80, padding: 12, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, color: colors.text, fontFamily: fonts.body, fontSize: 15, textAlignVertical: 'top' }} />
       <Checkbox checked={block} onChange={setBlock} accessibilityLabel={tr.report.block}><T v="body">{tr.report.block}</T></Checkbox>
       <StickyBottomBar background={colors.sheet} row>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Alert, Linking, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Card, Chip, ChipRow, Header, IconButton, NoticeBox, OwnerPendingBanner, Screen, Sheet, StatusChip, StickyBottomBar, T, Loading } from '@/components';
@@ -6,16 +7,19 @@ import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatLongDateTime, formatPhone, formatTRY } from '@/lib/format';
 import { useOwnerAction, useOwnerMatch } from '@/lib/owner';
+import { useOrganizerCancelMatch } from '@/lib/queries';
 
 const CHECKIN_OPEN_MS = 30 * 60e3; // app_config.checkin_open_minutes_before
 
 /** Owner mode: one match at my pitch. The organizer to call (booked hours), the players with
- *  "Geldi", and cancelling a booked hour with a reason. */
+ *  "Geldi", cancelling a booked hour with a reason, and cancelling a match I host (10n). */
 export default function OwnerMatchScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: m, isError, refetch } = useOwnerMatch(id);
   const action = useOwnerAction();
+  const cancelHosted = useOrganizerCancelMatch();
+  const queryClient = useQueryClient();
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState<'unavailable' | 'double_booked' | null>(null);
 
@@ -24,11 +28,13 @@ export default function OwnerMatchScreen() {
   const canMark = m.status === 'confirmed' && now >= m.startsAt.getTime() - CHECKIN_OPEN_MS && now <= m.endsAt.getTime();
   const canCancel = m.bookedHour && ['open', 'booking', 'confirmed'].includes(m.status) && m.startsAt.getTime() > now;
   const draft = m.status === 'draft';
+  // Only the owner who opened it (organizer_cancel_match checks the organizer).
+  const canCancelHosted = m.ownerHosted && m.mine && ['open', 'booking', 'confirmed'].includes(m.status) && m.startsAt.getTime() > now;
   const error = action.error ? tr.ownerMode.errors[action.error.message] ?? tr.ownerMode.errors.generic : null;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Screen bottomSpace={canCancel || draft ? 110 : 40} style={{ gap: 14 }}>
+      <Screen bottomSpace={canCancel || canCancelHosted || draft ? 110 : 40} style={{ gap: 14 }}>
         <Header onBack={() => router.back()} backLabel={tr.common.back} title={m.pitchName} />
         <View style={{ gap: 4 }}>
           <T v="h1Sm">{formatLongDateTime(m.startsAt)}</T>
@@ -77,6 +83,18 @@ export default function OwnerMatchScreen() {
             onPress={() => Alert.alert(tr.ownerMode.draft.confirm, undefined, [
               { text: tr.common.cancel, style: 'cancel' },
               { text: tr.ownerMode.draft.delete, style: 'destructive', onPress: () => action.mutate({ kind: 'deleteDraft', matchId: m.id }, { onSuccess: () => router.back() }) },
+            ])} />
+        </StickyBottomBar>
+      ) : null}
+      {canCancelHosted ? (
+        <StickyBottomBar>
+          <Button variant="outlineAccent" label={tr.manage.cancelMatch} loading={cancelHosted.isPending}
+            onPress={() => Alert.alert(tr.manage.cancelTitle, tr.manage.cancelBody, [
+              { text: tr.manage.cancelKeep, style: 'cancel' },
+              { text: tr.manage.cancelMatch, style: 'destructive', onPress: () => cancelHosted.mutate({ matchId: m.id }, {
+                onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['owner'] }); router.back(); },
+                onError: () => Alert.alert(tr.manage.cancelFailed),
+              }) },
             ])} />
         </StickyBottomBar>
       ) : null}
