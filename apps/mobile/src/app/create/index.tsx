@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
-import { AngledBox, Button, Calendar, Card, Checkbox, Chip, ChipRow, Field, Header, Icon, IconButton, InfoRow, Screen, Sheet, Stack, StepTabs, StickyBottomBar, Switch, T, Loading } from '@/components';
+import { AngledBox, Button, Calendar, Card, Checkbox, Chip, ChipRow, Field, Header, Icon, IconButton, InfoRow, Input, Screen, Sheet, Stack, StepTabs, StickyBottomBar, Switch, T, Loading } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayTime, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, timeRange, type MatchFormat } from '@/lib/format';
@@ -225,7 +225,7 @@ export default function CreateMatch() {
               <View style={{ gap: 2 }}>
                 <T v="small">{tr.create.hourly}</T>
                 {freePitch ? <T v="bodyBold" style={{ fontSize: 18 }}>{tr.create.freePitchValue}</T> : (
-                <TextInput
+                <Input
                   accessibilityLabel={tr.create.hourly}
                   value={price}
                   onChangeText={setPrice}

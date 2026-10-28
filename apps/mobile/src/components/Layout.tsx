@@ -1,4 +1,4 @@
-import { createContext, useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Dimensions, Keyboard, Platform, ScrollView, StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, type Href } from 'expo-router';
@@ -9,7 +9,8 @@ import { Ground, type Backdrop } from './Backgrounds';
 import { IconButton } from './IconButton';
 import { T } from './T';
 
-/** Lets a field inside a Screen ask to be scrolled into view when it gains focus (Android). */
+/** Lets a field inside a Screen ask to be scrolled into view when it gains focus (the keyboard only
+ *  reports opening once, so a second field focused while it stays open on Android needs this). */
 export const RevealFocusedContext = createContext<(() => void) | null>(null);
 
 /** Full-screen container with app background and top safe area. */
@@ -22,21 +23,31 @@ export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomS
   // so the ScrollView can scroll a focused field out from under the keyboard.
   const keyboardSpace = Platform.OS === 'android' && keyboard > 0 ? keyboard + insets.bottom : 0;
   // flexGrow lets a <Spacer /> push trailing content to the bottom, as the designs' `flex-grow: 1` does.
-  // ...and nothing scrolls the focused field above the keyboard (worst with autoFocus), so do it here.
+  // A focused field in the bottom half of the screen scrolls up to a third of the way down, clear of
+  // the keyboard and the sticky action bar that rides on it. iOS's own inset adjustment only keeps it
+  // above the keyboard, so the bar could still cover it.
   const scrollRef = useRef<ScrollView>(null);
   const keyboardOpen = useRef(false);
-  keyboardOpen.current = keyboardSpace > 0;
+  keyboardOpen.current = keyboard > 0;
   const revealFocused = useCallback(() => {
     if (!keyboardOpen.current) return;
     const input = TextInput.State.currentlyFocusedInput();
     // getInnerViewRef exists at runtime (ScrollView.js) but is missing from RN's .d.ts.
     const content = (scrollRef.current as unknown as { getInnerViewRef(): View | null } | null)?.getInnerViewRef();
     // Fails (silently) on screens further back in the stack, whose content doesn't hold the field.
-    if (input && content) requestAnimationFrame(() => input.measureLayout(content, (_x, y) =>
-      scrollRef.current?.scrollTo({ y: Math.max(0, y - Dimensions.get('window').height / 3) }), () => {}));
+    if (!input || !content) return;
+    const height = Dimensions.get('window').height;
+    requestAnimationFrame(() => input.measureInWindow((_x, top, _w, h) => {
+      if (top + h <= height / 2) return;
+      input.measureLayout(content, (_x2, y) => scrollRef.current?.scrollTo({ y: Math.max(0, y - height / 3) }), () => {});
+    }));
   }, []);
-  // When the keyboard opens, and again (via RevealFocusedContext) each time focus moves to another field
-  // while it stays open: the keyboard events don't fire again then, so the next field stayed hidden.
+  // When the keyboard opens, and again each time focus moves to another field while it stays open:
+  // iOS reports the keyboard again then; Android doesn't, so Field and Input call it on focus.
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', revealFocused);
+    return () => shown.remove();
+  }, [revealFocused]);
   useEffect(() => { revealFocused(); }, [keyboardSpace, revealFocused]);
   const inner = [{ flexGrow: 1, paddingTop: insets.top + space.sm, paddingHorizontal: pad, paddingBottom: bottomSpace + insets.bottom + space.xl + keyboardSpace, gap: space.lg }, style];
   return (
@@ -44,7 +55,7 @@ export function Screen({ children, scroll = true, pad = sizes.screenPad, bottomS
       <View style={StyleSheet.absoluteFill}>{background ?? <Ground kind={backdrop} />}</View>
       {scroll ? (
         <ScrollView ref={scrollRef} contentContainerStyle={inner} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>
-          <RevealFocusedContext.Provider value={Platform.OS === 'android' ? revealFocused : null}>{children}</RevealFocusedContext.Provider>
+          <RevealFocusedContext.Provider value={revealFocused}>{children}</RevealFocusedContext.Provider>
         </ScrollView>
       ) : (
         <View style={[{ flex: 1 }, inner]}>{children}</View>
@@ -78,8 +89,11 @@ export function Header({ onBack, backTo, backIcon = 'back', title, right, backLa
   );
 }
 
+/** How far a Sheet has moved up for the keyboard (null outside a Sheet): its sticky bar rises that much less. */
+export const SheetShiftContext = createContext<number | null>(null);
+
 /** Keyboard height, so the sticky action bar sits above the keyboard instead of under it. */
-function useKeyboardHeight() {
+export function useKeyboardHeight() {
   const [height, setHeight] = useState(0);
   useEffect(() => {
     const ios = Platform.OS === 'ios';
@@ -96,7 +110,8 @@ export function StickyBottomBar({ children, background = colors.tabBar, row }: {
   const keyboard = useKeyboardHeight();
   // Android reports the keyboard height without the navigation-bar inset, but the root view is
   // edge-to-edge, so that inset has to be added back. iOS already includes the home indicator.
-  const lift = keyboard > 0 ? keyboard + (Platform.OS === 'android' ? insets.bottom : 0) : 0;
+  const sheetShift = useContext(SheetShiftContext) ?? 0;
+  const lift = keyboard > 0 ? Math.max(0, keyboard + (Platform.OS === 'android' ? insets.bottom : 0) - sheetShift) : 0;
   // The designs allow ~28pt under the action; the bottom inset already covers that.
   const paddingBottom = keyboard > 0 ? space.md : Math.max(insets.bottom, space.xxl);
   return (

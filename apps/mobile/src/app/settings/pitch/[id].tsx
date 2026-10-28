@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Field, Header, IconButton, Screen, StickyBottomBar, Switch, T, Loading } from '@/components';
+import { Button, Field, Header, IconButton, Input, Screen, StickyBottomBar, Switch, T, Loading } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useMyLocation } from '@/lib/location';
@@ -65,7 +65,7 @@ export default function EditOwnedPitch() {
         <T v="label">{tr.owner.fieldNames}</T>
         <T v="small">{tr.owner.fieldNamesNote}</T>
         {Array.from({ length: count }, (_, i) => (
-          <TextInput key={i} value={labels[i] ?? ''} maxLength={20} placeholder={tr.create.fieldN(i + 1)} placeholderTextColor={colors.textMuted}
+          <Input key={i} value={labels[i] ?? ''} maxLength={20} placeholder={tr.create.fieldN(i + 1)} placeholderTextColor={colors.textMuted}
             accessibilityLabel={tr.owner.fieldNameA11y(i + 1)}
             onChangeText={(v) => setLabels((l) => { const n = [...l]; n[i] = v; return n; })}
             style={{ height: 46, paddingHorizontal: 14, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, color: colors.text, fontFamily: fonts.body, fontSize: 16 }} />

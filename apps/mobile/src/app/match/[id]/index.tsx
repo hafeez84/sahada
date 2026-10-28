@@ -191,23 +191,35 @@ export default function MatchDetail() {
             ) : null}
           </Card>
         </View>
-        <Card onPress={() => router.push(`/player/${m.organizer.id}`)} accessibilityLabel={tr.player.openA11y(publicName(m.organizer.firstName, m.organizer.lastName))}
-          style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
-          <Avatar text={initials(m.organizer.firstName, m.organizer.lastName)} size={40} tone="accent" />
-          <View style={{ flex: 1, gap: 2 }}>
-            <T v="small">{tr.match.organizedBy}</T>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              <T v="bodyBold">{publicName(m.organizer.firstName, m.organizer.lastName)}</T>
-              {m.organizer.trusted ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Icon name="shield" size={14} color={colors.success} />
-                  <T v="smallBold" color={colors.success} style={{ fontSize: 12 }}>{tr.match.trustedOrganizer}</T>
-                </View>
-              ) : null}
+        {/* A pitch's own match (owner-hosted): the pitch hosts, not a player; its admin may have no player card. */}
+        {m.ownerHosted ? (
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md }}>
+            <Icon name="pin" size={22} color={colors.gold} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <T v="small">{tr.match.organizedBy}</T>
+              <T v="bodyBold">{m.pitch.name}</T>
+              <T v="small">{tr.match.pitchHostsNote}</T>
             </View>
-            <T v="small">{m.organizer.hostedCount > 0 ? tr.match.organizerStats(m.organizer.hostedCount, m.organizer.attendancePct) : tr.match.organizerNew}</T>
-          </View>
-        </Card>
+          </Card>
+        ) : (
+          <Card onPress={() => router.push(`/player/${m.organizer.id}`)} accessibilityLabel={tr.player.openA11y(publicName(m.organizer.firstName, m.organizer.lastName))}
+            style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
+            <Avatar text={initials(m.organizer.firstName, m.organizer.lastName)} size={40} tone="accent" />
+            <View style={{ flex: 1, gap: 2 }}>
+              <T v="small">{tr.match.organizedBy}</T>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                <T v="bodyBold">{publicName(m.organizer.firstName, m.organizer.lastName)}</T>
+                {m.organizer.trusted ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <Icon name="shield" size={14} color={colors.success} />
+                    <T v="smallBold" color={colors.success} style={{ fontSize: 12 }}>{tr.match.trustedOrganizer}</T>
+                  </View>
+                ) : null}
+              </View>
+              <T v="small">{m.organizer.hostedCount > 0 ? tr.match.organizerStats(m.organizer.hostedCount, m.organizer.attendancePct) : tr.match.organizerNew}</T>
+            </View>
+          </Card>
+        )}
       </Screen>
       <StickyBottomBar background={colors.bg}>
         {m.status === 'cancelled' || m.status === 'played' || m.status === 'disputed' ? (

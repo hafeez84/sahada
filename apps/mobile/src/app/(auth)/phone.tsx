@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AngledBox, Button, Checkbox, Header, Icon, Screen, Spacer, Stack, StickyBottomBar, T } from '@/components';
+import { AngledBox, Button, Checkbox, Header, Icon, Input, Screen, Spacer, Stack, StickyBottomBar, T } from '@/components';
 import { colors, fonts, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { supabase, toE164 } from '@/lib/supabase';
@@ -53,7 +53,7 @@ export default function PhoneEntry() {
               </AngledBox>
             </Pressable>
             <AngledBox cut="button" fill={colors.panel} stroke={colors.accent} strokeWidth={2} style={{ flex: 1 }}>
-            <TextInput
+            <Input
               accessibilityLabel={tr.auth.phoneLabel}
               value={phone}
               onChangeText={setPhone}

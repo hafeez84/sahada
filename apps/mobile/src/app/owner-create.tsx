@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, Chip, ChipRow, Header, OwnerNoPitch, OwnerPendingBanner, Screen, Stack, StickyBottomBar, T, Loading } from '@/components';
+import { Button, Chip, ChipRow, Header, Input, OwnerNoPitch, OwnerPendingBanner, Screen, Stack, StickyBottomBar, T, Loading } from '@/components';
 import { colors, fonts, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatTRY, istanbulDateAt, seatPriceKurus, type MatchFormat } from '@/lib/format';
@@ -84,7 +84,7 @@ export default function OwnerCreate() {
         </Stack>
         <Stack gap={6}>
           <T v="kicker">{tr.ownerMode.create.price}</T>
-          <TextInput accessibilityLabel={tr.ownerMode.create.price} value={priceText} onChangeText={setPrice} keyboardType="number-pad"
+          <Input accessibilityLabel={tr.ownerMode.create.price} value={priceText} onChangeText={setPrice} keyboardType="number-pad"
             selectionColor={colors.accent} style={{ fontFamily: fonts.bodyBold, fontSize: 18, color: colors.text, padding: 0 }} />
           {priceKurus >= 0 ? <T v="small">{tr.ownerMode.create.perSeat(formatTRY(seatPriceKurus(priceKurus, FORMAT_CAPACITY[fmt])))}</T> : null}
         </Stack>

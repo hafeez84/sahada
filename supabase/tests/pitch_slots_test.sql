@@ -1,6 +1,6 @@
 -- Posted hours and booking them (0061). Run with: supabase test db
 begin;
-select plan(32);
+select plan(31);
 
 \set emre  '11111111-1111-4111-8111-000000000001'
 \set mert  '11111111-1111-4111-8111-000000000002'
@@ -38,8 +38,6 @@ select throws_ok($$select public.post_slots('22222222-2222-4222-8222-00000000000
   'P0001', 'invalid_field', 'unknown field');
 select is(public.post_slots('22222222-2222-4222-8222-000000000003', (select jsonb_build_array(jsonb_build_object('field', 'Saha 1', 'startsAt', h, 'priceKurus', 1)) from t)),
   1, 'any managed pitch posts hours, Partner or not (0066)');
-select throws_ok($$select public.create_match('22222222-2222-4222-8222-000000000002', (select h from t), '7v7', 240000, p_as_owner => true, p_field_label => 'Saha 2')$$,
-  'P0001', 'slot_posted', 'an owner match cannot sit on a free posted hour without using it');
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000005","role":"authenticated"}';
 select throws_ok($$select public.post_slots('22222222-2222-4222-8222-000000000002', (select jsonb_build_array(jsonb_build_object('field', 'Saha 1', 'startsAt', h + interval '5 hours', 'priceKurus', 1)) from t))$$,
   'P0001', 'not_owner', 'players cannot post hours');

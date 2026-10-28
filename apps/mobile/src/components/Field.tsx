@@ -27,6 +27,12 @@ export function Field({ label, note, focused, sectionLabel, style, ...input }: T
   );
 }
 
+/** A bare TextInput that, like Field, scrolls itself clear of the keyboard when focused inside a Screen. */
+export function Input(props: TextInputProps) {
+  const reveal = useContext(RevealFocusedContext);
+  return <TextInput {...props} onFocus={(e) => { props.onFocus?.(e); reveal?.(); }} />;
+}
+
 export function SearchInput({ placeholder, label, left, value, onChangeText }: { placeholder: string; label: string; left?: React.ReactNode; value?: string; onChangeText?: (t: string) => void }) {
   return (
     <AngledBox cut="button" fill={colors.panel} stroke={colors.line} style={styles.search}>
