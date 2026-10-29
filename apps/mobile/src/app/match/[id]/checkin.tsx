@@ -77,7 +77,7 @@ export default function CheckIn() {
             <T v="kicker" color={colors.text} style={{ fontSize: 14 }}>{tr.checkin.toKickoff}</T>
           </>
         ) : null}
-        <T v="small" style={{ fontSize: 13, marginTop: 4 }}>{m.seatPriceKurus ? tr.checkin.cashLine(formatTRY(m.seatPriceKurus)) : tr.match.freePitch}</T>
+        <T v="small" style={{ fontSize: 13, marginTop: 4 }}>{m.seatPriceKurus ? tr.checkin.cashLine(m.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor, formatTRY(m.seatPriceKurus)) : tr.match.freePitch}</T>
       </View>
       <Card style={{ alignItems: 'center', padding: 18, gap: 14 }}>
         <T v="condensed" style={{ fontSize: 20 }}>{tr.checkin.arrived}</T>

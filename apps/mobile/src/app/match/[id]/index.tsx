@@ -11,7 +11,7 @@ import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayLabel, formatDayTime, formatDuration, formatKm, formatTime, formatTRY, initials, pitchRating, publicName } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
-import { useMyLocation } from '@/lib/location';
+import { hasFix, useMyLocation } from '@/lib/location';
 import { useFavoritePitches, useMatch, useMatchCards, useMatchMedia, useMatchMvp, usePitch, useSetTeam, useToggleFavoritePitch } from '@/lib/queries';
 import { useOnce } from '@/lib/seen';
 import { useAuthState } from '@/lib/auth';
@@ -59,9 +59,17 @@ export default function MatchDetail() {
   const iOrganizeOnly = iOrganize && !iAmIn;
 
   const me = m.participants.find((p) => p.person.id === myId);
-  const joinable = ['open', 'booking', 'confirmed'].includes(m.status) && m.startsAt.getTime() > now;
+  const live = ['open', 'booking', 'confirmed'].includes(m.status) && m.startsAt.getTime() > now;
+  // reserve_seat refuses after the join deadline, when both the field and the bench are full, and a player the organizer removed.
+  const pastDeadline = m.joinDeadline.getTime() <= now;
+  const full = empties <= 0 && benchLeft <= 0;
+  const joinable = live && !pastDeadline && !full && !m.removedMe;
+  // Held/reserved seats can be given up until kick-off (cancel_seat); not after check-in.
+  const canLeave = (me?.status === 'held' || me?.status === 'reserved') && m.startsAt.getTime() > now;
+  // Rating is open to those who checked in, for rating_window_hours (48) after the end.
+  const canRate = m.status === 'played' && me?.status === 'checked_in' && now < m.endsAt.getTime() + 48 * 3600 * 1000;
   // Empty slot on a side: join that side (via the confirm screen), or move my own seat there.
-  const onSlot = !joinable || iOrganizeOnly ? undefined : (team: 1 | 2) => {
+  const onSlot = iOrganizeOnly || !(me?.id ? live : joinable) ? undefined : (team: 1 | 2) => {
     if (me?.id) setTeam.mutate({ participantId: me.id, matchId: m.id, team });
     else router.push(`/match/${m.id}/checkout?team=${team}`);
   };
@@ -81,7 +89,7 @@ export default function MatchDetail() {
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
               <T v="h1" color={colors.onAccent} style={{ fontSize: 42, lineHeight: 42 }} numberOfLines={1}>{FORMAT_LABEL[m.format]}</T>
-              {empties > 0 || benchLeft > 0 ? <AngledBox cut="button" fill={colors.onAccent} style={styles.tag}><T v="chip" color={colors.accentFill} style={{ fontSize: 12 }}>{empties > 0 ? tr.match.spotsLeft(empties) : tr.match.benchLeft(benchLeft)}</T></AngledBox> : null}
+              {live && (empties > 0 || benchLeft > 0) ? <AngledBox cut="button" fill={colors.onAccent} style={styles.tag}><T v="chip" color={colors.accentFill} style={{ fontSize: 12 }}>{empties > 0 ? tr.match.spotsLeft(empties) : tr.match.benchLeft(benchLeft)}</T></AngledBox> : null}
               {m.isPrivate ? <AngledBox cut="button" fill={colors.onAccent} style={styles.tag}><T v="chip" color={colors.accentFill} style={{ fontSize: 12 }}>{tr.match.privateBadge}</T></AngledBox> : null}
             </View>
             <T v="kicker" color={colors.onAccent} style={{ fontSize: 15, letterSpacing: 1 }} numberOfLines={2}>
@@ -105,17 +113,20 @@ export default function MatchDetail() {
         <View style={{ gap: 6 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
             <T v="kicker" color={colors.gold} style={{ fontSize: 14, letterSpacing: 1 }}>{tr.match.squad(count, m.capacity)}</T>
-            <T v="kicker" color={need > 0 ? colors.accent : colors.success} style={{ fontSize: 14, letterSpacing: 1, flexShrink: 1, textAlign: 'right' }}>
-              {need > 0 ? tr.match.squadNeed(need, formatTime(m.joinDeadline)) : tr.match.squadDeadline(formatTime(m.joinDeadline))}
-            </T>
+            {live ? (
+              <T v="kicker" color={need > 0 ? colors.accent : colors.success} style={{ fontSize: 14, letterSpacing: 1, flexShrink: 1, textAlign: 'right' }}>
+                {need > 0 ? tr.match.squadNeed(need, formatTime(m.joinDeadline)) : tr.match.squadDeadline(formatTime(m.joinDeadline))}
+              </T>
+            ) : null}
           </View>
           <ProgressBar value={count / m.capacity} height={8} color={colors.goldFillB} markerAt={m.minPlayers / m.capacity} />
-          <T v="small" style={{ fontSize: 12 }}>{tr.match.deadline(formatTime(m.joinDeadline), formatDuration(m.joinDeadline.getTime() - now))}</T>
-          <View style={{ flexDirection: 'row', gap: 6, marginTop: 2 }}>
+          {/* Deadline and match-day rules only matter before kick-off (played matches open here from Geçmiş). */}
+          {live ? <T v="small" style={{ fontSize: 12 }}>{tr.match.deadline(formatTime(m.joinDeadline), formatDuration(m.joinDeadline.getTime() - now))}</T> : null}
+          {live ? <View style={{ flexDirection: 'row', gap: 6, marginTop: 2 }}>
             {[tr.match.ruleOnTimeShort, tr.match.ruleJerseyShort].map((r) => (
               <AngledBox key={r} cut="button" stroke={colors.line} style={styles.rule}><T v="smallBold" style={{ fontSize: 12 }} numberOfLines={1}>{r}</T></AngledBox>
             ))}
-          </View>
+          </View> : null}
         </View>
         {mvp && mvp.winners.length ? (
           <View style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.md }}>
@@ -141,7 +152,7 @@ export default function MatchDetail() {
             <FavoriteButton on={isFav} label={isFav ? tr.favorites.fav(m.pitch.name) : tr.favorites.notFav(m.pitch.name)}
               onPress={() => toggleFav.mutate({ pitchId: m.pitch.id, on: !isFav })} />
           </View>
-          <InfoRow icon="pin"><T v="small" style={{ fontSize: 14 }}>{m.pitch.address || `${m.pitch.district}, ${m.pitch.city}`} · {formatKm(m.pitch.distanceKm)}</T></InfoRow>
+          <InfoRow icon="pin"><T v="small" style={{ fontSize: 14 }}>{m.pitch.address || `${m.pitch.district}, ${m.pitch.city}`}{hasFix(loc) ? ` · ${formatKm(m.pitch.distanceKm)}` : ''}</T></InfoRow>
           <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
             {m.fieldLabel ? <StatusChip tone="light" icon={null} label={m.fieldLabel} /> : null}
             <StatusChip tone="light" icon={null} label={m.pitch.indoor ? tr.explore.indoor : tr.explore.outdoor} />
@@ -222,12 +233,17 @@ export default function MatchDetail() {
         )}
       </Screen>
       <StickyBottomBar background={colors.bg}>
-        {m.status === 'cancelled' || m.status === 'played' || m.status === 'disputed' ? (
+        {canRate ? (
+          <Button variant="gold" icon="star" label={tr.myMatches.rateCta} onPress={() => router.push(`/match/${m.id}/rate`)} />
+        ) : m.status === 'cancelled' || m.status === 'played' || m.status === 'disputed' ? (
           <T v="condensed" color={colors.textMuted} style={{ textAlign: 'center' }}>{m.status === 'cancelled' ? tr.myMatches.cancelledStatus : m.status === 'played' ? tr.myMatches.playedStatus : tr.myMatches.disputedStatus}</T>
         ) : iOrganize ? (
           <Button variant="gold" label={tr.manage.title} onPress={() => router.push(`/match/${m.id}/manage`)} />
         ) : iAmIn ? (
-          <Button variant="secondary" label={tr.myMatches.leave} onPress={() => router.push(`/match/${m.id}/cancel`)} />
+          canLeave ? <Button variant="secondary" label={tr.myMatches.leave} onPress={() => router.push(`/match/${m.id}/cancel`)} />
+            : <T v="condensed" color={colors.textMuted} style={{ textAlign: 'center' }}>{me?.status === 'checked_in' ? tr.checkin.checkedIn : tr.match.alreadyIn}</T>
+        ) : !joinable ? (
+          <T v="condensed" color={colors.textMuted} style={{ textAlign: 'center' }}>{m.removedMe ? tr.match.removedMe : full && !pastDeadline ? tr.match.matchFull : tr.match.joinClosed}</T>
         ) : (
           <Button variant="gold" label={tr.match.reserve} sub={m.seatPriceKurus ? tr.match.cashAtPitch(formatTRY(m.seatPriceKurus)) : tr.match.freePitch}
             onPress={() => router.push(`/match/${m.id}/checkout`)} />

@@ -15,8 +15,17 @@ export default function PlayerProfile() {
   const { width } = useWindowDimensions();
   const { id } = useLocalSearchParams<{ id: string }>();
   const auth = useAuthState();
-  const { data: p, isError, refetch } = usePublicProfile(id);
+  const { data: p, error, isError, isPending, refetch } = usePublicProfile(id);
 
+  // A deleted account comes back as null and a block as 'blocked': retrying won't help, offer a way back.
+  if (!isPending && (p === null || error?.message === 'blocked')) {
+    return (
+      <Screen backdrop="lines" style={{ gap: 14 }}>
+        <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.player.title} />
+        <T v="muted" style={{ textAlign: 'center' }}>{tr.player.unavailable}</T>
+      </Screen>
+    );
+  }
   if (!p) return <Loading error={isError} onRetry={refetch} />;
   const name = publicName(p.firstName, p.lastName);
   const isMe = auth.status === 'ready' && auth.session.user.id === p.id;

@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button, Card, ClaimPrepared, Icon, OwnerNoPitch, OwnerPendingBanner, OwnerPitchBar, PlayerModeCard, Screen, StatusChip, T, Loading } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
@@ -29,6 +29,9 @@ export default function OwnerPitch() {
   const { pitches, pitch, pending, loading, isError, refetch } = useOwnerPitch(loc);
   const { data: team } = usePitchTeam(pending ? undefined : pitch?.id);
   const action = useOwnerAction();
+  // The row whose request is running shows the spinner; every team button waits for it.
+  const v = action.isPending ? action.variables : undefined;
+  const busy = (userId: string, approve?: boolean) => !!v && 'userId' in v && v.userId === userId && (!('approve' in v) || v.approve === approve);
 
   if (loading || isError) return <Loading error={isError} onRetry={refetch} />;
   if (!pitch) return <OwnerNoPitch />;
@@ -64,7 +67,11 @@ export default function OwnerPitch() {
               </View>
               {team.iAmSahip && o.role === 'yonetici' ? (
                 <Button small variant="secondary" label={tr.ownerMode.remove} accessibilityLabel={tr.ownerMode.removeA11y(o.name)}
-                  onPress={() => action.mutate({ kind: 'remove', pitchId: pitch.id, userId: o.userId })} />
+                  loading={busy(o.userId)} disabled={action.isPending}
+                  onPress={() => Alert.alert(tr.ownerMode.removeTitle(o.name), tr.ownerMode.removeBody, [
+                    { text: tr.common.cancel, style: 'cancel' },
+                    { text: tr.ownerMode.remove, style: 'destructive', onPress: () => action.mutate({ kind: 'remove', pitchId: pitch.id, userId: o.userId }) },
+                  ])} />
               ) : null}
             </Card>
           ))}
@@ -75,8 +82,8 @@ export default function OwnerPitch() {
               {c.note ? <T v="small">{c.note}</T> : null}
               <ClaimPrepared pitchId={pitch.id} userId={c.userId} />
               <View style={{ flexDirection: 'row', gap: space.sm }}>
-                <Button small label={tr.admin.approve} style={{ flex: 1 }} onPress={() => action.mutate({ kind: 'review', pitchId: pitch.id, userId: c.userId, approve: true })} />
-                <Button small variant="secondary" label={tr.admin.reject} style={{ flex: 1 }} onPress={() => action.mutate({ kind: 'review', pitchId: pitch.id, userId: c.userId, approve: false })} />
+                <Button small label={tr.admin.approve} style={{ flex: 1 }} loading={busy(c.userId, true)} disabled={action.isPending} onPress={() => action.mutate({ kind: 'review', pitchId: pitch.id, userId: c.userId, approve: true })} />
+                <Button small variant="secondary" label={tr.admin.reject} style={{ flex: 1 }} loading={busy(c.userId, false)} disabled={action.isPending} onPress={() => action.mutate({ kind: 'review', pitchId: pitch.id, userId: c.userId, approve: false })} />
               </View>
             </Card>
           ))}

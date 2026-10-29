@@ -31,7 +31,7 @@ export default function CancelSeat() {
       { participantId, matchId: m.id },
       {
         onSuccess: () => router.replace('/matches'),
-        onError: () => setError(tr.cancel.failed),
+        onError: (err: Error) => setError(tr.cancel.errors[err.message as keyof typeof tr.cancel.errors] ?? tr.cancel.failed),
       },
     );
   };

@@ -10,6 +10,8 @@ appId: app.sahada.mobile
 - tapOn: "Maçlarım"
 - tapOn: "Geçmiş"
 - tapOn: ".*Yeşil Vadi.*"
+# Geçmiş opens the match; its "Puanla" opens the rating form for 48 h.
+- tapOn: "Puanla"
 - assertVisible: "Maç nasıldı\\?"
 - tapOn: "Sahaya 4 yıldız"
 - tapOn: "Bilgiler doğruydu"
@@ -25,6 +27,7 @@ appId: app.sahada.mobile
 - tapOn: "Maçlarım"
 - tapOn: "Geçmiş"
 - tapOn: ".*Yeşil Vadi.*"
+- tapOn: "Puanla"
 - scrollUntilVisible:
     element: "Bu grubu ekip olarak kaydet"
     direction: DOWN
@@ -47,6 +50,7 @@ appId: app.sahada.mobile
 - tapOn: "Maçlarım"
 - tapOn: "Geçmiş"
 - tapOn: ".*Yeşil Vadi.*"
+- tapOn: "Puanla"
 - scrollUntilVisible:
     element: "Tekrar kur"
     direction: DOWN

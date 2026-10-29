@@ -1,10 +1,11 @@
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Header, Icon, InfoRow, Screen, T } from '@/components';
+import { Button, Card, Header, Icon, InfoRow, Loading, Screen, T } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, formatTRY } from '@/lib/format';
-import { findMatch } from '@/lib/mock';
+import { useMyLocation } from '@/lib/location';
+import { useMatch } from '@/lib/queries';
 
 /**
  * Phase 4: this screen renders a WebView with the iyzico hosted payment page (card form + 3D Secure).
@@ -14,7 +15,8 @@ import { findMatch } from '@/lib/mock';
 export default function Payment() {
   const router = useRouter();
   const { matchId } = useLocalSearchParams<{ paymentId: string; matchId?: string }>();
-  const m = findMatch(matchId);
+  const { data: m, isError, refetch } = useMatch(matchId, useMyLocation());
+  if (!m) return <Loading error={isError} onRetry={refetch} />;
   const fee = formatTRY(m.serviceFeeKurus);
 
   return (

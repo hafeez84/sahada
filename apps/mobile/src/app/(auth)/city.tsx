@@ -81,7 +81,9 @@ export default function CityStep() {
               <T v="bodyBold">{tr.auth.cityFound(found)}</T>
               <T v="small">{tr.auth.cityFoundNote}</T>
             </View>
-            <T v="bodyBold" color={colors.accent} onPress={() => setList(true)} accessibilityRole="button">{tr.auth.cityChange}</T>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr.auth.cityChange} hitSlop={12} onPress={() => setList(true)}>
+              <T v="bodyBold" color={colors.accent}>{tr.auth.cityChange}</T>
+            </Pressable>
           </Card>
         ) : null}
       </Screen>

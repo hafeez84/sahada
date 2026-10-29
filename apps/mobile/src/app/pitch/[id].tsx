@@ -8,7 +8,7 @@ import { Button, Card, Chip, ChipRow, FavoriteButton, Field, Header, Icon, IconB
 import { colors, radii, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatKm, formatPhone, pitchRating } from '@/lib/format';
-import { useMyLocation } from '@/lib/location';
+import { shownKm, useMyLocation } from '@/lib/location';
 import { setSelectedPitchId } from '@/lib/pitchSelection';
 import { useAdminAction, useFavoritePitches, useMatches, useMyProfile, usePitch, usePitchPhotos, useSetPitchAmenities, useSetPitchLiveUrl, useToggleFavoritePitch } from '@/lib/queries';
 import { AMENITIES, type Amenity, type Pitch } from '@/lib/types';
@@ -26,8 +26,8 @@ export default function PitchDetails() {
   const toggleFav = useToggleFavoritePitch();
   const { data: me } = useMyProfile();
   const admin = useAdminAction();
-  // ponytail: my city's open matches filtered here; a per-pitch RPC if pitches get busy.
-  const { data: matches = [] } = useMatches(loc);
+  // ponytail: every open match filtered here; a per-pitch RPC if pitches get busy.
+  const { data: matches = [] } = useMatches(loc, { allCities: true });
   const [viewing, setViewing] = useState<string | null>(null);
 
   if (!p) return <Loading error={isError} onRetry={refetch} />;
@@ -46,7 +46,7 @@ export default function PitchDetails() {
       {p.photos?.length || manager ? <Photos pitch={p} manager={manager} onOpen={setViewing} /> : null}
       <View style={{ gap: 4 }}>
         <T v="h1">{p.name}</T>
-        <T v="small">{[p.district, p.city, formatKm(p.distanceKm)].filter(Boolean).join(' · ')}</T>
+        <T v="small">{[p.district, p.city, formatKm(shownKm(loc, p.distanceKm))].filter(Boolean).join(' · ')}</T>
       </View>
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
         {p.liveUrl ? <StatusChip tone="live" icon="video" label={tr.pitch.live} /> : null}
@@ -81,7 +81,7 @@ export default function PitchDetails() {
       <Amenities pitch={p} manager={manager} />
       <View style={{ gap: space.sm }}>
         <T v="kicker">{tr.pitch.upcoming}</T>
-        {here.length ? here.map((m) => <MatchCard key={m.id} match={m} onPress={() => router.push(`/match/${m.id}`)} />)
+        {here.length ? here.map((m) => <MatchCard key={m.id} match={{ ...m, pitch: { ...m.pitch, distanceKm: shownKm(loc, m.pitch.distanceKm) } }} onPress={() => router.push(`/match/${m.id}`)} />)
           : <T v="small" color={colors.textMuted}>{tr.pitch.noUpcoming}</T>}
         <Button variant="secondary" icon="plus" label={tr.pitch.createHere} onPress={() => { setSelectedPitchId(p.id); router.push('/create'); }} />
       </View>

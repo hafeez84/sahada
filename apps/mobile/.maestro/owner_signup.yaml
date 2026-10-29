@@ -15,7 +15,7 @@ appId: app.sahada.mobile
 - extendedWaitUntil:
     visible: "Sahada'yı nasıl kullanacaksın\\?"
     timeout: 10000
-- assertVisible: "Malatya · Değiştir"
+- assertVisible: "Malatya ·.*"
 - tapOn: "Saha yöneticisiyim.*"
 - extendedWaitUntil:
     visible: "Tesisini seç"

@@ -53,6 +53,11 @@ export function useAuthState(): AuthState {
   return state;
 }
 
+// Where a link opened while signed out wanted to go; sign-in opens it once (module state, this launch only).
+let pendingHref: string | undefined;
+export const stashHref = (href: string) => { pendingHref = href; };
+export const takeHref = () => { const h = pendingHref; pendingHref = undefined; return h; };
+
 /** Sign out here and on the server; a failed server sign-out (offline, expired) still drops the stored session. */
 export async function signOut() {
   await clearPush().catch(() => {});

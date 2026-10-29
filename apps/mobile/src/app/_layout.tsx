@@ -1,12 +1,12 @@
-import { useEffect } from 'react';
-import { Keyboard, LogBox, useColorScheme, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { AppState, Keyboard, LogBox, useColorScheme, View } from 'react-native';
 import NetInfo, { useNetInfo } from '@react-native-community/netinfo';
-import { Stack, useRootNavigationState, useRouter, useSegments } from 'expo-router';
+import { Stack, usePathname, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
-import { keepPreviousData, onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, keepPreviousData, onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as Sentry from '@sentry/react-native';
 // Per-weight imports keep unused font files out of the bundle.
 import { Barlow_400Regular } from '@expo-google-fonts/barlow/400Regular';
@@ -21,7 +21,7 @@ import { T } from '@/components';
 import { colors, setScheme, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { maskPhones } from '@/lib/format';
-import { useAuthState } from '@/lib/auth';
+import { stashHref, useAuthState } from '@/lib/auth';
 import { registerDevice } from '@/lib/device';
 import { registerPush, usePushTaps } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
@@ -60,6 +60,11 @@ const sheet = { presentation: 'transparentModal', animation: 'fade', contentStyl
 const queryClient = new QueryClient({ defaultOptions: { queries: { placeholderData: keepPreviousData } } });
 // Offline, queries pause instead of failing, and refetch once the connection is back.
 onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((s) => setOnline(s.isConnected !== false)));
+// Back in the foreground, stale queries refetch (React Native has no window focus event).
+focusManager.setEventListener((setFocused) => {
+  const sub = AppState.addEventListener('change', (s) => setFocused(s === 'active'));
+  return () => sub.remove();
+});
 
 /** A thin strip under the status bar on every screen while there's no connection. */
 function OfflineBanner() {
@@ -91,26 +96,41 @@ export default function RootLayout() {
   const segments = useSegments() as string[];
   const navReady = !!useRootNavigationState()?.key;
   const router = useRouter();
+  const pathname = usePathname();
+  // Signed in at some point and not yet back on the sign-in screens: a redirect now is a sign-out, not a link.
+  const wasIn = useRef(false);
 
   // Links can open any screen directly; the splash (index) normally does this routing.
   useEffect(() => {
     if (!navReady || auth.status === 'loading') return;
+    if (auth.status !== 'signedOut') wasIn.current = true;
     // Legal pages are linked from the sign-up screens and the intro runs before sign-in, so they open signed out.
     const inAuth = segments.length === 0 || segments[0] === '(auth)' || segments[0] === 'legal' || segments[0] === 'intro';
+    if (auth.status === 'signedOut' && segments[0] === '(auth)') wasIn.current = false;
     // Signed-out only: "needsProfile" here goes stale once profile-setup inserts the row (no auth
     // event fires), so that case stays with the splash screen's routing.
     // The root's auth state can lag a fresh sign-in by a tick; trust the stored session before redirecting.
     if (auth.status === 'signedOut' && !inAuth) {
-      supabase.auth.getSession().then(({ data }) => { if (!data.session) router.replace('/welcome'); });
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session) return;
+        // A shared link opened signed out: sign-in opens it afterwards (otp / permissions).
+        if (!wasIn.current) stashHref(pathname);
+        router.replace('/welcome');
+      });
     }
-  }, [navReady, auth.status, segments, router]);
+  }, [navReady, auth.status, segments, router, pathname]);
+
+  // Signed out (or account deleted): nothing of the last account stays in the cache.
+  useEffect(() => {
+    if (auth.status === 'signedOut') queryClient.clear();
+  }, [auth.status]);
 
   // Once per launch with a finished profile (register_device needs one); the push token goes on
   // that device row.
   useEffect(() => {
     if (auth.status === 'ready') registerDevice().then(registerPush).catch(() => {});
   }, [auth.status]);
-  usePushTaps();
+  usePushTaps(queryClient);
 
   if (!loaded && !error) return null;
 

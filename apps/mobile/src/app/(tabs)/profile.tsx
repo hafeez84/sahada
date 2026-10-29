@@ -61,8 +61,8 @@ export default function Profile() {
       </View>
       <View style={styles.grid}>
         {stat(String(profile.matchesPlayed), tr.profile.matches)}
-        {stat(profile.reliabilityPct == null ? 'Yeni' : `%${profile.reliabilityPct}`, tr.profile.attendance, colors.success)}
-        {stat(profile.fairPlayAvg == null ? 'Yeni' : profile.fairPlayAvg.toFixed(1).replace('.', ','), tr.profile.fairPlay, colors.gold)}
+        {stat(profile.reliabilityPct == null ? tr.player.new : `%${profile.reliabilityPct}`, tr.profile.attendance, colors.success)}
+        {stat(profile.fairPlayAvg == null ? tr.player.new : profile.fairPlayAvg.toFixed(1).replace('.', ','), tr.profile.fairPlay, colors.gold)}
         {stat(pub ? String(pub.organizedCount) : '–', tr.player.organized)}
         {stat(pub ? String(pub.mvpCount) : '–', tr.player.mvp, colors.gold)}
         {stat(String(crews.length), tr.profile.crews)}

@@ -1,6 +1,6 @@
 -- Push notifications, reminders, 1 seat left (0036). Run with: supabase test db
 begin;
-select plan(16);
+select plan(17);
 
 \set mert '11111111-1111-4111-8111-000000000002'
 \set burak '11111111-1111-4111-8111-000000000003'
@@ -38,6 +38,9 @@ select public.notify(:'mert', 'match_soon', 'Maçına 1 saat kaldı', '-');
 select is((select count(*)::int from net.http_request_queue where id > (select id from q0)), 1, 'reminders off: no push for a reminder…');
 select is((select count(*)::int from public.notifications where user_id = :'mert' and type = 'match_soon' and created_at = now()), 1, '…but it is in the in-app list');
 update public.profiles set push_reminders = true where id = :'mert';
+select public.notify(:'mert', 'owner_published', 'Hazırladıkların yayında', '-', jsonb_build_object('pitch_id', :'kayisi'));
+select ok((select convert_from(body, 'utf8') from net.http_request_queue where id > (select id from q0) order by id desc limit 1)
+  like '%"pitchId": "' || :'kayisi' || '"%', 'an owner push carries the pitch (0071)');
 
 -- ---------------------------------------------------------------- reminders
 with x as (

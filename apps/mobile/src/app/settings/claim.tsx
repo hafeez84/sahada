@@ -23,8 +23,14 @@ export default function ClaimPitch() {
   const [savingName, setSavingName] = useState(false);
   useEffect(() => {
     if (!onboarding) return;
-    supabase.auth.getSession().then(({ data: { session } }) => session && supabase.from('profiles').select('id').eq('id', session.user.id).maybeSingle()
-      .then(({ data }) => { if (data) setHasProfile(true); }));
+    // A player sign-up left before the birth year (no card yet) becomes an admin's profile, or it would
+    // never count as finished; "Oynamaya geç!" completes it later.
+    supabase.auth.getSession().then(({ data: { session } }) => session && supabase.from('profiles').select('id, birth_year, is_player').eq('id', session.user.id).maybeSingle()
+      .then(async ({ data }) => {
+        if (!data) return;
+        if (data.birth_year == null && data.is_player) await supabase.from('profiles').update({ is_player: false }).eq('id', data.id);
+        setHasProfile(true);
+      }));
   }, [onboarding]);
   const [firstName, ...rest] = fullName.trim().split(/\s+/);
   const nameValid = !!firstName && rest.length > 0;

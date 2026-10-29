@@ -1,15 +1,19 @@
 import { Share, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Card, Icon, InfoRow, ProgressBar, Screen, Spacer, StatusChip, T } from '@/components';
+import { Button, Card, Icon, InfoRow, Loading, ProgressBar, Screen, Spacer, StatusChip, T } from '@/components';
 import { colors } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, formatTRY, lowerTR } from '@/lib/format';
-import { findMatch } from '@/lib/mock';
+import { confirmedCount } from '@/lib/mock';
+import { useMyLocation } from '@/lib/location';
+import { useMatch } from '@/lib/queries';
 
 export default function PaymentSuccess() {
   const router = useRouter();
   const { matchId } = useLocalSearchParams<{ matchId?: string }>();
-  const m = findMatch(matchId);
+  const { data: m, isError, refetch } = useMatch(matchId, useMyLocation());
+  if (!m) return <Loading error={isError} onRetry={refetch} />;
+  const count = confirmedCount(m);
   const where = `${m.pitch.name.replace(' Halı Saha', '')}, ${lowerTR(formatDayTime(m.startsAt))}`;
   return (
     <Screen backdrop="night" style={{ paddingTop: 100 }}>
@@ -18,16 +22,16 @@ export default function PaymentSuccess() {
       </View>
       <T v="hero">{tr.payment.successTitle}</T>
       <T v="muted" style={{ fontSize: 16 }}>
-        {tr.payment.successBodyA}
+        {tr.payment.successBodyA(count)}
         <T v="bodyBold" style={{ fontSize: 16 }}>{tr.payment.successBodyStrong}</T>
         {tr.payment.successBodyB(where)}
       </T>
       <Card>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <StatusChip label={tr.myMatches.confirmed} />
-          <T v="bodyBold" style={{ fontSize: 14 }}>12/{m.capacity}</T>
+          <T v="bodyBold" style={{ fontSize: 14 }}>{count}/{m.capacity}</T>
         </View>
-        <ProgressBar value={12 / m.capacity} color={colors.success} />
+        <ProgressBar value={count / m.capacity} color={colors.success} />
         <InfoRow icon="card" right={<T v="bodyBold" color={colors.accent} style={{ fontSize: 14 }} accessibilityRole="link" onPress={() => router.push('/settings/payments')}>{tr.common.receipt}</T>}>
           <T v="body">{tr.payment.paidFee(formatTRY(m.serviceFeeKurus))}</T>
         </InfoRow>

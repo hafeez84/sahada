@@ -37,9 +37,14 @@ export default function Settings() {
   const { data: profile } = useMyProfile();
   const phone = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.phone : undefined;
 
+  // Signed out, no old screen stays underneath the welcome screen.
+  const toWelcome = () => {
+    if (router.canDismiss()) router.dismissAll();
+    router.replace('/welcome');
+  };
   const signOut = async () => {
     await endSession();
-    router.replace('/welcome');
+    toWelcome();
   };
   // A pitch admin without a player card (10m) sees only what applies to them.
   const player = profile?.isPlayer !== false;
@@ -57,7 +62,7 @@ export default function Settings() {
           if (error) { Alert.alert(error.message.includes('has_upcoming_matches') ? tr.settings.deleteHasMatches : tr.settings.deleteFailed); return; }
           // The auth user is gone, so a server sign-out fails; clear the stored session locally.
           await supabase.auth.signOut({ scope: 'local' });
-          router.replace('/welcome');
+          toWelcome();
         },
       },
     ]);

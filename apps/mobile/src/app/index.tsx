@@ -51,7 +51,8 @@ export default function Splash() {
   useEffect(() => {
     if (!done || auth.status === 'loading') return;
     if (auth.status === 'ready') startRoute().then((r) => router.replace(r)).catch(() => router.replace('/explore'));
-    else if (auth.status === 'needsProfile') router.replace('/profile-setup');
+    // Unfinished sign-up resumes at the city step: city and role (player or pitch admin) come before the profile.
+    else if (auth.status === 'needsProfile') router.replace('/city');
     else introSeen().then((seen) => router.replace(seen ? '/welcome' : '/intro'));
   }, [done, auth.status, router]);
 

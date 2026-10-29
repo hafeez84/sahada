@@ -5,7 +5,7 @@ import { AngledBox, AvatarStack, Button, Card, Chip, ChipRow, ClubCrest, Favorit
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, formatKm, initials } from '@/lib/format';
-import { useMyLocation } from '@/lib/location';
+import { shownKm, useMyLocation } from '@/lib/location';
 import { CLUBS } from '@/lib/profileOptions';
 import {
   useFavoriteCrewIds, useFavoritePitches, useMatches, useMyCrews, useMyProfile, useSetFavClub,
@@ -18,7 +18,7 @@ export default function Favorites() {
   const loc = useMyLocation();
   const { data: profile } = useMyProfile();
   const { data: pitches = [] } = useFavoritePitches(loc);
-  const { data: matches = [] } = useMatches(loc);
+  const { data: matches = [] } = useMatches(loc, { allCities: true });
   const { data: crews = [] } = useMyCrews();
   const { data: favCrews = new Set<string>() } = useFavoriteCrewIds();
   const togglePitch = useToggleFavoritePitch();
@@ -76,10 +76,10 @@ export default function Favorites() {
                       <Icon name="pin" size={20} color={colors.gold} />
                       <FavoriteButton on label={tr.favorites.fav(p.name)} onPress={() => togglePitch.mutate({ pitchId: p.id, on: false })} />
                     </View>
-                    <Pressable disabled={!next} onPress={() => next && router.push(`/match/${next.id}`)} style={{ gap: 4 }}
-                      accessibilityRole={next ? 'button' : undefined} accessibilityLabel={`${p.name}, ${next ? tr.favorites.next(formatDayTime(next.startsAt)) : tr.favorites.noNext}`}>
+                    <Pressable onPress={() => router.push(next ? `/match/${next.id}` : `/pitch/${p.id}`)} style={{ gap: 4 }}
+                      accessibilityRole="button" accessibilityLabel={`${p.name}, ${next ? tr.favorites.next(formatDayTime(next.startsAt)) : tr.favorites.noNext}`}>
                       <T v="condensed" style={{ fontSize: 17, lineHeight: 18 }} numberOfLines={2}>{p.name.replace(' Halı Saha', '')}</T>
-                      <T v="small" style={{ fontSize: 12 }} numberOfLines={1}>{[formatKm(p.distanceKm), p.district || null].filter(Boolean).join(' · ')}</T>
+                      <T v="small" style={{ fontSize: 12 }} numberOfLines={1}>{[formatKm(shownKm(loc, p.distanceKm)), p.district || null].filter(Boolean).join(' · ')}</T>
                       <T v="condensed" color={next ? colors.accent : colors.textMuted} style={{ fontSize: 13, lineHeight: 15 }} numberOfLines={1}>
                         {next ? tr.favorites.next(formatDayTime(next.startsAt)) : tr.favorites.noNext}
                       </T>

@@ -1,7 +1,7 @@
 -- reserve_seat (0006_free_reserve.sql): free reservations, no payment row, guards unchanged.
 -- Run with: supabase test db
 begin;
-select plan(9);
+select plan(11);
 
 -- Seeded users/pitches from supabase/seed.sql.
 -- organizer = Emre, other = Onur (male), female = Deniz, kayisi = partner pitch.
@@ -142,6 +142,15 @@ select ok(
   public.reserve_seat('99999999-9999-4999-8999-000000000003'::uuid) is not null,
   'a female caller can reserve a women-only match'
 );
+
+-- ---------------------------------------------------------------- a pitch-admin account (0071)
+reset role;
+update public.profiles set is_player = false where id = :'female';
+set local role authenticated;
+select throws_ok($$select public.reserve_seat('99999999-9999-4999-8999-000000000005'::uuid)$$,
+  'player_required', 'a pitch-admin account (not a player) cannot take a seat');
+select throws_ok($$select public.create_match('22222222-2222-4222-8222-000000000001'::uuid, now() + interval '2 days', '5v5', 200000)$$,
+  'player_required', 'nor organize as a player');
 
 select * from finish();
 rollback;

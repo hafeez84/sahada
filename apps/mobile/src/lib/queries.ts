@@ -3,8 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { tr } from '@/i18n/tr';
 import { distanceKm, hasFix, NEAR_KM, type LatLng } from './location';
-import type { Amenity, Crew, LeaderCategory, LeaderRow, Leaderboard, Match, NotificationItem, Pitch, Tournament } from './types';
-import { formatDayLabel, formatDuration, type MatchFormat } from './format';
+import type { Amenity, Crew, LeaderCategory, LeaderRow, Leaderboard, Match, NotificationItem, PaymentRow, Pitch, Tournament } from './types';
+import { formatDayLabel, formatDayTime, formatDuration, type MatchFormat } from './format';
 import type { Game, GamerAccount } from './profileOptions';
 
 /** RPC rows are already shaped like `Match`, camelCase — only the date strings need parsing. */
@@ -250,6 +250,7 @@ export function useCreateMatch() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['matches'] });
+      queryClient.invalidateQueries({ queryKey: ['my-matches'] });
       queryClient.invalidateQueries({ queryKey: ['owner'] });
     },
   });
@@ -268,6 +269,7 @@ export function useReserveSeat() {
     onSuccess: (_data, { matchId }) => {
       queryClient.invalidateQueries({ queryKey: ['match', matchId] });
       queryClient.invalidateQueries({ queryKey: ['matches'] });
+      queryClient.invalidateQueries({ queryKey: ['my-matches'] });
     },
   });
 }
@@ -318,6 +320,7 @@ export function useCancelSeat() {
     onSuccess: (_data, input) => {
       queryClient.invalidateQueries({ queryKey: ['match', input.matchId] });
       queryClient.invalidateQueries({ queryKey: ['matches'] });
+      queryClient.invalidateQueries({ queryKey: ['my-matches'] });
     },
   });
 }
@@ -357,6 +360,7 @@ export function useOrganizerCancelMatch() {
     },
     onSuccess: (_data, input) => {
       queryClient.invalidateQueries({ queryKey: ['match', input.matchId] });
+      queryClient.invalidateQueries({ queryKey: ['matches'] });
       queryClient.invalidateQueries({ queryKey: ['my-matches'] });
     },
   });
@@ -387,6 +391,7 @@ const NOTIFICATION_KIND = {
   fav_match: 'favorite',
   seat_left: 'spot',
   bench_promoted: 'confirmed',
+  crew_added: 'crew',
   tournament_registered: 'cup',
   tournament_finished: 'cup',
   tournament_cancelled: 'cancelled',
@@ -410,6 +415,7 @@ const NOTIFICATION_KIND = {
   owner_rejected: 'account',
   owner_match_confirmed: 'confirmed',
   owner_match_unfilled: 'cancelled',
+  owner_match_cancelled: 'cancelled',
 } as const;
 
 export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (matchId: string) => string>> = {
@@ -421,6 +427,7 @@ export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (
   fav_match: (id) => `/match/${id}`,
   seat_left: (id) => `/match/${id}`,
   bench_promoted: (id) => `/match/${id}`,
+  crew_added: () => '/favorites',
   // Cup rows carry the cup id where match rows carry the match id (0047).
   tournament_registered: (id) => `/tournament/${id}`,
   tournament_finished: (id) => `/tournament/${id}`,
@@ -441,13 +448,14 @@ export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (
   owner_rejected: () => '/(owner)/today',
   owner_match_confirmed: (id) => `/owner-match/${id}`,
   owner_match_unfilled: (id) => `/owner-match/${id}`,
+  owner_match_cancelled: (id) => `/owner-match/${id}`,
 };
 
 /** Notifications whose screen needs no id (the card push opens Kartım). */
-export const ID_FREE = new Set(['card_moved', 'paused', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified', 'owner_published', 'owner_rejected']);
+export const ID_FREE = new Set(['card_moved', 'paused', 'crew_added', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified', 'owner_published', 'owner_rejected']);
 /** Notifications that belong to owner mode: tapping one switches to it. */
 export const OWNER_NOTIFICATIONS = new Set(['hour_booked', 'hour_free', 'owner_today', 'owner_post_hours', 'owner_claim', 'owner_verified', 'owner_published', 'owner_rejected',
-  'owner_match_confirmed', 'owner_match_unfilled']);
+  'owner_match_confirmed', 'owner_match_unfilled', 'owner_match_cancelled']);
 
 function parseNotification(row: {
   id: string;
@@ -471,6 +479,7 @@ function parseNotification(row: {
     unread: !row.read_at,
     section: formatDayLabel(createdAt) === 'Bugün' ? 'today' : 'week',
     href: hrefFor && (matchId || ID_FREE.has(row.type)) ? hrefFor(matchId ?? '') : undefined,
+    owner: OWNER_NOTIFICATIONS.has(row.type),
   };
 }
 
@@ -581,11 +590,17 @@ export function useSubmitRatings() {
 }
 
 export function useRepeatMatch() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (matchId: string) => {
       const { data, error } = await supabase.rpc('repeat_match', { p_match_id: matchId });
       if (error) throw error;
       return data as string;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['matches'] });
+      queryClient.invalidateQueries({ queryKey: ['my-matches'] });
+      queryClient.invalidateQueries({ queryKey: ['owner'] });
     },
   });
 }
@@ -645,6 +660,30 @@ export interface MyProfile {
   gamerTags: Partial<Record<GamerAccount, string>>;
   /** Joining and creating are paused until then (2 strikes in 30 days, 0062). */
   pausedUntil: Date | null;
+}
+
+const PAYMENT_STATUS = { succeeded: 'paid', refunded: 'refunded', refund_requested: 'refunding', refund_failed: 'refunding' } as const;
+
+/** My service-fee payments, newest first. RLS (payments_self_read) scopes the rows; unfinished ones are left out. */
+export function useMyPayments() {
+  return useQuery({
+    queryKey: ['my-payments'],
+    queryFn: async (): Promise<PaymentRow[]> => {
+      const { data, error } = await supabase.from('payments')
+        .select('id, amount_kurus, status, created_at, matches(starts_at, pitches(name))')
+        .in('status', Object.keys(PAYMENT_STATUS)).order('created_at', { ascending: false }).limit(100);
+      if (error) throw error;
+      type Row = { id: string; amount_kurus: number; status: keyof typeof PAYMENT_STATUS; created_at: string; matches: { starts_at: string; pitches: { name: string } | null } | null };
+      return (data as unknown as Row[]).map((r) => ({
+        id: r.id,
+        title: r.matches?.pitches?.name ?? tr.history.unknownMatch,
+        sub: r.matches ? formatDayTime(new Date(r.matches.starts_at)) : '',
+        amountKurus: r.amount_kurus,
+        status: PAYMENT_STATUS[r.status],
+        createdAt: new Date(r.created_at),
+      }));
+    },
+  });
 }
 
 /** The signed-in user's own profile row. RLS (profiles_self_read) already scopes this. */

@@ -45,7 +45,7 @@ export default function ReportUser() {
       <T v="small" style={{ fontSize: 14, lineHeight: 20 }}>{tr.report.intro}</T>
       <View style={{ gap: space.sm }}>
         {tr.report.reasons.map((r, i) => (
-          <Pressable key={r} accessibilityRole="radio" accessibilityState={{ selected: reason === i }} onPress={() => setReason(i)}
+          <Pressable key={r} accessibilityRole="radio" accessibilityLabel={r} accessibilityState={{ selected: reason === i }} onPress={() => setReason(i)}
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, paddingHorizontal: 14, borderRadius: radii.md, backgroundColor: colors.surface, borderWidth: reason === i ? 2 : 1, borderColor: reason === i ? colors.accent : colors.border }}>
             <Radio selected={reason === i} />
             <T v="bodySemi">{r}</T>

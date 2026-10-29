@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Pressable, View } from 'react-native';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Button, Header, InfoRow, OtpInput, Screen, StickyBottomBar, T } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { takeHref } from '@/lib/auth';
 import { startRoute } from '@/lib/mode';
 import { supabase, toE164 } from '@/lib/supabase';
 
@@ -64,13 +65,19 @@ export default function OtpVerify() {
 
     await supabase.rpc('otp_clear', { p_phone: e164 });
 
-    // Sign-up creates the auth user here, so a missing profile means onboarding is unfinished.
+    // Sign-up creates the auth user here, so a missing or unfinished profile (same rule as useAuthState)
+    // means onboarding is unfinished; it resumes at the city step.
     const { data: profile } = await supabase
-      .from('profiles').select('id').eq('id', data.session!.user.id).is('deleted_at', null).maybeSingle();
+      .from('profiles').select('birth_year, is_player').eq('id', data.session!.user.id).is('deleted_at', null).maybeSingle();
     setBusy(false);
-    // Returning users land where launch would send them (pitch admins in owner mode, 10m).
-    if (profile) startRoute().then((r) => router.replace(r)).catch(() => router.replace('/explore'));
-    else router.replace({ pathname: '/city', params: { marketing: marketing ?? '0' } });
+    // The sign-in screens go; nothing to go back to.
+    if (router.canDismiss()) router.dismissAll();
+    // Returning users land where launch would send them (pitch admins in owner mode, 10m), then on the
+    // link they opened signed out, if any.
+    if (profile && (profile.birth_year != null || profile.is_player === false)) {
+      const next = takeHref();
+      startRoute().catch(() => '/explore' as const).then((r) => { router.replace(r); if (next) router.push(next as Href); });
+    } else router.replace({ pathname: '/city', params: { marketing: marketing ?? '0' } });
   };
 
   return (
@@ -87,7 +94,9 @@ export default function OtpVerify() {
           {left > 0 ? (
             <T v="muted" style={{ fontSize: 14 }}>{tr.auth.resendIn} <T v="bodyBold" style={{ fontSize: 14 }}>{clock(left)}</T></T>
           ) : (
-            <T v="bodyBold" color={colors.accent} onPress={resend} accessibilityRole="button" accessibilityState={{ busy: resending }}>{tr.auth.resend}</T>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr.auth.resend} accessibilityState={{ busy: resending }} hitSlop={12} onPress={resend}>
+              <T v="bodyBold" color={colors.accent}>{tr.auth.resend}</T>
+            </Pressable>
           )}
         </InfoRow>
         {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}

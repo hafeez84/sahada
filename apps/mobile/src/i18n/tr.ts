@@ -60,7 +60,7 @@ export const tr = {
     cityNotFound: 'Konumundan şehrini bulamadık. Listeden seç.',
     roleTitle: "Sahada'yı nasıl kullanacaksın?",
     rolePlayer: 'Oyuncuyum', rolePlayerBody: 'Maç bul, yerini ayırt, kartını oluştur, yeni insanlarla oyna.',
-    roleOwner: 'Saha yöneticisiyim', roleOwnerBody: 'Halı sahanın sahibi ya da çalışanıyım. Boş saatlerimi doldurmak, maç açmak istiyorum.',
+    roleOwner: 'Saha yöneticisiyim', roleOwnerBody: 'Halı sahanın sahibi ya da çalışanıyım. Sahamda maç açmak, kadroyu doldurmak istiyorum.',
     roleNote: 'Saha yöneticileri oyuncu kartı oluşturmaz. Sonra oynamak istersen Tesis ekranından oyuncu profili açabilirsin.',
     permsOwnerIntro: 'Saatin ayrıldığında, maçın dolduğunda ve talebin onaylandığında haber verelim.', permsOwnerCta: 'Tesisime git',
   },
@@ -108,7 +108,7 @@ export const tr = {
     payNow: (fee: string) => `${fee} şimdi`, cashAtPitch: (p: string) => `${p} sahada nakit`, reserve: 'Maça katıl', joinedToast: 'Kadrodasın!', confirmedStamp: 'Maç onaylandı', confirmedSub: 'Herkese haber verildi. Sahada görüşürüz.',
     mvpTitle: 'Maçın oyuncusu', mvpVotes: (n: number, of: number) => `${of} oydan ${n}`, mvpReveal: 'Kartı aç', mvpHidden: 'Gizli kart', perHeadCash: 'Kişi başı · nakit', lobby: 'Maç lobisi', squad: (a: number, b: number) => `Kadro ${a}/${b}`,
     squadNeed: (n: number, t: string) => `Onay için ${n} kişi daha · son katılım ${t}`, squadDeadline: (t: string) => `Son katılım ${t}`, ruleOnTimeShort: '10 dk önce sahada ol', ruleJerseyShort: 'Takım rengine benzer forma',
-    alreadyIn: 'Bu maçtasın', freePitch: 'Saha ücretsiz', pitchRating: (avg: string, n: number) => `★ ${avg} · ${n} oy`,
+    alreadyIn: 'Bu maçtasın', joinClosed: 'Son katılım süresi geçti', matchFull: 'Maç dolu', removedMe: 'Organizatör seni bu maçın kadrosundan çıkardı', freePitch: 'Saha ücretsiz', pitchRating: (avg: string, n: number) => `★ ${avg} · ${n} oy`,
   },
   checkout: {
     title: 'Kadroya gir', slot: (n: number, of: number) => `Slot ${n}/${of}`, teamShort: ['Koyu', 'Açık'] as const, benchShort: 'Yedek',
@@ -127,6 +127,8 @@ export const tr = {
       profile_required: 'Devam etmeden önce profilini tamamlaman gerekiyor.', match_not_joinable: 'Bu maça artık katılamazsın.',
       team_full: 'Bu takım dolu. Diğer takıma geç.',
       paused: 'Maçlara katılımın şu an durdurulmuş. Kartım ekranında ne zaman açılacağını görebilirsin.',
+      player_required: 'Oynamak için önce oyuncu profilini tamamla.', priority_window: 'Bu maçta ilk 24 saat geçen seferki oyuncuların önceliği var. Biraz sonra tekrar dene.',
+      match_not_found: 'Bu maç bulunamadı. Silinmiş ya da iptal edilmiş olabilir.',
       generic: 'Yerin ayrılamadı. Tekrar dene.',
     },
   },
@@ -136,7 +138,7 @@ export const tr = {
     bankWaiting: 'Bankan onay bekliyor', bankBody: 'Telefonuna gelen 3D Secure şifresini banka ekranına gir. Bu sayfayı kapatma.',
     bankFrame: 'Ödeme formu ve 3D Secure', bankFrameSub: 'Faz 4: iyzico ödeme sayfası burada WebView içinde açılır',
     simulateSuccess: 'Ödemeyi tamamla (demo)', simulateFail: 'Ödeme başarısız (demo)', cancel: 'İşlemi iptal et',
-    successTitle: 'Yerin ayrıldı', successBodyA: 'Seninle 12 kişi oldunuz ve ', successBodyStrong: 'maç onaylandı.', successBodyB: (who: string) => ` ${who}.`,
+    successTitle: 'Yerin ayrıldı', successBodyA: (n: number) => `Seninle ${n} kişi oldunuz ve `, successBodyStrong: 'maç onaylandı.', successBodyB: (who: string) => ` ${who}.`,
     paidFee: (fee: string) => `${fee} hizmet bedeli ödendi`, cashDue: (p: string) => `Sahada ${p} nakit ödeyeceksin`,
     reminder: 'Maçtan 1 saat önce hatırlatacağız', shareFriends: 'Arkadaşlarınla paylaş', goMyMatches: 'Maçlarıma git',
     failTitle: 'Ödeme tamamlanamadı', failBody: 'Bankan işlemi onaylamadı. Kartından para çekilmedi.', reasons: 'Olası nedenler',
@@ -153,6 +155,7 @@ export const tr = {
     rescheduledNote: 'Maçın saati değiştiği için cezasız ayrılabilirsin; katılım puanın etkilenmez.',
     why: 'Neden? (isteğe bağlı)', reasons: ['Planım değişti', 'Sakatlandım', 'Başka maça gidiyorum', 'Diğer'],
     keep: 'Yerimi koru', confirm: 'Yerimi iptal et', failed: 'Yerinden vazgeçilemedi. Tekrar dene.',
+    errors: { not_cancellable: 'Girişin yapıldığı için artık yerinden vazgeçemezsin.', match_started: 'Maç başladı, artık yerinden vazgeçemezsin.' },
   },
   myMatches: {
     title: 'Maçlarım', upcoming: 'Yaklaşan', past: 'Geçmiş', collecting: (a: number, b: number) => `Toplanıyor ${a}/${b}`,
@@ -196,7 +199,7 @@ export const tr = {
     title: 'Maç günü', toKickoff: 'Başlama düdüğüne', confirmed: 'Onaylandı', arrivedOf: (a: number, b: number) => `${a}/${b} geldi`, arrived: 'Sahaya geldin mi?',
     howItWorks: 'Sahaya vardığında uygulamayı açman yeterli: konumun sahaya yakınsa girişin kendiliğinden yapılır. Olmazsa organizatör seni "Geldi" olarak işaretler.',
     here: 'Buradayım', closedHint: 'Giriş maçtan 30 dk önce açılır, başladıktan 30 dk sonra kapanır.',
-    arrivedCount: 'Gelenler', rate: 'Maç bitti mi? Takımını puanla', cashLine: (p: string) => `Açık saha · Saha payı nakit: ${p}`,
+    arrivedCount: 'Gelenler', rate: 'Maç bitti mi? Takımını puanla', cashLine: (place: string, p: string) => `${place} · Saha payı nakit: ${p}`,
     checkedIn: 'Giriş yapıldı', locating: 'Konum alınıyor…', checking: 'Kontrol ediliyor…',
     autoTitle: 'Sahadasın!', autoBody: (pitch: string) => `${pitch} · Girişin yapıldı. İyi maçlar!`,
     errors: {
@@ -208,6 +211,7 @@ export const tr = {
     rateSkills: (n: string) => `${n} · yeteneklerini puanla (isteğe bağlı)`,
     skillA11y: (n: string, skill: string, v: number) => `${n}, ${skill}: ${v} / 5`,
     title: 'Maç nasıldı?', intro: 'Takım arkadaşlarını puanla. Sadece sahaya gelenler puan verebilir.', came: 'Geldi', noShow: 'Gelmedi',
+    attendA11y: (name: string, state: string) => `${name}: ${state}`, crewName: (pitch: string) => `${pitch} Ekibi`,
     cantRate: 'Gelmediği için puanlanamaz', repeatTitle: 'Haftaya aynı saat?', repeatNote: 'Bu maçtaki oyunculara 24 saat öncelik verilir, sonra herkese açılır.',
     pitchTitle: (n: string) => `${n} sahası nasıldı?`, pitchStarA11y: (n: number) => `Sahaya ${n} yıldız`,
     infoOk: 'Bilgiler doğruydu', infoWrong: 'Bilgiler yanlıştı',
@@ -281,10 +285,9 @@ export const tr = {
       slot_too_soon: 'Bu saate 12 saatten az var. "Kadro bende" ile ayırtabilir ya da başka saat seçebilirsin.',
       booking_limit: 'Aynı anda en fazla 2 boş saat rezervasyonun olabilir (yeni hesaplarda 1).',
       slot_taken: 'Bu saat az önce alındı. Başka bir saat seç.',
-      slot_posted: 'Bu saat boş saat olarak açık. Boş saatler ekranından o saati kullanarak maç kur.',
-      not_partner: 'Bu saha şu an boş saat sunmuyor. Başka bir saat seç.',
       kadro_bende_not_eligible: '"Kadro bende" için en az 2 maç oynamış ve katılım oranın %80 olmalı.',
       paused: 'Maçlara katılımın şu an durdurulmuş. Kartım ekranında ne zaman açılacağını görebilirsin.',
+      player_required: 'Oynamak için önce oyuncu profilini tamamla.', priority_window: 'Bu maç için geçen seferki oyuncuların 24 saatlik önceliği sürüyor. Biraz sonra tekrar dene.',
       generic: 'Maç oluşturulamadı. Tekrar dene.',
     },
   },
@@ -350,7 +353,7 @@ export const tr = {
   player: {
     title: 'Oyuncu profili', nameAge: (name: string, age: number) => `${name}, ${age}`,
     organized: 'Organize ettiği', mvp: 'Maçın oyuncusu', joined: 'Sahada\'ya katıldı', new: 'Yeni', report: 'Bu oyuncuyu bildir',
-    openA11y: (name: string) => `${name} profilini aç`,
+    openA11y: (name: string) => `${name} profilini aç`, unavailable: 'Bu profil artık görüntülenemiyor.',
   },
   settings: {
     title: 'Ayarlar', account: 'Hesap', editProfile: 'Profili düzenle', name: 'Ad soyad', phone: 'Telefon numarası', verification: 'Doğrulama', verified: 'Doğrulanmış', notVerified: 'Henüz değil',
@@ -363,7 +366,8 @@ export const tr = {
     deleteHasMatches: 'Kurduğun yaklaşan maçlar var. Hesabını silmeden önce bu maçları iptal et (Maçlarım → Maçı yönet → Maçı iptal et).',
   },
   history: {
-    title: 'Ödeme geçmişi', thisMonth: 'Bu ay ödenen', refunded: 'İade edilen', paid: 'Ödendi', refundedChip: 'İade edildi',
+    title: 'Ödeme geçmişi', thisMonth: 'Bu ay ödenen', refunded: 'İade edilen', paid: 'Ödendi', refundedChip: 'İade edildi', refundingChip: 'İade sürüyor',
+    empty: 'Henüz bir ödemen yok.', unknownMatch: 'Maç',
     note: 'Faturaların kayıtlı e-posta adresine gönderilir. İadelerin kartına yansıması bankana göre birkaç iş günü sürebilir. Sahada nakit ödenen saha payları burada görünmez.',
   },
   owner: {
@@ -542,6 +546,7 @@ export const tr = {
     },
     team: 'Yöneticiler', sahip: 'Sahip', yonetici: 'Yönetici', you: 'Sen', requests: 'İstekler',
     remove: 'Çıkar', removeA11y: (name: string) => `${name} adlı yöneticiyi çıkar`,
+    removeTitle: (name: string) => `${name} çıkarılsın mı?`, removeBody: 'Bu kişi artık tesisi yönetemez.',
     pitchInfo: 'Tesis bilgileri', partner: 'Partner saha', notPartnerShort: 'Partner değil',
     ai: {
       title: 'AI ile maç kur', intro: 'Söyle, programının fotoğrafını çek ya da yaz. AI maçları hazırlar; sen kontrol edip açarsın.',
@@ -571,7 +576,6 @@ export const tr = {
       } as Record<string, string>,
     },
     errors: {
-      not_partner: 'Boş saat açmak Partner sahalara özel.', slot_overlap: 'Bu saatlerden biri zaten açık.',
       field_time_conflict: 'O saatte bu sahada zaten bir maç var.', invalid_time: 'Geçmiş ya da 14 günden sonraki saatler açılamaz.',
       slot_booked: 'Bu saat rezerve edildi; kapatmak için rezervasyonu iptal et.', not_sahip: 'Bunu sadece tesisin sahibi yapabilir.',
       not_cancellable: 'Bu rezervasyon artık iptal edilemez.', generic: 'Yapılamadı. Tekrar dene.',

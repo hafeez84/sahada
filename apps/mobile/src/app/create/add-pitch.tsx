@@ -6,7 +6,7 @@ import { askAnotherPitch, Button, Card, Field, FieldNames, fieldLabelsOf, fieldL
 import { LocationPicker } from '@/components/LocationPicker';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { FALLBACK_CENTER, useMyLocation, type LatLng } from '@/lib/location';
+import { FALLBACK_CENTER, shownKm, useMyLocation, type LatLng } from '@/lib/location';
 import { formatKm, pitchNameQuery } from '@/lib/format';
 import { setSelectedPitchId } from '@/lib/pitchSelection';
 import { useAddPitch, useClaimPitch, useMyProfile, usePitchSearch } from '@/lib/queries';
@@ -109,7 +109,7 @@ export default function AddPitch() {
               <View key={p.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                 <View style={{ flex: 1 }}>
                   <T v="bodySemi">{p.name}</T>
-                  <T v="small">{[p.district, formatKm(p.distanceKm)].filter(Boolean).join(' · ')}</T>
+                  <T v="small">{[p.district, formatKm(shownKm(at, p.distanceKm))].filter(Boolean).join(' · ')}</T>
                 </View>
                 {owner === '1' ? (
                   <Button small variant="secondary" label={tr.create.dupClaim} accessibilityLabel={tr.create.dupClaimA11y(p.name)}

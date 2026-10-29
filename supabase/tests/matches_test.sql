@@ -1,7 +1,7 @@
 -- create_match (0001_init.sql) and list_matches (0004_matches.sql) — BUILD_PLAN Phase 3.
 -- Run with: supabase test db
 begin;
-select plan(23);
+select plan(25);
 
 -- Seeded users/pitches from supabase/seed.sql.
 -- new_user = Tolga (trust=new), verified_user = Burak (trust=verified), female_user = Deniz,
@@ -36,6 +36,17 @@ insert into public.matches (
   '88888888-8888-4888-8888-000000000002', :'verified_user', '88888888-8888-4888-8888-0000000000a1',
   now() + interval '10 days', now() + interval '10 days 1 hour', '7v7', 14, 12, 280000, 20000, 1500, false,
   now() + interval '9 days 21 hours', 'open'
+);
+
+-- A repeat of match 1 in its 24 h priority window (0071): Deniz played match 1, Onur did not.
+insert into public.participants (match_id, user_id, status) values ('88888888-8888-4888-8888-000000000001', :'female_user', 'reserved');
+insert into public.matches (
+  id, organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players,
+  pitch_price_kurus, seat_price_kurus, service_fee_kurus, join_deadline, status, repeat_of, priority_until
+) values (
+  '88888888-8888-4888-8888-000000000003', :'verified_user', :'kayisi',
+  now() + interval '17 days', now() + interval '17 days 1 hour', '7v7', 14, 12, 280000, 20000, 1500,
+  now() + interval '16 days 21 hours', 'open', '88888888-8888-4888-8888-000000000001', now() + interval '1 day'
 );
 
 -- ---------------------------------------------------------------- create_match
@@ -179,6 +190,10 @@ select ok(
   not exists (select 1 from public.list_matches(:lat, :lng) m where (m ->> 'id') = '66666666-6666-4666-8666-000000000001'),
   'a blocked organizer''s match is excluded from list_matches'
 );
+select ok(
+  not exists (select 1 from public.list_matches(:lat, :lng) m where (m ->> 'id') = '88888888-8888-4888-8888-000000000003'),
+  'a repeat match in its priority window is hidden from someone who did not play the original'
+);
 
 reset role;
 reset request.jwt.claims;
@@ -188,6 +203,10 @@ set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000009","r
 select ok(
   exists (select 1 from public.list_matches(:lat, :lng) m where (m ->> 'id') = '66666666-6666-4666-8666-000000000003'),
   'a female caller does see a women-only match'
+);
+select ok(
+  exists (select 1 from public.list_matches(:lat, :lng) m where (m ->> 'id') = '88888888-8888-4888-8888-000000000003'),
+  'and shown to a player of the original'
 );
 
 select ok(

@@ -6,7 +6,7 @@ import { PitchMap } from '@/components/PitchMap';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatKm, lowerTR, pitchRating } from '@/lib/format';
-import { useMyLocation } from '@/lib/location';
+import { shownKm, useMyLocation } from '@/lib/location';
 import { usePitchSearch, useToggleFavoritePitch } from '@/lib/queries';
 import { setSelectedPitchId } from '@/lib/pitchSelection';
 import type { Pitch } from '@/lib/types';
@@ -63,7 +63,8 @@ export function PitchPicker({ first, fav }: { first?: boolean; fav?: boolean }) 
   const [q, setQ] = useState('');
   const query = useDeferredValue(q);
   const loc = useMyLocation();
-  const { data: pitches = [], isLoading, isError, refetch } = usePitchSearch(loc, { q: query, partnerOnly: chip === 1, indoorOnly: chip === 2 });
+  const { data: found = [], isLoading, isError, refetch } = usePitchSearch(loc, { q: query, partnerOnly: chip === 1, indoorOnly: chip === 2 });
+  const pitches = found.map((p) => ({ ...p, distanceKm: shownKm(loc, p.distanceKm) }));
   const toggleFavorite = useToggleFavoritePitch();
   const pick = (p: Pitch) => {
     if (fav) { toggleFavorite.mutate({ pitchId: p.id, on: true }); router.back(); return; }

@@ -113,10 +113,18 @@ export default function OwnerAi() {
   const stopListening = async (send = true) => {
     if (phase !== 'listening') return;
     setPhase('reading'); // also stops the 1-minute check from firing twice
-    await recorder.stop();
-    await setAudioModeAsync({ allowsRecording: false });
-    if (!send || !recorder.uri) { setPhase(fixing || items.length ? 'result' : 'idle'); return; }
-    ask({ kind: 'audio', data: await fileBase64(recorder.uri), mime: Platform.OS === 'ios' ? 'audio/wav' : 'audio/m4a' }, fixing);
+    const back = fixing || items.length ? 'result' : 'idle';
+    let data: string;
+    try {
+      await recorder.stop();
+      await setAudioModeAsync({ allowsRecording: false });
+      if (!send || !recorder.uri) { setPhase(back); return; }
+      data = await fileBase64(recorder.uri);
+    } catch {
+      // The reading view has no way out: never leave it hanging on a failed stop or read.
+      setError(t.errors.generic); setPhase(back); return;
+    }
+    ask({ kind: 'audio', data, mime: Platform.OS === 'ios' ? 'audio/wav' : 'audio/m4a' }, fixing);
   };
 
   const photo = async (camera: boolean) => {

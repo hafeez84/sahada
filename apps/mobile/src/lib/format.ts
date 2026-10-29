@@ -112,8 +112,8 @@ export function formatDuration(ms: number): string {
 /** Seat price for display: free pitches (0) read "Ücretsiz". */
 export const formatSeat = (kurus: number) => (kurus === 0 ? 'Ücretsiz' : formatTRY(kurus));
 
-/** "1,2 km" */
-export const formatKm = (km: number) => `${km.toFixed(1).replace('.', ',')} km`;
+/** "1,2 km"; NaN (no position fix, see shownKm in lib/location) reads "" so lists drop it. */
+export const formatKm = (km: number) => (Number.isNaN(km) ? '' : `${km.toFixed(1).replace('.', ',')} km`);
 
 type Rated = { ratingAvg?: number | null; ratingCount?: number; googleRating?: number | null; googleRatingCount?: number };
 /** Our players' rating once anyone rated the pitch, else Google's (0057); text is "4,4". */
