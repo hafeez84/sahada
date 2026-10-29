@@ -14,7 +14,6 @@ export interface OwnerMatchRow {
   ownerHosted: boolean; bookedHour: boolean; kadroBende: boolean; fillBy: Date | null;
   seats: number; checkedIn: number; pitchPriceKurus: number; seatPriceKurus: number;
   /** I opened it (0070). */
-  mine?: boolean;
   organizer: { id: string; name: string; phone: string | null; attendancePct: number | null } | null;
 }
 

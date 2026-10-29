@@ -1,6 +1,6 @@
 -- Pitch admins before approval: pending hours, draft matches, publish and discard (0066). Run with: supabase test db
 begin;
-select plan(33);
+select plan(35);
 
 \set emre  '11111111-1111-4111-8111-000000000001'
 \set onur  '11111111-1111-4111-8111-000000000004'
@@ -38,8 +38,6 @@ select is((select count(*)::int from public.matches where organizer_id = :'onur'
 select is((public.owner_match((select id from public.matches where organizer_id = :'onur' and status = 'draft')) ->> 'pitchPriceKurus')::int,
   240000, 'the owner match shows its price');
 select is(jsonb_array_length(public.owner_week(:'kuzey') -> 'matches'), 1, 'Bugün shows the draft to its maker');
-select is((public.owner_match((select id from public.matches where organizer_id = :'onur' and status = 'draft')) ->> 'mine')::boolean, true,
-  'the maker sees the match as theirs (0070), so they may cancel it');
 select is((public.owner_week(:'kuzey') -> 'slots' -> 0 ->> 'pending')::boolean, true, 'and the hour as pending');
 select is(public.owner_import_start(:'kuzey'), array['A', 'B'], 'a pending claimant imports a schedule, with the claim''s fields');
 
@@ -108,6 +106,17 @@ update public.matches set status = 'open', cancelled_reason = null where organiz
 select public.run_owner_week_reminder();
 select is((select count(*)::int from public.notifications where user_id = :'onur' and type = 'owner_post_hours'), 0,
   'a pitch with a match this week gets no Monday reminder');
+
+-- Co-owners run the pitch's matches together (0070): Can (approved Yönetici) cancels Onur's match; Selim cannot.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000005","role":"authenticated"}';
+select throws_ok($$select public.organizer_cancel_match((select id from public.matches where organizer_id = '11111111-1111-4111-8111-000000000004' and owner_hosted and status = 'open'), null)$$,
+  'P0001', 'not_organizer', 'someone who does not run the pitch cannot cancel its match');
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000006","role":"authenticated"}';
+select lives_ok($$select public.organizer_cancel_match((select id from public.matches where organizer_id = '11111111-1111-4111-8111-000000000004' and owner_hosted and status = 'open'), null)$$,
+  'a co-owner cancels a match another owner opened');
+reset role; reset request.jwt.claims;
+select is((select count(*)::int from public.matches where organizer_id = :'onur' and owner_hosted and status = 'open'), 0, 'and it is cancelled');
 update public.matches set status = 'cancelled' where pitch_id = :'kuzey' and starts_at > now();
 select public.run_owner_week_reminder();
 select is((select count(*)::int from public.notifications where user_id = :'onur' and type = 'owner_post_hours'), 1,

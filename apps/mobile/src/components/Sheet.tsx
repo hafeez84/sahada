@@ -37,7 +37,8 @@ export function Sheet({ children, onClose, top = 140 }: {
     <View style={StyleSheet.absoluteFill}>
       {/* Tapping outside closes; screen readers use the sheet's own close button, so "Kapat" names one control. */}
       <Pressable accessible={false} importantForAccessibility="no" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} />
-      <View accessibilityViewIsModal style={[styles.sheet, { top: top + insets.top, transform: [{ translateY: -shift }] }]}>
+      {/* paddingBottom keeps a list in the sheet (city search) scrollable to its end above the keyboard. */}
+      <View accessibilityViewIsModal style={[styles.sheet, { top: top + insets.top, paddingBottom: Math.max(0, lift - shift), transform: [{ translateY: -shift }] }]}>
         <View style={styles.handle} />
         <SheetShiftContext.Provider value={shift}>
           <RevealFocusedContext.Provider value={reveal}>{children}</RevealFocusedContext.Provider>
