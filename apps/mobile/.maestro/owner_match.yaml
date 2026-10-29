@@ -1,5 +1,5 @@
 # Verified owner names the fields, switches to owner mode (10l), hosts a match on field "B" without
-# taking a seat (Maç aç, 10m), switches back and reports a wrong phone on the pitch. Local stack, signed in as Onur
+# taking a seat (Maçlar → Maç kur on a day, 10m/10n), switches back and reports a wrong phone on the pitch. Local stack, signed in as Onur
 # after admin approval.
 appId: app.sahada.mobile
 ---
@@ -44,16 +44,14 @@ appId: app.sahada.mobile
 - extendedWaitUntil:
     visible: "Maçlar"
     timeout: 15000
-# 10n: the centre button opens AI ile maç kur; "Elle kur" is the form: field B, tomorrow 22:00, 6v6 at 2160 TL.
-- tapOn: "AI ile maç kur"
-- tapOn: "Elle kur"
+# Pick tomorrow on Maçlar, then "Maç kur" (or "Maç ekle") under it opens the form on that day:
+# field B, 22:00, 6v6 at 2160 TL.
+- tapOn: "Yarın, .*"
+- tapOn: "Maç (kur|ekle)"
 - extendedWaitUntil:
     visible: "Maçı aç"
     timeout: 10000
 - tapOn: "B"
-- tapOn:
-    text: "Yarın"
-    below: "Gün"
 - tapOn: "22:00"
 - tapOn: "6'ya 6"
 # The heading and the price box share the label; the box is the second match.

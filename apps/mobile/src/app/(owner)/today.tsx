@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Card, Icon, IconButton, OwnerNoPitch, OwnerPendingBanner, OwnerPitchBar, ProgressBar, Screen, StatusChip, T, Loading } from '@/components';
+import { Button, Card, Icon, IconButton, OwnerNoPitch, OwnerPendingBanner, OwnerPitchBar, ProgressBar, Screen, StatusChip, T, Loading } from '@/components';
 import { colors, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { dayOffsetOf, formatDate, formatDayChip, formatDayLabel, formatDayTime, formatLongDate, formatTime, formatTRY, istanbulDateAt, FORMAT_LABEL } from '@/lib/format';
@@ -12,8 +12,8 @@ const DAYS = [0, 1, 2, 3, 4, 5, 6];
 
 /**
  * Owner mode → Maçlar (10n): this week's numbers (opens Rapor), a day picker with each day's match
- * count, and that day's matches at my pitch; tap one for players and "Geldi". New matches come from
- * the centre "AI ile maç kur" button.
+ * count, and that day's matches at my pitch; tap one for players and "Geldi". "Maç kur" / "Maç ekle" under the
+ * day opens Elle kur on that day; the centre "AI ile maç kur" button takes many at once.
  */
 export default function OwnerMatches() {
   const router = useRouter();
@@ -77,6 +77,9 @@ export default function OwnerMatches() {
       <T v="kicker">{tr.ownerMode.dayTitle(formatLongDate(istanbulDateAt(day, 12)), today.length)}</T>
       {today.length === 0 ? <T v="muted">{tr.ownerMode.noMatches}</T>
         : today.map((m) => <MatchRow key={m.id} m={m} onPress={() => router.push(`/owner-match/${m.id}`)} />)}
+      <Button variant={today.length ? 'secondary' : 'primary'} small={today.length > 0} icon="plus"
+        label={today.length ? tr.ownerMode.addMatch : tr.ownerMode.newMatch}
+        onPress={() => router.push({ pathname: '/owner-create', params: { day: String(day) } })} />
     </Screen>
   );
 }

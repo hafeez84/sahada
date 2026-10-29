@@ -1,7 +1,7 @@
 -- 10n follow-ups. Owners can no longer see or close posted hours, so an old free one must not block an
 -- owner's match on that field and hour (assert_owner_slot's 'slot_posted'): free future hours are removed,
--- booked ones (match_id set) stay with their matches. And the owner who opened a match can cancel it
--- (owner_match_row's "mine").
+-- booked ones (match_id set) stay with their matches. And any owner of the pitch can cancel a match
+-- the pitch hosts.
 delete from public.pitch_slots where match_id is null and starts_at > now();
 
 -- assert_owner_slot (0066) without the posted-hour check.
@@ -22,23 +22,27 @@ begin
 end $$;
 revoke execute on function public.assert_owner_slot(uuid, uuid, text, timestamptz, timestamptz, uuid[]) from public, anon, authenticated;
 
--- owner_match_row (0068) + 'mine': the owner who opened an owner-hosted match may cancel it from the
--- owner match screen (organizer_cancel_match checks the organizer).
-create or replace function public.owner_match_row(m public.matches)
-returns jsonb language sql stable security definer set search_path = public as $$
-  select jsonb_build_object('id', m.id, 'startsAt', m.starts_at, 'endsAt', m.ends_at, 'field', m.field_label,
-    'status', m.status, 'format', m.format, 'capacity', m.capacity, 'minPlayers', m.min_players,
-    'ownerHosted', m.owner_hosted, 'bookedHour', m.booked_hour, 'kadroBende', m.kadro_bende, 'fillBy', m.fill_by,
-    'seats', public.seats_confirmed(m.id), 'pitchPriceKurus', m.pitch_price_kurus, 'seatPriceKurus', m.seat_price_kurus,
-    'mine', m.organizer_id = auth.uid(),
-    'checkedIn', (select count(*) from public.participants p where p.match_id = m.id and p.status = 'checked_in'),
-    'organizer', case when m.owner_hosted then null else (select jsonb_build_object('id', o.id,
-        'name', o.first_name || ' ' || left(o.last_name, 1) || '.',
-        'phone', case when m.booked_hour then (select '+' || ltrim(u.phone, '+') from auth.users u where u.id = o.id) end,
-        'attendancePct', round(o.reliability * 100)::int)
-      from public.profiles o where o.id = m.organizer_id) end)
-$$;
-revoke execute on function public.owner_match_row(public.matches) from public, anon, authenticated;
+-- organizer_cancel_match (0008): every verified owner of the pitch can cancel an owner-hosted match there,
+-- not only the one who opened it (co-owners run the pitch's matches together).
+create or replace function public.organizer_cancel_match(p_match_id uuid, p_reason text)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_m public.matches;
+begin
+  select * into v_m from public.matches where id = p_match_id for update;
+  if v_m.id is null or not (v_m.organizer_id = auth.uid() or (v_m.owner_hosted and public.manages_pitch(v_m.pitch_id))) then
+    raise exception 'not_organizer';
+  end if;
+  if v_m.status not in ('open','booking','confirmed') then raise exception 'not_cancellable'; end if;
+  update public.matches set status = 'cancelled', cancelled_reason = coalesce(p_reason, 'organizer_cancel') where id = p_match_id;
+  perform public.notify_match(p_match_id, 'match_cancelled', 'Maç iptal edildi',
+    case when v_m.owner_hosted then 'Saha maçı iptal etti.' else 'Organizatör maçı iptal etti.' end);
+  perform public.request_refunds_for_match(p_match_id, 'organizer_cancel');
+  update public.participants set status = 'cancelled_refund', cancelled_at = now()
+    where match_id = p_match_id and status in ('held','reserved');
+  perform public.log_event(auth.uid(), case when v_m.status = 'confirmed' then 'organizer_cancel_confirmed' else 'organizer_cancel' end, p_match_id);
+end $$;
+revoke execute on function public.organizer_cancel_match(uuid, text) from public, anon, authenticated;
+grant execute on function public.organizer_cancel_match(uuid, text) to authenticated;
 
 -- The owner who hosts a match (no seat, so notify_match skips them) hears when it is confirmed and when it
 -- doesn't fill. Opens the owner match screen (app: owner_match_confirmed / owner_match_unfilled).

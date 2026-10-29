@@ -18,12 +18,12 @@ const ratingText = (p: Pitch) => {
 };
 
 // The card is one accessible element, so it has to say everything the badges show.
-const a11y = (p: Pitch) =>
+export const pitchA11y = (p: Pitch) =>
   [p.name, p.district || null, formatKm(p.distanceKm), ratingText(p),
    p.isPublic ? tr.create.publicFree : null, p.liveUrl ? tr.pitch.liveA11y : null, !p.verified ? tr.create.unverified : null].filter(Boolean).join(', ');
 
 /** Icon + name, distance, rating and badges for the list cards. */
-function PitchDetails({ p }: { p: Pitch }) {
+export function PitchDetails({ p }: { p: Pitch }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
       <AngledBox cut="icon" fill={colors.surface2} style={{ width: 48, height: 44, alignItems: 'center', justifyContent: 'center' }}>
@@ -89,7 +89,7 @@ export function PitchPicker({ first, fav }: { first?: boolean; fav?: boolean }) 
       {isError && pitches.length === 0 ? <ErrorState onRetry={refetch} /> : null}
       {!isLoading && !isError && pitches.length === 0 ? <T v="muted" style={{ textAlign: 'center', marginTop: space.lg }}>{tr.create.pickEmpty}</T> : null}
       {view === 0 ? <PitchMap pitches={pitches} loc={loc} onPick={pick} browse={!query.trim() && chip === 0} /> : pitches.map((p) => (
-        <Card key={p.id} onPress={() => pick(p)} accessibilityLabel={a11y(p)} style={{ paddingVertical: space.md }}>
+        <Card key={p.id} onPress={() => pick(p)} accessibilityLabel={pitchA11y(p)} style={{ paddingVertical: space.md }}>
           <PitchDetails p={p} />
         </Card>
       ))}

@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AngledBox, ErrorState, Icon, MatchCardSkeleton, ProgressBar, Screen, Segmented, T } from '@/components';
+import { AngledBox, Button, Card, ErrorState, Icon, MatchCardSkeleton, ProgressBar, Screen, Segmented, T } from '@/components';
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayLabel, formatDayTime, formatDuration, formatTRY } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
 import { useMyLocation } from '@/lib/location';
-import { useMyMatches } from '@/lib/queries';
+import { useMyMatches, usePitchSearch } from '@/lib/queries';
+import { setSelectedPitchId } from '@/lib/pitchSelection';
+import { PitchDetails, pitchA11y } from '../create/pitch';
 import { useAuthState } from '@/lib/auth';
 import type { Match } from '@/lib/types';
 
@@ -25,6 +27,8 @@ export default function MyMatches() {
   const { data: myMatches = [], isError, isPending, refetch } = useMyMatches(loc, upcoming);
   // The rating window is 24 h after the match: offer it on the upcoming tab while it's open.
   const { data: past = [] } = useMyMatches(loc, false);
+  // Nothing coming up: the nearest pitches (same query as Keşfet's, so usually cached) to start one at.
+  const { data: pitches = [] } = usePitchSearch(loc);
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const short = (n: string) => n.replace(' Halı Saha', '');
   const now = Date.now();
@@ -114,7 +118,18 @@ export default function MyMatches() {
       </View>
       <Segmented compact items={[tr.myMatches.upcoming, tr.myMatches.past]} value={tab} onChange={setTab} />
       {isPending ? [0, 1].map((i) => <MatchCardSkeleton key={i} />) : myMatches.length === 0 && isError ? <ErrorState onRetry={refetch} /> : myMatches.length === 0 ? (
-        <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{upcoming ? tr.myMatches.emptyUpcoming : tr.myMatches.emptyPast}</T>
+        upcoming ? (
+          <>
+            <T v="muted" style={{ marginTop: space.sm }}>{tr.myMatches.emptyUpcoming}</T>
+            {pitches.length ? <T v="kicker">{tr.myMatches.nearPitches}</T> : null}
+            {pitches.slice(0, 3).map((p) => (
+              <Card key={p.id} onPress={() => { setSelectedPitchId(p.id); router.push('/create'); }} accessibilityLabel={pitchA11y(p)} style={{ paddingVertical: space.md }}>
+                <PitchDetails p={p} />
+              </Card>
+            ))}
+            <Button icon="plus" label={tr.create.title} onPress={() => router.push('/create')} />
+          </>
+        ) : <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.myMatches.emptyPast}</T>
       ) : upcoming ? (
         <>
           {today ? band(today) : null}

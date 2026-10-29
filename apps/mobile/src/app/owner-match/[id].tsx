@@ -12,7 +12,7 @@ import { useOrganizerCancelMatch } from '@/lib/queries';
 const CHECKIN_OPEN_MS = 30 * 60e3; // app_config.checkin_open_minutes_before
 
 /** Owner mode: one match at my pitch. The organizer to call (booked hours), the players with
- *  "Geldi", cancelling a booked hour with a reason, and cancelling a match I host (10n). */
+ *  "Geldi", cancelling a booked hour with a reason, and cancelling a match the pitch hosts (10n; any co-owner). */
 export default function OwnerMatchScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -28,8 +28,8 @@ export default function OwnerMatchScreen() {
   const canMark = m.status === 'confirmed' && now >= m.startsAt.getTime() - CHECKIN_OPEN_MS && now <= m.endsAt.getTime();
   const canCancel = m.bookedHour && ['open', 'booking', 'confirmed'].includes(m.status) && m.startsAt.getTime() > now;
   const draft = m.status === 'draft';
-  // Only the owner who opened it (organizer_cancel_match checks the organizer).
-  const canCancelHosted = m.ownerHosted && m.mine && ['open', 'booking', 'confirmed'].includes(m.status) && m.startsAt.getTime() > now;
+  // Any owner of the pitch (organizer_cancel_match, 0070).
+  const canCancelHosted = m.ownerHosted && ['open', 'booking', 'confirmed'].includes(m.status) && m.startsAt.getTime() > now;
   const error = action.error ? tr.ownerMode.errors[action.error.message] ?? tr.ownerMode.errors.generic : null;
 
   return (

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Chip, ChipRow, Header, Input, OwnerNoPitch, OwnerPendingBanner, Screen, Stack, StickyBottomBar, T, Loading } from '@/components';
 import { colors, fonts, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
@@ -24,7 +24,9 @@ export default function OwnerCreate() {
   const router = useRouter();
   const loc = useMyLocation();
   const { pitch, pending, loading } = useOwnerPitch(loc);
-  const [day, setDay] = useState(0);
+  // ?day= from Maçlar's "Maç kur" on a chosen day.
+  const params = useLocalSearchParams<{ day?: string }>();
+  const [day, setDay] = useState(() => Math.min(6, Math.max(0, Number(params.day) || 0)));
   const { data: week } = useOwnerWeek(pitch?.id);
   const create = useCreateMatch();
   const [field, setField] = useState<string>();
