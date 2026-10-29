@@ -6,6 +6,7 @@ import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, type MatchFormat } from '@/lib/format';
 import { setExploreFilters } from '@/lib/exploreFilters';
+import { hasFix, useMyLocation } from '@/lib/location';
 import type { MatchFilters } from '@/lib/queries';
 
 const FORMAT_KEYS = Object.keys(FORMAT_LABEL) as MatchFormat[];
@@ -41,6 +42,8 @@ export default function Filters() {
   const [women, setWomen] = useState(applied.women);
   const [near, setNear] = useState(applied.near);
   const [partner, setPartner] = useState(applied.partner);
+  // Without a position fix, distances would be measured from İstanbul: no distance filter then.
+  const fix = hasFix(useMyLocation());
   const clear = () => { setWhen(-1); setFormat(-1); setDist(-1); setLevel(0); setWomen(false); setNear(false); setPartner(false); };
 
   const apply = () => {
@@ -50,7 +53,7 @@ export default function Filters() {
       from: range?.from,
       to: range?.to,
       format: format >= 0 ? FORMAT_KEYS[format] : undefined,
-      maxDistanceKm: dist >= 0 ? DISTANCES[dist] : undefined,
+      maxDistanceKm: fix && dist >= 0 ? DISTANCES[dist] : undefined,
       level: LEVEL_KEYS[level],
       womenOnly: women,
       nearThreshold: near,
@@ -68,13 +71,13 @@ export default function Filters() {
       </View>
       <Stack gap={space.sm}><T v="label">{tr.filters.when}</T><ChipRow wrap>{tr.filters.whenOptions.map((o, i) => <Chip key={o} label={o} selected={when === i} onPress={() => toggle(setWhen, when, i)} />)}</ChipRow></Stack>
       <Stack gap={space.sm}><T v="label">{tr.filters.format}</T><ChipRow wrap>{FORMATS.map((o, i) => <Chip key={o} label={o} selected={format === i} onPress={() => toggle(setFormat, format, i)} />)}</ChipRow></Stack>
-      <Stack gap={space.sm}>
+      {fix ? <Stack gap={space.sm}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <T v="label">{tr.filters.distance}</T>
           {dist >= 0 ? <T v="bodyBold" style={{ fontSize: 14 }}>{tr.filters.within(DISTANCES[dist])}</T> : null}
         </View>
         <ChipRow>{DISTANCES.map((d, i) => <Chip key={d} label={`${d} km`} selected={dist === i} onPress={() => toggle(setDist, dist, i)} />)}</ChipRow>
-      </Stack>
+      </Stack> : null}
       <Stack gap={space.sm}><T v="label">{tr.filters.level}</T><ChipRow wrap>{tr.filters.levelOptions.map((o, i) => <Chip key={o} label={o} selected={level === i} onPress={() => setLevel(i)} />)}</ChipRow></Stack>
       <View>
         <Switch label={tr.filters.womenOnly} value={women} onValueChange={setWomen} />

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { AngledBox, Button, Card, Header, Icon, Screen, StickyBottomBar, T, type IconName } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { takeHref } from '@/lib/auth';
 import { OWNER_HOME, setAppMode } from '@/lib/mode';
 
 function PermCard({ icon, title, body, cta, granted, onPress }: { icon: IconName; title: string; body: string; cta: string; granted: boolean; onPress: () => void }) {
@@ -28,6 +29,9 @@ export default function Permissions() {
   const [notif, setNotif] = useState(false);
   const done = () => {
     if (owner) { setAppMode('owner'); router.replace(OWNER_HOME); } else router.replace('/explore');
+    // The link opened before sign-up (a shared match), on top of home.
+    const next = takeHref();
+    if (next) router.push(next as Href);
   };
 
   const askNotifications = async () => {

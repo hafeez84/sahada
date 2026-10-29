@@ -16,7 +16,7 @@ const DEADLINE_DAYS = [1, 2, 3, 7] as const;
 export default function CreateTournament() {
   const router = useRouter();
   const loc = useMyLocation();
-  const { data: pitches } = usePitchSearch(loc, { partnerOnly: true, cityOnly: true });
+  const { data: pitches, isError, refetch } = usePitchSearch(loc, { partnerOnly: true, cityOnly: true });
   const create = useCreateTournament();
   const [title, setTitle] = useState<string>(tr.cup.name);
   const [pitchId, setPitchId] = useState<string>();
@@ -27,7 +27,7 @@ export default function CreateTournament() {
   const [deadlineDays, setDeadlineDays] = useState<(typeof DEADLINE_DAYS)[number]>(2);
   const [prize, setPrize] = useState('');
   const [error, setError] = useState<string | null>(null);
-  if (!pitches) return <Loading />;
+  if (!pitches) return <Loading error={isError} onRetry={refetch} />;
 
   const startsAt = istanbulDateAt(day, hour);
   const deadline = new Date(startsAt.getTime() - deadlineDays * 86400e3);

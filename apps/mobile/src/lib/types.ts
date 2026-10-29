@@ -107,6 +107,8 @@ export interface Match {
   previousStartsAt?: Date;
   /** I joined before the latest time change and may still leave with a refund. */
   canLeaveFree?: boolean;
+  /** The organizer took me off this match; reserve_seat refuses me (removed_by_organizer). */
+  removedMe?: boolean;
 }
 
 /** "Sahada Kupası" (0047): a non-cash cup at a partner pitch that crews register for. */
@@ -168,12 +170,16 @@ export interface NotificationItem {
   unread: boolean;
   section: 'today' | 'week';
   href?: string;
+  /** Owner-mode row: opening it switches to owner mode, like a push tap. */
+  owner?: boolean;
 }
 
 export interface PaymentRow {
   id: string;
+  /** Pitch name; when the match was. */
   title: string;
   sub: string;
   amountKurus: number;
-  status: 'paid' | 'refunded';
+  status: 'paid' | 'refunded' | 'refunding';
+  createdAt: Date;
 }

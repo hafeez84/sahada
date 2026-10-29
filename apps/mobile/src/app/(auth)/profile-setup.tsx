@@ -51,13 +51,13 @@ export default function ProfileSetup() {
       if (data.photo_path) setPhoto(avatarUrl(data.photo_path));
       setAvatar(data.avatar);
       setName(`${data.first_name} ${data.last_name}`);
-      setCity(data.city);
+      setCity(cityParam ?? data.city);
       const picked = (data.positions as string[]).map((p) => POSITIONS.indexOf(p as (typeof POSITIONS)[number])).filter((i) => i >= 0);
       if (picked.length) setPositions(picked);
       setLevel(Math.max(0, LEVELS.indexOf(data.level)));
       setGender(Math.max(0, GENDERS.indexOf(data.gender)));
     }));
-  }, []);
+  }, [cityParam]);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -102,7 +102,8 @@ export default function ProfileSetup() {
       queryClient.invalidateQueries();
       if (play === '1') { setAppMode('player'); router.replace('/card?next=1'); }
       else if (editing) router.back();
-      else router.replace('/explore');
+      // Resumed onboarding (or an admin who went back from the claim step and chose to play): on to the card, like a new profile.
+      else router.replace('/card?next=1');
       return;
     }
 
@@ -223,6 +224,7 @@ export default function ProfileSetup() {
               <Pressable
                 key={c}
                 accessibilityRole="button"
+                accessibilityLabel={c}
                 accessibilityState={{ selected: c === city }}
                 onPress={() => { setCity(c); setCityOpen(false); setCitySearch(''); }}
                 style={styles.cityRow}

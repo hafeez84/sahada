@@ -36,7 +36,7 @@ Launch city: Malatya. Language: Turkish. Currency: TRY.
 Screens: Splash → Welcome → PhoneEntry → OtpVerify → City → Role → (player) ProfileSetup → Card → Permissions → Explore, or (pitch admin) Tesisini seç → Permissions → owner mode (10m).
 
 - City (10m): "Konumumu kullan" asks for location once and maps it to a province; a refusal (or no province found) opens the list of all 81 provinces with search. Role: *Oyuncuyum* or *Saha yöneticisiyim*.
-- A pitch admin gives a name only (profile with `is_player = false`: no birth year, positions or card), picks the facility and its fields, sends the claim and lands in owner mode. "Oynamaya geç!" on the Tesis tab later fills in the player fields (`is_player = true`) and makes the card; from then on the account switches modes in Kartım / Tesis.
+- A pitch admin gives a name only (profile with `is_player = false`: no birth year, positions or card), picks the facility and its fields, sends the claim and lands in owner mode. "Oynamaya geç!" on the Tesis tab later fills in the player fields (`is_player = true`) and makes the card; from then on the account switches modes in Kartım / Tesis. Until then the account can't join or create player matches (`player_required`, 0071).
 
 - Phone number is the only login (sign-up and sign-in are the same flow). Turkish mobile numbers only in v1 (+90 5XX…).
 - One account per phone number. Phone number is never shown to other users, with one exception: the organizer of a match sees the numbers of the players holding a seat in it, to call them (OrganizerManage, `match_phones`, 0037). The KVKK Aydınlatma Metni must say so.

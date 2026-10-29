@@ -5,7 +5,7 @@ import { AngledBox, Card, Chip, ChipRow, CupTile, ErrorState, Icon, IconButton, 
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { confirmedCount } from '@/lib/mock';
-import { hasFix, NEAR_KM, useMyLocation } from '@/lib/location';
+import { hasFix, NEAR_KM, shownKm, useMyLocation } from '@/lib/location';
 import { useAppFlag, useLeaderboard, useMatches, useMyProfile, usePitchSearch, useTournaments, type MatchFilters } from '@/lib/queries';
 import { useExploreFilters } from '@/lib/exploreFilters';
 import { formatDayTime, formatKm, formatMonthYear, inTR, istanbulDateAt, publicName } from '@/lib/format';
@@ -101,11 +101,11 @@ export default function Explore() {
             </View>
             {cams.map((p) => (
               <Card key={p.id} onPress={() => router.push(`/pitch/${p.id}`)} style={styles.board}
-                accessibilityLabel={[p.name, p.district, formatKm(p.distanceKm), tr.pitch.liveA11y].filter(Boolean).join(', ')}>
+                accessibilityLabel={[p.name, p.district, formatKm(shownKm(loc, p.distanceKm)), tr.pitch.liveA11y].filter(Boolean).join(', ')}>
                 <AngledBox cut="icon" fill={colors.surface2} style={styles.boardIcon}><Icon name="video" size={20} color={colors.danger} /></AngledBox>
                 <View style={{ flex: 1, gap: 2 }}>
                   <T v="bodyBold" numberOfLines={1}>{p.name}</T>
-                  <T v="small" numberOfLines={1}>{[p.district, formatKm(p.distanceKm)].filter(Boolean).join(' · ')}</T>
+                  <T v="small" numberOfLines={1}>{[p.district, formatKm(shownKm(loc, p.distanceKm))].filter(Boolean).join(' · ')}</T>
                 </View>
                 <StatusChip tone="live" icon={null} label={tr.pitch.live} />
               </Card>
@@ -113,7 +113,7 @@ export default function Explore() {
           </>
         ) : null}
         {rest.length > 0 ? <T v="kicker" style={{ marginTop: space.xs }}>{tr.explore.thisWeek}</T> : null}
-        {rest.map((m) => <MatchCard key={m.id} match={m} onPress={() => router.push(`/match/${m.id}`)} />)}
+        {rest.map((m) => <MatchCard key={m.id} match={{ ...m, pitch: { ...m.pitch, distanceKm: shownKm(loc, m.pitch.distanceKm) } }} onPress={() => router.push(`/match/${m.id}`)} />)}
       </Screen>
       <ViewToggle showing="list" onPress={() => router.push('/map')} />
     </View>

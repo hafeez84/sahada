@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AngledBox, Button, Checkbox, FutMini, Icon, IconButton, NoticeBox, Screen, StickyBottomBar, T, Loading } from '@/components';
 import { colors, space, themed } from '@/theme/tokens';
@@ -42,6 +42,9 @@ export default function Checkout() {
       onError: (err: Error) => {
         const key = err.message as keyof typeof tr.checkout.errors;
         setError(tr.checkout.errors[key] ?? tr.checkout.errors.generic);
+        // A pitch admin without a player card: offer to fill in the player fields.
+        if (key === 'player_required') Alert.alert(tr.checkout.errors.player_required, undefined, [{ text: tr.common.notNow, style: 'cancel' },
+          { text: tr.ownerMode.play.title, onPress: () => router.push({ pathname: '/profile-setup', params: { edit: '1', play: '1' } }) }]);
       },
     });
   };

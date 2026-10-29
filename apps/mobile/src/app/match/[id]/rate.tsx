@@ -35,6 +35,8 @@ export default function RateMatch() {
 
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const mates = m.participants.filter((p) => p.person.id !== myId);
+  // An old link or notification can still open this after the rating window (48 h) closed.
+  const closed = Date.now() > m.endsAt.getTime() + 48 * 3600 * 1000;
 
   const submit = () => {
     setError(null);
@@ -65,7 +67,7 @@ export default function RateMatch() {
   const saveCrew = () => {
     setError(null);
     createCrew.mutate(
-      { matchId: m.id, name: `${m.pitch.name.replace(' Halı Saha', '')} Ekibi` },
+      { matchId: m.id, name: tr.rate.crewName(m.pitch.name.replace(' Halı Saha', '')) },
       {
         onSuccess: () => router.push('/favorites'),
         onError: (err: Error) => setError(tr.rate.crewErrors[err.message as keyof typeof tr.rate.crewErrors] ?? tr.rate.crewErrors.generic),
@@ -118,6 +120,7 @@ export default function RateMatch() {
               </View>
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={tr.rate.attendA11y(name, absent ? tr.rate.noShow : tr.rate.came)}
                 accessibilityState={{ selected: absent }}
                 disabled={wasAbsent}
                 onPress={() => setNoShow((s) => ({ ...s, [pid]: !s[pid] }))}
@@ -175,7 +178,8 @@ export default function RateMatch() {
             })}
           </View>
         </Card>
-        <Card highlight>
+        {/* repeat_match is organizer-only. */}
+        {m.organizer.id === myId ? <Card highlight>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <AngledBox cut="icon" fill={colors.surface2} style={{ width: 44, height: 40, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="repeat" size={20} color={colors.accent} />
@@ -187,12 +191,12 @@ export default function RateMatch() {
           </View>
           <T v="small">{tr.rate.repeatNote}</T>
           <Button small label={tr.rate.repeat} loading={repeatMatch.isPending} onPress={repeat} />
-        </Card>
+        </Card> : null}
         <Button variant="secondary" small icon="users" label={tr.rate.saveCrew} loading={createCrew.isPending} onPress={saveCrew} />
       </Screen>
       <StickyBottomBar>
-        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
-        <Button variant="gold" label={tr.rate.submit} loading={submitRatings.isPending || ratePitch.isPending} onPress={submit} />
+        {error || closed ? <T v="smallBold" color={colors.danger}>{error ?? tr.rate.errors.rating_window_closed}</T> : null}
+        <Button variant="gold" label={tr.rate.submit} disabled={closed} loading={submitRatings.isPending || ratePitch.isPending} onPress={submit} />
       </StickyBottomBar>
     </View>
   );

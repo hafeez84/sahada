@@ -3,6 +3,7 @@ import { useRouter, type Href } from 'expo-router';
 import { AngledBox, ErrorState, Header, Icon, Screen, T, type IconName } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { setAppMode } from '@/lib/mode';
 import { useMarkNotificationsRead, useNotifications } from '@/lib/queries';
 import type { NotificationItem } from '@/lib/types';
 
@@ -33,7 +34,8 @@ export default function Notifications() {
   const row = (n: NotificationItem) => {
     const k = KIND[n.kind];
     return (
-      <Pressable key={n.id} accessibilityRole="button" onPress={() => n.href && router.push(n.href as Href)}>
+      <Pressable key={n.id} accessibilityRole="button" accessibilityLabel={`${n.title}. ${n.body}`}
+        onPress={() => { if (!n.href) return; if (n.owner) setAppMode('owner'); router.push(n.href as Href); }}>
         <AngledBox cut="panel" fill={n.unread ? colors.panel : 'transparent'} stroke={n.unread ? colors.line : undefined} style={{ flexDirection: 'row', gap: space.md, padding: space.md, paddingLeft: 18, paddingRight: 22 }}>
           {n.unread ? <View style={{ position: 'absolute', left: 6, top: 26, width: 6, height: 6, backgroundColor: colors.accent }} /> : null}
           <AngledBox cut="icon" fill={colors.surface2} style={{ width: 44, height: 40, alignItems: 'center', justifyContent: 'center' }}>

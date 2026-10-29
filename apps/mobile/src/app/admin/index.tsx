@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ClaimPrepared, Button, Card, Chip, ChipRow, Header, Screen, StatusChip, T } from '@/components';
+import { ClaimPrepared, Button, Card, Chip, ChipRow, ErrorState, Header, Loading, Screen, StatusChip, T } from '@/components';
 import { LocationPicker } from '@/components/LocationPicker';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
@@ -34,13 +34,14 @@ const USER_REASON_INDEX = { no_show: 0, fake_match_fraud: 1, asked_money_iban: 2
 
 export default function Admin() {
   const router = useRouter();
-  const { data: profile } = useMyProfile();
-  const { data: queue } = useAdminQueue();
+  const { data: profile, isError: profileError, refetch: refetchProfile } = useMyProfile();
+  const { data: queue, isError: queueError, refetch: refetchQueue } = useAdminQueue();
   const { data: coverage = [] } = useAdminCoverage();
   const [tab, setTab] = useState(0);
   const { data: metrics } = useAdminMetrics(tab === 5);
   const act = useAdminAction();
-  if (!profile?.isAdmin) return null;
+  if (!profile) return <Loading error={profileError} onRetry={refetchProfile} />;
+  if (!profile.isAdmin) return null;
 
   const claims = queue?.claims ?? [];
   const pitches = queue?.pitches ?? [];
@@ -49,6 +50,8 @@ export default function Admin() {
   const accounts = queue?.accounts ?? [];
   const busy = act.isPending;
   const row = { flexDirection: 'row', gap: space.sm } as const;
+  // The queue tabs are empty when it failed to load: say so instead of "nothing to review".
+  const empty = queueError && !queue ? <ErrorState onRetry={refetchQueue} /> : <T v="muted">{tr.admin.empty}</T>;
 
   return (
     <Screen style={{ gap: 14 }}>
@@ -64,7 +67,7 @@ export default function Admin() {
       </ChipRow>
       {act.isError ? <T v="smallBold" color={colors.danger}>{tr.admin.failed}</T> : null}
 
-      {tab === 0 ? (claims.length === 0 ? <T v="muted">{tr.admin.empty}</T> : claims.map((c) => (
+      {tab === 0 ? (claims.length === 0 ? empty : claims.map((c) => (
         <Card key={`${c.pitchId}-${c.userId}`} style={{ gap: 6 }}>
           <T v="bodyBold">{c.pitchName} · {c.city}</T>
           <T v="small">{tr.admin.claimBy(c.user)}</T>
@@ -79,7 +82,7 @@ export default function Admin() {
         </Card>
       ))) : null}
 
-      {tab === 1 ? (pitches.length === 0 ? <T v="muted">{tr.admin.empty}</T> : pitches.map((p) => (
+      {tab === 1 ? (pitches.length === 0 ? empty : pitches.map((p) => (
         <Card key={p.id} style={{ gap: 6 }}>
           <T v="bodyBold">{p.name}</T>
           <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
@@ -101,7 +104,7 @@ export default function Admin() {
         </Card>
       ))) : null}
 
-      {tab === 2 && reports.length + userReports.length === 0 ? <T v="muted">{tr.admin.empty}</T> : null}
+      {tab === 2 && reports.length + userReports.length === 0 ? empty : null}
       {tab === 2 && userReports.length > 0 ? <T v="title">{tr.admin.userReportsTitle}</T> : null}
       {tab === 2 ? userReports.map((r) => (
         <Card key={r.id} style={{ gap: 6 }}>
@@ -129,7 +132,7 @@ export default function Admin() {
         </Card>
       ))) : null}
 
-      {tab === 3 ? (accounts.length === 0 ? <T v="muted">{tr.admin.empty}</T> : accounts.map((a) => (
+      {tab === 3 ? (accounts.length === 0 ? empty : accounts.map((a) => (
         <Card key={a.userId} style={{ gap: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <T v="bodyBold" style={{ flex: 1 }}>{a.name}</T>

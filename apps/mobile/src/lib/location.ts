@@ -26,6 +26,9 @@ export const NEAR_KM = 25;
 /** A real position fix; FALLBACK_CENTER (the very object) means there is none. */
 export const hasFix = (loc: LatLng) => loc !== FALLBACK_CENTER;
 
+/** A server distance worth showing: without a fix it was measured from İstanbul, so NaN (formatKm reads ""). */
+export const shownKm = (loc: LatLng, km: number) => (hasFix(loc) ? km : NaN);
+
 /**
  * Where the device is now, falling back to İstanbul (FALLBACK_CENTER). Read again every time the
  * screen comes into focus, so lists follow me instead of where the app was opened: the last known

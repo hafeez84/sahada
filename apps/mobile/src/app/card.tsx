@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, useWindowDimensions } from 'react-native';
+import { Pressable, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, Card, Header, IconButton, Loading, PlayerCard, Screen, StickyBottomBar, T } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
@@ -21,13 +21,13 @@ export default function CardAdjust() {
   const auth = useAuthState();
   const userId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const { data: profile, isError, refetch } = useMyProfile();
-  const { data: card } = usePlayerCard(userId);
+  const { data: card, isError: cardError, refetch: refetchCard } = usePlayerCard(userId);
   const save = useSaveCardAdjust();
   const [picked, setPicked] = useState<Partial<Record<CardAttr, number>> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { width } = useWindowDimensions();
 
-  if (!profile || !card) return <Loading error={isError} onRetry={refetch} />;
+  if (!profile || !card) return <Loading error={isError || cardError} onRetry={() => Promise.all([refetch(), refetchCard()])} />;
   const saved = profile.cardAdjust;
   const adj = picked ?? saved;
   const val = (a: CardAttr) => adj[a] ?? 0;
@@ -77,7 +77,11 @@ export default function CardAdjust() {
       </Screen>
       <StickyBottomBar>
         <Button label={tr.card.save} disabled={left !== 0} loading={save.isPending} onPress={submit} />
-        {next ? <T v="bodySemi" color={colors.textMuted} style={{ textAlign: 'center', fontSize: 14 }} accessibilityRole="button" onPress={finish}>{tr.card.skip}</T> : null}
+        {next ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={tr.card.skip} hitSlop={12} onPress={finish}>
+            <T v="bodySemi" color={colors.textMuted} style={{ textAlign: 'center', fontSize: 14 }}>{tr.card.skip}</T>
+          </Pressable>
+        ) : null}
       </StickyBottomBar>
     </View>
   );

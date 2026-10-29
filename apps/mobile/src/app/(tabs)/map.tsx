@@ -9,7 +9,7 @@ import { colors, radii, sizes, space, themed, currentScheme } from '@/theme/toke
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime, formatKm, formatSeat } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
-import { hasFix, useMyLocation } from '@/lib/location';
+import { hasFix, shownKm, useMyLocation } from '@/lib/location';
 import { useMapPitches, useMatches, usePitchSearch, type MapBox } from '@/lib/queries';
 import { setSelectedPitchId } from '@/lib/pitchSelection';
 import type { Match, Pitch } from '@/lib/types';
@@ -90,10 +90,10 @@ function NativeMapScreen() {
       <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
         <SearchInput label={tr.explore.mapSearch} value={q} onChangeText={setQ} placeholder={tr.explore.mapSearch} left={<Icon name="search" size={18} color={colors.textMuted} />} />
       </View>
-      {selMatch ? <SelectedMatchCard match={selMatch} bottom={cardBottom} onLayout={setCardH} onPress={() => router.push(`/match/${selMatch.id}`)} /> : null}
+      {selMatch ? <SelectedMatchCard match={{ ...selMatch, pitch: { ...selMatch.pitch, distanceKm: shownKm(loc, selMatch.pitch.distanceKm) } }} bottom={cardBottom} onLayout={setCardH} onPress={() => router.push(`/match/${selMatch.id}`)} /> : null}
       {selPitch ? (
         <View style={[styles.float, { bottom: cardBottom }]} onLayout={(e) => setCardH(e.nativeEvent.layout.height)}>
-          <PitchMapCard pitch={selPitch} action={tr.pitch.createHere}
+          <PitchMapCard pitch={{ ...selPitch, distanceKm: shownKm(loc, selPitch.distanceKm) }} action={tr.pitch.createHere}
             onAction={() => { setSelectedPitchId(selPitch.id); router.push('/create'); }}
             onDetails={() => router.push(`/pitch/${selPitch.id}`)} />
         </View>
@@ -121,7 +121,7 @@ function SelectedMatchCard({ match, bottom, onPress, onLayout }: { match: Match;
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: space.md }}>
         <View style={{ flex: 1, gap: 2 }}>
           <T v="cardTime">{formatDayTime(match.startsAt)}</T>
-          <T v="bodySemi" numberOfLines={1}>{shortName} · {FORMAT_LABEL[match.format]} · {formatKm(match.pitch.distanceKm)}</T>
+          <T v="bodySemi" numberOfLines={1}>{[shortName, FORMAT_LABEL[match.format], formatKm(match.pitch.distanceKm)].filter(Boolean).join(' · ')}</T>
         </View>
         <T v="price">{formatSeat(match.seatPriceKurus)}</T>
       </View>

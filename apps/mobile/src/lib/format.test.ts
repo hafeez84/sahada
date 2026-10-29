@@ -55,6 +55,7 @@ describe('durations', () => {
 
 describe('misc', () => {
   it('km', () => expect(formatKm(1.2)).toBe('1,2 km'));
+  it('km without a fix', () => expect(formatKm(NaN)).toBe(''));
   it('seat price rounds up to 5 ₺', () => {
     expect(seatPriceKurus(280000, 14)).toBe(20000);
     expect(seatPriceKurus(280000, 12)).toBe(23500);

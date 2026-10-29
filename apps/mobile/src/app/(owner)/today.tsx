@@ -25,7 +25,7 @@ export default function OwnerMatches() {
 
   if (loading || isError) return <Loading error={isError} onRetry={refetch} />;
   if (!pitch) return <OwnerNoPitch />;
-  if (!week) return <Loading error={weekError} onRetry={refetchWeek} />;
+  if (!week) return <Loading error={weekError} onRetry={() => { refetch(); refetchWeek(); }} />;
 
   const onDay = (d: number) => week.matches.filter((m) => dayOffsetOf(m.startsAt) === d);
   const players = week.matches.reduce((n, m) => n + m.seats, 0);

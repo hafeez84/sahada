@@ -23,8 +23,10 @@ export default function BookingWindow() {
   const [newPhone, setNewPhone] = useState('');
   const suggestPhone = useSuggestPitchPhone();
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  // An old "Rezervasyon zamanı" notification can open this after the booking step is over.
+  useEffect(() => { if (m && m.status !== 'booking') router.replace(`/match/${m.id}/manage`); }, [m?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!m) return <Loading error={isError} onRetry={refetch} />;
+  if (!m || m.status !== 'booking') return <Loading error={isError} onRetry={refetch} />;
 
   const deadline = m.bookingDeadline ?? new Date(now);
   const short = m.pitch.name.replace(' Halı Saha', '');

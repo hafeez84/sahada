@@ -1,6 +1,6 @@
 -- Pitch admins before approval: pending hours, draft matches, publish and discard (0066). Run with: supabase test db
 begin;
-select plan(35);
+select plan(42);
 
 \set emre  '11111111-1111-4111-8111-000000000001'
 \set onur  '11111111-1111-4111-8111-000000000004'
@@ -91,6 +91,8 @@ reset role; reset request.jwt.claims;
 select is((select count(*)::int from public.pitch_slots where created_by = :'selim' and pending)
           + (select count(*)::int from public.matches where organizer_id = :'selim' and status = 'draft'), 0,
   'rejection removes the hours and drafts');
+select is((select body from public.notifications where user_id = :'selim' and type = 'owner_rejected'),
+  'Sahada ekibi talebini onaylamadı. Bir yanlışlık varsa bize yaz.', 'an admin rejection is pushed too (0071)');
 
 -- ---------------------------------------------------------------- the hosting owner hears about their match (0070)
 update public.matches set status = 'confirmed' where organizer_id = :'onur' and owner_hosted and status = 'open';
@@ -107,6 +109,8 @@ select public.run_owner_week_reminder();
 select is((select count(*)::int from public.notifications where user_id = :'onur' and type = 'owner_post_hours'), 0,
   'a pitch with a match this week gets no Monday reminder');
 
+update public.pitch_slots set match_id = (select id from public.matches where organizer_id = :'onur' and owner_hosted and status = 'open')
+  where created_by = :'onur';
 -- Co-owners run the pitch's matches together (0070): Can (approved Yönetici) cancels Onur's match; Selim cannot.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000005","role":"authenticated"}';
@@ -117,6 +121,11 @@ select lives_ok($$select public.organizer_cancel_match((select id from public.ma
   'a co-owner cancels a match another owner opened');
 reset role; reset request.jwt.claims;
 select is((select count(*)::int from public.matches where organizer_id = :'onur' and owner_hosted and status = 'open'), 0, 'and it is cancelled');
+select is((select body from public.notifications where user_id = :'onur' and type = 'owner_match_cancelled'),
+  to_char((select h + interval '2 hours' from t) at time zone 'Europe/Istanbul', 'DD.MM HH24:MI') || ' · B maçını tesisin diğer yöneticisi iptal etti.',
+  'the owner who opened it is told (0071)');
+select is((select count(*)::int from public.pitch_slots where created_by = :'onur'), 0, 'its booked hour is deleted, not freed (0071)');
+select is((select count(*)::int from public.notifications where type = 'hour_free'), 0, 'and no hour_free push');
 update public.matches set status = 'cancelled' where pitch_id = :'kuzey' and starts_at > now();
 select public.run_owner_week_reminder();
 select is((select count(*)::int from public.notifications where user_id = :'onur' and type = 'owner_post_hours'), 1,
@@ -125,6 +134,35 @@ select is((select body from public.notifications where user_id = :'onur' and typ
   'Söyle ya da programının fotoğrafını çek: AI maçlarını hazırlasın, oyuncular katılsın.', 'and it asks for matches');
 select is((select count(*)::int from public.notifications where user_id = :'selim' and type = 'owner_post_hours'), 0,
   'a rejected claimant does not');
+
+-- ---------------------------------------------------------------- 0071 gap fixes
+-- The last price comes from the latest owner match (no more posted hours).
+insert into public.matches (organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players, pitch_price_kurus, seat_price_kurus,
+    service_fee_kurus, join_deadline, status, owner_hosted, field_label, created_at)
+  select :'onur', :'kuzey', h + interval '30 hours', h + interval '31 hours', '7v7', 14, 12, 180000, 15000, 0, h + interval '27 hours', 'open', true, 'A',
+    now() + interval '1 minute' from t;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000004","role":"authenticated"}';
+select is((public.owner_week(:'kuzey') ->> 'lastPriceKurus')::int, 180000, 'owner_week''s last price comes from the latest owner match');
+reset role; reset request.jwt.claims;
+
+-- The owner match limit: Selim claims Vadi again with 4 fields; the pitch still has pitch_count 1.
+update public.pitches set pitch_count = 1 where id = :'vadi';
+update public.pitch_owners set status = 'pending', field_labels = '{1,2,3,4}' where pitch_id = :'vadi' and user_id = :'selim';
+insert into public.matches (organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players, pitch_price_kurus, seat_price_kurus,
+    service_fee_kurus, join_deadline, status, owner_hosted, field_label)
+  select :'selim', :'vadi', now() - make_interval(days => i), now() - make_interval(days => i) + interval '1 hour', '7v7', 14, 12, 0, 0, 0,
+    now() - make_interval(days => i), 'draft', true, '1'
+  from generate_series(1, 45) i;
+select lives_ok($$select public.assert_owner_slot('11111111-1111-4111-8111-000000000005', '22222222-2222-4222-8222-000000000003', '2',
+  now() + interval '100 days', now() + interval '100 days 1 hour')$$, 'past drafts do not count toward the owner match limit');
+insert into public.matches (organizer_id, pitch_id, starts_at, ends_at, format, capacity, min_players, pitch_price_kurus, seat_price_kurus,
+    service_fee_kurus, join_deadline, status, owner_hosted, field_label)
+  select :'selim', :'vadi', now() + make_interval(days => 10 + i), now() + make_interval(days => 10 + i) + interval '1 hour', '7v7', 14, 12, 0, 0, 0,
+    now() + make_interval(days => 9 + i), 'draft', true, '1'
+  from generate_series(1, 12) i;
+select lives_ok($$select public.assert_owner_slot('11111111-1111-4111-8111-000000000005', '22222222-2222-4222-8222-000000000003', '2',
+  now() + interval '100 days', now() + interval '100 days 1 hour')$$, 'a pending claim''s 4 fields allow 40 upcoming matches, not 10');
 
 select * from finish();
 rollback;

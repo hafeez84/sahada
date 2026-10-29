@@ -6,7 +6,7 @@ import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayLabel, formatDayTime, formatDuration, formatTRY } from '@/lib/format';
 import { confirmedCount } from '@/lib/mock';
-import { useMyLocation } from '@/lib/location';
+import { shownKm, useMyLocation } from '@/lib/location';
 import { useMyMatches, usePitchSearch } from '@/lib/queries';
 import { setSelectedPitchId } from '@/lib/pitchSelection';
 import { PitchDetails, pitchA11y } from '../create/pitch';
@@ -25,31 +25,37 @@ export default function MyMatches() {
   const [tab, setTab] = useState(0);
   const upcoming = tab === 0;
   const { data: myMatches = [], isError, isPending, refetch } = useMyMatches(loc, upcoming);
-  // The rating window is 24 h after the match: offer it on the upcoming tab while it's open.
+  // The rating window (rating_window_hours) is 48 h after the match: offer it on the upcoming tab while it's open.
   const { data: past = [] } = useMyMatches(loc, false);
   // Nothing coming up: the nearest pitches (same query as Keşfet's, so usually cached) to start one at.
-  const { data: pitches = [] } = usePitchSearch(loc);
+  const { data: found = [] } = usePitchSearch(loc);
+  const pitches = found.map((p) => ({ ...p, distanceKm: shownKm(loc, p.distanceKm) }));
   const myId = auth.status === 'ready' || auth.status === 'needsProfile' ? auth.session.user.id : undefined;
   const short = (n: string) => n.replace(' Halı Saha', '');
   const now = Date.now();
 
   // The next confirmed match within a day gets the volt match-day band with check-in.
   const today = upcoming ? myMatches.find((m) => m.status === 'confirmed' && m.startsAt.getTime() - now < DAY) : undefined;
-  const toRate = upcoming ? past.find((m) => m.status === 'played' && now - m.endsAt.getTime() < DAY) : undefined;
+  const toRate = upcoming ? past.find((m) => m.status === 'played' && now - m.endsAt.getTime() < 2 * DAY
+    && m.participants.some((p) => p.person.id === myId && p.status === 'checked_in')) : undefined;
 
   const band = (m: Match) => {
     const team = m.participants.find((p) => p.person.id === myId)?.team;
     const organizer = m.organizer.id === myId;
     return (
       <AngledBox key={m.id} cut="panel" gradient={[colors.accentFill, colors.accentFillDeep]} gradientAngle="diag" style={styles.band}>
-        <View style={styles.between}>
-          <T v="kicker" color={colors.onAccent} style={{ fontSize: 12 }}>{tr.myMatches.matchDayBand(formatDayLabel(m.startsAt))}</T>
-          <T v="kicker" color={colors.onAccent} style={{ fontSize: 12 }}>{tr.myMatches.startsIn(formatDuration(Math.max(0, m.startsAt.getTime() - now)))}</T>
-        </View>
-        <T v="h1" color={colors.onAccent} style={{ fontSize: 34, lineHeight: 36 }}>{formatDayTime(m.startsAt)}</T>
-        <T v="kicker" color={colors.onAccent} style={{ fontSize: 15, letterSpacing: 1 }} numberOfLines={1}>
-          {[short(m.pitch.name), m.format, team ? tr.match.teams[team - 1] : null].filter(Boolean).join(' · ')}
-        </T>
+        {/* The header opens the match (lobby, chat); the button below goes to check-in. */}
+        <Pressable accessibilityRole="button" accessibilityLabel={`${tr.match.lobby}: ${formatDayTime(m.startsAt)}, ${short(m.pitch.name)}`}
+          onPress={() => router.push(`/match/${m.id}`)} style={({ pressed }) => [{ gap: 4 }, pressed && { opacity: 0.85 }]}>
+          <View style={styles.between}>
+            <T v="kicker" color={colors.onAccent} style={{ fontSize: 12 }}>{tr.myMatches.matchDayBand(formatDayLabel(m.startsAt))}</T>
+            <T v="kicker" color={colors.onAccent} style={{ fontSize: 12 }}>{tr.myMatches.startsIn(formatDuration(Math.max(0, m.startsAt.getTime() - now)))}</T>
+          </View>
+          <T v="h1" color={colors.onAccent} style={{ fontSize: 34, lineHeight: 36 }}>{formatDayTime(m.startsAt)}</T>
+          <T v="kicker" color={colors.onAccent} style={{ fontSize: 15, letterSpacing: 1 }} numberOfLines={1}>
+            {[short(m.pitch.name), m.format, team ? tr.match.teams[team - 1] : null].filter(Boolean).join(' · ')}
+          </T>
+        </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.myMatches.matchDay} onPress={() => router.push(`/match/${m.id}/checkin`)}
           style={({ pressed }) => pressed && { opacity: 0.85 }}>
           <AngledBox cut="button" fill={colors.onAccent} style={styles.bandCta}>
@@ -96,7 +102,7 @@ export default function MyMatches() {
   };
 
   const pastTile = (m: Match) => (
-    <Pressable key={m.id} disabled={m.status !== 'played'} onPress={() => router.push(`/match/${m.id}/rate`)} accessibilityRole={m.status === 'played' ? 'button' : undefined}
+    <Pressable key={m.id} onPress={() => router.push(`/match/${m.id}`)} accessibilityRole="button"
       accessibilityLabel={`${short(m.pitch.name)}, ${formatDayTime(m.startsAt)}, ${PAST_STATUS[m.status] ?? ''}`}>
       <AngledBox cut="panel" stroke={colors.borderStrong} dashed style={[styles.tile, { flexDirection: 'row', alignItems: 'center' }]}>
         <View style={{ flex: 1, gap: 2 }}>

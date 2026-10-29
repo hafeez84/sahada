@@ -1,6 +1,6 @@
 -- Organizer "Geldi", organizer takes a player out, roster trust fields (0056). Run with: supabase test db
 begin;
-select plan(11);
+select plan(12);
 
 \set emre  '11111111-1111-4111-8111-000000000001'
 \set mert  '11111111-1111-4111-8111-000000000002'
@@ -40,6 +40,7 @@ select is((select count(*)::int from public.notifications where user_id = :'bura
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000003","role":"authenticated"}';
 select throws_ok($$select public.reserve_seat('dddddddd-0056-4ddd-8ddd-000000000001')$$, 'removed_by_organizer', 'Burak can''t rejoin that match');
+select ok((public.get_match('dddddddd-0056-4ddd-8ddd-000000000001', 41.0, 29.0) ->> 'removedMe')::boolean, 'the match tells Burak he was removed');
 reset role; reset request.jwt.claims;
 
 -- ...and once it has started, nobody can be taken out.

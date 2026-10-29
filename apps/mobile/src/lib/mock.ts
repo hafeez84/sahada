@@ -1,6 +1,6 @@
 // Phase 1 mock data. Replaced by Supabase queries in Phase 2+.
 import { seatPriceKurus } from './format';
-import type { Crew, Match, NotificationItem, Participant, PaymentRow, Person, Pitch } from './types';
+import type { Crew, Match, NotificationItem, Participant, Person, Pitch } from './types';
 
 const H = 60 * 60 * 1000;
 const DAY = 24 * H;
@@ -99,13 +99,6 @@ export const notifications: NotificationItem[] = [
   { id: 'n4', kind: 'refund', title: '15 ₺ iade edildi', body: 'Salı 21:00 maçı dolmadığı için iptal edildi.', time: 'Sal', unread: false, section: 'week' },
   { id: 'n5', kind: 'rating', title: 'Takım arkadaşların seni puanladı', body: 'Fair play puanın 4,6 oldu.', time: 'Pzt', unread: false, section: 'week', href: '/profile' },
   { id: 'n6', kind: 'crew', title: 'Emre A. seni ekibe ekledi', body: '"Perşembe 21:00 Ekibi" · 9 kişi', time: 'Pzt', unread: false, section: 'week', href: '/crews' },
-];
-
-export const paymentRows: PaymentRow[] = [
-  { id: 'pay1', title: 'Kayısı Arena · Bugün 20:00', sub: 'Hizmet bedeli · Kart •••• 2081', amountKurus: 1500, status: 'paid' },
-  { id: 'pay2', title: 'Kuzey Park · Perşembe 21:00', sub: 'Hizmet bedeli · Kart •••• 2081', amountKurus: 1500, status: 'paid' },
-  { id: 'pay3', title: 'Kuzey Park · Salı 21:00', sub: 'Maç dolmadığı için iade', amountKurus: 1500, status: 'refunded' },
-  { id: 'pay4', title: 'Kayısı Arena · 19 Eylül', sub: 'Hizmet bedeli · Kart •••• 2081', amountKurus: 1500, status: 'paid' },
 ];
 
 export const myLocation = 'Malatya · Battalgazi';

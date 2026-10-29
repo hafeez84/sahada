@@ -137,6 +137,9 @@ export default function CreateMatch() {
           setBusy(false);
           const key = err.message as keyof typeof tr.create.errors;
           setError(tr.create.errors[key] ?? tr.create.errors.generic);
+          // A pitch admin without a player card: offer to fill in the player fields.
+          if (key === 'player_required') Alert.alert(tr.create.errors.player_required, undefined, [{ text: tr.common.notNow, style: 'cancel' },
+            { text: tr.ownerMode.play.title, onPress: () => router.push({ pathname: '/profile-setup', params: { edit: '1', play: '1' } }) }]);
         },
       },
     );
