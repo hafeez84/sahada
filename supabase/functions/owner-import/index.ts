@@ -3,15 +3,18 @@
 // unticks, and create_match opens each with every server check. A correction sends the current list
 // back with what to change. Images and audio go to the model and are never stored (KVKK).
 //
-// Secrets: OPENROUTER_API_KEY (free models, for now) or ANTHROPIC_API_KEY; OpenRouter wins when both
-// are set. Claude takes no audio, so voice needs OpenRouter. Deploy: supabase functions deploy owner-import
+// Secrets: OPENROUTER_API_KEY or ANTHROPIC_API_KEY; OpenRouter wins when both are set. Claude takes no
+// audio, so voice needs OpenRouter, and OpenRouter serves audio only with credits on the account. Deploy: supabase functions deploy owner-import
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import * as XLSX from 'npm:xlsx@0.18.5';
 
 const MODEL = 'claude-sonnet-5-5';
-// OpenRouter tries these in order (free models, 2026-10-28; the list changes).
-const FREE_MODELS = ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3.5-super-vl:free'];
-const FREE_AUDIO_MODELS = ['thinkingmachines/inkling:free', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free'];
+// OpenRouter tries these in order. The free models took 13–50 s and missed or misheard most voice
+// clips (2026-10-31), so a paid Gemini goes first: a few tenths of a cent a request, paid from the
+// OpenRouter credits (which audio needs anyway). The free ones stay as fallbacks; the list changes.
+const MODELS = ['google/gemini-3.5-flash-lite', 'google/gemma-4-31b-it:free', 'nvidia/nemotron-3.5-super-vl:free'];
+// Flash-Lite heard every "Pazartesi" as "Pazar" in tests, so voice gets the full Flash.
+const AUDIO_MODELS = ['google/gemini-3.8-flash', 'thinkingmachines/inkling:free', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free'];
 const MAX_BYTES = 5 * 1024 * 1024;
 const DAILY_LIMIT = 20;
 const FORMATS = ['5v5', '6v6', '7v7'];
@@ -98,7 +101,7 @@ Deno.serve(async (req) => {
   ].filter(Boolean).join('\n');
 
   const answer = openRouterKey
-    ? await openRouter(content, prompt, body.kind === 'audio' ? FREE_AUDIO_MODELS : FREE_MODELS)
+    ? await openRouter(content, prompt, body.kind === 'audio' ? AUDIO_MODELS : MODELS)
     : await anthropic(content, prompt);
   if (!answer) return json(502, { error: 'ai_failed' });
   const matches = (answer.matches ?? [])
@@ -134,7 +137,7 @@ async function anthropic(content: Part[], prompt: string): Promise<Answer | null
   return (out.content ?? []).find((c: { type: string }) => c.type === 'tool_use')?.input ?? null;
 }
 
-// The same request for OpenRouter's free models. Many free providers can't be forced to call a tool,
+// The same request through OpenRouter. Many free providers can't be forced to call a tool,
 // so they're asked for plain JSON instead; which model answered, how fast, and why it failed go to the logs.
 async function openRouter(content: Part[], prompt: string, models: string[]): Promise<Answer | null> {
   const parts = content.map((c) => c.type === 'image'
