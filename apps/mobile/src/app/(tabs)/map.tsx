@@ -3,7 +3,7 @@ import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import MapView, { Marker, type Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Icon, PitchMapCard, ProgressBar, SearchInput, T, tabBarBottom, useMatchCta, ViewToggle } from '@/components';
+import { Button, Icon, PitchMapCard, ProgressBar, SearchInput, T, tabBarBottom, useMatchCta, ViewToggle } from '@/components';
 import { boxOf, PitchMarkers } from '@/components/PitchMarkers';
 import { colors, radii, sizes, space, themed, currentScheme } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
@@ -45,8 +45,8 @@ function NativeMapScreen() {
   // The MapView remounts on a new fix (its key); start the pitch query from that view too.
   useEffect(() => { setRegion(start); setBox(boxOf(start)); }, [start.latitude, start.longitude]);
   // Every open match in Türkiye (they are few); pitches load for the visible area.
-  const { data: matches = [] } = useMatches(loc, { allCities: true });
-  const { data: cells = [] } = useMapPitches(box, loc);
+  const { data: matches = [], isError: matchesFailed, refetch: refetchMatches } = useMatches(loc, { allCities: true });
+  const { data: cells = [], isError: pitchesFailed, refetch: refetchPitches } = useMapPitches(box, loc);
   const hit = (name: string, district?: string) => foldTR(`${name} ${district ?? ''}`).includes(foldTR(q));
   const open = matches.filter((m) => hit(m.pitch.name, m.pitch.district));
   // A pitch with an open match shows the match pin only.
@@ -89,6 +89,10 @@ function NativeMapScreen() {
       </MapView>
       <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
         <SearchInput label={tr.explore.mapSearch} value={q} onChangeText={setQ} placeholder={tr.explore.mapSearch} left={<Icon name="search" size={18} color={colors.textMuted} />} />
+        {/* A failed load would otherwise look like an empty map. */}
+        {matchesFailed || pitchesFailed ? (
+          <Button small variant="secondary" icon="info" label={tr.explore.mapLoadFailed} onPress={() => { refetchMatches(); refetchPitches(); }} />
+        ) : null}
       </View>
       {selMatch ? <SelectedMatchCard match={{ ...selMatch, pitch: { ...selMatch.pitch, distanceKm: shownKm(loc, selMatch.pitch.distanceKm) } }} bottom={cardBottom} onLayout={setCardH} onPress={() => router.push(`/match/${selMatch.id}`)} /> : null}
       {selPitch ? (
@@ -113,7 +117,7 @@ function SelectedMatchCard({ match, bottom, onPress, onLayout }: { match: Match;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${formatDayTime(match.startsAt)}, ${shortName}`}
+      accessibilityLabel={[formatDayTime(match.startsAt), shortName, formatSeat(match.seatPriceKurus), `${count}/${match.capacity}`, need > 0 ? tr.explore.toConfirm(need) : tr.explore.confirmed, cta].join(', ')}
       onPress={onPress}
       onLayout={(e) => onLayout(e.nativeEvent.layout.height)}
       style={[styles.float, styles.card, { bottom }]}

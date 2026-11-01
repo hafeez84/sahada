@@ -84,7 +84,11 @@ export default function BookingWindow() {
         </View>
       ) : null}
       {suggestPhone.isSuccess ? <T v="smallBold" color={colors.success}>{tr.booking.phoneSaved}</T> : null}
-      {suggestPhone.isError ? <T v="smallBold" color={colors.danger}>{tr.booking.phoneFailed}</T> : null}
+      {suggestPhone.isError ? (
+        <T v="smallBold" color={colors.danger}>
+          {suggestPhone.error.message === 'invalid_phone' ? tr.create.invalidPhone : suggestPhone.error.message === 'not_organizer' ? tr.booking.errors.not_organizer : tr.booking.phoneFailed}
+        </T>
+      ) : null}
       <View style={{ gap: 10 }}>
         {tr.booking.steps(`${formatDayTime(m.startsAt).split(' ')[0]} ${formatTime(m.startsAt)}`).map((s, i) => (
           <View key={s} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

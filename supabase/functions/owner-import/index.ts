@@ -80,8 +80,13 @@ Deno.serve(async (req) => {
   } else if (body.kind === 'audio') {
     content = [{ type: 'audio', source: { type: 'base64', media_type: body.mime ?? 'audio/wav', data: body.data } }];
   } else if (body.kind === 'sheet') {
-    const wb = XLSX.read(body.data, { type: 'base64' });
-    const csv = wb.SheetNames.slice(0, 3).map((n) => `# ${n}\n${XLSX.utils.sheet_to_csv(wb.Sheets[n])}`).join('\n\n');
+    let csv: string;
+    try {
+      const wb = XLSX.read(body.data, { type: 'base64' });
+      csv = wb.SheetNames.slice(0, 3).map((n) => `# ${n}\n${XLSX.utils.sheet_to_csv(wb.Sheets[n])}`).join('\n\n');
+    } catch {
+      return json(400, { error: 'unreadable_sheet' });
+    }
     content = [{ type: 'text', text: csv.slice(0, 60_000) }];
   } else {
     content = [{ type: 'text', text: body.data.slice(0, 4_000) }];

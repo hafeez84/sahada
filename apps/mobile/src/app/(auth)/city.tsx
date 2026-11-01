@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Location from 'expo-location';
-import { AngledBox, Button, Card, Header, Icon, Screen, SearchInput, StepIndicator, StickyBottomBar, T } from '@/components';
+import { AngledBox, Button, Card, Header, Icon, IconButton, Screen, SearchInput, StepIndicator, StickyBottomBar, T } from '@/components';
 import { colors, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { upperTR } from '@/lib/format';
@@ -27,7 +27,7 @@ export default function CityStep() {
     setBusy(true);
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') { setList(true); return; }
+      if (status !== 'granted') { setNote(tr.auth.cityDenied); setList(true); return; }
       const pos = (await Location.getLastKnownPositionAsync()) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
       const [place] = await Location.reverseGeocodeAsync(pos.coords);
       const city = place && provinceFrom(place.region, place.subregion, place.city);
@@ -42,16 +42,21 @@ export default function CityStep() {
   };
 
   if (list) {
+    const shown = CITIES.filter((c) => foldTR(c).includes(foldTR(q)));
     return (
       <Screen pad={sizes.authPad} style={{ gap: space.md }}>
-        <Header onBack={() => setList(false)} backLabel={tr.common.back} right={<StepIndicator step={2} total={4} />} />
+        {/* Header's own back leaves for Explore when the stack is empty (it is, right after the OTP);
+            this back only closes the list, so it sits in the title slot. */}
+        <Header backLabel={tr.common.back} right={<StepIndicator step={2} total={4} />}
+          title={<IconButton icon="back" label={tr.common.back} onPress={() => setList(false)} />} />
         <T v="h1">{tr.auth.cityPickTitle}</T>
         <T v="muted">{note ?? tr.auth.cityPickIntro}</T>
         <SearchInput label={tr.auth.citySearch} placeholder={tr.auth.citySearch} value={q} onChangeText={setQ}
           left={<Icon name="search" size={18} color={colors.textMuted} />} />
         <T v="kicker">{tr.auth.cityAll}</T>
         <View>
-          {CITIES.filter((c) => foldTR(c).includes(foldTR(q))).map((c) => (
+          {shown.length === 0 ? <T v="muted">{tr.auth.cityNoMatch}</T> : null}
+          {shown.map((c) => (
             <Pressable key={c} accessibilityRole="button" accessibilityLabel={c} onPress={() => next(c)} style={styles.row}>
               <T v="bodySemi" style={{ fontSize: 16 }}>{c}</T>
             </Pressable>

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import * as WebBrowser from 'expo-web-browser';
 import {
-  AngledBox, Avatar, Button, Card, ConfirmedStamp, FavoriteButton, FlipReveal, FutMini, GoldWipe, Icon, IconButton, InfoRow, InviteSheet, JoinToast, ProgressBar, Rays, Screen,
+  AngledBox, Avatar, Button, Card, ConfirmedStamp, FavoriteButton, FlipReveal, FutMini, GoldWipe, Header, Icon, IconButton, InfoRow, InviteSheet, JoinToast, ProgressBar, Rays, Screen,
   StatusChip, StickyBottomBar, T, TeamRoster, Loading, useBecameTrue,
 } from '@/components';
 import { colors, radii, space } from '@/theme/tokens';
@@ -21,7 +21,7 @@ export default function MatchDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const loc = useMyLocation();
   const auth = useAuthState();
-  const { data: m, isError, refetch } = useMatch(id, loc);
+  const { data: m, isError, error, refetch } = useMatch(id, loc);
   const { data: favs = [] } = useFavoritePitches(loc);
   const toggleFav = useToggleFavoritePitch();
   const setTeam = useSetTeam();
@@ -44,7 +44,7 @@ export default function MatchDetail() {
   // The reveal plays once per device; mark it after the flip has finished.
   useEffect(() => { if (!mvpNew) return; const t = setTimeout(markMvp, 1500); return () => clearTimeout(t); }, [mvpNew]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!m) return <Loading error={isError} onRetry={refetch} />;
+  if (!m) return error?.message === 'match_not_found' ? <MatchNotFound /> : <Loading error={isError} onRetry={refetch} />;
   const pitchR = pitchRating(m.pitch);
 
   const count = confirmedCount(m);
@@ -70,7 +70,9 @@ export default function MatchDetail() {
   const canRate = m.status === 'played' && me?.status === 'checked_in' && now < m.endsAt.getTime() + 48 * 3600 * 1000;
   // Empty slot on a side: join that side (via the confirm screen), or move my own seat there.
   const onSlot = iOrganizeOnly || !(me?.id ? live : joinable) ? undefined : (team: 1 | 2) => {
-    if (me?.id) setTeam.mutate({ participantId: me.id, matchId: m.id, team });
+    if (me?.id) {
+      if (!setTeam.isPending) setTeam.mutate({ participantId: me.id, matchId: m.id, team }, { onError: (e) => Alert.alert(tr.match.teamErrors[e.message] ?? tr.match.teamErrors.generic) });
+    }
     else router.push(`/match/${m.id}/checkout?team=${team}`);
   };
 
@@ -150,7 +152,7 @@ export default function MatchDetail() {
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <T v="kicker">{tr.match.pitchInfo}</T>
             <FavoriteButton on={isFav} label={isFav ? tr.favorites.fav(m.pitch.name) : tr.favorites.notFav(m.pitch.name)}
-              onPress={() => toggleFav.mutate({ pitchId: m.pitch.id, on: !isFav })} />
+              onPress={() => !toggleFav.isPending && toggleFav.mutate({ pitchId: m.pitch.id, on: !isFav }, { onError: () => Alert.alert(tr.favorites.saveFailed) })} />
           </View>
           <InfoRow icon="pin"><T v="small" style={{ fontSize: 14 }}>{m.pitch.address || `${m.pitch.district}, ${m.pitch.city}`}{hasFix(loc) ? ` · ${formatKm(m.pitch.distanceKm)}` : ''}</T></InfoRow>
           <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
@@ -236,14 +238,21 @@ export default function MatchDetail() {
         {canRate ? (
           <Button variant="gold" icon="star" label={tr.myMatches.rateCta} onPress={() => router.push(`/match/${m.id}/rate`)} />
         ) : m.status === 'cancelled' || m.status === 'played' || m.status === 'disputed' ? (
-          <T v="condensed" color={colors.textMuted} style={{ textAlign: 'center' }}>{m.status === 'cancelled' ? tr.myMatches.cancelledStatus : m.status === 'played' ? tr.myMatches.playedStatus : tr.myMatches.disputedStatus}</T>
+          <>
+            <T v="condensed" color={colors.textMuted} style={{ textAlign: 'center' }}>{m.status === 'cancelled' ? tr.myMatches.cancelledStatus : m.status === 'played' ? tr.myMatches.playedStatus : tr.myMatches.disputedStatus}</T>
+            {m.status === 'cancelled' ? <Button small variant="secondary" label={tr.match.findOther} onPress={() => router.dismissTo('/explore')} /> : null}
+          </>
         ) : iOrganize ? (
           <Button variant="gold" label={tr.manage.title} onPress={() => router.push(`/match/${m.id}/manage`)} />
         ) : iAmIn ? (
           canLeave ? <Button variant="secondary" label={tr.myMatches.leave} onPress={() => router.push(`/match/${m.id}/cancel`)} />
             : <T v="condensed" color={colors.textMuted} style={{ textAlign: 'center' }}>{me?.status === 'checked_in' ? tr.checkin.checkedIn : tr.match.alreadyIn}</T>
         ) : !joinable ? (
-          <T v="condensed" color={colors.textMuted} style={{ textAlign: 'center' }}>{m.removedMe ? tr.match.removedMe : full && !pastDeadline ? tr.match.matchFull : tr.match.joinClosed}</T>
+          // Full, closed or removed: say why and point to the other matches instead of a dead end.
+          <>
+            <T v="condensed" color={colors.textMuted} style={{ textAlign: 'center' }}>{m.removedMe ? tr.match.removedMe : full && !pastDeadline ? tr.match.matchFull : tr.match.joinClosed}</T>
+            <Button small variant="secondary" label={tr.match.findOther} onPress={() => router.dismissTo('/explore')} />
+          </>
         ) : (
           <Button variant="gold" label={tr.match.reserve} sub={m.seatPriceKurus ? tr.match.cashAtPitch(formatTRY(m.seatPriceKurus)) : tr.match.freePitch}
             onPress={() => router.push(`/match/${m.id}/checkout`)} />
@@ -259,6 +268,19 @@ export default function MatchDetail() {
         </Pressable>
       </Modal>
     </View>
+  );
+}
+
+/** get_match found nothing (an old link or notification, a deleted match): say so, offer the other matches. */
+function MatchNotFound() {
+  const router = useRouter();
+  return (
+    <Screen style={{ gap: 14 }}>
+      <Header onBack={() => router.back()} backLabel={tr.common.back} />
+      <T v="h1Sm">{tr.match.notFound}</T>
+      <T v="muted">{tr.match.notFoundBody}</T>
+      <Button label={tr.match.findOther} onPress={() => router.dismissTo('/explore')} />
+    </Screen>
   );
 }
 

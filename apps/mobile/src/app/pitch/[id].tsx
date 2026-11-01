@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as WebBrowser from 'expo-web-browser';
@@ -30,6 +30,16 @@ export default function PitchDetails() {
   const { data: matches = [] } = useMatches(loc, { allCities: true });
   const [viewing, setViewing] = useState<string | null>(null);
 
+  // get_pitch returns null for a removed pitch or one still under review (an old link).
+  if (p === null) {
+    return (
+      <Screen style={{ gap: 14 }}>
+        <Header onBack={() => router.back()} backLabel={tr.common.back} />
+        <T v="muted">{tr.pitch.notFound}</T>
+        <Button label={tr.match.findOther} onPress={() => router.dismissTo('/explore')} />
+      </Screen>
+    );
+  }
   if (!p) return <Loading error={isError} onRetry={refetch} />;
   const manager = !!(p.iOwn || me?.isAdmin);
   const isFav = favs.some((f) => f.id === p.id);
@@ -42,7 +52,7 @@ export default function PitchDetails() {
     <Screen style={{ gap: 14 }}>
       <Header onBack={() => router.back()} backLabel={tr.common.back}
         right={<FavoriteButton on={isFav} label={isFav ? tr.favorites.fav(p.name) : tr.favorites.notFav(p.name)}
-          onPress={() => toggleFav.mutate({ pitchId: p.id, on: !isFav })} />} />
+          onPress={() => !toggleFav.isPending && toggleFav.mutate({ pitchId: p.id, on: !isFav }, { onError: () => Alert.alert(tr.favorites.saveFailed) })} />} />
       {p.photos?.length || manager ? <Photos pitch={p} manager={manager} onOpen={setViewing} /> : null}
       <View style={{ gap: 4 }}>
         <T v="h1">{p.name}</T>
@@ -55,7 +65,7 @@ export default function PitchDetails() {
         {p.isPublic ? <StatusChip tone="light" icon={null} label={tr.create.publicFree} /> : p.isPartner ? <StatusChip icon="shield" label={tr.explore.partner} /> : null}
         {p.verified === false ? <StatusChip tone="muted" icon={null} label={tr.create.unverified} /> : null}
       </View>
-      {me?.isAdmin ? <Switch label={tr.admin.partner} value={p.isPartner} onValueChange={(v) => admin.mutate({ kind: 'partner', pitchId: p.id, partner: v })} /> : null}
+      {me?.isAdmin ? <Switch label={tr.admin.partner} value={p.isPartner} onValueChange={(v) => admin.mutate({ kind: 'partner', pitchId: p.id, partner: v }, { onError: () => Alert.alert(tr.admin.failed) })} /> : null}
       {p.liveUrl ? <Button icon="play" label={tr.match.watchLive} onPress={() => WebBrowser.openBrowserAsync(p.liveUrl!)} /> : null}
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}
         accessibilityLabel={ratingLabel}>
@@ -116,7 +126,11 @@ function Photos({ pitch, manager, onOpen }: { pitch: Pitch; manager: boolean; on
               <Image source={{ uri: url }} style={styles.photo} contentFit="cover" transition={150} />
             </Pressable>
             {manager ? (
-              <Pressable accessibilityRole="button" accessibilityLabel={tr.pitch.removePhoto(i + 1)} hitSlop={12} onPress={() => remove.mutate(url)} style={styles.remove}>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr.pitch.removePhoto(i + 1)} hitSlop={12} style={styles.remove}
+                onPress={() => Alert.alert(tr.pitch.removePhotoTitle, undefined, [
+                  { text: tr.common.cancel, style: 'cancel' },
+                  { text: tr.pitch.removePhotoConfirm, style: 'destructive', onPress: () => remove.mutate(url) },
+                ])}>
                 <Icon name="x" size={16} color={colors.text} />
               </Pressable>
             ) : null}
@@ -130,7 +144,7 @@ function Photos({ pitch, manager, onOpen }: { pitch: Pitch; manager: boolean; on
           </Pressable>
         ) : null}
       </ScrollView>
-      {manager ? <T v="small" color={add.isError ? colors.danger : colors.textMuted}>{add.isError ? tr.pitch.photoError : tr.pitch.photosNote}</T> : null}
+      {manager ? <T v="small" color={add.isError || remove.isError ? colors.danger : colors.textMuted}>{add.isError ? tr.pitch.photoError : remove.isError ? tr.pitch.photoRemoveError : tr.pitch.photosNote}</T> : null}
     </View>
   );
 }

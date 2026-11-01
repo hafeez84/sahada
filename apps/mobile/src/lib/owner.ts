@@ -4,6 +4,7 @@ import { supabase } from './supabase';
 import type { LatLng } from './location';
 import { formatTime, istanbulDateKey, type MatchFormat } from './format';
 import { useMyPitches } from './queries';
+import { tr } from '@/i18n/tr';
 
 // ---------------------------------------------------------------- types (owner_week / owner_match / owner_report, 0061)
 
@@ -37,6 +38,16 @@ const toRow = <T extends OwnerMatchRow>(r: Record<string, unknown>): T => ({
 let ownerPitchId: string | undefined;
 const listeners = new Set<() => void>();
 export const setOwnerPitchId = (id: string) => { ownerPitchId = id; listeners.forEach((l) => l()); };
+const subscribe = (on: () => void) => { listeners.add(on); return () => { listeners.delete(on); }; };
+
+// What an owner action just did and what happens next ("3 maç açıldı…"), shown on the owner tabs until closed.
+let ownerFlash: string | null = null;
+export const setOwnerFlash = (text: string | null) => { ownerFlash = text; listeners.forEach((l) => l()); };
+export const useOwnerFlash = () => useSyncExternalStore(subscribe, () => ownerFlash);
+
+/** The server's code → owner copy; create_match's own codes fall back to Maç kur's, then the generic one. */
+export const ownerError = (code: string) =>
+  tr.ownerMode.errors[code] ?? (tr.create.errors as Record<string, string>)[code] ?? tr.ownerMode.errors.generic;
 
 /**
  * My claimed pitches and the one the owner tabs show (the first, until another is picked). A pending
@@ -44,7 +55,7 @@ export const setOwnerPitchId = (id: string) => { ownerPitchId = id; listeners.fo
  */
 export function useOwnerPitch(loc: LatLng) {
   const { data, isError, refetch } = useMyPitches(loc);
-  const picked = useSyncExternalStore((on) => { listeners.add(on); return () => listeners.delete(on); }, () => ownerPitchId);
+  const picked = useSyncExternalStore(subscribe, () => ownerPitchId);
   const pitches = (data ?? []).filter((p) => p.claimStatus === 'verified' || p.claimStatus === 'pending');
   const pitch = pitches.find((p) => p.id === picked) ?? pitches[0];
   return { pitches, pitch, pending: pitch?.claimStatus === 'pending', loading: !data && !isError, isError, refetch };
@@ -113,7 +124,7 @@ export type OwnerAction =
   | { kind: 'arrival'; participantId: string; arrived: boolean }
   | { kind: 'deleteDraft'; matchId: string };
 
-/** One mutation for every owner action; the error message is the server's code (tr.ownerMode.errors). */
+/** One mutation for every owner action; the error message is the server's code (ownerError). */
 export function useOwnerAction() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -127,7 +138,8 @@ export function useOwnerAction() {
       if (error) throw new Error(error.message);
       return data as number | null;
     },
-    onSuccess: () => {
+    // On failure too: "not_pending", "not_draft"… mean the screen is out of date.
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['owner'] });
     },
   });

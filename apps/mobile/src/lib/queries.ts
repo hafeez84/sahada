@@ -84,8 +84,12 @@ export function useMatch(id: string | undefined, loc: LatLng) {
     queryFn: async () => {
       const { data, error } = await supabase.rpc('get_match', { p_match_id: id, p_lat: loc.lat, p_lng: loc.lng });
       if (error) throw error;
+      // get_match returns null for an unknown id (an old link or notification): an error screens can name.
+      if (!data) throw new Error('match_not_found');
       return parseMatch(data as Record<string, unknown>);
     },
+    // A missing match stays missing; only network errors are worth retrying.
+    retry: (n, e) => e.message !== 'match_not_found' && n < 3,
     enabled: !!id,
   });
 }

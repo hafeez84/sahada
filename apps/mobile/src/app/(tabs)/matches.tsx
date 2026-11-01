@@ -134,6 +134,7 @@ export default function MyMatches() {
               </Card>
             ))}
             <Button icon="plus" label={tr.create.title} onPress={() => router.push('/create')} />
+            <Button variant="secondary" icon="search" label={tr.myMatches.findMatch} onPress={() => router.push('/explore')} />
           </>
         ) : <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.myMatches.emptyPast}</T>
       ) : upcoming ? (

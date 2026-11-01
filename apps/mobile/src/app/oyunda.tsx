@@ -22,7 +22,9 @@ export default function Oyunda() {
   const toggle = (g: Game) => setGames(picked.includes(g) ? picked.filter((x) => x !== g) : [...picked, g]);
   const submit = () => {
     setError(null);
-    save.mutate({ games: picked, tags: names }, { onSuccess: () => router.back(), onError: () => setError(tr.oyunda.saveError) });
+    // 23514: a profiles check (0049) refused a name; anything else is the connection or the server.
+    save.mutate({ games: picked, tags: names }, { onSuccess: () => router.back(),
+      onError: (e) => setError((e as { code?: string }).code === '23514' ? tr.oyunda.saveError : tr.oyunda.saveFailed) });
   };
 
   return (

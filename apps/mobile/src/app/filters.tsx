@@ -5,7 +5,7 @@ import { Button, Chip, ChipRow, IconButton, Sheet, Stack, StickyBottomBar, Switc
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, type MatchFormat } from '@/lib/format';
-import { setExploreFilters } from '@/lib/exploreFilters';
+import { setExploreFilters, useExploreFilters } from '@/lib/exploreFilters';
 import { hasFix, useMyLocation } from '@/lib/location';
 import type { MatchFilters } from '@/lib/queries';
 
@@ -35,13 +35,15 @@ const toggle = (set: (v: number) => void, cur: number, i: number) => set(cur ===
 
 export default function Filters() {
   const router = useRouter();
-  const [when, setWhen] = useState(applied.when);
-  const [format, setFormat] = useState(applied.format);
-  const [dist, setDist] = useState(applied.dist);
-  const [level, setLevel] = useState(applied.level);
-  const [women, setWomen] = useState(applied.women);
-  const [near, setNear] = useState(applied.near);
-  const [partner, setPartner] = useState(applied.partner);
+  // Keşfet's "Filtreleri temizle" empties the store: start from nothing then.
+  const init = Object.keys(useExploreFilters()).length ? applied : NONE;
+  const [when, setWhen] = useState(init.when);
+  const [format, setFormat] = useState(init.format);
+  const [dist, setDist] = useState(init.dist);
+  const [level, setLevel] = useState(init.level);
+  const [women, setWomen] = useState(init.women);
+  const [near, setNear] = useState(init.near);
+  const [partner, setPartner] = useState(init.partner);
   // Without a position fix, distances would be measured from İstanbul: no distance filter then.
   const fix = hasFix(useMyLocation());
   const clear = () => { setWhen(-1); setFormat(-1); setDist(-1); setLevel(0); setWomen(false); setNear(false); setPartner(false); };

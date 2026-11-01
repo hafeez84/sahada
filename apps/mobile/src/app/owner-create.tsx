@@ -6,7 +6,7 @@ import { colors, fonts, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayLabel, formatTRY, istanbulDateAt, seatPriceKurus, type MatchFormat } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { useOwnerPitch, useOwnerWeek } from '@/lib/owner';
+import { ownerError, setOwnerFlash, useOwnerPitch, useOwnerWeek } from '@/lib/owner';
 import { useCreateMatch } from '@/lib/queries';
 
 const FORMATS: MatchFormat[] = ['5v5', '6v6', '7v7'];
@@ -23,11 +23,11 @@ const LEAD_MS = 3 * 3600_000;
 export default function OwnerCreate() {
   const router = useRouter();
   const loc = useMyLocation();
-  const { pitch, pending, loading } = useOwnerPitch(loc);
+  const { pitch, pending, loading, isError, refetch } = useOwnerPitch(loc);
   // ?day= from Maçlar's "Maç kur" on a chosen day.
   const params = useLocalSearchParams<{ day?: string }>();
   const [day, setDay] = useState(() => Math.min(6, Math.max(0, Number(params.day) || 0)));
-  const { data: week } = useOwnerWeek(pitch?.id);
+  const { data: week, isError: weekError, refetch: refetchWeek } = useOwnerWeek(pitch?.id);
   const create = useCreateMatch();
   const [field, setField] = useState<string>();
   const [hour, setHour] = useState<number>();
@@ -35,8 +35,8 @@ export default function OwnerCreate() {
   const [price, setPrice] = useState<string>();
   const [error, setError] = useState<string | null>(null);
 
-  if (!loading && !pitch) return <OwnerNoPitch />;
-  if (!pitch || !week) return <Loading />;
+  if (!loading && !isError && !pitch) return <OwnerNoPitch />;
+  if (!pitch || !week) return <Loading error={isError || weekError} onRetry={() => { refetch(); refetchWeek(); }} />;
 
   const f = field ?? week.fields[0];
   const priceText = price ?? String((week.lastPriceKurus ?? 280000) / 100);
@@ -53,8 +53,8 @@ export default function OwnerCreate() {
     setError(null);
     create.mutate({ pitchId: pitch.id, startsAt: istanbulDateAt(day, hour), format: fmt, pitchPriceKurus: priceKurus,
       minPlayers: FORMAT_CAPACITY[fmt] - 2, asOwner: true, fieldLabel: f }, {
-      onSuccess: () => router.back(),
-      onError: (e) => setError(tr.create.errors[e.message as keyof typeof tr.create.errors] ?? tr.ownerMode.errors.generic),
+      onSuccess: () => { setOwnerFlash(pending ? tr.ownerMode.flash.prepared(1) : tr.ownerMode.flash.opened(1)); router.back(); },
+      onError: (e) => setError(ownerError(e.message)),
     });
   };
 

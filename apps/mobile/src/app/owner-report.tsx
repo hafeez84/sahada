@@ -39,6 +39,7 @@ export default function OwnerReportScreen() {
           {tile(r.players, tr.ownerMode.report.players, colors.success)}
         </View>
       )}
+      {r && !r.played ? <T v="muted">{tr.ownerMode.report.empty}</T> : null}
     </Screen>
   );
 }

@@ -25,7 +25,8 @@ export default function CancelSeat() {
   if (!m) return <Loading error={isError} onRetry={refetch} />;
 
   const confirm = () => {
-    if (!participantId) return;
+    // No seat of mine in the match any more (left on another device, or the match was cancelled).
+    if (!participantId) { setError(tr.cancel.errors.not_found); return; }
     setError(null);
     cancelSeat.mutate(
       { participantId, matchId: m.id },
@@ -40,7 +41,8 @@ export default function CancelSeat() {
     <Sheet onClose={() => router.back()} label={tr.common.close} top={250}>
       <T v="titleLg" style={{ fontSize: 24, lineHeight: 30 }}>{tr.cancel.title}</T>
       <T v="muted">{m.pitch.name.replace(' Halı Saha', '')} · {formatDayTime(m.startsAt)} · {FORMAT_LABEL[m.format]}</T>
-      {preview?.countsAsNoShow ? <NoticeBox icon="info" tone="danger">{tr.cancel.strikeNote}</NoticeBox> : (
+      {/* Wait for the preview: the default note promises no penalty, which may not hold. */}
+      {!preview && !m.canLeaveFree ? null : preview?.countsAsNoShow ? <NoticeBox icon="info" tone="danger">{tr.cancel.strikeNote}</NoticeBox> : (
         <NoticeBox icon="info">{m.canLeaveFree ? tr.cancel.rescheduledNote : preview?.grace ? tr.cancel.graceNote : preview && !preview.refundable ? tr.cancel.lateFreeNote : tr.cancel.freeNote}</NoticeBox>
       )}
       <Stack gap={space.sm}>

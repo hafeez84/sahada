@@ -32,7 +32,8 @@ export default function CreateTournament() {
   const startsAt = istanbulDateAt(day, hour);
   const deadline = new Date(startsAt.getTime() - deadlineDays * 86400e3);
   const pickedPitch = pitchId ?? pitches[0]?.id;
-  const valid = !!pickedPitch && title.trim().length >= 3 && prize.trim().length > 0 && deadline.getTime() > Date.now();
+  const deadlineOk = deadline.getTime() > Date.now();
+  const valid = !!pickedPitch && title.trim().length >= 3 && prize.trim().length > 0 && deadlineOk;
 
   const publish = () => {
     if (!pickedPitch) return;
@@ -76,7 +77,8 @@ export default function CreateTournament() {
         </Stack>
         <Field sectionLabel label={tr.cup.admin.prize} placeholder={tr.cup.admin.prizePlaceholder} value={prize} onChangeText={setPrize}
           multiline maxLength={200} style={{ height: 90, paddingTop: 12, textAlignVertical: 'top' }} />
-        {error ? <T v="smallBold" color={colors.danger} style={{ marginTop: space.xs }}>{error}</T> : null}
+        {error ? <T v="smallBold" color={colors.danger} style={{ marginTop: space.xs }}>{error}</T>
+          : !deadlineOk ? <T v="smallBold" color={colors.danger} style={{ marginTop: space.xs }}>{tr.cup.admin.deadlinePassed}</T> : null}
       </Screen>
       <StickyBottomBar>
         <Button variant="gold" label={tr.cup.admin.publish} disabled={!valid} loading={create.isPending} onPress={publish} />

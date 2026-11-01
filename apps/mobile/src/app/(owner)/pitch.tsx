@@ -5,7 +5,7 @@ import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { upperTR } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { useOwnerAction, useOwnerPitch, usePitchTeam } from '@/lib/owner';
+import { ownerError, setOwnerFlash, useOwnerAction, useOwnerPitch, usePitchTeam, type OwnerAction } from '@/lib/owner';
 import { signOut } from '@/lib/auth';
 
 function Row({ label, meta, onPress }: { label: string; meta?: string; onPress?: () => void }) {
@@ -27,8 +27,9 @@ export default function OwnerPitch() {
   const router = useRouter();
   const loc = useMyLocation();
   const { pitches, pitch, pending, loading, isError, refetch } = useOwnerPitch(loc);
-  const { data: team } = usePitchTeam(pending ? undefined : pitch?.id);
+  const { data: team, isError: teamError, refetch: refetchTeam } = usePitchTeam(pending ? undefined : pitch?.id);
   const action = useOwnerAction();
+  const run = (a: OwnerAction, done: string) => action.mutate(a, { onSuccess: () => setOwnerFlash(done) });
   // The row whose request is running shows the spinner; every team button waits for it.
   const v = action.isPending ? action.variables : undefined;
   const busy = (userId: string, approve?: boolean) => !!v && 'userId' in v && v.userId === userId && (!('approve' in v) || v.approve === approve);
@@ -70,7 +71,7 @@ export default function OwnerPitch() {
                   loading={busy(o.userId)} disabled={action.isPending}
                   onPress={() => Alert.alert(tr.ownerMode.removeTitle(o.name), tr.ownerMode.removeBody, [
                     { text: tr.common.cancel, style: 'cancel' },
-                    { text: tr.ownerMode.remove, style: 'destructive', onPress: () => action.mutate({ kind: 'remove', pitchId: pitch.id, userId: o.userId }) },
+                    { text: tr.ownerMode.remove, style: 'destructive', onPress: () => run({ kind: 'remove', pitchId: pitch.id, userId: o.userId }, tr.ownerMode.flash.removed(o.name)) },
                   ])} />
               ) : null}
             </Card>
@@ -82,12 +83,21 @@ export default function OwnerPitch() {
               {c.note ? <T v="small">{c.note}</T> : null}
               <ClaimPrepared pitchId={pitch.id} userId={c.userId} />
               <View style={{ flexDirection: 'row', gap: space.sm }}>
-                <Button small label={tr.admin.approve} style={{ flex: 1 }} loading={busy(c.userId, true)} disabled={action.isPending} onPress={() => action.mutate({ kind: 'review', pitchId: pitch.id, userId: c.userId, approve: true })} />
-                <Button small variant="secondary" label={tr.admin.reject} style={{ flex: 1 }} loading={busy(c.userId, false)} disabled={action.isPending} onPress={() => action.mutate({ kind: 'review', pitchId: pitch.id, userId: c.userId, approve: false })} />
+                <Button small label={tr.admin.approve} style={{ flex: 1 }} loading={busy(c.userId, true)} disabled={action.isPending} onPress={() => run({ kind: 'review', pitchId: pitch.id, userId: c.userId, approve: true }, tr.ownerMode.flash.approved(c.name))} />
+                <Button small variant="secondary" label={tr.admin.reject} style={{ flex: 1 }} loading={busy(c.userId, false)} disabled={action.isPending}
+                  onPress={() => Alert.alert(tr.ownerMode.rejectTitle(c.name), tr.ownerMode.rejectBody, [
+                    { text: tr.common.cancel, style: 'cancel' },
+                    { text: tr.admin.reject, style: 'destructive', onPress: () => run({ kind: 'review', pitchId: pitch.id, userId: c.userId, approve: false }, tr.ownerMode.flash.rejected(c.name)) },
+                  ])} />
               </View>
             </Card>
           ))}
-          {action.error ? <T v="smallBold" color={colors.danger}>{tr.ownerMode.errors[action.error.message] ?? tr.ownerMode.errors.generic}</T> : null}
+          {action.error ? <T v="smallBold" color={colors.danger}>{ownerError(action.error.message)}</T> : null}
+        </View>
+      ) : teamError ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+          <T v="small" style={{ flex: 1 }}>{tr.ownerMode.teamFailed}</T>
+          <Button small variant="secondary" label={tr.common.retry} onPress={() => refetchTeam()} />
         </View>
       ) : null}
 

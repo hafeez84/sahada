@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
@@ -9,7 +9,7 @@ import { colors, fonts, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayChip, formatDayLabel, formatTime, formatTRY, istanbulDateAt, seatPriceKurus, dayOffsetOf, upperTR, type MatchFormat } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { aiMatches, useOwnerPitch, useOwnerWeek, type AiInput, type OwnerWeek, type ProposedMatch } from '@/lib/owner';
+import { aiMatches, ownerError, setOwnerFlash, useOwnerPitch, useOwnerWeek, type AiInput, type OwnerWeek, type ProposedMatch } from '@/lib/owner';
 import { useCreateMatch } from '@/lib/queries';
 import { OWNER_HOME } from '@/lib/mode';
 
@@ -58,8 +58,8 @@ function problem(items: ProposedMatch[], i: number, week: OwnerWeek): string | n
 export default function OwnerAi() {
   const router = useRouter();
   const loc = useMyLocation();
-  const { pitch, pending, loading } = useOwnerPitch(loc);
-  const { data: week } = useOwnerWeek(pitch?.id);
+  const { pitch, pending, loading, isError, refetch } = useOwnerPitch(loc);
+  const { data: week, isError: weekError, refetch: refetchWeek } = useOwnerWeek(pitch?.id);
   const createMatch = useCreateMatch();
   const recorder = useAudioRecorder(REC);
   const rec = useAudioRecorderState(recorder, 200);
@@ -74,6 +74,10 @@ export default function OwnerAi() {
   const [editing, setEditing] = useState<number | 'defaults' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  // Shown with "Ayarları aç" when the microphone or camera was refused.
+  const [denied, setDenied] = useState(false);
+  // Bumped by "Vazgeç" while the AI reads: the answer that comes back late is dropped.
+  const askId = useRef(0);
   const t = tr.ownerMode.ai;
 
   // The level bars follow the microphone; a minute is the most one recording takes.
@@ -83,31 +87,38 @@ export default function OwnerAi() {
     if (rec.durationMillis >= MAX_MS) void stopListening();
   }, [rec.durationMillis]);
 
-  if (!loading && !pitch) return <OwnerNoPitch />;
-  if (!pitch || !week) return <Loading />;
+  if (!loading && !isError && !pitch) return <OwnerNoPitch />;
+  if (!pitch || !week) return <Loading error={isError || weekError} onRetry={() => { refetch(); refetchWeek(); }} />;
   const d: Defaults = defaults ?? { format: '7v7', priceKurus: week.lastPriceKurus ?? 280000 };
   const resolved = (m: ProposedMatch) => ({ ...m, format: m.format ?? d.format, priceKurus: m.priceKurus ?? d.priceKurus });
 
+  const fail = (text: string, permission = false) => { setError(text); setDenied(permission); };
   const ask = async (input: AiInput, correction: boolean) => {
-    setPhase('reading'); setError(null);
+    const id = ++askId.current;
+    setPhase('reading'); fail('');
     try {
       const out = await aiMatches(pitch.id, input, correction ? items : undefined);
+      if (id !== askId.current) return;
       setHeard(out.heard);
       setItems(out.matches.map((m, i, all) => ({ ...m, on: !problem(all, i, week) })));
       setFix('');
       setPhase('result');
     } catch (e) {
-      setError(t.errors[(e as Error).message] ?? t.errors.generic);
+      if (id !== askId.current) return;
+      fail(t.errors[(e as Error).message] ?? t.errors.generic);
       setPhase(correction ? 'result' : 'idle');
     }
   };
+  const stopReading = () => { askId.current++; setPhase(items.length ? 'result' : 'idle'); };
 
   const startListening = async (correction: boolean) => {
-    setError(null);
-    if (!(await requestRecordingPermissionsAsync()).granted) { setError(t.micDenied); return; }
-    await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-    await recorder.prepareToRecordAsync();
-    recorder.record();
+    fail('');
+    try {
+      if (!(await requestRecordingPermissionsAsync()).granted) { fail(t.micDenied, true); return; }
+      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+    } catch { fail(t.micFailed); return; }
     setFixing(correction); setLevels([]); setPhase('listening');
   };
   const stopListening = async (send = true) => {
@@ -121,48 +132,59 @@ export default function OwnerAi() {
       if (!send || !recorder.uri) { setPhase(back); return; }
       data = await fileBase64(recorder.uri);
     } catch {
-      // The reading view has no way out: never leave it hanging on a failed stop or read.
-      setError(t.errors.generic); setPhase(back); return;
+      // Never leave the reading view hanging on a failed stop or read.
+      fail(t.micFailed); setPhase(back); return;
     }
     ask({ kind: 'audio', data, mime: Platform.OS === 'ios' ? 'audio/wav' : 'audio/m4a' }, fixing);
   };
 
   const photo = async (camera: boolean) => {
-    let picked: ImagePicker.ImagePickerResult;
-    if (camera) {
-      if (!(await ImagePicker.requestCameraPermissionsAsync()).granted) { setError(t.cameraDenied); return; }
-      picked = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1 });
-    } else picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
-    if (picked.canceled) return;
-    const small = await ImageManipulator.manipulateAsync(picked.assets[0].uri, [{ resize: { width: 1600 } }],
-      { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG, base64: true });
+    fail('');
+    let small: ImageManipulator.ImageResult;
+    try {
+      let picked: ImagePicker.ImagePickerResult;
+      if (camera) {
+        if (!(await ImagePicker.requestCameraPermissionsAsync()).granted) { fail(t.cameraDenied, true); return; }
+        picked = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1 });
+      } else picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+      if (picked.canceled) return;
+      small = await ImageManipulator.manipulateAsync(picked.assets[0].uri, [{ resize: { width: 1600 } }],
+        { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG, base64: true });
+    } catch { fail(t.fileFailed); return; }
     if (small.base64) ask({ kind: 'image', data: small.base64, mime: 'image/jpeg' }, false);
+    else fail(t.fileFailed);
   };
   const sheet = async () => {
     // Loaded on demand: builds made before 10l don't have the native module.
     const picker = await import('expo-document-picker').catch(() => null);
     const res = picker ? await picker.getDocumentAsync({ copyToCacheDirectory: true,
       type: ['text/csv', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'] }).catch(() => null) : null;
-    if (!res) { setError(t.needsUpdate); return; }
-    if (!res.canceled) ask({ kind: 'sheet', data: await fileBase64(res.assets[0].uri) }, false);
+    fail('');
+    if (!res) { fail(t.needsUpdate); return; }
+    if (res.canceled) return;
+    const data = await fileBase64(res.assets[0].uri).catch(() => null);
+    if (data) ask({ kind: 'sheet', data }, false);
+    else fail(t.fileFailed);
   };
 
   // One create_match per ticked match; the server checks each. Failed ones stay listed with the reason.
   const chosen = items.filter((m) => m.on);
   const open = async () => {
-    setCreating(true); setError(null);
+    setCreating(true); fail('');
     const failed: Item[] = [];
     let why = '';
     for (const m of chosen.map(resolved)) {
       try {
         await createMatch.mutateAsync({ pitchId: pitch.id, startsAt: m.startsAt, format: m.format, pitchPriceKurus: m.priceKurus,
           minPlayers: FORMAT_CAPACITY[m.format] - 2, asOwner: true, fieldLabel: m.field });
-      } catch (e) { failed.push({ ...m, on: true }); why = tr.create.errors[(e as Error).message as keyof typeof tr.create.errors] ?? ''; }
+      } catch (e) { failed.push({ ...m, on: true }); why = ownerError((e as Error).message); }
     }
     setCreating(false);
+    const ok = chosen.length - failed.length;
+    if (ok) setOwnerFlash(pending ? tr.ownerMode.flash.prepared(ok) : tr.ownerMode.flash.opened(ok));
     if (!failed.length) { router.replace(OWNER_HOME); return; }
     setItems(failed);
-    setError(t.failed(chosen.length - failed.length, failed.length, why));
+    fail(t.failed(ok, failed.length, why, pending));
   };
 
   if (phase === 'listening') {
@@ -192,6 +214,7 @@ export default function OwnerAi() {
       <Screen scroll={false} style={{ alignItems: 'center', justifyContent: 'center', gap: space.lg }}>
         <GoalLoader />
         <T v="bodySemi" color={colors.gold}>{t.reading}</T>
+        <Button variant="ghost" small label={t.cancel} onPress={stopReading} />
       </Screen>
     );
   }
@@ -201,7 +224,7 @@ export default function OwnerAi() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <Screen bottomSpace={130} style={{ gap: 14 }}>
-          <Header onBack={() => { setPhase('idle'); setItems([]); setHeard(null); }} backLabel={tr.common.back} />
+          <Header onBack={() => { if (creating) return; setPhase('idle'); setItems([]); setHeard(null); fail(''); }} backLabel={tr.common.back} />
           <T v="h1">{t.title}</T>
           {heard ? (
             <Card style={{ flexDirection: 'row', gap: space.sm }}>
@@ -245,6 +268,7 @@ export default function OwnerAi() {
           </View>
           {pending ? <OwnerPendingBanner note={tr.ownerMode.create.draftNote} /> : null}
           {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
+          {denied ? <Button small variant="secondary" label={t.openSettings} onPress={() => Linking.openSettings()} /> : null}
         </Screen>
         {chosen.length ? (
           <StickyBottomBar>
@@ -291,6 +315,7 @@ export default function OwnerAi() {
           <IconButton icon="send" label={t.send} disabled={text.trim().length < 3} onPress={() => ask({ kind: 'text', data: text.trim() }, false)} />
         </View>
         {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
+        {denied ? <Button small variant="secondary" label={t.openSettings} onPress={() => Linking.openSettings()} /> : null}
         <View style={styles.defaults}>
           <T v="small" style={{ flex: 1 }}>
             {`${t.defaults} `}

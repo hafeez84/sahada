@@ -41,7 +41,7 @@ export default function PlayerProfile() {
       ) : null}
       <View style={{ alignItems: 'center', gap: 4 }}>
         <T v="h1Sm">{p.age != null ? tr.player.nameAge(name, p.age) : name}</T>
-        <T v="kicker" color={colors.text} style={{ fontSize: 15, letterSpacing: 1, textAlign: 'center' }}>{positionsText} · {inTR(p.city)}</T>
+        <T v="kicker" color={colors.text} style={{ fontSize: 15, letterSpacing: 1, textAlign: 'center' }}>{[positionsText, inTR(p.city)].filter(Boolean).join(' · ')}</T>
         {p.verified ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
             <Icon name="shield" size={14} color={colors.success} />

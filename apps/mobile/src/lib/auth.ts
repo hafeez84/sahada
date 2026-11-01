@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import { isAuthRetryableFetchError, type Session } from '@supabase/supabase-js';
+import { tr } from '@/i18n/tr';
 import { supabase } from './supabase';
 import { clearPush } from './push';
 
@@ -25,15 +26,16 @@ export function useAuthState(): AuthState {
         if (active) setState({ status: 'signedOut' });
         return;
       }
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('profiles')
         .select('id, birth_year, is_player')
         .eq('id', session.user.id)
         .is('deleted_at', null)
         .maybeSingle();
       // No birth year yet (profiles from before 0039): back to profile setup once to add it. Pitch admins
-      // who don't play (10m) have none.
-      const ready = !!data && (data.birth_year != null || data.is_player === false);
+      // who don't play (10m) have none. A failed read (offline launch) is not "no profile": a returning
+      // user must not be sent back through sign-up; the app's own screens show the offline state.
+      const ready = !!error || (!!data && (data.birth_year != null || data.is_player === false));
       if (active) setState({ status: ready ? 'ready' : 'needsProfile', session });
     };
 
@@ -57,6 +59,28 @@ export function useAuthState(): AuthState {
 let pendingHref: string | undefined;
 export const stashHref = (href: string) => { pendingHref = href; };
 export const takeHref = () => { const h = pendingHref; pendingHref = undefined; return h; };
+
+/** Supabase Auth (Twilio Verify behind it) error → what to tell the user. A dropped connection is never a "wrong code". */
+export function authErrorText(e: unknown, fallback: string): string {
+  if (isAuthRetryableFetchError(e)) return tr.common.loadFailedBody;
+  const { code = '', message = '' } = (e ?? {}) as { code?: string; message?: string };
+  if (code.startsWith('over_') || /rate limit|max (send|check) attempts|6020[23]/i.test(message)) return tr.auth.otpRateLimited;
+  if (code === 'otp_expired') return tr.auth.otpWrong;
+  if (/invalid.*(phone|'to'|parameter)|60200|21211|21614/i.test(message)) return tr.auth.otpInvalidPhone;
+  return fallback;
+}
+
+/** Server gate first (daily cap, lockout; SPEC §3, §9.3), then the SMS. The error to show, or null once sent. */
+export async function sendOtp(e164: string): Promise<string | null> {
+  const gate = await supabase.rpc('otp_can_send', { p_phone: e164 });
+  if (gate.error) {
+    const m = gate.error.message;
+    return m.includes('otp_locked_out') ? tr.auth.otpLockedOut : m.includes('otp_daily_cap') ? tr.auth.otpDailyCap
+      : m.includes('invalid_phone') ? tr.auth.phoneInvalid : tr.auth.otpSendFailed;
+  }
+  const { error } = await supabase.auth.signInWithOtp({ phone: e164 });
+  return error ? authErrorText(error, tr.auth.otpSendFailed) : null;
+}
 
 /** Sign out here and on the server; a failed server sign-out (offline, expired) still drops the stored session. */
 export async function signOut() {

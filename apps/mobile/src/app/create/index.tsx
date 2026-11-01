@@ -160,7 +160,8 @@ export default function CreateMatch() {
     }))].slice(0, MAX_MEDIA));
   };
 
-  if (!selectedPitchId) return <PitchPicker first />;
+  // null: the pitch was hidden or removed since it was picked; choose another.
+  if (!selectedPitchId || pitch === null) return <PitchPicker first />;
   if (!pitch) return <Loading error={isError} onRetry={refetch} />;
 
   const durationLabel = tr.create.durationValue(duration);
@@ -352,6 +353,7 @@ export default function CreateMatch() {
             ) : null}
             <InfoRow icon="check" color={colors.success}><T v="small">{tr.match.confirmsAt(threshold)}</T></InfoRow>
             {!timeOk ? <T v="smallBold" color={colors.danger}>{tr.create.errors.starts_too_soon}</T> : null}
+            {!freePitch && !(priceKurus > 0) ? <T v="smallBold" color={colors.danger} accessibilityRole="link" onPress={() => setStep(1)}>{tr.create.priceRequired}</T> : null}
             {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
           </>
         ) : null}

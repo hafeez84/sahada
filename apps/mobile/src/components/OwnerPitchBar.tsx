@@ -4,7 +4,7 @@ import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { setAppMode } from '@/lib/mode';
 import type { Pitch } from '@/lib/types';
-import { setOwnerPitchId, useClaimPrepared, useRejectedClaim } from '@/lib/owner';
+import { setOwnerFlash, setOwnerPitchId, useClaimPrepared, useOwnerFlash, useRejectedClaim } from '@/lib/owner';
 import { signOut } from '@/lib/auth';
 import { useMyProfile } from '@/lib/queries';
 import { Chip, ChipRow } from './Chip';
@@ -19,9 +19,10 @@ import { Card } from './Card';
 import { upperTR } from '@/lib/format';
 
 /** Owner tabs' title with notifications and settings (an admin without a card has no Profil tab), plus a
- *  pitch switch for owners of more than one pitch. */
+ *  pitch switch for owners of more than one pitch, and what the last owner action did (setOwnerFlash). */
 export function OwnerPitchBar({ title, pitches, pitch }: { title: string; pitches: Pitch[]; pitch: Pitch }) {
   const router = useRouter();
+  const flash = useOwnerFlash();
   return (
     <View style={{ gap: space.sm, marginTop: space.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
@@ -32,6 +33,13 @@ export function OwnerPitchBar({ title, pitches, pitch }: { title: string; pitche
       {pitches.length > 1 ? (
         <ChipRow>{pitches.map((p) => <Chip key={p.id} label={p.name.replace(' Halı Saha', '')} selected={p.id === pitch.id} onPress={() => setOwnerPitchId(p.id)} />)}</ChipRow>
       ) : <T v="muted">{pitch.name}</T>}
+      {flash ? (
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, borderColor: colors.success }}>
+          <Icon name="check" size={20} color={colors.success} />
+          <T v="body" style={{ flex: 1 }}>{flash}</T>
+          <IconButton icon="x" label={tr.common.close} onPress={() => setOwnerFlash(null)} />
+        </Card>
+      ) : null}
     </View>
   );
 }
@@ -53,7 +61,6 @@ export function OwnerPendingBanner({ title, note }: { title?: string; note?: str
  *  facility, player mode ("Oynamaya geç!" for an admin without a card), or sign out. */
 export function OwnerNoPitch() {
   const router = useRouter();
-  const { data: me } = useMyProfile();
   const { data: rejected } = useRejectedClaim();
   return (
     <Screen backdrop="lines" style={{ gap: 14, justifyContent: 'center' }}>
@@ -68,7 +75,7 @@ export function OwnerNoPitch() {
           </Card>
         </View>
       ) : <T v="muted">{tr.owner.empty}</T>}
-      <Button label={tr.ownerMode.rejected.other} onPress={() => router.push('/settings/claim')} />
+      <Button label={rejected ? tr.ownerMode.rejected.other : tr.owner.signupTitle} onPress={() => router.push('/settings/claim')} />
       <PlayerModeCard />
       <Button variant="ghost" small label={tr.settings.logout} onPress={async () => { await signOut(); router.replace('/welcome'); }} />
     </Screen>

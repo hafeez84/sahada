@@ -4,7 +4,8 @@ import { useRouter } from 'expo-router';
 import { AngledBox, Button, Checkbox, Header, Icon, Input, Screen, Spacer, Stack, StickyBottomBar, T } from '@/components';
 import { colors, fonts, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { supabase, toE164 } from '@/lib/supabase';
+import { sendOtp } from '@/lib/auth';
+import { toE164 } from '@/lib/supabase';
 
 export default function PhoneEntry() {
   const router = useRouter();
@@ -14,26 +15,19 @@ export default function PhoneEntry() {
   const [marketing, setMarketing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const digits = phone.replace(/\D/g, '');
-  const valid = /^5\d{9}$/.test(digits) && kvkk;
+  // "0532…" and "+90 532…" (pasted, autofilled) are the same number as "532…".
+  const digits = phone.replace(/\D/g, '').replace(/^(90|0)(?=5\d{9}$)/, '');
+  const phoneOk = /^5\d{9}$/.test(digits);
+  const valid = phoneOk && kvkk;
+  // Say why "Kod gönder" is off once the number looks complete.
+  const hint = digits.length >= 10 && !phoneOk ? tr.auth.phoneInvalid : phoneOk && !kvkk ? tr.auth.kvkkRequired : null;
 
   const sendCode = async () => {
     setBusy(true);
     setError(null);
-    const e164 = toE164(digits);
-    // Server decides whether this number is allowed another SMS (SPEC §3, §9.3).
-    const gate = await supabase.rpc('otp_can_send', { p_phone: e164 });
-    if (gate.error) {
-      setBusy(false);
-      setError(gate.error.message.includes('otp_locked_out') ? tr.auth.otpLockedOut : gate.error.message.includes('otp_daily_cap') ? tr.auth.otpDailyCap : tr.auth.otpSendFailed);
-      return;
-    }
-    const { error: sendError } = await supabase.auth.signInWithOtp({ phone: e164 });
+    const sendError = await sendOtp(toE164(digits));
     setBusy(false);
-    if (sendError) {
-      setError(tr.auth.otpSendFailed);
-      return;
-    }
+    if (sendError) { setError(sendError); return; }
     router.push({ pathname: '/otp', params: { phone: digits, marketing: marketing ? '1' : '0' } });
   };
 
@@ -56,11 +50,11 @@ export default function PhoneEntry() {
             <Input
               accessibilityLabel={tr.auth.phoneLabel}
               value={phone}
-              onChangeText={setPhone}
+              onChangeText={(v) => { setPhone(v); setError(null); }}
               keyboardType="phone-pad"
               textContentType="telephoneNumber"
               autoComplete="tel"
-              maxLength={13}
+              maxLength={17}
               placeholder={tr.auth.phonePlaceholder}
               placeholderTextColor={colors.textMuted}
               selectionColor={colors.accent}
@@ -73,7 +67,7 @@ export default function PhoneEntry() {
           <Icon name="shield" size={16} color={colors.success} />
           <T v="small" color={colors.success} style={{ flex: 1 }}>{tr.auth.oneAccount}</T>
         </View>
-        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
+        {error ?? hint ? <T v="smallBold" color={colors.danger}>{error ?? hint}</T> : null}
         <Spacer />
         <Checkbox checked={kvkk} onChange={setKvkk} accessibilityLabel={`${tr.auth.kvkkA} ${tr.auth.termsA}`}>
           <T v="body" style={{ fontSize: 14, lineHeight: 20 }}>

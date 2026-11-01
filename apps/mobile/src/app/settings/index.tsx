@@ -42,7 +42,11 @@ export default function Settings() {
     if (router.canDismiss()) router.dismissAll();
     router.replace('/welcome');
   };
+  // One tap is enough: a second while the first is on the network would run it twice.
+  const [leaving, setLeaving] = useState(false);
   const signOut = async () => {
+    if (leaving) return;
+    setLeaving(true);
     await endSession();
     toWelcome();
   };
@@ -58,8 +62,10 @@ export default function Settings() {
         text: tr.settings.deleteConfirm,
         style: 'destructive',
         onPress: async () => {
+          if (leaving) return;
+          setLeaving(true);
           const { error } = await supabase.rpc('delete_account');
-          if (error) { Alert.alert(error.message.includes('has_upcoming_matches') ? tr.settings.deleteHasMatches : tr.settings.deleteFailed); return; }
+          if (error) { setLeaving(false); Alert.alert(error.message.includes('has_upcoming_matches') ? tr.settings.deleteHasMatches : tr.settings.deleteFailed); return; }
           // The auth user is gone, so a server sign-out fails; clear the stored session locally.
           await supabase.auth.signOut({ scope: 'local' });
           toWelcome();
@@ -67,6 +73,8 @@ export default function Settings() {
       },
     ]);
   const setPushPrefs = useSetPushPrefs();
+  // The switch moves on tap; a failed save puts it back and says so.
+  const pendingPrefs = setPushPrefs.isPending ? setPushPrefs.variables : undefined;
   const [theme, setTheme] = useState(themePref);
   return (
     <Screen style={{ gap: 14 }}>
@@ -76,14 +84,17 @@ export default function Settings() {
           : <Row icon="user" label={tr.settings.name} value={profile ? `${profile.firstName} ${profile.lastName}` : undefined} />}
         {profile?.isAdmin ? <Row icon="shield" label={tr.admin.title} href="/admin" /> : null}
         <Row icon="phone" label={tr.settings.phone} value={phone ? maskPhone(phone) : undefined} last={!player} />
+        {/* Receipts were reachable only from a payment's success screen. */}
+        {player ? <Row icon="card" label={tr.settings.history} href="/settings/payments" /> : null}
         {player ? <Row icon="shield" label={tr.settings.verification} value={profile?.verified ? tr.settings.verified : tr.settings.notVerified} valueColor={profile?.verified ? colors.success : undefined} last /> : null}
       </Group>
       <View style={{ gap: 6 }}>
         <T v="label">{tr.settings.notifications}</T>
         <View style={{ paddingHorizontal: 14, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
-          <Switch label={player ? tr.settings.reminders : tr.settings.ownerReminders} value={profile?.pushReminders ?? true} onValueChange={(v) => setPushPrefs.mutate({ reminders: v })} />
-          {player ? <Switch label={tr.settings.nearby} value={profile?.pushNearby ?? true} onValueChange={(v) => setPushPrefs.mutate({ nearby: v })} /> : null}
+          <Switch label={player ? tr.settings.reminders : tr.settings.ownerReminders} value={pendingPrefs?.reminders ?? profile?.pushReminders ?? true} onValueChange={(v) => setPushPrefs.mutate({ reminders: v })} />
+          {player ? <Switch label={tr.settings.nearby} value={pendingPrefs?.nearby ?? profile?.pushNearby ?? true} onValueChange={(v) => setPushPrefs.mutate({ nearby: v })} /> : null}
         </View>
+        {setPushPrefs.isError ? <T v="smallBold" color={colors.danger}>{tr.settings.prefsFailed}</T> : null}
       </View>
       <View style={{ gap: 6 }}>
         <T v="label">{tr.settings.appearance}</T>

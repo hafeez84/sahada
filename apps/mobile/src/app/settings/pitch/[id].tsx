@@ -35,11 +35,16 @@ export default function EditOwnedPitch() {
 
   if (!pitch) return <Loading error={isError} onRetry={refetch} />;
 
-  const digits = phone.replace(/\D/g, '');
+  // A leading 0 or +90 is the same number; the server wants 10 digits after +90.
+  const digits = phone.replace(/\D/g, '').replace(/^(90|0)(?=\d{10}$)/, '');
   // Empty name boxes fall back to "Saha N"; all-empty means "use the default names".
   const named = Array.from({ length: count }, (_, i) => labels[i]?.trim() ?? '');
   const finalLabels = named.every((l) => !l) ? [] : named.map((l, i) => l || tr.create.fieldN(i + 1));
-  const valid = (digits.length === 0 || digits.length === 10) && new Set(finalLabels.map((l) => l.toLowerCase())).size === finalLabels.length;
+  const phoneOk = digits.length === 0 || digits.length === 10;
+  const namesOk = new Set(finalLabels.map((l) => l.toLowerCase())).size === finalLabels.length;
+  const valid = phoneOk && namesOk;
+  // Why "Kaydet" is off.
+  const hint = !namesOk ? tr.owner.errors.invalid_field_labels : !phoneOk && digits.length > 10 ? tr.owner.errors.invalid_phone : null;
 
   const save = () => {
     setError(null);
@@ -53,7 +58,7 @@ export default function EditOwnedPitch() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen bottomSpace={110} style={{ gap: space.md }}>
         <Header onBack={() => router.back()} backLabel={tr.common.back} title={pitch.name} />
-        <Field sectionLabel label={tr.owner.phone} placeholder={tr.auth.phonePlaceholder} value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={13} />
+        <Field sectionLabel label={tr.owner.phone} placeholder={tr.auth.phonePlaceholder} value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={17} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <T v="bodySemi">{tr.owner.fieldCount}</T>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -72,7 +77,7 @@ export default function EditOwnedPitch() {
         ))}
         <Switch label={tr.explore.indoor} value={indoor} onValueChange={setIndoor} />
         <Field sectionLabel label={tr.owner.address} placeholder={tr.owner.addressPlaceholder} value={address} onChangeText={setAddress} />
-        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
+        {error ?? hint ? <T v="smallBold" color={colors.danger}>{error ?? hint}</T> : null}
       </Screen>
       <StickyBottomBar>
         <Button label={tr.common.save} disabled={!valid} loading={update.isPending} onPress={save} />

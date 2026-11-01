@@ -71,7 +71,7 @@ export default function Profile() {
       {crews.length > 0 ? <View style={{ gap: 10 }}>
         <T v="kicker">{tr.profile.yourCrews}</T>
         {crews.map((c) => (
-          <Card key={c.id} onPress={() => router.push('/favorites')} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
+          <Card key={c.id} onPress={() => router.push('/favorites')} accessibilityLabel={`${c.name}, ${c.meta}`} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md }}>
             <AngledBox cut="icon" fill={colors.surface2} style={styles.icon}><Icon name={c.recurring ? 'repeat' : 'users'} size={20} color={colors.gold} /></AngledBox>
             <View style={{ gap: 2, flex: 1 }}>
               <T v="bodyBold">{c.name}</T>

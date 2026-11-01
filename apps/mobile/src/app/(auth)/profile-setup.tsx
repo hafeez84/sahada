@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import { Button, Chip, ChipRow, Field, FutMini, Header, Icon, IconButton, Screen, Segmented, Sheet, Stack, StepIndicator, StickyBottomBar, T } from '@/components';
+import { Button, Chip, ChipRow, Field, FutMini, Header, Icon, IconButton, Loading, Screen, Segmented, Sheet, Stack, StepIndicator, StickyBottomBar, T } from '@/components';
 import { colors, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { avatarUrl, supabase } from '@/lib/supabase';
@@ -40,11 +40,15 @@ export default function ProfileSetup() {
   const [yearOpen, setYearOpen] = useState(false);
   // A profile from before birth years were asked (0039) lands here once; it is updated, not inserted.
   const [existing, setExisting] = useState(false);
+  // Editing waits for the saved profile (a form of defaults must not be saved over it); sign-up doesn't.
+  const [loaded, setLoaded] = useState<'loading' | 'ok' | 'error'>('loading');
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoaded('loading');
     supabase.auth.getSession().then(({ data: { session } }) => session && supabase.from('profiles')
       .select('first_name, last_name, city, positions, level, gender, photo_path, birth_year, avatar').eq('id', session.user.id).maybeSingle()
-      .then(({ data }) => {
+      .then(({ data, error: loadError }) => {
+      setLoaded(loadError ? 'error' : 'ok');
       if (!data) return;
       setExisting(true);
       setBirthYear(data.birth_year);
@@ -58,6 +62,7 @@ export default function ProfileSetup() {
       setGender(Math.max(0, GENDERS.indexOf(data.gender)));
     }));
   }, [cityParam]);
+  useEffect(load, [load]);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,6 +71,8 @@ export default function ProfileSetup() {
   const [firstName, ...rest] = name.trim().split(/\s+/);
   const lastName = rest.join(' ');
   const valid = !!firstName && !!lastName && positions.length > 0 && birthYear != null;
+  // Why the button is off, once a name is typed.
+  const missing = !name.trim() || valid ? null : !lastName ? tr.auth.needLastName : birthYear == null ? tr.auth.needBirthYear : tr.auth.needPosition;
   const togglePosition = (i: number) => setPositions((cur) => (cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i]));
   const positionValues = positions.map((i) => POSITIONS[i]);
 
@@ -81,7 +88,6 @@ export default function ProfileSetup() {
     const userId = auth.user?.id;
     if (!userId) { setBusy(false); setError(tr.auth.profileSaveFailed); return; }
 
-    // Uploaded under the uid folder the avatars policy requires.
     // Uploaded under the uid folder the avatars policy requires. A fresh name per upload so the
     // public URL changes and no cache keeps showing the old photo. Bytes come from the picker's
     // base64 (fetch(fileUri).arrayBuffer() is unreliable on React Native).
@@ -127,6 +133,8 @@ export default function ProfileSetup() {
     // Next: tune the card the level just gave (then permissions).
     router.replace('/card?next=1');
   };
+
+  if (editing && loaded !== 'ok') return <Loading error={loaded === 'error'} onRetry={load} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -194,7 +202,7 @@ export default function ProfileSetup() {
           <ChipRow wrap>{tr.auth.genders.map((g, i) => <Chip key={g} label={g} selected={i === gender} onPress={() => setGender(i)} />)}</ChipRow>
           <T v="small">{tr.auth.genderNote}</T>
         </Stack>
-        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
+        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : missing ? <T v="small">{missing}</T> : null}
       </Screen>
       <StickyBottomBar>
         <Button label={editing && play !== '1' ? tr.common.save : tr.common.continue} disabled={!valid} loading={busy} onPress={save} />

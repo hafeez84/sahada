@@ -16,7 +16,7 @@ appId: app.sahada.mobile
 # Search filters by pitch name; nonsense hides everything.
 - tapOn: "Maç ara"
 - inputText: "zzzz"
-- assertVisible: "Yakında maç yok. İlk maçı sen kur."
+- assertVisible: "Bu aramaya uyan maç yok.*"
 - eraseText: 10
 # Tapping the title dismisses the keyboard without hitting a card.
 - tapOn: "Maç seç"
@@ -34,6 +34,8 @@ appId: app.sahada.mobile
 - tapOn: "Harita görünümü"
 - assertVisible: "Liste görünümü"
 - takeScreenshot: map
+# The map is still settling (tiles, pins); a tap during it can be lost.
+- waitForAnimationToEnd
 - tapOn: "Liste görünümü"
 - assertVisible: "Maç seç"
 # Let the slide back from the map finish; a tap during it can be lost.

@@ -87,6 +87,6 @@ appId: app.sahada.mobile
 - tapOn: "Telefon yanlış"
 - tapOn: "Bildir"
 - extendedWaitUntil:
-    visible: "Teşekkürler, bildirimin alındı."
+    visible: "Teşekkürler, bildirimin alındı.*"
     timeout: 10000
 - tapOn: "OK"
