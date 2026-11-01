@@ -2,7 +2,7 @@
 # End-to-end UI tests (Maestro) on the booted iOS simulator. The app must already be installed
 # (npx expo run:ios once) and Metro running against the backend you test:
 #
-#   local:   supabase start, then in apps/mobile:
+#   local:   supabase start and supabase functions serve (sign-in goes through verify-otp), then in apps/mobile:
 #            EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 EXPO_PUBLIC_SUPABASE_ANON_KEY=<local anon key> npx expo start
 #            scripts/e2e.sh local          # resets the local DB; full player + organizer lifecycle
 #   hosted:  npx expo start (uses .env)
@@ -33,6 +33,9 @@ loc 38.3552 38.3095   # central Malatya
 
 case "${1:-}" in
 local)
+  # Sign-in codes are checked by the verify-otp edge function (0072): it must be served locally.
+  curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/verify-otp -d '{}' | grep -q 400 \
+    || { echo 'verify-otp is not served: run `supabase functions serve` in another terminal'; exit 1; }
   (cd ../.. && supabase db reset)
   # New player: sign-up with GPS city, join + leave a seeded match.
   keyreset
