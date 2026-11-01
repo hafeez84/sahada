@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import Animated, {
-  Easing, FadeOut, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, ZoomIn,
+  Easing, FadeInUp, FadeOut, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, ZoomIn,
 } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { colors, themed } from '@/theme/tokens';
+import { colors, space, themed } from '@/theme/tokens';
 import { AngledBox } from './Angled';
 import { T } from './T';
 
@@ -56,6 +57,40 @@ export function JoinToast({ label, onDone }: { label: string; onDone: () => void
       <Animated.View entering={ZoomIn.springify().damping(12)} exiting={FadeOut} accessibilityLiveRegion="polite">
         <AngledBox cut="button" fill={colors.cardGoldA} style={{ paddingHorizontal: 28, paddingVertical: 12 }}>
           <T v="hero" color={colors.onAccent} style={{ fontSize: 30, lineHeight: 32 }} numberOfLines={1}>{label}</T>
+        </AngledBox>
+      </Animated.View>
+    </View>
+  );
+}
+
+/**
+ * "Yerin bırakıldı" and similar: a short line at the top after an action that has no screen of its own
+ * to show it. Never blocks taps (an Alert would wait for "OK"); screen readers hear it. Rendered once in
+ * the root layout; any screen calls showToast().
+ */
+let toast: { id: number; text: string } | null = null;
+const toastListeners = new Set<() => void>();
+const setToast = (t: typeof toast) => { toast = t; toastListeners.forEach((l) => l()); };
+export function showToast(text: string) {
+  setToast({ id: (toast?.id ?? 0) + 1, text });
+  AccessibilityInfo.announceForAccessibility(text);
+}
+
+export function Toaster() {
+  const t = useSyncExternalStore((on) => { toastListeners.add(on); return () => toastListeners.delete(on); }, () => toast);
+  const insets = useSafeAreaInsets();
+  useEffect(() => {
+    if (!t) return;
+    hapticSuccess();
+    const timer = setTimeout(() => { if (toast?.id === t.id) setToast(null); }, 3000);
+    return () => clearTimeout(timer);
+  }, [t]);
+  if (!t) return null;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', top: insets.top + space.sm, left: space.lg, right: space.lg, alignItems: 'center' }}>
+      <Animated.View key={t.id} entering={FadeInUp} exiting={FadeOut}>
+        <AngledBox cut="button" fill={colors.accentFill} style={{ paddingHorizontal: 22, paddingVertical: 10 }}>
+          <T v="bodyBold" color={colors.onAccent} numberOfLines={2} style={{ textAlign: 'center' }}>{t.text}</T>
         </AngledBox>
       </Animated.View>
     </View>

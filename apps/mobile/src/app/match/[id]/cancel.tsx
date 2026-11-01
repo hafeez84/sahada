@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Chip, ChipRow, NoticeBox, Sheet, Stack, StickyBottomBar, T, Loading } from '@/components';
+import { Button, Chip, ChipRow, NoticeBox, Sheet, showToast, Stack, StickyBottomBar, T, Loading } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime } from '@/lib/format';
@@ -31,7 +31,7 @@ export default function CancelSeat() {
     cancelSeat.mutate(
       { participantId, matchId: m.id },
       {
-        onSuccess: () => router.replace('/matches'),
+        onSuccess: () => { showToast(tr.cancel.doneToast); router.replace('/matches'); },
         onError: (err: Error) => setError(tr.cancel.errors[err.message as keyof typeof tr.cancel.errors] ?? tr.cancel.failed),
       },
     );

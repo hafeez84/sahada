@@ -75,7 +75,8 @@ export async function sendOtp(e164: string): Promise<string | null> {
   const gate = await supabase.rpc('otp_can_send', { p_phone: e164 });
   if (gate.error) {
     const m = gate.error.message;
-    return m.includes('otp_locked_out') ? tr.auth.otpLockedOut : m.includes('otp_daily_cap') ? tr.auth.otpDailyCap
+    // The lockout's hint is the seconds left (0028).
+    return m.includes('otp_locked_out') ? tr.auth.otpLockedOut(Number(gate.error.hint) || 600) : m.includes('otp_daily_cap') ? tr.auth.otpDailyCap
       : m.includes('invalid_phone') ? tr.auth.phoneInvalid : tr.auth.otpSendFailed;
   }
   const { error } = await supabase.auth.signInWithOtp({ phone: e164 });

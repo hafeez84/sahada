@@ -62,7 +62,7 @@ export default function OtpVerify() {
       const seconds = counts ? (await supabase.rpc('otp_record_failure', { p_phone: e164 })).data : 0;
       setBusy(false);
       setCode('');
-      setError(seconds && seconds > 0 ? tr.auth.otpLockedOut : authErrorText(verifyError, tr.auth.otpWrong));
+      setError(seconds && seconds > 0 ? tr.auth.otpLockedOut(seconds) : authErrorText(verifyError, tr.auth.otpWrong));
       return;
     }
 

@@ -104,7 +104,7 @@ Icons: lucide-react-native via `Icon`, size 16–22, stroke 2.
 | Ayarlar (+ rıza, engellenenler, sahalarım, talep, ödemeler) | `settings/*` | Settings |
 | Yönetim | `admin/index.tsx` | — |
 | Yasal metinler, paylaşım linki | `legal/[doc].tsx`, `m/[code].tsx` | — |
-| Ödeme (iyzico, later) | `payment/*` | — |
+| Ödeme (iyzico, later) | `payment/*` removed 2026-11-01 (seats are free); restore from git history with iyzico | — |
 | Component gallery (dev) | `dev/components.tsx` | — |
 
 Deliberate differences from the designs (keep them when comparing):

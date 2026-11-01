@@ -4,6 +4,7 @@ import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
+import { OWNER_HOME, useAppMode } from '@/lib/mode';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { T } from './T';
@@ -102,15 +103,16 @@ export function Loading({ error, onRetry }: { error?: boolean; onRetry?: () => u
 /** "Yüklenemedi · Tekrar dene" — in place of a list, or full screen (with a way back). */
 export function ErrorState({ onRetry, full }: { onRetry?: () => unknown; full?: boolean }) {
   const router = useRouter();
+  const mode = useAppMode();
   return (
     <View style={[{ alignItems: 'center', gap: space.sm, padding: space.xl }, full && { flex: 1, justifyContent: 'center', backgroundColor: colors.bg }]}>
       <Icon name="info" size={28} color={colors.textMuted} />
       <T v="title">{tr.common.loadFailed}</T>
       <T v="muted" style={{ textAlign: 'center' }}>{tr.common.loadFailedBody}</T>
       {onRetry ? <Button small label={tr.common.retry} onPress={() => onRetry()} style={{ marginTop: space.sm }} /> : null}
-      {/* Opened from a link there is nothing to go back to: leave to the home screen. */}
+      {/* Opened from a link there is nothing to go back to: leave to this mode's home screen. */}
       {full ? <Button small variant="ghost" label={router.canGoBack() ? tr.common.back : tr.common.close}
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
+        onPress={() => (router.canGoBack() ? router.back() : router.replace(mode === 'owner' ? OWNER_HOME : '/explore'))} /> : null}
     </View>
   );
 }

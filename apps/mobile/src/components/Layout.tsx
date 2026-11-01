@@ -8,6 +8,7 @@ import { Icon, type IconName } from './Icon';
 import { Ground, type Backdrop } from './Backgrounds';
 import { IconButton } from './IconButton';
 import { T } from './T';
+import { OWNER_HOME, useAppMode } from '@/lib/mode';
 
 /** Lets a field inside a Screen ask to be scrolled into view when it gains focus (the keyboard only
  *  reports opening once, so a second field focused while it stays open on Android needs this). */
@@ -71,8 +72,9 @@ export function Header({ onBack, backTo, backIcon = 'back', title, right, backLa
 }) {
   const router = useRouter();
   const centred = right ? ({ textAlign: 'center' } as const) : null;
-  // Opened from a link there may be nothing to go back to; land on Explore instead of doing nothing.
-  const back = () => (backTo ? router.replace(backTo) : router.canGoBack() ? onBack?.() : router.replace('/explore'));
+  const mode = useAppMode();
+  // Opened from a link or a push there may be nothing to go back to: land on this mode's home instead of doing nothing.
+  const back = () => (backTo ? router.replace(backTo) : router.canGoBack() ? onBack?.() : router.replace(mode === 'owner' ? OWNER_HOME : '/explore'));
   return (
     <View style={styles.header}>
       {onBack || backTo ? <IconButton icon={backIcon} label={backLabel} onPress={back} /> : null}

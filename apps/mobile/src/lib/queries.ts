@@ -191,19 +191,29 @@ async function functionError(error: unknown): Promise<string> {
   return (body as { error?: string } | null)?.error ?? 'generic';
 }
 
-/** "Saha ekle": add_pitch (0032/0034) needs a phone unless the pitch is public; admins call it before approving. */
+/**
+ * "Saha ekle": add_pitch (0032/0034) needs a phone unless the pitch is public; admins call it before approving.
+ * With `claim`, a pitch admin adds and claims it in one transaction (add_owned_pitch, 0071).
+ */
 export function useAddPitch() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { name: string; district: string; address: string; phone: string; indoor: boolean; isPublic: boolean; lat: number; lng: number }) => {
-      const { data, error } = await supabase.rpc('add_pitch', {
+    mutationFn: async ({ claim, ...input }: { name: string; district: string; address: string; phone: string; indoor: boolean; isPublic: boolean; lat: number; lng: number;
+      claim?: { note: string; fieldLabels: string[] } }) => {
+      const args = {
         p_name: input.name, p_district: input.district, p_address: input.address, p_phone: input.phone || null,
         p_indoor: input.indoor, p_is_public: input.isPublic, p_lat: input.lat, p_lng: input.lng,
-      });
+      };
+      const { data, error } = claim
+        ? await supabase.rpc('add_owned_pitch', { ...args, p_note: claim.note, p_field_labels: claim.fieldLabels })
+        : await supabase.rpc('add_pitch', args);
       if (error) throw error;
       return data as string;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pitches'] }),
+    onSuccess: (_id, { claim }) => {
+      queryClient.invalidateQueries({ queryKey: ['pitches'] });
+      if (claim) queryClient.invalidateQueries({ queryKey: ['my-pitches'] });
+    },
   });
 }
 
