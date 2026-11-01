@@ -81,7 +81,7 @@ export default function Settings() {
       <Header onBack={() => router.back()} backLabel={tr.common.back} title={tr.settings.title} />
       <Group title={tr.settings.account}>
         {player ? <Row icon="user" label={tr.settings.editProfile} href="/profile-setup?edit=1" />
-          : <Row icon="user" label={tr.settings.name} value={profile ? `${profile.firstName} ${profile.lastName}` : undefined} />}
+          : <Row icon="user" label={tr.settings.name} value={profile ? `${profile.firstName} ${profile.lastName}` : undefined} href="/profile-setup?edit=1" />}
         {profile?.isAdmin ? <Row icon="shield" label={tr.admin.title} href="/admin" /> : null}
         <Row icon="phone" label={tr.settings.phone} value={phone ? maskPhone(phone) : undefined} last={!player} />
         {/* Receipts were reachable only from a payment's success screen. */}

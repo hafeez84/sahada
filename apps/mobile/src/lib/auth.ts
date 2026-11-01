@@ -83,6 +83,22 @@ export async function sendOtp(e164: string): Promise<string | null> {
   return error ? authErrorText(error, tr.auth.otpSendFailed) : null;
 }
 
+/**
+ * The sign-in code, checked by the verify-otp edge function (it owns the lockout, 0072). The session on
+ * success; otherwise its error code (otp_wrong, otp_locked_out with the seconds left, over_* rate limits,
+ * or network) for the screen to word.
+ */
+export async function verifyOtp(e164: string, token: string): Promise<{ session: Session | null; error: string; seconds: number }> {
+  const { data, error } = await supabase.functions.invoke('verify-otp', { body: { phone: e164, token } });
+  if (error) {
+    const res = (error as { context?: Response }).context;
+    const body = (res ? await res.json().catch(() => null) : null) as { error?: string; seconds?: number } | null;
+    return { session: null, error: body?.error ?? 'network', seconds: body?.seconds ?? 0 };
+  }
+  const { data: set, error: setError } = await supabase.auth.setSession(data as { access_token: string; refresh_token: string });
+  return { session: set.session, error: setError ? 'network' : '', seconds: 0 };
+}
+
 /** Sign out here and on the server; a failed server sign-out (offline, expired) still drops the stored session. */
 export async function signOut() {
   await clearPush().catch(() => {});

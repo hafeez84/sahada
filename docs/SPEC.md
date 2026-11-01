@@ -40,7 +40,7 @@ Screens: Splash → Welcome → PhoneEntry → OtpVerify → City → Role → (
 
 - Phone number is the only login (sign-up and sign-in are the same flow). Turkish mobile numbers only in v1 (+90 5XX…).
 - One account per phone number. Phone number is never shown to other users, with one exception: the organizer of a match sees the numbers of the players holding a seat in it, to call them (OrganizerManage, `match_phones`, 0037). The KVKK Aydınlatma Metni must say so.
-- OTP: 6 digits, "Kodu tekrar gönder" after 180 s (no voice-call fallback). After 3 wrong codes → 10 min lockout (server-side).
+- OTP: 6 digits, "Kodu tekrar gönder" after 180 s (no voice-call fallback). After 3 wrong codes → 10 min lockout (server-side: codes are checked by the `verify-otp` edge function, which refuses a locked number and counts failures; 0072).
 - Required at sign-up: KVKK Aydınlatma Metni acknowledgement + Terms acceptance (store `kvkk_accepted_at`, terms version). The box starts ticked (product decision; confirm with a lawyer that a pre-ticked acknowledgement is acceptable).
 - Optional: commercial message consent, push only (no marketing SMS or e-mail, so no İYS registration). Store `marketing_consent` + timestamp. Default false.
 - ProfileSetup: first name, last name (shown as "Mert K."), city (from the City step), positions (Kaleci/Defans/Orta saha/Forvet — at least one, any number; the first picked is the primary, `profiles.positions`, 0033), level (Yeni başladım/Orta/İddialıyım), gender (Kadın/Erkek/Belirtmek istemiyorum — used only for women-only matches), photo (optional at sign-up, required for Verified). Optional "Kart görseli" (`profiles.avatar`, 0047): one of 18 illustrated faceless moves (rövaşata, panenka, rabona, kafa golü, kaleci uçuşu, frikik, kayarak müdahale, diz kayarak sevinç; 0050 adds falsosuz frikik, dar alanda çalım, gökkuşağı, uzaktan füze, Marsilya dönüşü, elastiko, akrep vuruşu, makas, Cruyff dönüşü, aşırtma), bundled in the app; cards show avatar → photo → initials. No real players or game looks (licences). The photo still decides Verified.
@@ -198,7 +198,7 @@ On OrganizerManage each player row has "Nakit al / Nakit alındı". Header: "6/1
 - Supported club ("Tuttuğun takım", `profiles.fav_club`), shown on the profile.
 - Favorite pitches (heart on a match's pitch, or "Favori saha ekle" → pitch picker). Upcoming matches at favorite pitches are listed.
 - Favorite crews: a heart on any crew the user is in.
-- A new match at a favorite pitch, or opened by the owner of a favorite crew, notifies the user — at most **one such notification per user per hour**, however many matches open (`notify_favorites` trigger). Not across blocks; women-only matches only notify women; never the organizer.
+- A new match at a favorite pitch, or opened by the owner of a favorite crew, notifies the user — at most **one such notification per user per hour**, however many matches open (`notify_favorites` trigger). Not across blocks; women-only matches only notify women; never the organizer. "Bu ekiple maç kur" also tells that crew's other members once, when the match opens (`invite_crew`, 0072).
 
 ### 7.8 Sahada Kupası (0047, non-cash v1)
 - Admins create a cup at an approved **partner** pitch: title, start, format, 4 or 8 teams, registration deadline (after now, before the start), prize as text. **Prizes are non-cash** (jerseys, free pitch hours); no entry fees. Cash prizes wait for the company and a finance plan.

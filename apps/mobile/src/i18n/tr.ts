@@ -195,6 +195,8 @@ export const tr = {
   },
   crews: {
     title: 'Ekipler', newCrew: 'Yeni ekip', intro: 'Birlikte oynadığın kişileri ekip olarak kaydet, haftalık maçı tek dokunuşla kur.',
+    willTell: (name: string) => `Maç açılınca ${name} ekibindekilere haber vereceğiz.`,
+    told: (n: number) => `Ekibinden ${n} kişiye haber verdik.`,
     next: (s: string) => `Sıradaki: ${s}`, createWith: 'Bu ekiple maç kur', suggest: (n: number) => `Son maçındaki ${n} kişiden ekip kurabilirsin.`, build: 'Kur',
     empty: 'Henüz ekibin yok. Oynadığın bir maçtan sonra "Bu grubu ekip olarak kaydet" ile kurabilirsin.',
     memberCount: (n: number) => `${n} kişi`,
@@ -413,6 +415,7 @@ export const tr = {
     anotherTitle: 'Talebin alındı', anotherBody: 'Başka bir tesisin daha var mı?', anotherYes: 'Başka tesis ekle', anotherNo: 'Devam et', address: 'Adres', addressPlaceholder: 'Mahalle, sokak, no',
     errors: {
       invalid_phone: 'Telefon numarası geçersiz.', invalid_field_labels: 'Saha adları birbirinden farklı olmalı.',
+      field_in_use: 'Bu sahada yaklaşan maçlar var, kaldıramazsın. Önce o maçları iptal et ya da sahanın adını değiştir.',
       not_owner: 'Bu sahanın onaylı sahibi değilsin.', generic: 'Kaydedilemedi. Tekrar dene.',
       pitch_not_available: 'Bu tesis şu an talep edilemiyor. Listeden başka bir tesis seç ya da yenisini ekle.',
       profile_required: 'Devam etmeden önce adını ve soyadını kaydet.',
