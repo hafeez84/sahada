@@ -19,9 +19,25 @@ export default function TournamentDetails() {
   const register = useRegisterCrew();
   const withdraw = useWithdrawCrew();
   const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  // Which crew's button is busy, so the others don't spin too.
+  const [busy, setBusy] = useState<string | null>(null);
+  if (cup === null) {
+    return (
+      <Screen backdrop="lines" style={{ gap: 14 }}>
+        <Header onBack={() => (router.canGoBack() ? router.back() : router.replace('/explore'))} backLabel={tr.common.back} title={tr.cup.name} />
+        <T v="muted">{tr.cup.notFound}</T>
+        <Button label={tr.cup.listTitle} onPress={() => router.replace('/tournaments')} />
+      </Screen>
+    );
+  }
   if (!cup) return <Loading error={isError} onRetry={refetch} />;
 
   const onError = (e: Error) => setError(tr.cup.errors[e.message as keyof typeof tr.cup.errors] ?? tr.cup.errors.generic);
+  const run = (crewId: string, m: typeof register, okText: string | null) => {
+    setError(null); setDone(null); setBusy(crewId);
+    m.mutate({ tournamentId: cup.id, crewId }, { onError, onSuccess: () => setDone(okText), onSettled: () => setBusy(null) });
+  };
   const canRegister = cup.status === 'open' && cup.registrationDeadline.getTime() > Date.now();
   const canWithdraw = (cup.status === 'open' || cup.status === 'closed') && cup.registrationDeadline.getTime() > Date.now();
   const mine = cup.myCrews ?? [];
@@ -67,18 +83,22 @@ export default function TournamentDetails() {
         <Stack gap={space.sm}>
           {mine.length === 0 ? <T v="small">{tr.cup.noCrew}</T> : null}
           {mine.map((c) => c.registered ? (
-            canWithdraw ? <Button key={c.id} variant="secondary" label={tr.cup.withdraw(c.name)} loading={withdraw.isPending}
-              onPress={() => { setError(null); withdraw.mutate({ tournamentId: cup.id, crewId: c.id }, { onError }); }} /> : null
+            canWithdraw ? <Button key={c.id} variant="secondary" label={tr.cup.withdraw(c.name)} loading={busy === c.id} disabled={!!busy}
+              onPress={() => Alert.alert(tr.cup.withdrawTitle(c.name), tr.cup.withdrawBody, [
+                { text: tr.common.cancel, style: 'cancel' },
+                { text: tr.cup.withdrawConfirm, style: 'destructive', onPress: () => run(c.id, withdraw, null) },
+              ])} /> : null
           ) : canRegister ? (
             <View key={c.id} style={{ gap: 4 }}>
-              <Button variant="gold" label={`${tr.cup.register} · ${c.name}`} accessibilityLabel={tr.cup.registerA11y(c.name)} disabled={!c.bigEnough}
-                loading={register.isPending} onPress={() => { setError(null); register.mutate({ tournamentId: cup.id, crewId: c.id }, { onError }); }} />
+              <Button variant="gold" label={`${tr.cup.register} · ${c.name}`} accessibilityLabel={tr.cup.registerA11y(c.name)} disabled={!c.bigEnough || !!busy}
+                loading={busy === c.id} onPress={() => run(c.id, register, tr.cup.registeredDone(c.name))} />
               {!c.bigEnough ? <T v="small">{tr.cup.tooSmall(Number(cup.format[0]))}</T> : null}
             </View>
           ) : null)}
         </Stack>
       ) : null}
       {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
+      {done ? <T v="smallBold" color={colors.success}>{done}</T> : null}
       {me?.isAdmin ? <AdminActions cup={cup} /> : null}
     </Screen>
   );

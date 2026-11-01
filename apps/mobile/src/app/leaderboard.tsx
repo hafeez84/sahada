@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Avatar, Card, Chip, ChipRow, Header, Loading, Screen, T } from '@/components';
+import { Avatar, Button, Card, Chip, ChipRow, Header, Loading, Screen, T } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatMonthYear, initials, publicName } from '@/lib/format';
@@ -38,7 +38,12 @@ export default function LeaderboardScreen() {
         {CATS.map((c) => <Chip key={c} label={tr.leaderboard.cats[c]} selected={c === cat} onPress={() => setCat(c)} />)}
       </ChipRow>
 
-      {rows.length === 0 ? <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.leaderboard.empty[cat]}</T> : null}
+      {rows.length === 0 ? (
+        <View style={{ gap: space.md, marginTop: space.lg, alignItems: 'center' }}>
+          <T v="muted" style={{ textAlign: 'center' }}>{tr.leaderboard.empty[cat]}</T>
+          {offset === 0 ? <Button small label={tr.leaderboard.findMatch} onPress={() => router.dismissTo('/explore')} /> : null}
+        </View>
+      ) : null}
       <View style={{ gap: space.sm }}>
         {rows.map((r) => {
           const name = publicName(r.firstName, r.lastName);

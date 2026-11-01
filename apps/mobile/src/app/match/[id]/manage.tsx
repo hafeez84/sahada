@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AngledBox, Avatar, Button, Card, Chip, ChipRow, Header, Icon, IconButton, ProgressBar, Screen, Sheet, StatusChip, T, Loading, playerMeta } from '@/components';
+import { AngledBox, Avatar, Button, Card, Chip, ChipRow, Header, Icon, IconButton, InviteSheet, ProgressBar, Screen, Sheet, StatusChip, T, Loading, playerMeta } from '@/components';
 import { confirmedCount } from '@/lib/mock';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
@@ -28,6 +28,7 @@ export default function OrganizerManage() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const [timeSheet, setTimeSheet] = useState(changeTime === '1');
+  const [inviting, setInviting] = useState(false);
 
   if (!m) return <Loading error={isError} onRetry={refetch} />;
 
@@ -78,6 +79,13 @@ export default function OrganizerManage() {
       </Card>
       ) : null}
       <T v="kicker" style={{ marginTop: space.xs }}>{tr.match.squad(confirmedCount(m), m.capacity)}</T>
+      {/* A pitch's own match has no organizer seat, so the list can start empty. */}
+      {players.length === 0 && live ? (
+        <View style={{ gap: space.sm }}>
+          <T v="muted">{tr.manage.noPlayers}</T>
+          <Button icon="users" label={tr.invite.button} onPress={() => setInviting(true)} />
+        </View>
+      ) : null}
       <View>
         {players.map((p, i) => {
           const meta = playerMeta(p.person);
@@ -87,10 +95,11 @@ export default function OrganizerManage() {
           const plainName = publicName(p.person.firstName, p.person.lastName);
           const confirmRemove = () => Alert.alert(tr.manage.removeTitle(plainName), tr.manage.removeBody, [
             { text: tr.common.cancel, style: 'cancel' },
-            { text: tr.manage.removeConfirm, style: 'destructive', onPress: () => p.id && removeParticipant.mutate({ participantId: p.id, matchId: m.id }, { onError: () => Alert.alert(tr.manage.removeFailed) }) },
+            { text: tr.manage.removeConfirm, style: 'destructive', onPress: () => p.id && removeParticipant.mutate({ participantId: p.id, matchId: m.id }, { onError: (e) => Alert.alert(tr.manage.removeErrors[e.message] ?? tr.manage.removeFailed) }) },
           ]);
           const openMenu = () => Alert.alert(name, undefined, [
-            ...(p.id && !p.bench ? [{ text: tr.match.switchTeam(tr.match.teams[other - 1]), onPress: () => setTeam.mutate({ participantId: p.id!, matchId: m.id, team: other }) }] : []),
+            ...(p.id && !p.bench ? [{ text: tr.match.switchTeam(tr.match.teams[other - 1]), onPress: () => setTeam.mutate({ participantId: p.id!, matchId: m.id, team: other },
+              { onError: (e) => Alert.alert(tr.manage.teamErrors[e.message] ?? tr.manage.teamErrors.generic) }) }] : []),
             ...(p.id && beforeKickoff ? [{ text: tr.manage.remove, style: 'destructive' as const, onPress: confirmRemove }] : []),
             { text: tr.manage.report, onPress: () => router.push(`/report/${p.person.id}`) },
             { text: tr.common.cancel, style: 'cancel' as const },
@@ -121,7 +130,7 @@ export default function OrganizerManage() {
                 {canMark && p.id && (!arrived || p.checkinMethod === 'organizer') ? (
                   <Pressable accessibilityRole="button" accessibilityState={{ selected: arrived }} hitSlop={6}
                     accessibilityLabel={arrived ? tr.manage.unmarkA11y(plainName) : tr.manage.markArrivedA11y(plainName)}
-                    onPress={() => markArrival.mutate({ participantId: p.id!, matchId: m.id, arrived: !arrived }, { onError: () => Alert.alert(tr.manage.arrivalFailed) })}>
+                    onPress={() => markArrival.mutate({ participantId: p.id!, matchId: m.id, arrived: !arrived }, { onError: (e) => Alert.alert(tr.manage.arrivalErrors[e.message] ?? tr.manage.arrivalFailed) })}>
                     <AngledBox cut="button" fill={arrived ? colors.successBg : 'transparent'} stroke={arrived ? colors.success : colors.borderStrong} style={{ height: 32, paddingHorizontal: 12, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                       {arrived ? <Icon name="check" size={14} color={colors.success} /> : null}
                       <T v="chip" color={arrived ? colors.success : colors.text} style={{ fontSize: 13 }}>{arrived ? tr.manage.arrived : tr.manage.markArrived}</T>
@@ -137,7 +146,7 @@ export default function OrganizerManage() {
                   accessibilityLabel={`${plainName}: ${took ? tr.manage.cashTaken : tr.manage.takeCash}`}
                   accessibilityState={{ selected: took }}
                   disabled={!p.id}
-                  onPress={() => p.id && setCashCollected.mutate({ participantId: p.id, matchId: m.id, value: !took })}
+                  onPress={() => p.id && setCashCollected.mutate({ participantId: p.id, matchId: m.id, value: !took }, { onError: () => Alert.alert(tr.manage.cashFailed) })}
                   hitSlop={6}
                 >
                   <AngledBox cut="button" fill={took ? colors.successBg : 'transparent'} stroke={took ? colors.success : colors.borderStrong} style={{ height: 32, paddingHorizontal: 12, justifyContent: 'center' }}>
@@ -154,15 +163,18 @@ export default function OrganizerManage() {
         color={colors.textMuted}
         style={{ fontSize: 14, textAlign: 'center', textDecorationLine: 'underline', marginTop: space.xs }}
         accessibilityRole="button"
+        accessibilityState={{ disabled: organizerCancelMatch.isPending, busy: organizerCancelMatch.isPending }}
+        disabled={organizerCancelMatch.isPending}
         onPress={() =>
-          Alert.alert(tr.manage.cancelTitle, tr.manage.cancelBody, [
+          // SPEC: cancelling a confirmed match is an organizer strike; say so before they confirm.
+          Alert.alert(tr.manage.cancelTitle, m.status === 'confirmed' ? tr.manage.cancelBodyConfirmed : tr.manage.cancelBody, [
             { text: tr.manage.cancelKeep, style: 'cancel' },
             {
               text: tr.manage.cancelMatch,
               style: 'destructive',
               onPress: () => organizerCancelMatch.mutate({ matchId: m.id }, {
                 onSuccess: () => router.replace('/matches'),
-                onError: () => Alert.alert(tr.manage.cancelFailed),
+                onError: (e) => Alert.alert(tr.manage.cancelErrors[e.message] ?? tr.manage.cancelFailed),
               }),
             },
           ])
@@ -171,6 +183,7 @@ export default function OrganizerManage() {
         {tr.manage.cancelMatch}
       </T> : null}
     </Screen>
+    {inviting ? <InviteSheet match={m} onClose={() => setInviting(false)} /> : null}
     {timeSheet ? <ChangeTimeSheet matchId={m.id} startsAt={m.startsAt} joinDeadline={m.joinDeadline} booking={m.status === 'booking'} onClose={() => setTimeSheet(false)} /> : null}
     </View>
   );

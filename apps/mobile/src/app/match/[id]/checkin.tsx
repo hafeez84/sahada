@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AngledBox, Button, Card, CheckBurst, Header, Screen, T, Loading, useBecameTrue } from '@/components';
@@ -88,12 +88,16 @@ export default function CheckIn() {
           </View>
         ) : (
           <>
-            <T v="small" style={{ textAlign: 'center' }}>{windowOpen ? tr.checkin.howItWorks : tr.checkin.closedHint}</T>
+            <T v="small" style={{ textAlign: 'center' }}>{windowOpen ? tr.checkin.howItWorks : m.status === 'open' || m.status === 'booking' ? tr.checkin.errors.not_confirmed : tr.checkin.closedHint}</T>
             <Button label={tr.checkin.here} icon="pin" disabled={!windowOpen} loading={busy || checkin.isPending} onPress={() => checkInHere(true)} style={{ alignSelf: 'stretch' }} />
             {busy ? <T v="small">{tr.checkin.locating}</T> : null}
           </>
         )}
         {error ? <T v="smallBold" color={colors.danger} style={{ textAlign: 'center' }}>{error}</T> : null}
+        {/* Denied once, iOS won't ask again: the way out is the system settings. */}
+        {error === tr.checkin.errors.location_denied ? (
+          <Button small variant="secondary" label={tr.checkin.openSettings} onPress={() => Linking.openSettings()} />
+        ) : null}
       </Card>
       <View style={{ gap: space.sm }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

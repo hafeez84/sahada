@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AngledBox, Card, Chip, ChipRow, CupTile, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, MatchHero, Screen, SearchInput, StatusChip, T, ViewToggle } from '@/components';
+import { AngledBox, Button, Card, Chip, ChipRow, CupTile, ErrorState, Icon, IconButton, MatchCard, MatchCardSkeleton, MatchHero, Screen, SearchInput, StatusChip, T, ViewToggle } from '@/components';
 import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { confirmedCount } from '@/lib/mock';
 import { hasFix, NEAR_KM, shownKm, useMyLocation } from '@/lib/location';
 import { useAppFlag, useLeaderboard, useMatches, useMyProfile, usePitchSearch, useTournaments, type MatchFilters } from '@/lib/queries';
-import { useExploreFilters } from '@/lib/exploreFilters';
+import { setExploreFilters, useExploreFilters } from '@/lib/exploreFilters';
 import { formatDayTime, formatKm, formatMonthYear, inTR, istanbulDateAt, publicName } from '@/lib/format';
 import { foldTR } from '@/lib/cities';
 
@@ -40,7 +40,8 @@ export default function Explore() {
   const city = profile?.city;
   const where = near ? tr.explore.nearby : city;
   // With no chip or filter on, an empty list means nothing open near me (or in my city) at all.
-  const unfiltered = chip === -1 && !Object.values(filters).some((v) => v != null && v !== false);
+  const filtersOn = Object.values(filters).some((v) => v != null && v !== false);
+  const unfiltered = chip === -1 && !filtersOn;
   const cityEmpty = unfiltered && !isPending && !isError && all.length === 0;
   // The next cup in my city that hasn't happened yet sits above the matches.
   const { data: cups = [] } = useTournaments();
@@ -68,11 +69,19 @@ export default function Explore() {
         <SearchInput label={tr.explore.searchA11y} value={q} onChangeText={setQ} placeholder={tr.explore.searchPlaceholder} left={<Icon name="search" size={18} color={colors.textMuted} />} />
         <ChipRow wrap>
           {tr.explore.chips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(chip === i ? -1 : i)} />)}
-          <Chip label={tr.common.filter} icon="filter" onPress={() => router.push('/filters')} />
+          {/* Lit while the Filters sheet has something applied, so an emptier list has a visible cause. */}
+          <Chip label={tr.common.filter} icon="filter" selected={filtersOn} onPress={() => router.push('/filters')} />
         </ChipRow>
         {isPending ? [0, 1, 2].map((i) => <MatchCardSkeleton key={i} />)
           : cityEmpty && where ? <FirstMatchCard inCity={near ? tr.explore.nearby : inTR(where)} onPress={() => router.push('/create')} />
-          : matches.length === 0 ? (isError ? <ErrorState onRetry={refetch} /> : <T v="muted" style={{ marginTop: space.lg, textAlign: 'center' }}>{tr.explore.empty}</T>) : null}
+          : matches.length === 0 ? (isError ? <ErrorState onRetry={refetch} /> : (
+            // Nothing matches the search or filters: say so and offer to clear them, instead of "no matches nearby".
+            <View style={{ gap: space.md, marginTop: space.lg, alignItems: 'center' }}>
+              <T v="muted" style={{ textAlign: 'center' }}>{unfiltered && !q.trim() ? tr.explore.empty : tr.explore.filteredEmpty}</T>
+              {unfiltered && !q.trim() ? <Button small label={tr.create.title} icon="plus" onPress={() => router.push('/create')} />
+                : <Button small variant="secondary" label={tr.explore.clearFilters} onPress={() => { setChip(-1); setQ(''); setExploreFilters({}); }} />}
+            </View>
+          )) : null}
         {cup ? (
           <>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: space.xs }}>

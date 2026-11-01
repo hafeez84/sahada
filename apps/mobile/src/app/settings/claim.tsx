@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { askAnotherPitch, Button, Card, Field, FieldNames, fieldLabelsOf, fieldLabelsValid, Header, Icon, Screen, SearchInput, StepIndicator, StickyBottomBar, T } from '@/components';
+import { askAnotherPitch, Button, Card, ErrorState, Field, FieldNames, fieldLabelsOf, fieldLabelsValid, Header, Icon, Screen, SearchInput, StepIndicator, StickyBottomBar, T } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useMyLocation } from '@/lib/location';
@@ -48,7 +48,7 @@ export default function ClaimPitch() {
   };
   const [q, setQ] = useState(params.name ?? '');
   const query = useDeferredValue(q);
-  const { data: pitches = [] } = usePitchSearch(loc, { q: query });
+  const { data: pitches = [], isSuccess, isPlaceholderData, isError: searchError, refetch: refetchSearch } = usePitchSearch(loc, { q: query });
   const [picked, setPicked] = useState<string | undefined>(params.pitchId);
   const [note, setNote] = useState('');
   const [fields, setFields] = useState(['']);
@@ -69,7 +69,7 @@ export default function ClaimPitch() {
           if (!onboarding) { Alert.alert(tr.owner.claimSent); router.back(); return; }
           askAnotherPitch(() => { setPicked(undefined); setQ(''); setNote(''); setFields(['']); }, () => router.replace('/permissions?next=owner'));
         },
-        onError: () => Alert.alert(tr.owner.claimFailed),
+        onError: (e) => Alert.alert((tr.owner.errors as Record<string, string>)[e.message] ?? tr.owner.claimFailed),
       },
     );
 
@@ -99,6 +99,8 @@ export default function ClaimPitch() {
             {p.id === picked ? <Icon name="check" size={18} color={colors.accent} /> : null}
           </Card>
         ))}
+        {searchError ? <ErrorState onRetry={refetchSearch} />
+          : isSuccess && !isPlaceholderData && query.trim() && pitches.length === 0 ? <T v="muted">{tr.ownerMode.claimEmpty}</T> : null}
         <Button small variant="ghost" icon="plus" label={tr.owner.notListed}
           onPress={() => router.push(`/create/add-pitch?owner=1${onboarding ? '&onboarding=1' : ''}`)} />
         {picked && pickedPitch ? <FieldNames value={fields} onChange={setFields} /> : null}

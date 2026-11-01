@@ -21,7 +21,8 @@ export default function ReportPitch() {
       { pitchId, reason: REASONS[reason], details },
       {
         onSuccess: () => { Alert.alert(tr.reportPitch.sent); router.back(); },
-        onError: () => Alert.alert(tr.reportPitch.failed),
+        // report_pitch caps reports per day (0030); anything else is worth another try.
+        onError: (e) => Alert.alert(e.message === 'report_limit' ? tr.report.limit : e.message === 'profile_required' ? tr.checkout.errors.profile_required : tr.reportPitch.failed),
       },
     );
 

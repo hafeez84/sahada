@@ -32,7 +32,8 @@ export function MatchCard({ match, onPress, compact }: { match: Match; onPress?:
   const [badgeA, badgeB] = fill >= 0.75 ? [colors.cardGoldA, colors.cardGoldB] : [colors.cardSilverA, colors.cardSilverB];
 
   return (
-    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole="button" accessibilityLabel={`${formatDayTime(match.startsAt)}, ${fullTitle}`}
+    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole="button"
+      accessibilityLabel={[formatDayTime(match.startsAt), fullTitle, formatSeat(match.seatPriceKurus), need > 0 ? tr.explore.toConfirm(need) : tr.explore.confirmed, `${count}/${match.capacity}`, cta].join(', ')}
       style={({ pressed }) => pressed && { opacity: 0.9 }}>
       <AngledBox cut="panel" fill={colors.panel} stroke={colors.line} style={styles.tile}>
         <AngledBox cut="card" gradient={[badgeA, badgeB]} gradientAngle="diag" style={styles.badge}>

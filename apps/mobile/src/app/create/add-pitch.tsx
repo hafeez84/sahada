@@ -86,10 +86,10 @@ export default function AddPitch() {
               if (onboarding !== '1') { Alert.alert(tr.owner.claimSent); router.back(); return; }
               askAnotherPitch(() => router.back(), () => router.replace('/permissions?next=owner'));
             },
-            onError: () => setError(tr.owner.claimFailed),
+            onError: (e) => setError((tr.owner.errors as Record<string, string>)[e.message] ?? tr.owner.claimFailed),
           });
         },
-        onError: (e) => setError(e.message.includes('invalid_phone') ? tr.create.invalidPhone : tr.create.addFailed),
+        onError: (e) => setError(e.message === 'invalid_phone' ? tr.create.invalidPhone : tr.create.addErrors[e.message] ?? tr.create.addFailed),
       },
     );
   };
@@ -132,7 +132,11 @@ export default function AddPitch() {
         <Button small variant="secondary" icon="search" label={tr.create.findAddress} disabled={address.trim().length < 5} loading={finding} onPress={findAddress} />
 
         {isPublic ? null : (
-          <Field sectionLabel label={tr.create.addPhone} placeholder={tr.auth.phonePlaceholder} value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={13} />
+          <>
+            <Field sectionLabel label={tr.create.addPhone} placeholder={tr.auth.phonePlaceholder} value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={13} />
+            {/* Too many digits keeps the button disabled; say why. */}
+            {phoneDigits.length > 10 ? <T v="small" color={colors.danger}>{tr.create.invalidPhone}</T> : null}
+          </>
         )}
         <Switch label={tr.explore.indoor} value={indoor} onValueChange={setIndoor} />
         {owner === '1' ? <FieldNames value={fields} onChange={setFields} /> : null}

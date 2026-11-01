@@ -78,6 +78,12 @@ appId: app.sahada.mobile
       - tapOn: "Hesap 1"
       - assertVisible: "Kaan Arslan"
       - tapOn: "Hesabı kapat"
+      # The alert's button (below its text), not the card's own button behind it.
+      - assertVisible: ".*hesabı kapatılsın mı\\?"
+      - waitForAnimationToEnd
+      - tapOn:
+          text: "Hesabı kapat"
+          below: "Kurduğu açık maçlar.*"
       - extendedWaitUntil:
           visible: "Kapatıldı"
           timeout: 10000

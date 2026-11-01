@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { TacticsBackdrop, Header, Icon, Loading, T } from '@/components';
+import { TacticsBackdrop, ErrorState, Header, Icon, Loading, T } from '@/components';
 import { colors, fonts, radii, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, formatTime } from '@/lib/format';
@@ -20,7 +20,7 @@ export default function MatchChat() {
   const loc = useMyLocation();
   const auth = useAuthState();
   const { data: m, isError, refetch } = useMatch(id, loc);
-  const { data: messages = [] } = useMatchMessages(id);
+  const { data: messages = [], isPending: loadingMessages, isError: messagesFailed, refetch: refetchMessages } = useMatchMessages(id);
   const { data: names } = usePublicNames(messages.map((msg) => msg.userId));
   const send = useSendMessage();
   const [text, setText] = useState('');
@@ -106,7 +106,10 @@ export default function MatchChat() {
         {/* Empty state outside the list: an inverted list flips its content differently per platform. */}
         {newestFirst.length === 0 ? (
           <View style={{ flex: 1, justifyContent: 'flex-end', padding: sizes.screenPad }}>
-            <T v="muted" style={{ textAlign: 'center' }}>{tr.chat.empty}</T>
+            {/* Not "no messages yet" while they're still loading or failed to load. */}
+            {loadingMessages ? <ActivityIndicator color={colors.accent} accessibilityLabel={tr.common.loading} />
+              : messagesFailed ? <ErrorState onRetry={refetchMessages} />
+              : <T v="muted" style={{ textAlign: 'center' }}>{tr.chat.empty}</T>}
           </View>
         ) : (
           <FlatList
@@ -119,6 +122,12 @@ export default function MatchChat() {
           />
         )}
         {error ? <T v="smallBold" color={colors.danger} style={{ paddingHorizontal: sizes.screenPad }}>{error}</T> : null}
+        {/* A cancelled match's chat is read-only (send_match_message refuses it). */}
+        {m.status === 'cancelled' ? (
+          <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
+            <T v="muted" style={{ flex: 1, textAlign: 'center', paddingVertical: space.sm }}>{tr.chat.errors.match_cancelled}</T>
+          </View>
+        ) : (
         <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
           <Pressable accessibilityRole="button" accessibilityLabel={tr.chat.addPhoto} accessibilityState={{ disabled: uploading, busy: uploading }}
             disabled={uploading} onPress={sendPhoto} style={styles.attach}>
@@ -141,6 +150,7 @@ export default function MatchChat() {
             <Icon name="send" size={20} color={colors.onAccent} />
           </Pressable>
         </View>
+        )}
       </KeyboardAvoidingView>
       <Modal visible={!!viewing} transparent animationType="fade" onRequestClose={() => setViewing(null)}>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.chat.photoClose} onPress={() => setViewing(null)} style={styles.viewer}>

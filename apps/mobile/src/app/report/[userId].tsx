@@ -31,8 +31,13 @@ export default function ReportUser() {
       ? (await supabase.from('blocks').upsert({ blocked_id: userId, blocker_id: (await supabase.auth.getUser()).data.user?.id }, { ignoreDuplicates: true })).error
       : null;
     setBusy(false);
-    if (error || blockError) { Alert.alert(error?.message.includes('report_limit') ? tr.report.limit : tr.report.failed); return; }
-    Alert.alert(tr.report.sent);
+    if (error) {
+      const code = error.message;
+      Alert.alert(code === 'report_limit' ? tr.report.limit : code === 'cannot_report_self' ? tr.report.cannotReportSelf : code === 'profile_required' ? tr.report.profileRequired : tr.report.failed);
+      return;
+    }
+    // The report is in either way; a failed block must not read as a failed report (and invite a duplicate).
+    Alert.alert(blockError ? tr.report.blockFailed : tr.report.sent);
     router.back();
   };
 

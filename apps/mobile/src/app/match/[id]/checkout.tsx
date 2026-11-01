@@ -9,6 +9,9 @@ import { useMyLocation } from '@/lib/location';
 import { useAuthState } from '@/lib/auth';
 import { useMatch, usePublicProfile, useReserveSeat } from '@/lib/queries';
 
+// reserve_seat refusals that won't change by trying again.
+const DEAD_ENDS: string[] = ['match_full', 'join_deadline_passed', 'match_not_joinable', 'match_not_found', 'removed_by_organizer', 'blocked', 'women_only'];
+
 /** Kadroya gir (design/fifa JoinConfirm): your card next to the slot it takes, the summary, then reserve. */
 export default function Checkout() {
   const router = useRouter();
@@ -21,6 +24,8 @@ export default function Checkout() {
   const reserveSeat = useReserveSeat();
   const [legal, setLegal] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Set by an error that no retry can fix (full, closed, removed…): the main button then leads on instead.
+  const [deadEnd, setDeadEnd] = useState<'explore' | 'match' | null>(null);
 
   if (!m) return <Loading error={isError} onRetry={refetch} />;
 
@@ -42,6 +47,8 @@ export default function Checkout() {
       onError: (err: Error) => {
         const key = err.message as keyof typeof tr.checkout.errors;
         setError(tr.checkout.errors[key] ?? tr.checkout.errors.generic);
+        if (key === 'already_joined' || key === 'team_full') setDeadEnd('match');
+        else if (DEAD_ENDS.includes(key)) setDeadEnd('explore');
         // A pitch admin without a player card: offer to fill in the player fields.
         if (key === 'player_required') Alert.alert(tr.checkout.errors.player_required, undefined, [{ text: tr.common.notNow, style: 'cancel' },
           { text: tr.ownerMode.play.title, onPress: () => router.push({ pathname: '/profile-setup', params: { edit: '1', play: '1' } }) }]);
@@ -92,10 +99,13 @@ export default function Checkout() {
             <T v="bodyBold" style={{ fontSize: 14, textDecorationLine: 'underline' }} accessibilityRole="link" onPress={() => router.push('/legal/distance')}>{tr.checkout.legalC}</T>{tr.checkout.legalD}
           </T>
         </Checkbox>
-        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
       </Screen>
       <StickyBottomBar background={colors.bg}>
-        <Button label={tr.checkout.confirmFree} disabled={!legal} loading={reserveSeat.isPending} onPress={confirm} />
+        {/* Next to the button, so it can't sit scrolled away under the bar. */}
+        {error ? <T v="smallBold" color={colors.danger} accessibilityLiveRegion="polite">{error}</T> : null}
+        {deadEnd === 'explore' ? <Button label={tr.match.findOther} onPress={() => router.dismissTo('/explore')} />
+          : deadEnd === 'match' ? <Button label={tr.checkout.backToMatch} onPress={() => router.back()} />
+          : <Button label={tr.checkout.confirmFree} disabled={!legal} loading={reserveSeat.isPending} onPress={confirm} />}
       </StickyBottomBar>
     </View>
   );

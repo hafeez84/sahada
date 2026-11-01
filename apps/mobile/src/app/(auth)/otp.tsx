@@ -4,8 +4,9 @@ import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Button, Header, InfoRow, OtpInput, Screen, StickyBottomBar, T } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { takeHref } from '@/lib/auth';
+import { authErrorText, sendOtp, takeHref } from '@/lib/auth';
 import { startRoute } from '@/lib/mode';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { supabase, toE164 } from '@/lib/supabase';
 
 function mask(digits?: string) {
@@ -31,19 +32,18 @@ export default function OtpVerify() {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resent, setResent] = useState(false);
 
   // Same server gate as the phone screen (daily cap, lockout), then a fresh SMS.
   const resend = async () => {
     if (!phone || resending) return;
     setError(null);
     setResending(true);
-    const e164 = toE164(phone);
-    const gate = await supabase.rpc('otp_can_send', { p_phone: e164 });
-    const sent = gate.error ? null : await supabase.auth.signInWithOtp({ phone: e164 });
+    const sendError = await sendOtp(toE164(phone));
     setResending(false);
-    if (gate.error) { setError(gate.error.message.includes('otp_locked_out') ? tr.auth.otpLockedOut : gate.error.message.includes('otp_daily_cap') ? tr.auth.otpDailyCap : tr.auth.otpSendFailed); return; }
-    if (sent?.error) { setError(tr.auth.otpSendFailed); return; }
+    if (sendError) { setError(sendError); return; }
     setCode('');
+    setResent(true);
     setLeft(RESEND_AFTER);
   };
 
@@ -51,15 +51,18 @@ export default function OtpVerify() {
     if (!phone) return;
     setBusy(true);
     setError(null);
+    setResent(false);
     const e164 = toE164(phone);
     const { data, error: verifyError } = await supabase.auth.verifyOtp({ phone: e164, token: code, type: 'sms' });
 
     if (verifyError) {
-      // Three wrong codes lock the number for 10 minutes; the server owns the counter.
-      const { data: seconds } = await supabase.rpc('otp_record_failure', { p_phone: e164 });
+      // Three wrong codes lock the number for 10 minutes; the server owns the counter. A dropped
+      // connection or a rate limit is not a wrong code and must not count toward it.
+      const counts = !isAuthRetryableFetchError(verifyError) && !verifyError.code?.startsWith('over_');
+      const seconds = counts ? (await supabase.rpc('otp_record_failure', { p_phone: e164 })).data : 0;
       setBusy(false);
       setCode('');
-      setError(seconds && seconds > 0 ? tr.auth.otpLockedOut : tr.auth.otpWrong);
+      setError(seconds && seconds > 0 ? tr.auth.otpLockedOut : authErrorText(verifyError, tr.auth.otpWrong));
       return;
     }
 
@@ -67,11 +70,13 @@ export default function OtpVerify() {
 
     // Sign-up creates the auth user here, so a missing or unfinished profile (same rule as useAuthState)
     // means onboarding is unfinished; it resumes at the city step.
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from('profiles').select('birth_year, is_player').eq('id', data.session!.user.id).is('deleted_at', null).maybeSingle();
     setBusy(false);
     // The sign-in screens go; nothing to go back to.
     if (router.canDismiss()) router.dismissAll();
+    // Signed in but the profile read failed (connection): let launch routing decide, never restart sign-up.
+    if (profileError) { router.replace('/'); return; }
     // Returning users land where launch would send them (pitch admins in owner mode, 10m), then on the
     // link they opened signed out, if any.
     if (profile && (profile.birth_year != null || profile.is_player === false)) {
@@ -89,7 +94,7 @@ export default function OtpVerify() {
           {tr.auth.otpIntro(mask(phone))}{' '}
           <T v="bodyBold" color={colors.accent} onPress={() => router.back()} accessibilityRole="link">{tr.auth.changeNumber}</T>
         </T>
-        <OtpInput value={code} onChange={setCode} label={tr.auth.otpA11y} />
+        <OtpInput value={code} onChange={(v) => { setCode(v); setError(null); }} label={tr.auth.otpA11y} />
         <InfoRow icon="clock">
           {left > 0 ? (
             <T v="muted" style={{ fontSize: 14 }}>{tr.auth.resendIn} <T v="bodyBold" style={{ fontSize: 14 }}>{clock(left)}</T></T>
@@ -99,7 +104,7 @@ export default function OtpVerify() {
             </Pressable>
           )}
         </InfoRow>
-        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
+        {error ? <T v="smallBold" color={colors.danger}>{error}</T> : resent ? <T v="smallBold" color={colors.success}>{tr.auth.codeResent}</T> : null}
         <View style={{ marginTop: space.sm }}>
           <InfoRow icon="info"><T v="small">{tr.auth.lockoutNote}</T></InfoRow>
         </View>

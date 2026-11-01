@@ -37,7 +37,12 @@ export default function RateMatch() {
   const mates = m.participants.filter((p) => p.person.id !== myId);
   // An old link or notification can still open this after the rating window (48 h) closed.
   const closed = Date.now() > m.endsAt.getTime() + 48 * 3600 * 1000;
+  // Say up front what submit_ratings would refuse, instead of after everything is filled in.
+  const blocked = closed ? tr.rate.errors.rating_window_closed
+    : Date.now() < m.endsAt.getTime() ? tr.rate.errors.not_played
+    : m.participants.find((p) => p.person.id === myId)?.status !== 'checked_in' ? tr.rate.errors.not_checked_in : null;
 
+  const done = () => router.replace('/profile');
   const submit = () => {
     setError(null);
     const ratings = mates
@@ -49,8 +54,8 @@ export default function RateMatch() {
       {
         // The pitch rating is optional and must not block the teammate ratings that already saved.
         onSuccess: () => (pitchStars
-          ? ratePitch.mutate({ matchId: m.id, overall: pitchStars, infoAccurate: infoOk }, { onSettled: () => router.replace('/profile') })
-          : router.replace('/profile')),
+          ? ratePitch.mutate({ matchId: m.id, overall: pitchStars, infoAccurate: infoOk }, { onSettled: done })
+          : done()),
         onError: (err: Error) => setError(tr.rate.errors[err.message as keyof typeof tr.rate.errors] ?? tr.rate.errors.generic),
       },
     );
@@ -85,7 +90,7 @@ export default function RateMatch() {
           <T v="bodyBold">{tr.rate.pitchTitle(m.pitch.name.replace(' Halı Saha', ''))}</T>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {[1, 2, 3, 4, 5].map((n) => (
-              <Pressable key={n} accessibilityRole="button" accessibilityLabel={tr.rate.pitchStarA11y(n)} hitSlop={{ top: 9, bottom: 9, left: 3, right: 3 }} onPress={() => setPitchStars(n)}>
+              <Pressable key={n} accessibilityRole="button" accessibilityLabel={tr.rate.pitchStarA11y(n)} accessibilityState={{ selected: n === pitchStars }} hitSlop={{ top: 9, bottom: 9, left: 3, right: 3 }} onPress={() => setPitchStars(n)}>
                 <Icon name="star" size={26} filled color={n <= pitchStars ? colors.gold : colors.borderStrong} />
               </Pressable>
             ))}
@@ -111,7 +116,7 @@ export default function RateMatch() {
                 ) : (
                   <View style={{ flexDirection: 'row', gap: 3 }}>
                     {[1, 2, 3, 4, 5].map((n) => (
-                      <Pressable key={n} accessibilityRole="button" accessibilityLabel={tr.rate.starA11y(name, n)} hitSlop={{ top: 12, bottom: 12, left: 1, right: 1 }} onPress={() => setStars((s) => ({ ...s, [pid]: n }))}>
+                      <Pressable key={n} accessibilityRole="button" accessibilityLabel={tr.rate.starA11y(name, n)} accessibilityState={{ selected: n === stars[pid] }} hitSlop={{ top: 12, bottom: 12, left: 1, right: 1 }} onPress={() => setStars((s) => ({ ...s, [pid]: n }))}>
                         <Icon name="star" size={20} filled color={n <= (stars[pid] ?? 0) ? colors.gold : colors.borderStrong} />
                       </Pressable>
                     ))}
@@ -195,8 +200,8 @@ export default function RateMatch() {
         <Button variant="secondary" small icon="users" label={tr.rate.saveCrew} loading={createCrew.isPending} onPress={saveCrew} />
       </Screen>
       <StickyBottomBar>
-        {error || closed ? <T v="smallBold" color={colors.danger}>{error ?? tr.rate.errors.rating_window_closed}</T> : null}
-        <Button variant="gold" label={tr.rate.submit} disabled={closed} loading={submitRatings.isPending || ratePitch.isPending} onPress={submit} />
+        {error || blocked ? <T v="smallBold" color={colors.danger}>{error ?? blocked}</T> : null}
+        <Button variant="gold" label={tr.rate.submit} disabled={!!blocked} loading={submitRatings.isPending || ratePitch.isPending} onPress={submit} />
       </StickyBottomBar>
     </View>
   );

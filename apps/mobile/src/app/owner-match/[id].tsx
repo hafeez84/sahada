@@ -6,7 +6,7 @@ import { Button, Card, Chip, ChipRow, Header, IconButton, NoticeBox, OwnerPendin
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatLongDateTime, formatPhone, formatTRY } from '@/lib/format';
-import { useOwnerAction, useOwnerMatch } from '@/lib/owner';
+import { ownerError, setOwnerFlash, useOwnerAction, useOwnerMatch } from '@/lib/owner';
 import { useOrganizerCancelMatch } from '@/lib/queries';
 
 const CHECKIN_OPEN_MS = 30 * 60e3; // app_config.checkin_open_minutes_before
@@ -30,7 +30,7 @@ export default function OwnerMatchScreen() {
   const draft = m.status === 'draft';
   // Any owner of the pitch (organizer_cancel_match, 0070).
   const canCancelHosted = m.ownerHosted && ['open', 'booking', 'confirmed'].includes(m.status) && m.startsAt.getTime() > now;
-  const error = action.error ? tr.ownerMode.errors[action.error.message] ?? tr.ownerMode.errors.generic : null;
+  const error = action.error ? ownerError(action.error.message) : null;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -58,7 +58,8 @@ export default function OwnerMatchScreen() {
         ) : null}
 
         {draft ? null : <T v="kicker">{tr.ownerMode.players}</T>}
-        {!draft && !canMark && m.status !== 'played' ? <T v="small">{tr.ownerMode.checkinLater}</T> : null}
+        {!draft && !canMark && m.status !== 'played' && m.status !== 'cancelled' ? <T v="small">{tr.ownerMode.checkinLater}</T> : null}
+        {!draft && m.players.length === 0 && m.status !== 'cancelled' ? <T v="muted">{tr.ownerMode.noPlayers}</T> : null}
         {m.players.map((p) => {
           const arrived = p.status === 'checked_in';
           return (
@@ -69,7 +70,7 @@ export default function OwnerMatchScreen() {
               </View>
               {canMark && (!arrived || p.checkinMethod === 'organizer') ? (
                 <Chip label={tr.ownerMode.arrived} icon={arrived ? 'check' : undefined} selected={arrived}
-                  onPress={() => action.mutate({ kind: 'arrival', participantId: p.id, arrived: !arrived })} />
+                  onPress={action.isPending ? undefined : () => action.mutate({ kind: 'arrival', participantId: p.id, arrived: !arrived })} />
               ) : arrived ? <StatusChip label={tr.ownerMode.arrived} /> : null}
             </Card>
           );
@@ -82,7 +83,8 @@ export default function OwnerMatchScreen() {
           <Button variant="outlineAccent" label={tr.ownerMode.draft.delete} loading={action.isPending}
             onPress={() => Alert.alert(tr.ownerMode.draft.confirm, undefined, [
               { text: tr.common.cancel, style: 'cancel' },
-              { text: tr.ownerMode.draft.delete, style: 'destructive', onPress: () => action.mutate({ kind: 'deleteDraft', matchId: m.id }, { onSuccess: () => router.back() }) },
+              { text: tr.ownerMode.draft.delete, style: 'destructive', onPress: () => action.mutate({ kind: 'deleteDraft', matchId: m.id }, {
+                onSuccess: () => { setOwnerFlash(tr.ownerMode.flash.draftDeleted); router.back(); } }) },
             ])} />
         </StickyBottomBar>
       ) : null}
@@ -92,15 +94,15 @@ export default function OwnerMatchScreen() {
             onPress={() => Alert.alert(tr.manage.cancelTitle, tr.manage.cancelBody, [
               { text: tr.manage.cancelKeep, style: 'cancel' },
               { text: tr.manage.cancelMatch, style: 'destructive', onPress: () => cancelHosted.mutate({ matchId: m.id }, {
-                onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['owner'] }); router.back(); },
-                onError: () => Alert.alert(tr.manage.cancelFailed),
+                onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['owner'] }); setOwnerFlash(tr.ownerMode.flash.cancelled); router.back(); },
+                onError: (e) => { queryClient.invalidateQueries({ queryKey: ['owner'] }); Alert.alert(tr.manage.cancelFailed, ownerError(e.message)); },
               }) },
             ])} />
         </StickyBottomBar>
       ) : null}
       {canCancel ? (
         <StickyBottomBar>
-          <Button variant="outlineAccent" label={tr.ownerMode.cancelHour} onPress={() => setCancelling(true)} />
+          <Button variant="outlineAccent" label={tr.ownerMode.cancelHour} onPress={() => { action.reset(); setCancelling(true); }} />
         </StickyBottomBar>
       ) : null}
       {cancelling ? (
@@ -112,8 +114,10 @@ export default function OwnerMatchScreen() {
             ))}
           </ChipRow>
           <NoticeBox icon="info">{tr.ownerMode.cancelNote}</NoticeBox>
+          {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
           <Button variant="outlineAccent" label={tr.ownerMode.cancelConfirm} disabled={!reason} loading={action.isPending}
-            onPress={() => reason && action.mutate({ kind: 'cancelBooking', matchId: m.id, reason }, { onSuccess: () => { setCancelling(false); router.back(); } })} />
+            onPress={() => reason && action.mutate({ kind: 'cancelBooking', matchId: m.id, reason }, {
+              onSuccess: () => { setCancelling(false); setOwnerFlash(tr.ownerMode.flash.hourCancelled); router.back(); } })} />
         </Sheet>
       ) : null}
     </View>

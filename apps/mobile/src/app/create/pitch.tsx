@@ -1,7 +1,7 @@
 import { useDeferredValue, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AngledBox, Card, Chip, ChipRow, ErrorState, Header, Icon, IconButton, Screen, SearchInput, Segmented, StatusChip, StepTabs, T } from '@/components';
+import { AngledBox, Button, Card, Chip, ChipRow, ErrorState, Header, Icon, IconButton, Screen, SearchInput, Segmented, StatusChip, StepTabs, T } from '@/components';
 import { PitchMap } from '@/components/PitchMap';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
@@ -88,7 +88,12 @@ export function PitchPicker({ first, fav }: { first?: boolean; fav?: boolean }) 
       <SearchInput label={tr.create.pickSearch} placeholder={tr.create.pickSearch} value={q} onChangeText={setQ} left={<Icon name="search" size={18} color={colors.textMuted} />} />
       <ChipRow wrap>{tr.create.pickChips.map((c, i) => <Chip key={c} label={c} selected={chip === i} onPress={() => setChip(i)} />)}</ChipRow>
       {isError && pitches.length === 0 ? <ErrorState onRetry={refetch} /> : null}
-      {!isLoading && !isError && pitches.length === 0 ? <T v="muted" style={{ textAlign: 'center', marginTop: space.lg }}>{tr.create.pickEmpty}</T> : null}
+      {!isLoading && !isError && pitches.length === 0 ? (
+        <View style={{ alignItems: 'center', gap: space.sm, marginTop: space.lg }}>
+          <T v="muted" style={{ textAlign: 'center' }}>{tr.create.pickEmpty}</T>
+          {fav ? null : <Button small variant="secondary" icon="plus" label={tr.create.addPitch} onPress={() => router.push('/create/add-pitch')} />}
+        </View>
+      ) : null}
       {view === 0 ? <PitchMap pitches={pitches} loc={loc} onPick={pick} browse={!query.trim() && chip === 0} /> : pitches.map((p) => (
         <Card key={p.id} onPress={() => pick(p)} accessibilityLabel={pitchA11y(p)} style={{ paddingVertical: space.md }}>
           <PitchDetails p={p} />
