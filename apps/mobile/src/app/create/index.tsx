@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
-import { AngledBox, Button, Calendar, Card, Checkbox, Chip, ChipRow, Field, Header, Icon, IconButton, InfoRow, Input, Screen, Sheet, Stack, StepTabs, StickyBottomBar, Switch, T, Loading } from '@/components';
+import { AngledBox, Button, Calendar, Card, Checkbox, Chip, ChipRow, Field, Header, Icon, IconButton, InfoRow, Input, Screen, Sheet, Stack, StepTabs, showToast, StickyBottomBar, Switch, T, Loading } from '@/components';
 import { colors, fonts, radii, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { FORMAT_CAPACITY, FORMAT_LABEL, formatDayTime, formatLongDate, formatTRY, istanbulDateAt, seatPriceKurus, timeRange, type MatchFormat } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
-import { uploadMatchMedia, useCreateMatch, usePitch, type MediaPick } from '@/lib/queries';
+import { inviteCrew, uploadMatchMedia, useCreateMatch, usePitch, type MediaPick } from '@/lib/queries';
 import { useAppMode } from '@/lib/mode';
 import { setSelectedPitchId, useSelectedPitchId } from '@/lib/pitchSelection';
 import { PitchPicker } from './pitch';
@@ -62,6 +62,8 @@ const TILE = 96;
 
 export default function CreateMatch() {
   const router = useRouter();
+  // From a crew card ("Bu ekiple maç kur"): its members hear about the match once it's open.
+  const { crew, crewName } = useLocalSearchParams<{ crew?: string; crewName?: string }>();
   const loc = useMyLocation();
   const selectedPitchId = useSelectedPitchId();
   const { data: pitch, isError, refetch } = usePitch(selectedPitchId, loc);
@@ -131,6 +133,7 @@ export default function CreateMatch() {
           let failed = false;
           for (const m of media) await uploadMatchMedia(id, m).catch(() => { failed = true; });
           if (failed) Alert.alert(tr.create.mediaFailed);
+          if (crew) await inviteCrew(id, crew).then((n) => { if (n) showToast(tr.crews.told(n)); }, () => {});
           router.replace(`/create/published?id=${id}`);
         },
         onError: (err: Error) => {
@@ -172,6 +175,7 @@ export default function CreateMatch() {
       <Screen bottomSpace={130} style={{ gap: 14 }}>
         <Header onBack={() => router.back()} backIcon="x" backLabel={tr.common.close} title={tr.create.title} bigTitle />
         {/* Every field has a default, so any step can be opened. */}
+        {crewName ? <T v="small" color={colors.accent}>{tr.crews.willTell(crewName)}</T> : null}
         <StepTabs steps={tr.create.steps} step={step} onStep={setStep} />
 
         {step === 0 ? (

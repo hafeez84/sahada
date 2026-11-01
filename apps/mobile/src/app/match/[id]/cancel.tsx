@@ -6,7 +6,7 @@ import { tr } from '@/i18n/tr';
 import { FORMAT_LABEL, formatDayTime } from '@/lib/format';
 import { useMyLocation } from '@/lib/location';
 import { useAuthState } from '@/lib/auth';
-import { useCancelSeat, useMatch, usePreviewCancel } from '@/lib/queries';
+import { CANCEL_REASONS, logCancelReason, useCancelSeat, useMatch, usePreviewCancel } from '@/lib/queries';
 
 export default function CancelSeat() {
   const router = useRouter();
@@ -31,7 +31,11 @@ export default function CancelSeat() {
     cancelSeat.mutate(
       { participantId, matchId: m.id },
       {
-        onSuccess: () => { showToast(tr.cancel.doneToast); router.replace('/matches'); },
+        onSuccess: () => {
+          if (reason != null) logCancelReason(m.id, CANCEL_REASONS[reason]);
+          showToast(tr.cancel.doneToast);
+          router.replace('/matches');
+        },
         onError: (err: Error) => setError(tr.cancel.errors[err.message as keyof typeof tr.cancel.errors] ?? tr.cancel.failed),
       },
     );

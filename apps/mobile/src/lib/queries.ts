@@ -406,6 +406,7 @@ const NOTIFICATION_KIND = {
   seat_left: 'spot',
   bench_promoted: 'confirmed',
   crew_added: 'crew',
+  crew_match: 'crew',
   tournament_registered: 'cup',
   tournament_finished: 'cup',
   tournament_cancelled: 'cancelled',
@@ -442,6 +443,7 @@ export const NOTIFICATION_HREF: Partial<Record<keyof typeof NOTIFICATION_KIND, (
   seat_left: (id) => `/match/${id}`,
   bench_promoted: (id) => `/match/${id}`,
   crew_added: () => '/favorites',
+  crew_match: (id) => `/match/${id}`,
   // Cup rows carry the cup id where match rows carry the match id (0047).
   tournament_registered: (id) => `/tournament/${id}`,
   tournament_finished: (id) => `/tournament/${id}`,
@@ -866,6 +868,19 @@ export function useMyPitches(loc: LatLng) {
       return (data as Record<string, unknown>[]).map(parsePitch);
     },
   });
+}
+
+/** "Bu ekiple maç kur": the crew's other members get the new match (invite_crew, 0072). How many were told. */
+export async function inviteCrew(matchId: string, crewId: string): Promise<number> {
+  const { data, error } = await supabase.rpc('invite_crew', { p_match_id: matchId, p_crew_id: crewId });
+  if (error) throw error;
+  return data as number;
+}
+
+/** The optional "Neden?" after leaving a seat (log_cancel_reason, 0072); never blocks the leave. */
+export const CANCEL_REASONS = ['plans', 'injury', 'other_match', 'other'] as const;
+export function logCancelReason(matchId: string, reason: (typeof CANCEL_REASONS)[number]) {
+  supabase.rpc('log_cancel_reason', { p_match_id: matchId, p_reason: reason }).then(() => {}, () => {});
 }
 
 export function useClaimPitch() {

@@ -129,7 +129,7 @@ select throws_ok($$select public.send_match_message('66666666-6666-4666-8666-000
 reset role;
 reset request.jwt.claims;
 
-set local role anon;
+set local role service_role;
 select public.otp_record_failure('905320000044');
 reset role;
 select ok(exists (select 1 from public.events where type = 'otp_fail' and payload ->> 'phone' = '905320000044'), 'wrong sign-in codes are logged');

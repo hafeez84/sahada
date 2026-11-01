@@ -42,15 +42,18 @@ export default function ProfileSetup() {
   const [existing, setExisting] = useState(false);
   // Editing waits for the saved profile (a form of defaults must not be saved over it); sign-up doesn't.
   const [loaded, setLoaded] = useState<'loading' | 'ok' | 'error'>('loading');
+  // A pitch admin who doesn't play (10m) edits only their name and city here; "Oynamaya geç!" (play=1) adds the rest.
+  const [adminOnly, setAdminOnly] = useState(false);
 
   const load = useCallback(() => {
     setLoaded('loading');
     supabase.auth.getSession().then(({ data: { session } }) => session && supabase.from('profiles')
-      .select('first_name, last_name, city, positions, level, gender, photo_path, birth_year, avatar').eq('id', session.user.id).maybeSingle()
+      .select('first_name, last_name, city, positions, level, gender, photo_path, birth_year, avatar, is_player').eq('id', session.user.id).maybeSingle()
       .then(({ data, error: loadError }) => {
       setLoaded(loadError ? 'error' : 'ok');
       if (!data) return;
       setExisting(true);
+      setAdminOnly(editing && play !== '1' && data.is_player === false);
       setBirthYear(data.birth_year);
       if (data.photo_path) setPhoto(avatarUrl(data.photo_path));
       setAvatar(data.avatar);
@@ -61,7 +64,7 @@ export default function ProfileSetup() {
       setLevel(Math.max(0, LEVELS.indexOf(data.level)));
       setGender(Math.max(0, GENDERS.indexOf(data.gender)));
     }));
-  }, [cityParam]);
+  }, [cityParam, editing, play]);
   useEffect(load, [load]);
 
   const [busy, setBusy] = useState(false);
@@ -70,7 +73,7 @@ export default function ProfileSetup() {
   // "Mert Kaya" -> first "Mert", last "Kaya"; everything after the first space is the surname.
   const [firstName, ...rest] = name.trim().split(/\s+/);
   const lastName = rest.join(' ');
-  const valid = !!firstName && !!lastName && positions.length > 0 && birthYear != null;
+  const valid = !!firstName && !!lastName && (adminOnly || (positions.length > 0 && birthYear != null));
   // Why the button is off, once a name is typed.
   const missing = !name.trim() || valid ? null : !lastName ? tr.auth.needLastName : birthYear == null ? tr.auth.needBirthYear : tr.auth.needPosition;
   const togglePosition = (i: number) => setPositions((cur) => (cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i]));
@@ -100,6 +103,14 @@ export default function ProfileSetup() {
       photoPath = path;
     }
 
+    if (adminOnly) {
+      const { error: updError } = await supabase.from('profiles').update({ first_name: firstName, last_name: lastName, city }).eq('id', userId);
+      setBusy(false);
+      if (updError) { setError(tr.auth.profileSaveFailed); return; }
+      queryClient.invalidateQueries();
+      router.back();
+      return;
+    }
     if (editing || existing) {
       const fields = { first_name: firstName, last_name: lastName, city, positions: positionValues, level: LEVELS[level], gender: GENDERS[gender], birth_year: birthYear, avatar, is_player: true };
       const { error: updError } = await supabase.from('profiles').update(photoPath ? { ...fields, photo_path: photoPath } : fields).eq('id', userId);
@@ -141,6 +152,7 @@ export default function ProfileSetup() {
       <Screen pad={sizes.authPad} bottomSpace={110} style={{ gap: space.md }}>
         <Header onBack={() => router.back()} backLabel={tr.common.back} right={editing ? undefined : <StepIndicator step={4} total={4} />} />
         <T v="h1">{editing ? tr.settings.editProfile : tr.auth.profileTitle}</T>
+        {adminOnly ? null : (<>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
           {/* Live preview of the card this profile starts with. */}
           <View style={{ width: 124 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -170,7 +182,9 @@ export default function ProfileSetup() {
           </View>
           <T v="small">{avatar ? tr.avatars.labels[avatar] : tr.avatars.note}</T>
         </Stack>
+        </>)}
         <Field sectionLabel label={tr.auth.fullName} value={name} onChangeText={setName} placeholder={tr.auth.fullNamePlaceholder} autoComplete="name" textContentType="name" note={tr.auth.fullNameNote} />
+        {adminOnly ? null : (
         <Stack gap={6}>
           <T v="label">{tr.auth.birthYear}</T>
           <Pressable accessibilityRole="button" accessibilityLabel={`${tr.auth.birthYear}: ${birthYear ?? tr.auth.birthYearPick}`} onPress={() => setYearOpen(true)} style={styles.select}>
@@ -180,6 +194,7 @@ export default function ProfileSetup() {
           </Pressable>
           <T v="small">{tr.auth.birthYearNote}</T>
         </Stack>
+        )}
         <Stack gap={6}>
           <T v="label">{tr.auth.city}</T>
           <Pressable accessibilityRole="button" accessibilityLabel={`${tr.auth.city}: ${city}`} onPress={() => setCityOpen(true)} style={styles.select}>
@@ -188,6 +203,7 @@ export default function ProfileSetup() {
             <Icon name="chevron" size={16} color={colors.textMuted} />
           </Pressable>
         </Stack>
+        {adminOnly ? null : (<>
         <Stack gap={6}>
           <T v="label">{tr.auth.position}</T>
           <T v="small">{tr.auth.positionsHint}</T>
@@ -202,6 +218,7 @@ export default function ProfileSetup() {
           <ChipRow wrap>{tr.auth.genders.map((g, i) => <Chip key={g} label={g} selected={i === gender} onPress={() => setGender(i)} />)}</ChipRow>
           <T v="small">{tr.auth.genderNote}</T>
         </Stack>
+        </>)}
         {error ? <T v="smallBold" color={colors.danger}>{error}</T> : missing ? <T v="small">{missing}</T> : null}
       </Screen>
       <StickyBottomBar>

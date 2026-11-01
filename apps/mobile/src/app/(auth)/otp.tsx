@@ -4,9 +4,8 @@ import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Button, Header, InfoRow, OtpInput, Screen, StickyBottomBar, T } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { authErrorText, sendOtp, takeHref } from '@/lib/auth';
+import { sendOtp, takeHref, verifyOtp } from '@/lib/auth';
 import { startRoute } from '@/lib/mode';
-import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { supabase, toE164 } from '@/lib/supabase';
 
 function mask(digits?: string) {
@@ -53,25 +52,20 @@ export default function OtpVerify() {
     setError(null);
     setResent(false);
     const e164 = toE164(phone);
-    const { data, error: verifyError } = await supabase.auth.verifyOtp({ phone: e164, token: code, type: 'sms' });
-
-    if (verifyError) {
-      // Three wrong codes lock the number for 10 minutes; the server owns the counter. A dropped
-      // connection or a rate limit is not a wrong code and must not count toward it.
-      const counts = !isAuthRetryableFetchError(verifyError) && !verifyError.code?.startsWith('over_');
-      const seconds = counts ? (await supabase.rpc('otp_record_failure', { p_phone: e164 })).data : 0;
+    // The server checks the code and owns the lockout (verify-otp, 0072): 3 wrong codes lock the number.
+    const { session, error: verifyError, seconds } = await verifyOtp(e164, code);
+    if (!session) {
       setBusy(false);
       setCode('');
-      setError(seconds && seconds > 0 ? tr.auth.otpLockedOut(seconds) : authErrorText(verifyError, tr.auth.otpWrong));
+      setError(seconds > 0 ? tr.auth.otpLockedOut(seconds) : verifyError === 'otp_wrong' ? tr.auth.otpWrong
+        : verifyError.startsWith('over_') ? tr.auth.otpRateLimited : tr.common.loadFailedBody);
       return;
     }
-
-    await supabase.rpc('otp_clear', { p_phone: e164 });
 
     // Sign-up creates the auth user here, so a missing or unfinished profile (same rule as useAuthState)
     // means onboarding is unfinished; it resumes at the city step.
     const { data: profile, error: profileError } = await supabase
-      .from('profiles').select('birth_year, is_player').eq('id', data.session!.user.id).is('deleted_at', null).maybeSingle();
+      .from('profiles').select('birth_year, is_player').eq('id', session.user.id).is('deleted_at', null).maybeSingle();
     setBusy(false);
     // The sign-in screens go; nothing to go back to.
     if (router.canDismiss()) router.dismissAll();

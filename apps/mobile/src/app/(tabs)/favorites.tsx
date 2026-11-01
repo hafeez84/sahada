@@ -54,7 +54,7 @@ export default function Favorites() {
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <AvatarStack items={c.members.map((m) => initials(m.firstName, m.lastName))} />
-                <Pressable accessibilityRole="button" accessibilityLabel={tr.crews.createWith} onPress={() => router.push('/create')}>
+                <Pressable accessibilityRole="button" accessibilityLabel={tr.crews.createWith} onPress={() => router.push({ pathname: '/create', params: { crew: c.id, crewName: c.name } })}>
                   <AngledBox cut="button" gradient={[colors.accentFill, colors.accentFillDeep]} style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
                     <T v="chip" color={colors.onAccent} style={{ fontSize: 14 }}>{tr.favorites.createWithShort}</T>
                   </AngledBox>

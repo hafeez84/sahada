@@ -387,7 +387,8 @@ function EditSheet({ week, value, defaults, onClose, onSave, onRemove }: {
           <>
             <Stack gap={6}>
               <T v="kicker">{tr.ownerMode.create.day}</T>
-              <ChipRow>{[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((x) => {
+              {/* The week the clash check (owner_week) covers; create_match still checks any day. */}
+              <ChipRow>{[0, 1, 2, 3, 4, 5, 6].map((x) => {
                 const c = formatDayChip(x);
                 return <Chip key={x} label={x === 0 ? c.day : `${c.day} ${c.date}`} selected={x === day} onPress={() => setDay(x)} />;
               })}</ChipRow>
