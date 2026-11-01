@@ -17,7 +17,7 @@ import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
 import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condensed/800ExtraBold';
 import { BarlowCondensed_800ExtraBold_Italic } from '@expo-google-fonts/barlow-condensed/800ExtraBold_Italic';
-import { T } from '@/components';
+import { T, Toaster } from '@/components';
 import { colors, setScheme, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { maskPhones } from '@/lib/format';
@@ -149,10 +149,10 @@ export default function RootLayout() {
           <Stack.Screen name="match/[id]/cancel" options={sheet} />
           <Stack.Screen name="report/[userId]" options={sheet} />
           <Stack.Screen name="report-pitch/[pitchId]" options={sheet} />
-          <Stack.Screen name="payment/success" options={{ animation: 'fade', gestureEnabled: false }} />
         </Stack>
         </View>
         <OfflineBanner />
+        <Toaster />
       </SafeAreaProvider>
     </QueryClientProvider>
   );

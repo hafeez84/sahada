@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AngledBox, FutMini, Avatar, Button, Card, Chip, ChipRow, Header, Icon, Screen, StickyBottomBar, T, Loading } from '@/components';
+import { AngledBox, FutMini, Avatar, Button, Card, Chip, ChipRow, Header, Icon, Screen, showToast, StickyBottomBar, T, Loading } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatDayTime, initials, publicName } from '@/lib/format';
@@ -42,7 +42,7 @@ export default function RateMatch() {
     : Date.now() < m.endsAt.getTime() ? tr.rate.errors.not_played
     : m.participants.find((p) => p.person.id === myId)?.status !== 'checked_in' ? tr.rate.errors.not_checked_in : null;
 
-  const done = () => router.replace('/profile');
+  const done = () => { showToast(tr.rate.sentToast); router.replace('/profile'); };
   const submit = () => {
     setError(null);
     const ratings = mates

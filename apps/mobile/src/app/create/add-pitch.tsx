@@ -9,7 +9,7 @@ import { tr } from '@/i18n/tr';
 import { FALLBACK_CENTER, shownKm, useMyLocation, type LatLng } from '@/lib/location';
 import { formatKm, pitchNameQuery } from '@/lib/format';
 import { setSelectedPitchId } from '@/lib/pitchSelection';
-import { useAddPitch, useClaimPitch, useMyProfile, usePitchSearch } from '@/lib/queries';
+import { useAddPitch, useMyProfile, usePitchSearch } from '@/lib/queries';
 import { toE164 } from '@/lib/supabase';
 
 /** "Cadde No, Mahalle, İlçe" from a reverse-geocode hit; empty parts dropped. */
@@ -24,8 +24,7 @@ export default function AddPitch() {
   const [fields, setFields] = useState(['']);
   const { data: profile } = useMyProfile();
   const addPitch = useAddPitch();
-  const claim = useClaimPitch();
-  const here = useMyLocation();
+    const here = useMyLocation();
   const [name, setName] = useState('');
   const [district, setDistrict] = useState('');
   const [isPublic, setIsPublic] = useState(false);
@@ -75,21 +74,19 @@ export default function AddPitch() {
 
   const submit = () => {
     setError(null);
+    const claim = owner === '1' ? { note: tr.owner.addedByMe, fieldLabels: fieldLabelsOf(fields) } : undefined;
     addPitch.mutate(
-      { name, district, address, phone: isPublic ? '' : e164!, indoor, isPublic, lat: at.lat, lng: at.lng },
+      { name, district, address, phone: isPublic ? '' : e164!, indoor, isPublic, lat: at.lat, lng: at.lng, claim },
       {
-        onSuccess: (id) => {
+        onSuccess: () => {
           // Hidden from everyone, the adder too, until an admin approves it (0031).
-          if (owner !== '1') { Alert.alert(tr.create.addSent); router.back(); return; }
-          claim.mutate({ pitchId: id, note: tr.owner.addedByMe, fieldLabels: fieldLabelsOf(fields) }, {
-            onSuccess: () => {
-              if (onboarding !== '1') { Alert.alert(tr.owner.claimSent); router.back(); return; }
-              askAnotherPitch(() => router.back(), () => router.replace('/permissions?next=owner'));
-            },
-            onError: (e) => setError((tr.owner.errors as Record<string, string>)[e.message] ?? tr.owner.claimFailed),
-          });
+          if (!claim) { Alert.alert(tr.create.addSent); router.back(); return; }
+          if (onboarding !== '1') { Alert.alert(tr.owner.claimSent); router.back(); return; }
+          askAnotherPitch(() => router.back(), () => router.replace('/permissions?next=owner'));
         },
-        onError: (e) => setError(e.message === 'invalid_phone' ? tr.create.invalidPhone : tr.create.addErrors[e.message] ?? tr.create.addFailed),
+        // add_owned_pitch raises add_pitch's codes and claim_pitch's (tr.owner.errors).
+        onError: (e) => setError(e.message === 'invalid_phone' ? tr.create.invalidPhone
+          : tr.create.addErrors[e.message] ?? (tr.owner.errors as Record<string, string>)[e.message] ?? tr.create.addFailed),
       },
     );
   };
@@ -144,7 +141,7 @@ export default function AddPitch() {
         {error ? <T v="smallBold" color={colors.danger}>{error}</T> : null}
       </Screen>
       <StickyBottomBar>
-        <Button label={tr.create.addSubmit} disabled={!valid} loading={addPitch.isPending || claim.isPending} onPress={submit} />
+        <Button label={tr.create.addSubmit} disabled={!valid} loading={addPitch.isPending} onPress={submit} />
       </StickyBottomBar>
     </View>
   );

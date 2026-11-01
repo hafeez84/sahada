@@ -7,6 +7,7 @@ import { colors, sizes, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { upperTR } from '@/lib/format';
 import { CITIES, foldTR, provinceFrom } from '@/lib/cities';
+import { signOut } from '@/lib/auth';
 
 /**
  * Sign-up step 2 (10m): the city, from location or from the list. Location is asked here, once, so
@@ -69,7 +70,10 @@ export default function CityStep() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen pad={sizes.authPad} bottomSpace={150} style={{ gap: 14 }}>
-        <Header backLabel={tr.common.back} right={<StepIndicator step={2} total={4} />} />
+        {/* Step 1 was the phone: back signs this half-made account out to enter another number. Header's own
+            back can't do it: with nothing underneath (always, right after the OTP) it goes to the start route. */}
+        <Header backLabel={tr.common.back} right={<StepIndicator step={2} total={4} />}
+          title={<IconButton icon="back" label={tr.auth.changeNumber} onPress={() => signOut().finally(() => router.replace('/phone'))} />} />
         <T v="h1">{tr.auth.cityTitle}</T>
         <T v="muted">{tr.auth.cityIntro}</T>
         <Card style={{ alignItems: 'center', gap: space.md, paddingVertical: space.xl }}>

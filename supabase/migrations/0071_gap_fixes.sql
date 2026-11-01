@@ -463,3 +463,17 @@ returns jsonb language sql stable security definer set search_path = public as $
     ), '[]'::jsonb)
   )
 $$;
+
+-- "Saha ekle" by a pitch admin: the pitch and the claim in one transaction, so a failed claim doesn't
+-- leave a pitch behind that pressing again would add a second time.
+create or replace function public.add_owned_pitch(p_name text, p_district text, p_address text, p_phone text,
+  p_indoor boolean, p_is_public boolean, p_lat float8, p_lng float8, p_note text default null, p_field_labels text[] default '{}')
+returns uuid language plpgsql security definer set search_path = public as $$
+declare v_id uuid;
+begin
+  v_id := public.add_pitch(p_name, p_district, p_address, p_phone, p_indoor, p_is_public, p_lat, p_lng);
+  perform public.claim_pitch(v_id, p_note, p_field_labels);
+  return v_id;
+end $$;
+revoke execute on function public.add_owned_pitch(text, text, text, text, boolean, boolean, float8, float8, text, text[]) from public, anon, authenticated;
+grant execute on function public.add_owned_pitch(text, text, text, text, boolean, boolean, float8, float8, text, text[]) to authenticated;

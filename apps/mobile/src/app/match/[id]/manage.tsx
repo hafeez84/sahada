@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AngledBox, Avatar, Button, Card, Chip, ChipRow, Header, Icon, IconButton, InviteSheet, ProgressBar, Screen, Sheet, StatusChip, T, Loading, playerMeta } from '@/components';
+import { AngledBox, Avatar, Button, Card, Chip, ChipRow, Header, Icon, IconButton, InviteSheet, ProgressBar, Screen, Sheet, showToast, StatusChip, T, Loading, playerMeta } from '@/components';
 import { confirmedCount } from '@/lib/mock';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
@@ -173,7 +173,7 @@ export default function OrganizerManage() {
               text: tr.manage.cancelMatch,
               style: 'destructive',
               onPress: () => organizerCancelMatch.mutate({ matchId: m.id }, {
-                onSuccess: () => router.replace('/matches'),
+                onSuccess: () => { showToast(tr.manage.cancelledToast); router.replace('/matches'); },
                 onError: (e) => Alert.alert(tr.manage.cancelErrors[e.message] ?? tr.manage.cancelFailed),
               }),
             },

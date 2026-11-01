@@ -1,6 +1,6 @@
 -- add_pitch: address / pinned location / public pitches (0032), no SMS check (0034). Run with: supabase test db
 begin;
-select plan(11);
+select plan(14);
 
 \set u2 '11111111-1111-4111-8111-000000000002'
 
@@ -18,6 +18,18 @@ select lives_ok($$select public.add_pitch('Park Sahası', 'Battalgazi', 'İnön�
   'a public pitch needs no phone');
 select lives_ok($$select public.add_pitch('Yeni Halı Saha', 'Yeşilyurt', 'Atatürk Cd. 5', '+905551112233', false, false, 38.35, 38.30)$$,
   'a phone is enough, no SMS code (0034)');
+-- A pitch admin's "Saha ekle" adds and claims in one go (0071): a failed claim leaves no pitch behind.
+select throws_ok($$select public.add_owned_pitch('Çift Saha', null, 'Adres 1', '+905551112244', false, false, 38.35, 38.30, null, array['A', 'a'])$$,
+  'invalid_field_labels', 'a bad claim fails the whole add');
+select lives_ok($$select public.add_owned_pitch('Sahibin Sahası', null, 'Adres 2', '+905551112255', true, false, 38.35, 38.30, 'not', array['A', 'B'])$$,
+  'the pitch is added and claimed');
+reset role;
+reset request.jwt.claims;
+select is((select (select count(*) from public.pitches where name = 'Çift Saha')::text || '/' || o.status || '/' || o.field_labels::text
+             from public.pitch_owners o join public.pitches p on p.id = o.pitch_id where p.name = 'Sahibin Sahası' and o.user_id = :'u2'),
+  '0/pending/{A,B}', 'no half-added pitch; the claim waits with its fields');
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-000000000002","role":"authenticated"}';
 reset role;
 reset request.jwt.claims;
 
