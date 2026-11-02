@@ -8,6 +8,7 @@ import { tr } from '@/i18n/tr';
 import { upperTR } from '@/lib/format';
 import { CITIES, foldTR, provinceFrom } from '@/lib/cities';
 import { signOut } from '@/lib/auth';
+import { useAppFlag } from '@/lib/queries';
 
 /**
  * Sign-up step 2 (10m): the city, from location or from the list. Location is asked here, once, so
@@ -22,7 +23,9 @@ export default function CityStep() {
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState('');
 
-  const next = (city: string) => router.push({ pathname: '/role', params: { city, marketing: marketing ?? '0' } });
+  // app_config.signup_owner_role off: no role choice, everyone signs up as a player.
+  const ownerRole = useAppFlag('signup_owner_role', true);
+  const next = (city: string) => router.push({ pathname: ownerRole ? '/role' : '/profile-setup', params: { city, marketing: marketing ?? '0' } });
 
   const useLocation = async () => {
     setBusy(true);
