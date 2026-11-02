@@ -69,6 +69,9 @@ export const tr = {
     roleOwner: 'Saha yöneticisiyim', roleOwnerBody: 'Halı sahanın sahibi ya da çalışanıyım. Sahamda maç açmak, kadroyu doldurmak istiyorum.',
     roleNote: 'Saha yöneticileri oyuncu kartı oluşturmaz. Sonra oynamak istersen Tesis ekranından oyuncu profili açabilirsin.',
     permsOwnerIntro: 'Saatin ayrıldığında, maçın dolduğunda ve talebin onaylandığında haber verelim.', permsOwnerCta: 'Tesisime git',
+    heardTitle: 'Bizi nereden duydun?', heardNote: 'İsteğe bağlı. Hangi kanalın işe yaradığını görmemize yardım eder.',
+    heardFrom: { instagram_ad: 'Instagram reklamı', instagram_page: 'Instagram sayfası', friend: 'Arkadaşım', whatsapp: 'WhatsApp grubu',
+      pitch: 'Halı sahada', tiktok: 'TikTok', search: 'Google / App Store', other: 'Diğer' } as Record<string, string>,
   },
   explore: {
     title: 'Maç seç', nearby: 'Yakınında', openCount: (city: string, n: number) => `${city} · ${n} maç açık`, spotsLeft: (n: number) => `Dolmak üzere · ${n} kişi kaldı`,
@@ -369,6 +372,9 @@ export const tr = {
     raise: (attr: string) => `${attr} artır`, lower: (attr: string) => `${attr} azalt`,
     save: 'Kartı kaydet', skip: 'Şimdilik geç', saveFailed: 'Kart kaydedilemedi. Tekrar dene.',
     a11y: (name: string, ovr: number, pos: string, attrs: string) => `Oyuncu kartı: ${name}, genel ${ovr}, ${pos}. ${attrs}`,
+    share: 'Kartını paylaş', shareTitle: 'KARTINI PAYLAŞ', shareBody: "Instagram'da Hikâye'ye ya da WhatsApp'a gönder.",
+    shareCta: 'Paylaş', shareFailed: 'Paylaşılamadı. Tekrar dene.',
+    storyLine: (inCity: string) => `${inCity} halı saha oynuyorum`, storyCta: "Sahada'da maçını bul",
   },
   profile: {
     title: 'Kartım', verified: 'Doğrulanmış oyuncu', verifiedShort: 'Doğrulanmış', crews: 'Ekip', inCity: (pos: string, cityIn: string, m: number) => `${pos} · ${cityIn} ${m} aydır`,
@@ -522,6 +528,7 @@ export const tr = {
     metricNoShow: 'Gelmeyen oyuncu', metricNoShowGoal: 'hedef < %10',
     metricTimeouts: 'Kaçırılan rezervasyon', metricTimeoutsNote: 'organizatör sahayı zamanında ayırtmadı',
     weeksHead: ['Hafta', 'Kayıt', 'Maç', 'Check-in'],
+    sourcesTitle: 'Bizi nereden duydular', sourceNone: 'Cevap yok',
     pct: (n: number | null) => (n == null ? '—' : `%${n}`),
     coverageA11y: (c: { city: string; pitches: number; verified: number; withPhone: number; rated: number; owned: number; matches: number }) =>
       `${c.city}: ${c.pitches} saha, ${c.verified} onaylı, ${c.withPhone} telefonlu, ${c.rated} puanlı, ${c.owned} sahipli, ${c.matches} maç`,

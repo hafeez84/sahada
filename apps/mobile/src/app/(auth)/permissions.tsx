@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { AngledBox, Button, Card, Header, Icon, Screen, StickyBottomBar, T, type IconName } from '@/components';
+import { AngledBox, Button, Card, Chip, ChipRow, Header, Icon, Screen, StickyBottomBar, T, type IconName } from '@/components';
 import { colors, sizes, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { takeHref } from '@/lib/auth';
 import { OWNER_HOME, setAppMode } from '@/lib/mode';
+import { HEARD_FROM, saveHeardFrom } from '@/lib/queries';
 
 function PermCard({ icon, title, body, note, cta, granted, onPress }: { icon: IconName; title: string; body: string; note?: string; cta: string; granted: boolean; onPress: () => void }) {
   return (
@@ -30,6 +31,8 @@ export default function Permissions() {
   const [notif, setNotif] = useState(false);
   // Refused once, the system never asks again: the button opens the phone's settings instead.
   const [denied, setDenied] = useState(false);
+  const [heard, setHeard] = useState<(typeof HEARD_FROM)[number] | null>(null);
+  const pickHeard = (h: (typeof HEARD_FROM)[number]) => { setHeard(h); saveHeardFrom(h); };
   const done = () => {
     if (owner) { setAppMode('owner'); router.replace(OWNER_HOME); } else router.replace('/explore');
     // The link opened before sign-up (a shared match), on top of home.
@@ -63,6 +66,13 @@ export default function Permissions() {
         <T v="muted">{owner ? tr.auth.permsOwnerIntro : tr.auth.permsIntro}</T>
         <PermCard icon="bell" title={tr.auth.notifTitle} body={tr.auth.notifBody} note={denied ? tr.auth.notifDenied : undefined}
           cta={denied ? tr.auth.notifSettings : tr.auth.notifCta} granted={notif} onPress={askNotifications} />
+        <Card style={{ gap: space.md }}>
+          <T v="condensed" style={{ fontSize: 20 }}>{tr.auth.heardTitle}</T>
+          <ChipRow wrap>
+            {HEARD_FROM.map((h) => <Chip key={h} label={tr.auth.heardFrom[h]} selected={heard === h} onPress={() => pickHeard(h)} />)}
+          </ChipRow>
+          <T v="small">{tr.auth.heardNote}</T>
+        </Card>
       </Screen>
       <StickyBottomBar>
         <Button label={owner ? tr.auth.permsOwnerCta : tr.auth.showMatches} onPress={done} />

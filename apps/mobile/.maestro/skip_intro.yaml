@@ -1,4 +1,4 @@
-# First launch with an empty keychain opens the "Nasıl çalışır" intro; skip it to reach Welcome.
+# A signed-out launch opens the "Nasıl çalışır" intro; skip it to reach Welcome.
 appId: app.sahada.mobile
 ---
 - extendedWaitUntil:

@@ -7,7 +7,6 @@ import { LogoMark, NightBackdrop, T } from '@/components';
 import { colors, space, themed } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { useAuthState } from '@/lib/auth';
-import { introSeen } from '@/lib/intro';
 import { startRoute } from '@/lib/mode';
 
 const ARect = Animated.createAnimatedComponent(Rect);
@@ -19,7 +18,7 @@ const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
 
 /**
  * Launch intro (design/fifa Splash, ~1.6 s): pitch lines draw, the pin drops, SAHADA wipes in with a
- * gold shine, the motto fades up. Then route by session; a first signed-out launch gets the intro.
+ * gold shine, the motto fades up. Then route by session; signed out, the intro slides come every time.
  */
 export default function Splash() {
   const router = useRouter();
@@ -53,7 +52,7 @@ export default function Splash() {
     if (auth.status === 'ready') startRoute().then((r) => router.replace(r)).catch(() => router.replace('/explore'));
     // Unfinished sign-up resumes at the city step: city and role (player or pitch admin) come before the profile.
     else if (auth.status === 'needsProfile') router.replace('/city');
-    else introSeen().then((seen) => router.replace(seen ? '/welcome' : '/intro'));
+    else router.replace('/intro');
   }, [done, auth.status, router]);
 
   const lineProps = useAnimatedProps(() => ({ strokeDashoffset: lines.value }));
