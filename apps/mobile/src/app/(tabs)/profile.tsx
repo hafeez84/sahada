@@ -5,7 +5,7 @@ import { colors, space, sizes } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
 import { formatLongDateTime, inTR, initials, publicName } from '@/lib/format';
 import { OWNER_HOME, setAppMode } from '@/lib/mode';
-import { useMyCrews, useMyPitches, useMyProfile, usePlayerCard, usePublicProfile } from '@/lib/queries';
+import { useAppFlag, useMyCrews, useMyPitches, useMyProfile, usePlayerCard, usePublicProfile } from '@/lib/queries';
 import { useAuthState } from '@/lib/auth';
 import { useMyLocation } from '@/lib/location';
 import { POSITIONS } from '@/lib/profileOptions';
@@ -20,6 +20,9 @@ export default function Profile() {
   // Organized and MVP counts come from the same view other players get of me (public_profile).
   const { data: pub } = usePublicProfile(auth.status === 'ready' ? auth.session.user.id : undefined);
   const { width } = useWindowDimensions();
+  // Supabase switches (app_config): hide a feature without a new build.
+  const showShare = useAppFlag('share_card', true);
+  const showOyunda = useAppFlag('oyunda', true);
   const stat = (value: string, label: string, color?: string) => <StatTile key={label} value={value} label={label} color={color} />;
 
   if (!profile) return <Loading error={isError} onRetry={refetch} />;
@@ -45,11 +48,11 @@ export default function Profile() {
             {profile.verified ? <T v="smallBold" color={colors.success} style={{ fontSize: 13 }}>{` · ${tr.profile.verifiedShort}`}</T> : null}
           </T>
         ) : null}
-        {card ? (
+        {card && showShare ? (
           <T v="smallBold" color={colors.gold} style={{ fontSize: 13, textDecorationLine: 'underline', paddingVertical: space.xs }}
             accessibilityRole="button" onPress={() => router.push('/share-card')}>{tr.card.share}</T>
         ) : null}
-        {profile.games.length === 0 && Object.keys(profile.gamerTags).length === 0 ? (
+        {showOyunda && profile.games.length === 0 && Object.keys(profile.gamerTags).length === 0 ? (
           <T v="smallBold" color={colors.gold} style={{ fontSize: 13, textDecorationLine: 'underline', paddingVertical: space.xs }}
             accessibilityRole="button" onPress={() => router.push('/oyunda')}>{tr.oyunda.add}</T>
         ) : null}
@@ -71,7 +74,7 @@ export default function Profile() {
         {stat(pub ? String(pub.mvpCount) : '–', tr.player.mvp, colors.gold)}
         {stat(String(crews.length), tr.profile.crews)}
       </View>
-      <OyundaCard games={profile.games} tags={profile.gamerTags} onEdit={() => router.push('/oyunda')} />
+      {showOyunda ? <OyundaCard games={profile.games} tags={profile.gamerTags} onEdit={() => router.push('/oyunda')} /> : null}
       {crews.length > 0 ? <View style={{ gap: 10 }}>
         <T v="kicker">{tr.profile.yourCrews}</T>
         {crews.map((c) => (

@@ -54,7 +54,8 @@ export default function Explore() {
   const boardLine = leader ? tr.leaderboard.leader(publicName(leader.firstName, leader.lastName), tr.leaderboard.value.matches(leader.value)) : tr.leaderboard.tileEmpty;
   // The nearest pitches (near me, else in my city) with a live camera (0045/0051), like Altıpas's varsistemi row.
   const { data: pitches = [] } = usePitchSearch(loc);
-  const cams = pitches.filter((p) => p.liveUrl).slice(0, 3);
+  const showCams = useAppFlag('explore_cameras', true);
+  const cams = showCams ? pitches.filter((p) => p.liveUrl).slice(0, 3) : [];
 
   return (
     <View style={{ flex: 1 }}>

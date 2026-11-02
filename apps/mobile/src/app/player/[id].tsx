@@ -7,7 +7,7 @@ import { formatMonthYear, initials, inTR, publicName } from '@/lib/format';
 import { POSITIONS } from '@/lib/profileOptions';
 import { avatarUrl } from '@/lib/supabase';
 import { useAuthState } from '@/lib/auth';
-import { usePublicProfile } from '@/lib/queries';
+import { useAppFlag, usePublicProfile } from '@/lib/queries';
 
 /** Another player's profile: card, age, join date and counters (public_profile, 0040). */
 export default function PlayerProfile() {
@@ -16,6 +16,7 @@ export default function PlayerProfile() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const auth = useAuthState();
   const { data: p, error, isError, isPending, refetch } = usePublicProfile(id);
+  const showOyunda = useAppFlag('oyunda', true);
 
   // A deleted account comes back as null and a block as 'blocked': retrying won't help, offer a way back.
   if (!isPending && (p === null || error?.message === 'blocked')) {
@@ -56,7 +57,7 @@ export default function PlayerProfile() {
         <StatTile value={p.fairPlayAvg == null ? tr.player.new : p.fairPlayAvg.toFixed(1).replace('.', ',')} label={tr.profile.fairPlay} color={colors.gold} />
         <StatTile value={formatMonthYear(new Date(p.joinedAt))} label={tr.player.joined} />
       </View>
-      <OyundaCard games={p.games ?? []} tags={p.gamerTags ?? {}} />
+      {showOyunda ? <OyundaCard games={p.games ?? []} tags={p.gamerTags ?? {}} /> : null}
       {!isMe ? (
         <T v="small" color={colors.textMuted} style={{ textAlign: 'center', textDecorationLine: 'underline' }} accessibilityRole="button"
           onPress={() => router.push(`/report/${p.id}`)}>{tr.player.report}</T>
