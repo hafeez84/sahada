@@ -1051,6 +1051,8 @@ export interface AdminMetrics {
   /** Percentages, null until there is data. */
   confirmation: number | null; repeat14: number | null; noShow: number | null;
   bookingTimeouts: number;
+  /** Sign-ups in the window by "Bizi nereden duydun?" answer ('none' = skipped), most first (0073). */
+  sources: { source: string; signups: number }[];
   weeks: { week: string; signups: number; matches: number; checkins: number }[];
 }
 
@@ -1168,6 +1170,12 @@ export function useSetFavClub() {
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['my-profile'] }),
   });
+}
+
+/** "Bizi nereden duydun?" (0073): optional, best effort, the last answer wins. */
+export const HEARD_FROM = ['instagram_ad', 'instagram_page', 'friend', 'whatsapp', 'pitch', 'tiktok', 'search', 'other'] as const;
+export async function saveHeardFrom(source: (typeof HEARD_FROM)[number]) {
+  await supabase.from('profiles').update({ heard_from: source }).eq('id', await myUserId()).then(() => {}, () => {});
 }
 
 // ---------------------------------------------------------------- match chat (0026)

@@ -194,6 +194,13 @@ export default function Admin() {
               <T v="priceLg">{value}</T>
             </Card>
           ))}
+          {metrics.sources.length ? <T v="label" style={{ paddingTop: space.sm }}>{tr.admin.sourcesTitle}</T> : null}
+          {metrics.sources.map((r) => (
+            <View key={r.source} style={{ flexDirection: 'row', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.divider }}>
+              <T v="bodySemi" style={{ flex: 1 }}>{r.source === 'none' ? tr.admin.sourceNone : tr.auth.heardFrom[r.source] ?? r.source}</T>
+              <T v="small">{String(r.signups)}</T>
+            </View>
+          ))}
           <View style={{ flexDirection: 'row', paddingVertical: 6 }}>
             {tr.admin.weeksHead.map((h, i) => <T key={h} v="label" style={{ flex: 1, textAlign: i === 0 ? 'left' : 'right' }}>{h}</T>)}
           </View>

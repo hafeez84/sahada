@@ -60,6 +60,8 @@ appId: app.sahada.mobile
     timeout: 15000
 # Let the slide-in finish: a tap during it can miss the button.
 - waitForAnimationToEnd
+# "Bizi nereden duydun?" (0073): optional, saved on tap.
+- tapOn: "Arkadaşım"
 - tapOn: "Şimdi değil"
 - extendedWaitUntil:
     visible: "Maç seç"
@@ -69,3 +71,11 @@ appId: app.sahada.mobile
 # FIFA-style card from the level picked at signup (Orta → 70s), before any teammate rates.
 - assertVisible: "Oyuncu kartı: Test O\\., genel \\d+, OS\\..*"
 - assertVisible: "Başlangıç kartı · seviyene göre"
+# "Kartını paylaş": the card on a Story canvas with a share button (the share sheet itself is iOS UI).
+- tapOn: "Kartını paylaş"
+- extendedWaitUntil:
+    visible: "KARTINI PAYLAŞ"
+    timeout: 10000
+- assertVisible: "Malatya'da halı saha oynuyorum"
+- assertVisible: "Paylaş"
+- tapOn: "Kapat"

@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AngledBox, Button, FutMini, LinesBackdrop, LogoMark, T } from '@/components';
 import { colors, space } from '@/theme/tokens';
 import { tr } from '@/i18n/tr';
-import { markIntroSeen } from '@/lib/intro';
 
 const CROWD = [
   { x: 0.05, y: 120, rot: '-10deg', ini: 'EA', name: 'Emre A.', age: 26, pos: 'OS', ovr: 84 },
@@ -16,14 +15,14 @@ const CROWD = [
   { x: 0.38, y: 200, rot: '2deg', ini: 'MK', name: 'Mert K.', age: 26, pos: 'OS', ovr: 79 },
 ];
 
-/** "Nasıl çalışır" (design/fifa Intro): four slides on the first signed-out launch, then Hoş geldin. */
+/** "Nasıl çalışır" (design/fifa Intro): four slides on every signed-out launch (Geç skips them), then Hoş geldin. */
 export default function Intro() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const scroller = useRef<ScrollView>(null);
   const [slide, setSlide] = useState(0);
-  const finish = () => { markIntroSeen(); router.replace('/welcome'); };
+  const finish = () => router.replace('/welcome');
   const go = (i: number) => { scroller.current?.scrollTo({ x: i * width }); setSlide(i); };
   const art = 330;
 

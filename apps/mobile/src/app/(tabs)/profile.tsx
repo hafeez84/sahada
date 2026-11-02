@@ -45,6 +45,10 @@ export default function Profile() {
             {profile.verified ? <T v="smallBold" color={colors.success} style={{ fontSize: 13 }}>{` · ${tr.profile.verifiedShort}`}</T> : null}
           </T>
         ) : null}
+        {card ? (
+          <T v="smallBold" color={colors.gold} style={{ fontSize: 13, textDecorationLine: 'underline', paddingVertical: space.xs }}
+            accessibilityRole="button" onPress={() => router.push('/share-card')}>{tr.card.share}</T>
+        ) : null}
         {profile.games.length === 0 && Object.keys(profile.gamerTags).length === 0 ? (
           <T v="smallBold" color={colors.gold} style={{ fontSize: 13, textDecorationLine: 'underline', paddingVertical: space.xs }}
             accessibilityRole="button" onPress={() => router.push('/oyunda')}>{tr.oyunda.add}</T>

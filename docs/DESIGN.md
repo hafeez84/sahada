@@ -68,7 +68,7 @@ Icons: lucide-react-native via `Icon`, size 16–22, stroke 2.
 | Screen | Route file | Design |
 |---|---|---|
 | Launch intro | `index.tsx` | Splash |
-| Nasıl çalışır (first launch) | `intro.tsx` | Intro |
+| Nasıl çalışır (every signed-out launch) | `intro.tsx` | Intro |
 | Hoş geldin, Telefon, Kod, Oyuncunu oluştur, İzinler | `(auth)/welcome · phone · otp · profile-setup · permissions` | Main, Phone, Otp, ProfileSetup, Permissions |
 | Keşfet, Harita | `(tabs)/explore.tsx`, `(tabs)/map.tsx` | Explore, MapView |
 | Maçlarım, Favoriler, Kartım | `(tabs)/matches · favorites · profile` | MyMatches, Favorites, Profile |
@@ -97,6 +97,7 @@ Icons: lucide-react-native via `Icon`, size 16–22, stroke 2.
 | Maçı yönet, Rezervasyon | `match/[id]/manage.tsx`, `match/[id]/booking.tsx` | Manage, Booking |
 | Maç kur 1/2/3, Saha ekle, Maç kuruldu | `create/pitch.tsx`, `create/index.tsx`, `create/add-pitch.tsx`, `create/published.tsx` | PitchPick, CreateDetails, CreateSummary, AddPitch, Published |
 | Oyuncu profili | `player/[id].tsx` | Player |
+| Kartını paylaş (from Kartım: the card on a 9:16 Story, share sheet) | `share-card.tsx` | — (card as in Profile, night backdrop) |
 | Kartını ayarla (after Oyuncunu oluştur only; teammates' ratings move the card after that) | `card.tsx` | — (card as in ProfileSetup/Profile) |
 | Saha detayları | `pitch/[id].tsx` | — (10h: photos, CANLI, facilities, matches here; built from Card/StatusChip/Chip) |
 | Bildirimler, Filtreler (sheet) | `notifications.tsx`, `filters.tsx` | Notifications, Filters |
