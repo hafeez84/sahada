@@ -18,12 +18,13 @@ Notifications.setNotificationHandler({
 const projectId: string | undefined = Constants.expoConfig?.extra?.eas?.projectId;
 
 /**
- * Sends this install's Expo push token to the server (set_push_token, 0036). Only when the user
- * already allowed notifications (asked on the Permissions screen) and the app has an EAS project.
+ * Sends this install's Expo push token to the server (set_push_token, 0036). Signing in to an
+ * existing account skips the Permissions screen, so a phone that was never asked is asked here once.
  */
 export async function registerPush() {
   if (!projectId || Platform.OS === 'web') return;
-  const { status } = await Notifications.getPermissionsAsync();
+  let { status } = await Notifications.getPermissionsAsync();
+  if (status === 'undetermined') ({ status } = await Notifications.requestPermissionsAsync());
   if (status !== 'granted') return;
   const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
   await supabase.rpc('set_push_token', { p_install_id: await installId(), p_token: token });
