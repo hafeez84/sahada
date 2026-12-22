@@ -5,14 +5,13 @@
 export type LegalDoc = 'kvkk' | 'terms' | 'consent' | 'distance';
 
 const CONTROLLER = 'Hafizullah QASEMI';
-const CONTACT = 'h.qasemy@gmail.com';
-const UPDATED = '18 Ekim 2026';
+const CONTACT = 'destek@sahada.top';
+const UPDATED = '22 Aralık 2026';
 
 export const LEGAL_DOCS: Record<LegalDoc, { title: string; body: string }> = {
   kvkk: {
     title: 'KVKK Aydınlatma Metni',
     body: `
-<p class="draft">Taslak — yayına almadan önce hukuki inceleme gereklidir.</p>
 <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) m.10 uyarınca, Sahada uygulamasını kullanan kişileri kişisel verilerinin nasıl işlendiği hakkında bilgilendirmek için hazırlanmıştır. Son güncelleme: ${UPDATED}.</p>
 
 <h2>1. Veri sorumlusu</h2>
@@ -49,7 +48,7 @@ export const LEGAL_DOCS: Record<LegalDoc, { title: string; body: string }> = {
   <li><b>Hizmet sağlayıcılar:</b> veritabanı, dosya ve sunucu hizmeti (Supabase, AB veri merkezi), SMS doğrulama sağlayıcısı (Twilio), bildirim altyapısı (Apple, Google, Expo), hata kayıt hizmeti (Sentry, AB veri merkezi).</li>
   <li><b>Yetkili kurumlar:</b> kanunen zorunlu hâllerde.</li>
 </ul>
-<p>Bu sağlayıcıların bir kısmı yurt dışında bulunduğundan veriler KVKK m.9 kapsamında yurt dışına aktarılır; aktarım, Kurul’un yayımladığı standart sözleşmeler ile yapılır. [Standart sözleşme bildirim tarihleri eklenecek.]</p>
+<p>Bu sağlayıcıların bir kısmı yurt dışında bulunduğundan veriler KVKK m.9 kapsamında yurt dışına aktarılır; aktarım, Kurul’un yayımladığı standart sözleşmeler ile yapılır.</p>
 
 <h2>5. Saklama süresi</h2>
 <p>Verilerin hesabın açık olduğu sürece saklanır. Hesabını sildiğinde profilin anonimleştirilir; güvenlik ve uyuşmazlık kayıtları ilgili mevzuattaki zamanaşımı süreleri boyunca saklanıp sonra silinir.</p>
@@ -59,14 +58,13 @@ export const LEGAL_DOCS: Record<LegalDoc, { title: string; body: string }> = {
 
 <h2>7. Hakların (KVKK m.11)</h2>
 <p>Verilerinin işlenip işlenmediğini öğrenme, bilgi talep etme, amacına uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, silinmesini veya yok edilmesini isteme, otomatik analiz sonucu aleyhine bir sonuca itiraz etme ve zarara uğradıysan tazmin talep etme haklarına sahipsin.</p>
-<p>Başvurunu uygulamada kayıtlı telefon numarana bağlı hesabınla ilgili olduğunu belirterek ${CONTACT} adresine e-posta ile veya [posta adresi eklenecek] adresine yazılı olarak iletebilirsin. Başvurular en geç 30 gün içinde ücretsiz yanıtlanır.</p>
+<p>Başvurunu uygulamada kayıtlı telefon numarana bağlı hesabınla ilgili olduğunu belirterek ${CONTACT} adresine e-posta ile iletebilirsin. Başvurular en geç 30 gün içinde ücretsiz yanıtlanır.</p>
 `,
   },
 
   terms: {
     title: 'Kullanım Koşulları',
     body: `
-<p class="draft">Taslak — yayına almadan önce hukuki inceleme gereklidir.</p>
 <p>Son güncelleme: ${UPDATED}. Sahada’yı kullanarak bu koşulları kabul etmiş olursun.</p>
 
 <h2>1. Hizmet</h2>
@@ -105,7 +103,6 @@ export const LEGAL_DOCS: Record<LegalDoc, { title: string; body: string }> = {
   consent: {
     title: 'Açık Rıza ve Ticari İleti Onayı',
     body: `
-<p class="draft">Taslak — yayına almadan önce hukuki inceleme gereklidir.</p>
 <p>Bu onay isteğe bağlıdır. Vermesen de uygulamayı tamamen kullanabilirsin.</p>
 
 <h2>Ne için onay veriyorsun?</h2>

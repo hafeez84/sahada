@@ -21,7 +21,7 @@ export default function MatchPublished() {
   const [inviting, setInviting] = useState(false);
   if (!m) return <Loading error={isError} onRetry={refetch} />;
   const count = confirmedCount(m);
-  const link = `sahada.app/m/${m.shareCode}`;
+  const link = `sahada.top/m/${m.shareCode}`;
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Screen backdrop="night" style={{ gap: 16 }}>

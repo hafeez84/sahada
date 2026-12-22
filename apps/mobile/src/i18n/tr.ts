@@ -374,7 +374,7 @@ export const tr = {
     a11y: (name: string, ovr: number, pos: string, attrs: string) => `Oyuncu kartı: ${name}, genel ${ovr}, ${pos}. ${attrs}`,
     share: 'Kartını paylaş', shareTitle: 'KARTINI PAYLAŞ', shareBody: "Instagram'da Hikâye'ye ya da WhatsApp'a gönder.",
     shareCta: 'Paylaş', shareFailed: 'Paylaşılamadı. Tekrar dene.',
-    storyLine: (inCity: string) => `${inCity} halı saha oynuyorum`, storyCta: "Sahada'da maçını bul",
+    storyLine: (inCity: string) => `${inCity} halı saha oynuyorum`, storyCta: "Sahada'da maçını bul · sahada.top",
   },
   profile: {
     title: 'Kartım', verified: 'Doğrulanmış oyuncu', verifiedShort: 'Doğrulanmış', crews: 'Ekip', inCity: (pos: string, cityIn: string, m: number) => `${pos} · ${cityIn} ${m} aydır`,
@@ -390,7 +390,7 @@ export const tr = {
     title: 'Ayarlar', account: 'Hesap', editProfile: 'Profili düzenle', name: 'Ad soyad', phone: 'Telefon numarası', verification: 'Doğrulama', verified: 'Doğrulanmış', notVerified: 'Henüz değil',
     payments: 'Ödemeler', cards: 'Kayıtlı kartlar', history: 'Ödeme geçmişi ve makbuzlar', notifications: 'Bildirimler',
     reminders: 'Maç hatırlatmaları', ownerReminders: 'Günlük ve pazartesi hatırlatmaları', nearby: 'Yakındaki yeni maçlar', appearance: 'Görünüm', themes: ['Koyu', 'Açık', 'Sistem'], legal: 'Gizlilik ve yasal', kvkk: 'KVKK Aydınlatma Metni',
-    consent: 'Açık rıza ve ileti tercihleri', blocked: 'Engellenen kullanıcılar', terms: 'Kullanım Koşulları', logout: 'Çıkış yap', delete: 'Hesabı sil', version: 'Sürüm 0.1.0',
+    consent: 'Açık rıza ve ileti tercihleri', blocked: 'Engellenen kullanıcılar', terms: 'Kullanım Koşulları', logout: 'Çıkış yap', delete: 'Hesabı sil', version: 'Sürüm 1.0.0',
     deleteTitle: 'Hesabını silmek istiyor musun?',
     deleteBody: 'Profilin kalıcı olarak anonimleştirilir ve yaklaşan maçlardaki yerlerin iptal edilir. Ödeme kayıtların muhasebe için saklanır. Bu işlem geri alınamaz.',
     deleteConfirm: 'Hesabımı sil', deleteFailed: 'Hesap silinemedi. Tekrar dene.',

@@ -25,7 +25,7 @@ Week map
 - [ ] Supabase project (region closest to Turkey, e.g. Frankfurt). Enable phone auth, pg_cron.
 - [ ] SMS provider for OTP: start with Twilio (Supabase built-in) for speed; later consider a Turkish provider via Supabase's custom SMS hook for cost. Check Turkish sender-ID rules.
 - [ ] Apple Developer Program + Google Play Console accounts. Expo account (EAS).
-- [ ] Domain for share links (e.g. sahada.app — check availability) and trademark search at TÜRKPATENT for the final name. Search done 2026-10-20 ("sahada" içinde geçen, all classes: 47 records, no plain "Sahada"; closest: "sahadaş" 2026/075828 in 9/35/42, pending; "sahada buluşalım" 2023/160109 in 9; Mackolik's "sahadan" in 38). Next: a marka vekili's opinion and the filing (word + logo, classes 9, 41, 42).
+- [x] Domain for share links: **sahada.top** (bought 2026-12-22; site in `web/` on Vercel). Earlier idea: (e.g. sahada.app — check availability) and trademark search at TÜRKPATENT for the final name. Search done 2026-10-20 ("sahada" içinde geçen, all classes: 47 records, no plain "Sahada"; closest: "sahadaş" 2026/075828 in 9/35/42, pending; "sahada buluşalım" 2023/160109 in 9; Mackolik's "sahadan" in 38). Next: a marka vekili's opinion and the filing (word + logo, classes 9, 41, 42).
 - [ ] Lawyer-reviewed texts: KVKK Aydınlatma Metni, Açık Rıza, Kullanım Koşulları, Ön Bilgilendirme Formu, Mesafeli Hizmet Sözleşmesi, refund policy. İYS registration if you will send commercial messages.
 - [ ] Pitch list for Malatya: name, phone, address, lat/lng, indoor/outdoor, typical hourly price (visit/call; do not scrape).
 - [ ] Recruit 2–3 pitches willing to be "partner" for the pilot and ~20 goalkeepers/players for the launch WhatsApp group.

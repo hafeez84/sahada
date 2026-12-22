@@ -16,9 +16,9 @@ the map shows real Malatya pitch pins without names). Updated 2026-10-20 after t
 | Primary category | Spor (Sports) |
 | Secondary category | Sosyal Ağ (Social Networking) |
 | Keywords (100) | halısaha,futbol,futsal,rakip,turnuva,kadın,arkadaş,kadro,takım,spor,kaleci,maç,malatya,samsun |
-| Support URL | needs the final domain, e.g. https://<domain>/destek (NOT sahada.app: that domain belongs to another company) |
-| Marketing URL | optional, https://<domain> |
-| Privacy policy URL | **required**: the KVKK Aydınlatma Metni on the final domain, e.g. https://<domain>/kvkk |
+| Support URL | https://sahada.top/destek |
+| Marketing URL | https://sahada.top |
+| Privacy policy URL | https://sahada.top/kvkk |
 | Copyright | 2026 <your name or şahıs şirketi> |
 | Age rating | answer "Yes" to user-generated content and messaging (reporting + blocking exist); no gambling, no unrestricted web. The app itself is 18+ (sign-up checks the birth year, 0052) |
 | Price | Free, no in-app purchases (a service fee may come later as an external payment for a real-world service, guideline 3.1.3(e)) |
@@ -75,8 +75,8 @@ the map shows real Malatya pitch pins without names). Updated 2026-10-20 after t
 | Full description (4000) | same text as the App Store description above |
 | Category | Spor (Sports) |
 | Tags | Futbol, Spor topluluğu |
-| Contact e-mail | **required**: a support address on the final domain |
-| Privacy policy URL | **required**, same as iOS |
+| Contact e-mail | destek@sahada.top (forwards to the founder's Gmail) |
+| Privacy policy URL | https://sahada.top/kvkk (account deletion URL: https://sahada.top/hesap-sil) |
 | Content rating (IARC) | user interaction: yes (chat); shares location with other users: no (only distance), expected "12+ / PEGI 12" |
 | Target audience | 18+ only (the app checks the birth year at sign-up) |
 | Data safety | answers in `docs/STORE.md` |
@@ -96,7 +96,6 @@ the map shows real Malatya pitch pins without names). Updated 2026-10-20 after t
 8. Sahayı önceden tanı: puan, konum, iletişim (pitch page)
 
 ## Still needed before submitting
-- The final domain + hosted KVKK / Kullanım Koşulları pages (privacy policy URL, support URL, Play contact e-mail).
 - Lawyer-approved texts replacing the "Taslak" drafts.
 - Reviewer test phone number with a fixed OTP (App Store "App Review Information", Play "App access").
 - The app preview video (iOS) and promo video (Play), see the table rows above.

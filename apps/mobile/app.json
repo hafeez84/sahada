@@ -2,7 +2,7 @@
   "expo": {
     "name": "Sahada",
     "slug": "sahada",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "sahada",
     "userInterfaceStyle": "automatic",
@@ -11,6 +11,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.sahada.mobile",
+      "associatedDomains": ["applinks:sahada.top"],
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Yakındaki maçları göstermek ve sahada check-in yapmak için konumunu kullanırız.",
         "ITSAppUsesNonExemptEncryption": false
@@ -23,6 +24,14 @@
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [{ "scheme": "https", "host": "sahada.top", "pathPrefix": "/m/" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "blockedPermissions": [
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO"

@@ -13,7 +13,7 @@ import { T } from './T';
 /** "Davet et": sends the match link from the user's own phone (WhatsApp, SMS, copy, share sheet), so it costs nothing and needs no İYS. */
 export function InviteSheet({ match, onClose }: { match: Match; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
-  const url = `https://sahada.app/m/${match.shareCode}`;
+  const url = `https://sahada.top/m/${match.shareCode}`;
   const message = tr.invite.message(match.pitch.name, formatLongDateTime(match.startsAt), url, match.capacity - confirmedCount(match));
   // The share sheet is the fallback when WhatsApp or Messages can't be opened (e.g. a simulator).
   const open = (link: string) => Linking.openURL(link).catch(() => Share.share({ message }));

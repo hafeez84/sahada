@@ -80,7 +80,7 @@ Screens: Splash → Welcome → PhoneEntry → OtpVerify → City → Role → (
 - `bench_slots` ("Yedek oyuncu", 0–3, default 0): bench seats on top of capacity. They open only when the field is full; bench players have no side, don't count toward `min_players` or capacity, and pay the same seat price in cash. When a field seat frees before kick-off, the earliest bench player moves up to the emptier side and is notified ("Kadroya girdin").
 - `women_only`: only profiles with gender = female can reserve.
 - `level`: optional hint, not enforced.
-- `share_code`: 6-char code for links `sahada.app/m/{code}` (deep link `sahada://m/{code}`).
+- `share_code`: 6-char code for links `sahada.top/m/{code}` (deep link `sahada://m/{code}`).
 
 ### 5.2 Who can create
 | Trust level | Open matches as organizer at once |

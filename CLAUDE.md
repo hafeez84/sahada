@@ -35,6 +35,7 @@ supabase/
   migrations/           SQL, numbered
   functions/            edge functions: payments-init, payments-callback, payments-refund-worker, notify
   tests/                pgTAP tests (supabase test db)
+web/                    static website for the domain (landing, KVKK, terms, support, account deletion, /m/{code} share links); Vercel root directory = web, no build step
 docs/  design/
 ```
 
@@ -61,6 +62,7 @@ docs/  design/
 - `/check-screen <Screen>` — Claude Code command: screenshot, compare with design, fix, repeat
 - `scripts/e2e.sh local` / `scripts/e2e.sh hosted <phone> <otp>` — Maestro UI flows (`apps/mobile/.maestro/`) on the booted iOS simulator; header of the script says how to point Metro at each backend
 - `supabase functions serve` — run edge functions locally
+- `node web/build.mjs` — rebuild the website's text pages after changing `src/legal/docs.ts` (output is committed); preview with `python3 -m http.server -d web 4173`
 
 ## Workflow
 - Start each phase in plan mode: read the phase in `docs/BUILD_PLAN.md`, propose a plan, wait for approval.
