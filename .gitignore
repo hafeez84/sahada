@@ -12,3 +12,9 @@ dist/
 # Python bytecode (scripts/)
 __pycache__/
 marketing/prospects/
+
+# private notes and local tool state: the repo is public
+UserTodoList.txt
+MAIN_CHAT.txt
+.serena/
+.DS_Store

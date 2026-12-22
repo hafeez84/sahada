@@ -16,12 +16,11 @@ for (const a of document.querySelectorAll('[data-store]')) {
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Hero: the 3D stage leans toward the pointer.
-const stage = document.querySelector('.stage');
-if (stage && !calm) {
+// The phones and the hero stage turn toward the pointer: --mx / --my run from -1 (left, top) to 1 (right, bottom).
+if (!calm) {
   addEventListener('pointermove', (e) => {
-    stage.style.setProperty('--ry', `${(e.clientX / innerWidth - 0.5) * 16}deg`);
-    stage.style.setProperty('--rx', `${(0.5 - e.clientY / innerHeight) * 10}deg`);
+    document.documentElement.style.setProperty('--mx', (e.clientX / innerWidth) * 2 - 1);
+    document.documentElement.style.setProperty('--my', (e.clientY / innerHeight) * 2 - 1);
   });
 }
 

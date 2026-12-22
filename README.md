@@ -2,6 +2,8 @@
 
 **A mobile app for pickup *halı saha* football in Türkiye: find a match near you, take a seat, meet people and keep playing together.**
 
+Website: **[sahada.top](https://sahada.top)** (source in `web/`).
+
 Built solo with Claude Code, spec-first: a product spec as the single source of truth, a phased build plan with acceptance criteria for every phase, and rules for the AI in `CLAUDE.md`.
 
 <p align="center">

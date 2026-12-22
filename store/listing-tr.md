@@ -95,6 +95,8 @@ the map shows real Malatya pitch pins without names). Updated 2026-10-20 after t
 7. Aynı ekiple her hafta oyna (after the match: "Haftaya aynı saat?", save the crew)
 8. Sahayı önceden tanı: puan, konum, iletişim (pitch page)
 
+Submitted to App Review on 2026-12-22 (1.0.0, build 3) without the "HALI SAHA TURNUVALARI" section: no cup exists yet. Add it back in a later version once one does.
+
 ## Still needed before submitting
 - Lawyer-approved texts replacing the "Taslak" drafts.
 - Reviewer test phone number with a fixed OTP (App Store "App Review Information", Play "App access").

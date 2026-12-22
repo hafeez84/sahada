@@ -69,9 +69,9 @@ h3 { font-size: 26px; margin-bottom: 8px; }
 .hero p.lead { font-size: 20px; color: #D9D8D4; max-width: 34em; margin-top: 22px; }
 .proof { margin-top: 26px; font: 700 15px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
 
-/* 3D scene: pointer sets --rx / --ry (site.js) */
+/* 3D scene: the pointer sets --mx / --my, each -1…1 (site.js) */
 .scene { perspective: 1300px; display: grid; place-items: center; min-height: 600px; }
-.stage { position: relative; transform-style: preserve-3d; transform: rotateX(calc(7deg + var(--rx, 0deg))) rotateY(calc(-17deg + var(--ry, 0deg))); transition: transform .25s ease-out; }
+.stage { position: relative; transform-style: preserve-3d; transform: translate3d(calc(var(--mx, 0) * 26px), calc(var(--my, 0) * 18px), 0) rotateX(calc(7deg - var(--my, 0) * 20deg)) rotateY(calc(-17deg + var(--mx, 0) * 32deg)); transition: transform .2s ease-out; }
 .phone { width: 270px; border-radius: 42px; border: 9px solid #101512; outline: 1px solid var(--line); background: #000; overflow: hidden; box-shadow: 40px 60px 90px rgba(0,0,0,.65), 0 0 80px rgba(198,242,58,.10); }
 .phone img { width: 100%; height: auto; }
 .float { animation: float 6s ease-in-out infinite; }
@@ -122,9 +122,8 @@ h3 { font-size: 26px; margin-bottom: 8px; }
 .feature h3 { font-size: clamp(30px, 3.6vw, 42px); margin-bottom: 14px; }
 .feature p { color: #D9D8D4; max-width: 30em; font-size: 19px; }
 .vis { perspective: 1200px; display: grid; place-items: center; }
-.vis .phone { transform: rotateY(-20deg) rotateX(6deg); transition: transform .6s; }
-.feature:nth-of-type(even) .vis .phone { transform: rotateY(20deg) rotateX(6deg); }
-.vis .phone:hover { transform: none !important; }
+.vis .phone { --lean: -20deg; transform: translate3d(calc(var(--mx, 0) * 20px), calc(var(--my, 0) * 14px), 0) rotateY(calc(var(--lean) + var(--mx, 0) * 30deg)) rotateX(calc(6deg - var(--my, 0) * 18deg)); transition: transform .2s ease-out; }
+.feature:nth-of-type(even) .vis .phone { --lean: 20deg; }
 
 /* how it works: steps over a pitch in perspective */
 .how { overflow: hidden; padding-bottom: 260px; }
