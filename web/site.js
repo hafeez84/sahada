@@ -1,8 +1,6 @@
-// Store links: fill these in when the app is live. While empty, the buttons say "Yakında"
-// and share links (/m/{code}) don't send anyone to a store.
-//   ios:     'https://apps.apple.com/tr/app/id6836494878'
-//   android: 'https://play.google.com/store/apps/details?id=app.sahada.mobile'
-const STORE = { ios: '', android: '' };
+// Store links. While one is empty, its buttons say "Yakında" and share links (/m/{code}) don't send
+// that platform to a store. Android, once live: 'https://play.google.com/store/apps/details?id=app.sahada.mobile'
+const STORE = { ios: 'https://apps.apple.com/tr/app/id6836494878', android: '' };
 
 for (const a of document.querySelectorAll('[data-store]')) {
   const url = STORE[a.dataset.store];
